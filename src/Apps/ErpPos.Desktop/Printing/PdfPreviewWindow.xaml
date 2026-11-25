@@ -26,7 +26,7 @@
                               ToolTip="{loc:Loc Print_Printer}" />
                     <ui:NumberBox Value="{Binding Copies, UpdateSourceTrigger=PropertyChanged}" Minimum="1" Maximum="10" MaxDecimalPlaces="0"
                                   Width="110" Margin="0,2,8,2" AutomationProperties.Name="{loc:Loc Print_Copies}" ToolTip="{loc:Loc Print_Copies}"
-                                  Visibility="{Binding IsServerTarget, Converter={StaticResource BoolToVisibility}}" />
+                                  Visibility="{Binding IsDirectTarget, Converter={StaticResource BoolToVisibility}}" />
                     <ui:Button Content="{loc:Loc Print_Print}" Icon="{ui:SymbolIcon Print24}" Appearance="Primary" Margin="0,2,0,2" Command="{Binding PrintCommand}" />
                     <ui:Button Content="{loc:Loc Print_SavePdf}" Icon="{ui:SymbolIcon DocumentPdf24}" Margin="8,2,0,2" Command="{Binding SavePdfCommand}" />
                     <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap" MaxWidth="360"

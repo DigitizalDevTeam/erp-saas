@@ -26,8 +26,9 @@
 - [x] **Settings** (`8ff99e8`): company & document branding (logo, colour, footer), branches, tax codes, document numbering (25 types, per year and per POS till, locked numbers); 50 tests
 - [x] **Document engine** (`26c9b3d`): branded A4 + 80 mm documents (QuestPDF, embedded font), Hub renders PDF + 300 dpi pages, preview / print / save PDF on the PCs, sample documents in Settings; 55 tests
 - [x] **Server printers shared on the LAN**: Settings → Printers lists the printers installed on the server PC; the admin names them and switches "Shared" on, with a test A4 / 80 mm page. Every PC's Print offers "This PC" or the shared server printers (plus copies); the PC sends the rendered pages and the Hub prints them itself (no dialogs, one job at a time; no Windows printer sharing needed). Printers that ask for a file or fax number on the server (Print to PDF, XPS, Fax) are hidden. 63 tests
+- [x] **Printer per document group per PC**: Settings → Printers → "Printers for this PC" has 12 groups: A4 default, sales, purchases, inventory, accounting, HR, reports, 80 mm default, POS receipt, restaurant bill, kitchen/bar ticket, till slips. For each: a printer on this PC or a shared server printer, copies, print without preview, and print after saving. Groups on "same as default" use the A4 / 80 mm default; the defaults on "ask each time" open the preview. Settings are stored on the server per PC. One `DocumentPrinter` service for every module: `PrintAsync(document, slot, title)` and `AutoPrintAsync`. If a print without preview fails, the preview opens and shows the error. 76 tests
 
-**Next in Phase 0:** printer per document type per PC, notification centre, audit log, employee core, HTTPS + certificate pinning, backup/restore, installer (MariaDB + Hub as services, firewall), code signing.
+**Next in Phase 0:** notification centre, audit log, employee core, HTTPS + certificate pinning, backup/restore, installer (MariaDB + Hub as services, firewall), code signing.
 
 ## Modules & features
 

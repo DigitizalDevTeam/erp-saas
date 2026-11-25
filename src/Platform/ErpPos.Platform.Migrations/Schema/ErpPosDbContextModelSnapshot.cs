@@ -685,6 +685,88 @@ namespace ErpPos.Platform.Migrations.Schema
                     b.ToTable("set_company", (string)null);
                 });
 
+            modelBuilder.Entity("ErpPos.Settings.Domain.DevicePrinter", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("AutoPrint")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("auto_print");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("company_id");
+
+                    b.Property<int>("Copies")
+                        .HasColumnType("int")
+                        .HasColumnName("copies");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("DeviceId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("device_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<Guid>("PcDeviceId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("pc_device_id");
+
+                    b.Property<string>("PrinterName")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("printer_name");
+
+                    b.Property<bool>("Silent")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("silent");
+
+                    b.Property<string>("Slot")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("slot");
+
+                    b.Property<int>("TargetKind")
+                        .HasColumnType("int")
+                        .HasColumnName("target_kind");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_set_device_printer");
+
+                    b.HasIndex("PcDeviceId", "Slot")
+                        .IsUnique()
+                        .HasDatabaseName("ix_set_device_printer_pc_device_id_slot");
+
+                    b.ToTable("set_device_printer", (string)null);
+                });
+
             modelBuilder.Entity("ErpPos.Settings.Domain.DocumentSeries", b =>
                 {
                     b.Property<Guid>("Id")

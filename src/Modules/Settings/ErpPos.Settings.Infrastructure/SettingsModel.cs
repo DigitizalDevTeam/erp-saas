@@ -45,6 +45,14 @@ public sealed class SettingsModel : IModuleModel
             e.HasIndex(x => x.PrinterName).IsUnique();
         });
 
+        modelBuilder.Entity<DevicePrinter>(e =>
+        {
+            e.ToTable("set_device_printer");
+            e.Property(x => x.Slot).HasMaxLength(30).IsRequired();
+            e.Property(x => x.PrinterName).HasMaxLength(200);
+            e.HasIndex(x => new { x.PcDeviceId, x.Slot }).IsUnique();
+        });
+
         modelBuilder.Entity<DocumentSeries>(e =>
         {
             e.ToTable("set_document_series");

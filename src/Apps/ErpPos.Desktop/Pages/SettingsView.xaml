@@ -247,16 +247,60 @@
 
             <!-- Printers on the server PC, shared with the LAN -->
             <TabItem Header="{loc:Loc Settings_TabPrinters}">
-                <DockPanel Margin="0,12,0,0">
-                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                        <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Printers_Refresh}" Icon="{ui:SymbolIcon ArrowClockwise24}"
-                                   Command="{Binding LoadPrintersCommand}" Margin="8,0,0,0" VerticalAlignment="Top" />
-                        <TextBlock Text="{loc:Loc Settings_PrintersHint}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    </DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Printers_None}" Margin="0,8"
-                               Visibility="{Binding HasNoPrinters, Converter={StaticResource BoolToVisibility}}" />
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <ItemsControl ItemsSource="{Binding Printers}" Margin="0,0,12,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,12,0,0">
+                    <StackPanel Margin="0,0,12,0">
+                        <!-- 1. Printers for this PC, per document group -->
+                        <DockPanel Margin="0,0,0,4">
+                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Printers_Refresh}" Icon="{ui:SymbolIcon ArrowClockwise24}"
+                                       Command="{Binding LoadCommand}" Margin="8,0,0,0" VerticalAlignment="Top" />
+                            <TextBlock Text="{loc:Loc Printers_ThisPcTitle}" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Text="{loc:Loc Printers_ThisPcHint}" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <ItemsControl ItemsSource="{Binding Slots}" Margin="0,0,0,16">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,4">
+                                        <WrapPanel Orientation="Horizontal">
+                                            <TextBlock Text="{loc:LocKey LabelKey}" Width="250" Margin="0,0,12,0" VerticalAlignment="Center" TextWrapping="Wrap">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsDefaultSlot}" Value="True">
+                                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" DisplayMemberPath="Label"
+                                                      Width="260" Margin="0,2,8,2" AutomationProperties.Name="{loc:Loc Print_Printer}" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <ui:NumberBox Value="{Binding Copies, UpdateSourceTrigger=PropertyChanged}" Minimum="1" Maximum="10" MaxDecimalPlaces="0"
+                                                              Width="110" Margin="0,2,8,2" ToolTip="{loc:Loc Print_Copies}" AutomationProperties.Name="{loc:Loc Print_Copies}"
+                                                              IsEnabled="{Binding HasPrinter}" />
+                                                <CheckBox Content="{loc:Loc Printers_Silent}" IsChecked="{Binding Silent}" IsEnabled="{Binding HasPrinter}" Margin="0,2,12,2" />
+                                                <CheckBox Content="{loc:Loc Printers_AutoPrint}" IsChecked="{Binding AutoPrint}" Margin="0,2,12,2" />
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <ui:Button Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}" Margin="0,2,8,2"
+                                                           Command="{Binding DataContext.SaveSlotCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           CommandParameter="{Binding}" />
+                                                <ui:Button Content="{loc:Loc Printers_Test}" Icon="{ui:SymbolIcon Print24}" Margin="0,2,0,2"
+                                                           Command="{Binding DataContext.TestSlotCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </WrapPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- 2. Printers on the server PC, shared with the LAN -->
+                        <TextBlock Text="{loc:Loc Printers_ServerTitle}" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,4" />
+                        <TextBlock Text="{loc:Loc Settings_PrintersHint}" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="{loc:Loc Printers_None}" Margin="0,8"
+                                   Visibility="{Binding HasNoPrinters, Converter={StaticResource BoolToVisibility}}" />
+                        <ItemsControl ItemsSource="{Binding Printers}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,6" Padding="12,8">
@@ -304,8 +348,8 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </ScrollViewer>
-                </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
             </TabItem>
         </TabControl>
     </DockPanel>

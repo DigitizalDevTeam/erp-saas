@@ -48,6 +48,7 @@ public partial class App : Application
                 services.AddSingleton<ShellViewModel>();
                 services.AddSingleton<IServerDiscovery, ServerDiscoveryClient>();
                 services.AddHttpClient<HubApiClient>(c => c.Timeout = TimeSpan.FromSeconds(3));
+                services.AddSingleton<Printing.DocumentPrinter>();
                 services.AddSingleton(sp => new IdentityApi(
                     new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) },
                     sp.GetRequiredService<DeviceConfigStore>()));

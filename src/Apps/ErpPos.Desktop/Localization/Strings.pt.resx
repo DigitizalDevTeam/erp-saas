@@ -248,4 +248,29 @@
   <data name="Printers_Refresh" xml:space="preserve"><value>Atualizar</value></data>
   <data name="Settings_Err_printer_not_found" xml:space="preserve"><value>Esta impressora não está instalada no PC servidor.</value></data>
   <data name="Settings_Err_printer_label" xml:space="preserve"><value>O nome pode ter no máximo 80 caracteres.</value></data>
+  <data name="Settings_Err_printer_target" xml:space="preserve"><value>Escolha uma impressora.</value></data>
+  <data name="Settings_Err_printer_not_shared" xml:space="preserve"><value>Esta impressora não está partilhada no servidor.</value></data>
+  <data name="Print_OnThisPc" xml:space="preserve"><value>{0} · este PC</value></data>
+  <data name="Print_SentTo" xml:space="preserve"><value>Enviado para {0}.</value></data>
+  <data name="Print_NotInstalled" xml:space="preserve"><value>{0} não está instalada neste PC.</value></data>
+  <data name="Printers_ThisPcTitle" xml:space="preserve"><value>Impressoras deste PC</value></data>
+  <data name="Printers_ThisPcHint" xml:space="preserve"><value>Escolha onde cada tipo de documento imprime neste PC. "Imprimir sem pré-visualizar" envia diretamente para a impressora, por exemplo talões do POS. Os grupos em "Igual à predefinida" usam a predefinida A4 ou 80 mm.</value></data>
+  <data name="Printers_ServerTitle" xml:space="preserve"><value>Impressoras do servidor partilhadas na rede</value></data>
+  <data name="Printers_SameAsDefault" xml:space="preserve"><value>Igual à predefinida</value></data>
+  <data name="Printers_AskEachTime" xml:space="preserve"><value>Perguntar sempre (pré-visualizar)</value></data>
+  <data name="Printers_Silent" xml:space="preserve"><value>Imprimir sem pré-visualizar</value></data>
+  <data name="Printers_AutoPrint" xml:space="preserve"><value>Imprimir ao guardar</value></data>
+  <data name="Printers_Test" xml:space="preserve"><value>Testar</value></data>
+  <data name="Slot_a4_default" xml:space="preserve"><value>Predefinida A4</value></data>
+  <data name="Slot_sales" xml:space="preserve"><value>Documentos de venda (factura, cotação, notas…)</value></data>
+  <data name="Slot_purchases" xml:space="preserve"><value>Documentos de compra</value></data>
+  <data name="Slot_inventory" xml:space="preserve"><value>Transferências e ajustes de stock</value></data>
+  <data name="Slot_accounting" xml:space="preserve"><value>Contabilidade</value></data>
+  <data name="Slot_hr" xml:space="preserve"><value>RH e recibos de salário</value></data>
+  <data name="Slot_reports" xml:space="preserve"><value>Relatórios</value></data>
+  <data name="Slot_roll_default" xml:space="preserve"><value>Predefinida 80 mm</value></data>
+  <data name="Slot_pos_receipt" xml:space="preserve"><value>Talão do POS</value></data>
+  <data name="Slot_pos_bill" xml:space="preserve"><value>Conta do restaurante</value></data>
+  <data name="Slot_kitchen_ticket" xml:space="preserve"><value>Pedido cozinha / bar</value></data>
+  <data name="Slot_till_slips" xml:space="preserve"><value>Talões de caixa (X / Z, dinheiro)</value></data>
 </root>

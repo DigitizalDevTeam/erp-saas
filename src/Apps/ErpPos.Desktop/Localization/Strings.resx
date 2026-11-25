@@ -248,4 +248,29 @@
   <data name="Printers_Refresh" xml:space="preserve"><value>Refresh</value></data>
   <data name="Settings_Err_printer_not_found" xml:space="preserve"><value>This printer is not installed on the server PC.</value></data>
   <data name="Settings_Err_printer_label" xml:space="preserve"><value>The name can have at most 80 characters.</value></data>
+  <data name="Settings_Err_printer_target" xml:space="preserve"><value>Choose a printer.</value></data>
+  <data name="Settings_Err_printer_not_shared" xml:space="preserve"><value>This printer is not shared on the server.</value></data>
+  <data name="Print_OnThisPc" xml:space="preserve"><value>{0} · this PC</value></data>
+  <data name="Print_SentTo" xml:space="preserve"><value>Sent to {0}.</value></data>
+  <data name="Print_NotInstalled" xml:space="preserve"><value>{0} is not installed on this PC.</value></data>
+  <data name="Printers_ThisPcTitle" xml:space="preserve"><value>Printers for this PC</value></data>
+  <data name="Printers_ThisPcHint" xml:space="preserve"><value>Choose where each kind of document prints on this PC. "Print without preview" sends it straight to the printer, e.g. POS receipts. Groups left on "Same as default" use the A4 or 80 mm default.</value></data>
+  <data name="Printers_ServerTitle" xml:space="preserve"><value>Server printers shared on the network</value></data>
+  <data name="Printers_SameAsDefault" xml:space="preserve"><value>Same as default</value></data>
+  <data name="Printers_AskEachTime" xml:space="preserve"><value>Ask each time (preview)</value></data>
+  <data name="Printers_Silent" xml:space="preserve"><value>Print without preview</value></data>
+  <data name="Printers_AutoPrint" xml:space="preserve"><value>Print after saving</value></data>
+  <data name="Printers_Test" xml:space="preserve"><value>Test</value></data>
+  <data name="Slot_a4_default" xml:space="preserve"><value>A4 default</value></data>
+  <data name="Slot_sales" xml:space="preserve"><value>Sales documents (invoice, quotation, notes…)</value></data>
+  <data name="Slot_purchases" xml:space="preserve"><value>Purchase documents</value></data>
+  <data name="Slot_inventory" xml:space="preserve"><value>Stock transfers and adjustments</value></data>
+  <data name="Slot_accounting" xml:space="preserve"><value>Accounting</value></data>
+  <data name="Slot_hr" xml:space="preserve"><value>HR and payslips</value></data>
+  <data name="Slot_reports" xml:space="preserve"><value>Reports</value></data>
+  <data name="Slot_roll_default" xml:space="preserve"><value>80 mm default</value></data>
+  <data name="Slot_pos_receipt" xml:space="preserve"><value>POS receipt</value></data>
+  <data name="Slot_pos_bill" xml:space="preserve"><value>Restaurant bill</value></data>
+  <data name="Slot_kitchen_ticket" xml:space="preserve"><value>Kitchen / bar ticket</value></data>
+  <data name="Slot_till_slips" xml:space="preserve"><value>Till slips (X / Z, cash)</value></data>
 </root>

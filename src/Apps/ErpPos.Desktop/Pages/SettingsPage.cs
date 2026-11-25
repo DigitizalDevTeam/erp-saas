@@ -151,6 +151,7 @@ public sealed partial class SettingsViewModel(IdentityApi api) : ObservableObjec
             }
 
             await LoadPrintersAsync().ConfigureAwait(true);
+            await LoadSlotsAsync().ConfigureAwait(true);
         }
         catch (HttpRequestException)
         {
@@ -223,7 +224,10 @@ public sealed partial class SettingsViewModel(IdentityApi api) : ObservableObjec
                 return;
             }
 
-            Printing.PdfPreviewWindow.Show(document, LocalizationManager.Instance[format == "roll80" ? "Settings_PreviewReceipt" : "Settings_PreviewA4"]);
+            var setting = App.Services?.GetService(typeof(Printing.DocumentPrinter)) is Printing.DocumentPrinter printer
+                ? await printer.ResolveAsync(format == "roll80" ? PrintSlots.RollDefault : PrintSlots.A4Default).ConfigureAwait(true)
+                : null;
+            Printing.PdfPreviewWindow.Show(document, LocalizationManager.Instance[format == "roll80" ? "Settings_PreviewReceipt" : "Settings_PreviewA4"], setting);
         }
         catch (HttpRequestException)
         {
@@ -420,6 +424,70 @@ public sealed partial class SettingsViewModel(IdentityApi api) : ObservableObjec
         }
     }
 
+    // ---- printers for this PC (per print slot) ---------------------------------------------
+
+    public ObservableCollection<SlotRow> Slots { get; } = [];
+
+    [RelayCommand]
+    private async Task LoadSlotsAsync()
+    {
+        var printer = App.Services?.GetService(typeof(Printing.DocumentPrinter)) as Printing.DocumentPrinter;
+        if (printer is null)
+        {
+            return;
+        }
+
+        var targets = await printer.GetTargetsAsync().ConfigureAwait(true);
+        var settings = await printer.GetSettingsAsync(refresh: true).ConfigureAwait(true);
+        Slots.Clear();
+        foreach (var s in settings)
+        {
+            Slots.Add(new SlotRow(s, targets));
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveSlotAsync(SlotRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        var target = row.SelectedTarget ?? row.Targets[0];
+        var dto = new DevicePrinterDto(row.Slot, target.Kind, target.PrinterName, row.Silent, (int)row.Copies, row.AutoPrint);
+        if (await RunAsync(api.SendJsonAsync<SettingsResult>(HttpMethod.Put, DevicePrinterApi.ThisPc, dto)).ConfigureAwait(true))
+        {
+            (App.Services?.GetService(typeof(Printing.DocumentPrinter)) as Printing.DocumentPrinter)?.Invalidate();
+            row.Silent = row.Silent && target.Kind != PrintTargetKind.Default;
+        }
+    }
+
+    /// <summary>Prints the sample of the slot's paper exactly as a real document of that group would.</summary>
+    [RelayCommand]
+    private async Task TestSlotAsync(SlotRow? row)
+    {
+        if (row is null || App.Services?.GetService(typeof(Printing.DocumentPrinter)) is not Printing.DocumentPrinter printer)
+        {
+            return;
+        }
+
+        var t = LocalizationManager.Instance;
+        try
+        {
+            var document = await api.GetAsync<RenderedDocumentDto>(
+                SettingsApi.SampleDocument.Replace("{format}", PrintSlots.FormatOf(row.Slot), StringComparison.Ordinal)).ConfigureAwait(true);
+            if (document is not null)
+            {
+                await printer.PrintAsync(document, row.Slot, t["Slot_" + row.Slot]).ConfigureAwait(true);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            Show(t["Server_Unreachable"], error: true);
+        }
+    }
+
     // ---- helpers ----------------------------------------------------------------------------
 
     private async Task<bool> RunAsync(Task<SettingsResult?> call)
@@ -485,6 +553,46 @@ public sealed partial class PrinterRow(ServerPrinterDto dto) : ObservableObject
 
     [ObservableProperty]
     public partial bool IsShared { get; set; } = dto.IsShared;
+}
+
+/// <summary>One print slot of this PC: where it prints, copies, silent, print after saving.</summary>
+public sealed partial class SlotRow : ObservableObject
+{
+    public SlotRow(DevicePrinterDto dto, IReadOnlyList<Printing.PrintTarget> targets)
+    {
+        Slot = dto.Slot;
+        var t = LocalizationManager.Instance;
+        var first = new Printing.PrintTarget(t[PrintSlots.IsDefault(dto.Slot) ? "Printers_AskEachTime" : "Printers_SameAsDefault"], PrintTargetKind.Default, null);
+        Targets = [first, .. targets.Where(x => x.Kind != PrintTargetKind.Default)];
+        SelectedTarget = Targets.FirstOrDefault(x => x.Matches(dto.Kind, dto.PrinterName)) ?? first;
+        Copies = dto.Copies;
+        Silent = dto.Silent;
+        AutoPrint = dto.AutoPrint;
+    }
+
+    public string Slot { get; }
+
+    public string LabelKey => "Slot_" + Slot;
+
+    public bool IsDefaultSlot => PrintSlots.IsDefault(Slot);
+
+    public IReadOnlyList<Printing.PrintTarget> Targets { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPrinter))]
+    public partial Printing.PrintTarget? SelectedTarget { get; set; }
+
+    /// <summary>Copies and silent only make sense with a chosen printer.</summary>
+    public bool HasPrinter => SelectedTarget is { Kind: not PrintTargetKind.Default };
+
+    [ObservableProperty]
+    public partial double Copies { get; set; }
+
+    [ObservableProperty]
+    public partial bool Silent { get; set; }
+
+    [ObservableProperty]
+    public partial bool AutoPrint { get; set; }
 }
 
 public partial class SettingsView

@@ -56,6 +56,12 @@ public static class SettingsEndpoints
         app.MapPost(PrinterApi.TestPrint, async (ServerPrintRequest r, PrinterService p, CancellationToken ct) =>
             Results.Ok(await p.PrintAsync(r, allowUnshared: true, ct).ConfigureAwait(false))).RequirePermission(Manage);
 
+        // Printer per print slot for the calling PC.
+        app.MapGet(DevicePrinterApi.ThisPc, async (ErpPos.SharedKernel.ICurrentActor actor, DevicePrinterService s, CancellationToken ct) =>
+            actor.DeviceId is { } pc ? Results.Ok(await s.GetAsync(pc, ct).ConfigureAwait(false)) : Results.Unauthorized());
+        app.MapPut(DevicePrinterApi.ThisPc, async (DevicePrinterDto dto, ErpPos.SharedKernel.ICurrentActor actor, DevicePrinterService s, CancellationToken ct) =>
+            actor.DeviceId is { } pc ? Results.Ok(await s.SaveAsync(pc, dto, ct).ConfigureAwait(false)) : Results.Unauthorized()).RequirePermission(Manage);
+
         // Sample documents (branding check / test print). Any logged-in user may print a test page.
         app.MapGet(SettingsApi.SampleDocument, async (string format, ErpPos.Platform.Documents.IDocumentBrandingSource branding, CancellationToken ct) =>
         {
