@@ -8,6 +8,7 @@
     <ProjectReference Include="..\..\Modules\Settings\ErpPos.Settings.Infrastructure\ErpPos.Settings.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Identity\ErpPos.Identity.Api\ErpPos.Identity.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Settings\ErpPos.Settings.Api\ErpPos.Settings.Api.csproj" />
+    <ProjectReference Include="..\ErpPos.Platform.Documents\ErpPos.Platform.Documents.csproj" />
   </ItemGroup>
 
   <ItemGroup>

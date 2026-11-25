@@ -223,4 +223,10 @@
   <data name="Doc_vendor" xml:space="preserve"><value>Código de fornecedor</value></data>
   <data name="Doc_employee" xml:space="preserve"><value>Código de funcionário</value></data>
   <data name="Settings_Err_company_color" xml:space="preserve"><value>A cor deve ter o formato #1F4E79.</value></data>
+  <data name="Print_Print" xml:space="preserve"><value>Imprimir</value></data>
+  <data name="Print_SavePdf" xml:space="preserve"><value>Guardar PDF</value></data>
+  <data name="Print_Sent" xml:space="preserve"><value>Enviado para a impressora.</value></data>
+  <data name="Print_Saved" xml:space="preserve"><value>PDF guardado.</value></data>
+  <data name="Settings_PreviewA4" xml:space="preserve"><value>Pré-visualizar documento A4</value></data>
+  <data name="Settings_PreviewReceipt" xml:space="preserve"><value>Pré-visualizar recibo 80 mm</value></data>
 </root>

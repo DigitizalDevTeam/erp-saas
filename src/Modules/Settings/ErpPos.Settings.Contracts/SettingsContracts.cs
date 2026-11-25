@@ -7,7 +7,13 @@ public static class SettingsApi
     public const string AllBranches = "/api/v1/settings/branches";
     public const string Taxes = "/api/v1/settings/taxes";
     public const string Numbering = "/api/v1/settings/numbering";
+
+    /// <summary>Sample document for checking branding and printers: {format} = a4 | roll80.</summary>
+    public const string SampleDocument = "/api/v1/documents/sample/{format}";
 }
+
+/// <summary>A rendered document sent to a PC: PDF + one PNG per page (base64), and the raster DPI.</summary>
+public sealed record RenderedDocumentDto(string FileName, string PdfBase64, IReadOnlyList<string> PagesPngBase64, int RasterDpi);
 
 public sealed record CompanyDto(
     string Name,

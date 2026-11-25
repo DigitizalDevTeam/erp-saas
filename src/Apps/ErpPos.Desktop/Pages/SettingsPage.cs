@@ -207,6 +207,28 @@ public sealed partial class SettingsViewModel(IdentityApi api) : ObservableObjec
         Logo = image;
     }
 
+    /// <summary>Sample A4 invoice / 80 mm receipt with the saved branding (check look + test printer).</summary>
+    [RelayCommand]
+    private async Task PreviewAsync(string format)
+    {
+        try
+        {
+            var document = await api.GetAsync<RenderedDocumentDto>(
+                SettingsApi.SampleDocument.Replace("{format}", format, StringComparison.Ordinal)).ConfigureAwait(true);
+            if (document is null)
+            {
+                Show(LocalizationManager.Instance["Common_Error"], error: true);
+                return;
+            }
+
+            Printing.PdfPreviewWindow.Show(document, LocalizationManager.Instance[format == "roll80" ? "Settings_PreviewReceipt" : "Settings_PreviewA4"]);
+        }
+        catch (HttpRequestException)
+        {
+            Show(LocalizationManager.Instance["Server_Unreachable"], error: true);
+        }
+    }
+
     // ---- branches ---------------------------------------------------------------------------
 
     partial void OnSelectedBranchChanged(BranchDto? value)

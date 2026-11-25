@@ -4,6 +4,7 @@
     <ProjectReference Include="..\ErpPos.Settings.Domain\ErpPos.Settings.Domain.csproj" />
     <ProjectReference Include="..\ErpPos.Settings.Contracts\ErpPos.Settings.Contracts.csproj" />
     <ProjectReference Include="..\..\..\Platform\ErpPos.Platform.Data\ErpPos.Platform.Data.csproj" />
+    <ProjectReference Include="..\..\..\Platform\ErpPos.Platform.Documents\ErpPos.Platform.Documents.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -105,8 +105,14 @@
                                             TextWrapping="Wrap" MinLines="3" MaxLength="500" />
                             </StackPanel>
                         </WrapPanel>
-                        <ui:Button Content="{loc:Loc Common_Save}" Appearance="Primary" MinWidth="120" HorizontalAlignment="Left"
-                                   Margin="0,6,0,0" Command="{Binding SaveCompanyCommand}" />
+                        <WrapPanel Margin="0,6,0,0">
+                            <ui:Button Content="{loc:Loc Common_Save}" Appearance="Primary" MinWidth="120" Margin="0,0,8,8"
+                                       Command="{Binding SaveCompanyCommand}" />
+                            <ui:Button Content="{loc:Loc Settings_PreviewA4}" Icon="{ui:SymbolIcon DocumentPdf24}" Margin="0,0,8,8"
+                                       Command="{Binding PreviewCommand}" CommandParameter="a4" />
+                            <ui:Button Content="{loc:Loc Settings_PreviewReceipt}" Icon="{ui:SymbolIcon Receipt24}" Margin="0,0,8,8"
+                                       Command="{Binding PreviewCommand}" CommandParameter="roll80" />
+                        </WrapPanel>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

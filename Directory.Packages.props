@@ -21,6 +21,8 @@
     <PackageVersion Include="EFCore.NamingConventions" Version="9.0.0" />
     <!-- Pomelo 9.0.0 brings MySqlConnector 2.4.0 (known advisory); pin the patched driver. -->
     <PackageVersion Include="MySqlConnector" Version="2.6.2" />
+    <!-- Documents (PDF). Community licence: check revenue terms before release (AUDIT D27). -->
+    <PackageVersion Include="QuestPDF" Version="2026.9.2" />
     <!-- tests -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageVersion Include="xunit" Version="2.9.3" />

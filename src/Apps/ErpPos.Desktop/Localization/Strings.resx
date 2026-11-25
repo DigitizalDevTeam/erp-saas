@@ -223,4 +223,10 @@
   <data name="Doc_vendor" xml:space="preserve"><value>Supplier code</value></data>
   <data name="Doc_employee" xml:space="preserve"><value>Employee code</value></data>
   <data name="Settings_Err_company_color" xml:space="preserve"><value>The accent colour must look like #1F4E79.</value></data>
+  <data name="Print_Print" xml:space="preserve"><value>Print</value></data>
+  <data name="Print_SavePdf" xml:space="preserve"><value>Save PDF</value></data>
+  <data name="Print_Sent" xml:space="preserve"><value>Sent to the printer.</value></data>
+  <data name="Print_Saved" xml:space="preserve"><value>PDF saved.</value></data>
+  <data name="Settings_PreviewA4" xml:space="preserve"><value>Preview A4 document</value></data>
+  <data name="Settings_PreviewReceipt" xml:space="preserve"><value>Preview 80 mm receipt</value></data>
 </root>

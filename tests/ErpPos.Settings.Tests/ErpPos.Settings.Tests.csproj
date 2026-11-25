@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Modules\Settings\ErpPos.Settings.Infrastructure\ErpPos.Settings.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Platform\ErpPos.Platform.Documents\ErpPos.Platform.Documents.csproj" />
   </ItemGroup>
 
 </Project>

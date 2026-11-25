@@ -46,6 +46,7 @@ public static class SettingsModule
         services.AddScoped<IBranchDirectory, BranchDirectory>();
         services.AddScoped<SettingsService>();
         services.AddScoped<IDocumentNumbering, DocumentNumbering>();
+        services.AddScoped<ErpPos.Platform.Documents.IDocumentBrandingSource, BrandingSource>();
         return services;
     }
 }
