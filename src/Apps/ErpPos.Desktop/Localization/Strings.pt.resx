@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Language" xml:space="preserve"><value>Idioma</value></data>
+  <data name="FirstRun_Title" xml:space="preserve"><value>Bem-vindo — como será usado este computador?</value></data>
+  <data name="FirstRun_Subtitle" xml:space="preserve"><value>Pode alterar isto mais tarde em Definições → Servidor.</value></data>
+  <data name="Role_Server" xml:space="preserve"><value>Tornar este computador o servidor</value></data>
+  <data name="Role_Server_Desc" xml:space="preserve"><value>A base de dados fica aqui. Os outros computadores da rede ligam-se a este.</value></data>
+  <data name="Role_Client" xml:space="preserve"><value>Ligar a um servidor na rede</value></data>
+  <data name="Role_Client_Desc" xml:space="preserve"><value>Usar os dados de um servidor já configurado nesta loja.</value></data>
+  <data name="Role_Standalone" xml:space="preserve"><value>Usar só neste computador</value></data>
+  <data name="Role_Standalone_Desc" xml:space="preserve"><value>Independente. Pode permitir a ligação de outros computadores mais tarde.</value></data>
+  <data name="Servers_Found" xml:space="preserve"><value>Servidores encontrados na rede</value></data>
+  <data name="Servers_Search" xml:space="preserve"><value>Procurar novamente</value></data>
+  <data name="Servers_Searching" xml:space="preserve"><value>A procurar na rede…</value></data>
+  <data name="Servers_None" xml:space="preserve"><value>Nenhum servidor encontrado. Verifique se o computador servidor está ligado e na mesma rede, ou introduza o endereço.</value></data>
+  <data name="Servers_Manual" xml:space="preserve"><value>Endereço do servidor (IP:porta)</value></data>
+  <data name="Servers_Check" xml:space="preserve"><value>Verificar</value></data>
+  <data name="Servers_ManualNotFound" xml:space="preserve"><value>Nenhum servidor ERPPOS respondeu nesse endereço.</value></data>
+  <data name="Common_Back" xml:space="preserve"><value>Voltar</value></data>
+  <data name="Common_Next" xml:space="preserve"><value>Seguinte</value></data>
+  <data name="Common_Error" xml:space="preserve"><value>Algo correu mal. Tente novamente.</value></data>
+  <data name="Common_Copy" xml:space="preserve"><value>Copiar</value></data>
+  <data name="Common_Continue" xml:space="preserve"><value>Continuar</value></data>
+  <data name="Server_Unreachable" xml:space="preserve"><value>Não foi possível contactar o servidor. Verifique se o computador servidor está ligado e na rede.</value></data>
+  <data name="Setup_Title" xml:space="preserve"><value>Configurar este servidor</value></data>
+  <data name="Setup_Subtitle" xml:space="preserve"><value>Introduza a sua empresa e crie o administrador. Isto é feito apenas uma vez.</value></data>
+  <data name="Setup_Company" xml:space="preserve"><value>Empresa</value></data>
+  <data name="Setup_CompanyName" xml:space="preserve"><value>Nome da empresa</value></data>
+  <data name="Setup_TaxNumber" xml:space="preserve"><value>NUIT</value></data>
+  <data name="Setup_Currency" xml:space="preserve"><value>Moeda</value></data>
+  <data name="Setup_BranchName" xml:space="preserve"><value>Nome da primeira loja (filial)</value></data>
+  <data name="Setup_Admin" xml:space="preserve"><value>Administrador</value></data>
+  <data name="Setup_AdminHint" xml:space="preserve"><value>O administrador entra com um PIN e pode criar todos os outros utilizadores. Não há registo público.</value></data>
+  <data name="Setup_AdminName" xml:space="preserve"><value>O seu nome</value></data>
+  <data name="Setup_Pin" xml:space="preserve"><value>PIN (4–6 dígitos)</value></data>
+  <data name="Setup_PinRepeat" xml:space="preserve"><value>Repetir PIN</value></data>
+  <data name="Setup_Create" xml:space="preserve"><value>Criar</value></data>
+  <data name="Setup_Required" xml:space="preserve"><value>Preencha a empresa, a loja e o seu nome.</value></data>
+  <data name="Setup_PinMismatch" xml:space="preserve"><value>Os dois PIN não são iguais.</value></data>
+  <data name="Setup_AlreadyDone" xml:space="preserve"><value>Este servidor já está configurado.</value></data>
+  <data name="Pin_Format" xml:space="preserve"><value>O PIN deve ter 4 a 6 dígitos.</value></data>
+  <data name="Pin_Trivial" xml:space="preserve"><value>Este PIN é demasiado fácil. Escolha outro.</value></data>
+  <data name="Recovery_Title" xml:space="preserve"><value>Guarde a sua chave de recuperação</value></data>
+  <data name="Recovery_Text" xml:space="preserve"><value>Se esquecer o PIN do administrador, esta chave permite definir um novo. Só é mostrada agora. Escreva-a ou imprima-a e guarde-a em local seguro.</value></data>
+  <data name="Recovery_Saved" xml:space="preserve"><value>Guardei a chave de recuperação</value></data>
+  <data name="Login_Title" xml:space="preserve"><value>Quem está a trabalhar?</value></data>
+  <data name="Login_EnterPin" xml:space="preserve"><value>Introduza o seu PIN</value></data>
+  <data name="Login_WrongPin" xml:space="preserve"><value>PIN incorreto. Tente novamente.</value></data>
+  <data name="Login_Locked" xml:space="preserve"><value>Demasiados PIN errados. Este utilizador está bloqueado por alguns minutos.</value></data>
+  <data name="Home_Hello" xml:space="preserve"><value>Olá,</value></data>
+  <data name="Home_SwitchUser" xml:space="preserve"><value>Trocar utilizador</value></data>
+  <data name="Home_Placeholder" xml:space="preserve"><value>Sessão iniciada. Os módulos (POS, produtos, stock…) aparecerão aqui à medida que forem construídos.</value></data>
+</root>

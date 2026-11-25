@@ -1,0 +1,68 @@
+using ErpPos.Identity.Api;
+using ErpPos.Identity.Application;
+using ErpPos.Platform.Contracts;
+using ErpPos.Platform.Data;
+using ErpPos.Platform.Hub;
+using ErpPos.Platform.Hub.Auth;
+using ErpPos.Platform.Hub.Setup;
+using ErpPos.Platform.Migrations;
+using ErpPos.Settings.Infrastructure;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Runs as the "ErpPosHub" Windows service when installed; as a console app in development.
+builder.Host.UseWindowsService(o => o.ServiceName = "ErpPosHub");
+
+var hubOptions = builder.Configuration.GetSection("Hub").Get<HubOptions>() ?? new HubOptions();
+builder.WebHost.ConfigureKestrel(k => k.ListenAnyIP(hubOptions.Port));
+
+builder.Services.AddSingleton(hubOptions);
+builder.Services.AddSingleton(_ => ServerIdentity.LoadOrCreate(hubOptions.ResolvedDataDirectory));
+builder.Services.AddSingleton<ServerInfoProvider>();
+builder.Services.AddHostedService<DiscoveryResponder>();
+builder.Services.AddSignalR();
+
+// Database + modules (each module adds its tables and services).
+var connection = builder.Configuration.GetConnectionString("Main")
+    ?? throw new InvalidOperationException("ConnectionStrings:Main is not configured.");
+builder.Services.AddErpPosData(connection, typeof(DesignTimeFactory).Assembly.GetName().Name!);
+builder.Services.AddSettingsModule();
+builder.Services.AddIdentityModule();
+
+// Session tokens (PIN login → JWT).
+var jwtKey = JwtKey.LoadOrCreate(hubOptions.ResolvedDataDirectory);
+builder.Services.AddSingleton(jwtKey);
+builder.Services.AddSingleton<ITokenIssuer, JwtTokenIssuer>();
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o => o.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidIssuer = JwtTokenIssuer.Issuer,
+        ValidAudience = JwtTokenIssuer.Issuer,
+        IssuerSigningKey = jwtKey.SecurityKey,
+        ClockSkew = TimeSpan.FromMinutes(2),
+    });
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser().Build()); // everything needs login unless marked AllowAnonymous
+
+var app = builder.Build();
+
+// Bring the database schema up to date before serving (backup-before-migrate comes with the installer, AUDIT D18).
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    await scope.ServiceProvider.GetRequiredService<ErpPosDbContext>().Database.MigrateAsync().ConfigureAwait(false);
+}
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapGet(ApiRoutes.Health, () => Results.Ok(new { status = "ok" })).AllowAnonymous();
+app.MapGet(ApiRoutes.ServerInfo, (ServerInfoProvider info) => Results.Ok(info.Current())).AllowAnonymous();
+app.MapHub<LiveUpdatesHub>(LiveHub.Path);
+app.MapSetupEndpoints();
+app.MapIdentityEndpoints();
+
+await app.RunAsync().ConfigureAwait(false);

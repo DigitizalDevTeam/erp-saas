@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\ErpPos.Settings.Domain\ErpPos.Settings.Domain.csproj" />
+    <ProjectReference Include="..\ErpPos.Settings.Contracts\ErpPos.Settings.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\Platform\ErpPos.Platform.Data\ErpPos.Platform.Data.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

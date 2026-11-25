@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\ErpPos.Platform.Contracts\ErpPos.Platform.Contracts.csproj" />
+    <ProjectReference Include="..\ErpPos.SharedKernel\ErpPos.SharedKernel.csproj" />
+    <ProjectReference Include="..\ErpPos.Platform.Data\ErpPos.Platform.Data.csproj" />
+    <ProjectReference Include="..\ErpPos.Platform.Migrations\ErpPos.Platform.Migrations.csproj" />
+    <ProjectReference Include="..\..\Modules\Settings\ErpPos.Settings.Infrastructure\ErpPos.Settings.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Identity\ErpPos.Identity.Api\ErpPos.Identity.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

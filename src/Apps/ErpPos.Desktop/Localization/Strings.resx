@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="FirstRun_Title" xml:space="preserve"><value>Welcome — how will this PC be used?</value></data>
+  <data name="FirstRun_Subtitle" xml:space="preserve"><value>You can change this later in Settings → Server.</value></data>
+  <data name="Role_Server" xml:space="preserve"><value>Make this PC the server</value></data>
+  <data name="Role_Server_Desc" xml:space="preserve"><value>The database runs here. Other PCs on the network connect to this one.</value></data>
+  <data name="Role_Client" xml:space="preserve"><value>Connect to a server on the network</value></data>
+  <data name="Role_Client_Desc" xml:space="preserve"><value>Use the data of a server that is already set up in this shop.</value></data>
+  <data name="Role_Standalone" xml:space="preserve"><value>Use on this PC only</value></data>
+  <data name="Role_Standalone_Desc" xml:space="preserve"><value>Standalone. Other PCs can be allowed to connect later.</value></data>
+  <data name="Servers_Found" xml:space="preserve"><value>Servers found on the network</value></data>
+  <data name="Servers_Search" xml:space="preserve"><value>Search again</value></data>
+  <data name="Servers_Searching" xml:space="preserve"><value>Searching the network…</value></data>
+  <data name="Servers_None" xml:space="preserve"><value>No server found. Check that the server PC is on, on the same network, or enter its address.</value></data>
+  <data name="Servers_Manual" xml:space="preserve"><value>Server address (IP:port)</value></data>
+  <data name="Servers_Check" xml:space="preserve"><value>Check</value></data>
+  <data name="Servers_ManualNotFound" xml:space="preserve"><value>No ERPPOS server answered at that address.</value></data>
+  <data name="Common_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Common_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Common_Error" xml:space="preserve"><value>Something went wrong. Please try again.</value></data>
+  <data name="Common_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Common_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Server_Unreachable" xml:space="preserve"><value>Cannot reach the server. Check that the server PC is on and connected.</value></data>
+  <data name="Setup_Title" xml:space="preserve"><value>Set up this server</value></data>
+  <data name="Setup_Subtitle" xml:space="preserve"><value>Enter your company and create the administrator. This is done only once.</value></data>
+  <data name="Setup_Company" xml:space="preserve"><value>Company</value></data>
+  <data name="Setup_CompanyName" xml:space="preserve"><value>Company name</value></data>
+  <data name="Setup_TaxNumber" xml:space="preserve"><value>NUIT / tax number</value></data>
+  <data name="Setup_Currency" xml:space="preserve"><value>Currency</value></data>
+  <data name="Setup_BranchName" xml:space="preserve"><value>First branch (shop) name</value></data>
+  <data name="Setup_Admin" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Setup_AdminHint" xml:space="preserve"><value>The administrator logs in with a PIN and can create all other users. There is no sign-up.</value></data>
+  <data name="Setup_AdminName" xml:space="preserve"><value>Your name</value></data>
+  <data name="Setup_Pin" xml:space="preserve"><value>PIN (4–6 digits)</value></data>
+  <data name="Setup_PinRepeat" xml:space="preserve"><value>Repeat PIN</value></data>
+  <data name="Setup_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Setup_Required" xml:space="preserve"><value>Please fill in the company, branch and your name.</value></data>
+  <data name="Setup_PinMismatch" xml:space="preserve"><value>The two PINs are not the same.</value></data>
+  <data name="Setup_AlreadyDone" xml:space="preserve"><value>This server is already set up.</value></data>
+  <data name="Pin_Format" xml:space="preserve"><value>The PIN must be 4 to 6 digits.</value></data>
+  <data name="Pin_Trivial" xml:space="preserve"><value>This PIN is too easy to guess. Choose another one.</value></data>
+  <data name="Recovery_Title" xml:space="preserve"><value>Save your recovery key</value></data>
+  <data name="Recovery_Text" xml:space="preserve"><value>If you forget the administrator PIN, this key lets you set a new one. It is shown only now. Write it down or print it and keep it safe.</value></data>
+  <data name="Recovery_Saved" xml:space="preserve"><value>I have saved the recovery key</value></data>
+  <data name="Login_Title" xml:space="preserve"><value>Who is working?</value></data>
+  <data name="Login_EnterPin" xml:space="preserve"><value>Enter your PIN</value></data>
+  <data name="Login_WrongPin" xml:space="preserve"><value>Wrong PIN. Try again.</value></data>
+  <data name="Login_Locked" xml:space="preserve"><value>Too many wrong PINs. This user is locked for a few minutes.</value></data>
+  <data name="Home_Hello" xml:space="preserve"><value>Hello,</value></data>
+  <data name="Home_SwitchUser" xml:space="preserve"><value>Switch user</value></data>
+  <data name="Home_Placeholder" xml:space="preserve"><value>You are logged in. The modules (POS, products, stock…) will appear here as they are built.</value></data>
+</root>

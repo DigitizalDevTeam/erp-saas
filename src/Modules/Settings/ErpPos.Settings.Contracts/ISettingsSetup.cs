@@ -1,0 +1,22 @@
+namespace ErpPos.Settings.Contracts;
+
+/// <summary>What other modules / the setup wizard may ask the Settings module (public contract).</summary>
+public interface ISettingsSetup
+{
+    Task<bool> IsCompanyCreatedAsync(CancellationToken cancellationToken = default);
+
+    Task<CompanySetupResult> CreateCompanyAsync(CompanySetupData data, CancellationToken cancellationToken = default);
+}
+
+public sealed record CompanySetupData(
+    string CompanyName,
+    string? TaxNumber,
+    string BaseCurrency,
+    string DocumentLanguage,
+    string FirstBranchName,
+    string TimeZoneId);
+
+public sealed record CompanySetupResult(Guid CompanyId, Guid BranchId);
+
+/// <summary>Branch list for pickers (login screen branch, reports filters…).</summary>
+public sealed record BranchSummary(Guid Id, string Code, string Name, bool IsRetail, bool IsRestaurant);

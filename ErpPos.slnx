@@ -1,0 +1,31 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Apps/">
+    <Project Path="src/Apps/ErpPos.Desktop/ErpPos.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/ErpPos.Identity.Api/ErpPos.Identity.Api.csproj" />
+    <Project Path="src/Modules/Identity/ErpPos.Identity.Application/ErpPos.Identity.Application.csproj" />
+    <Project Path="src/Modules/Identity/ErpPos.Identity.Contracts/ErpPos.Identity.Contracts.csproj" />
+    <Project Path="src/Modules/Identity/ErpPos.Identity.Domain/ErpPos.Identity.Domain.csproj" />
+    <Project Path="src/Modules/Identity/ErpPos.Identity.Infrastructure/ErpPos.Identity.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Settings/">
+    <Project Path="src/Modules/Settings/ErpPos.Settings.Contracts/ErpPos.Settings.Contracts.csproj" />
+    <Project Path="src/Modules/Settings/ErpPos.Settings.Domain/ErpPos.Settings.Domain.csproj" />
+    <Project Path="src/Modules/Settings/ErpPos.Settings.Infrastructure/ErpPos.Settings.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Platform/">
+    <Project Path="src/Platform/ErpPos.Platform.Client/ErpPos.Platform.Client.csproj" />
+    <Project Path="src/Platform/ErpPos.Platform.Contracts/ErpPos.Platform.Contracts.csproj" />
+    <Project Path="src/Platform/ErpPos.Platform.Data/ErpPos.Platform.Data.csproj" />
+    <Project Path="src/Platform/ErpPos.Platform.Hub/ErpPos.Platform.Hub.csproj" />
+    <Project Path="src/Platform/ErpPos.Platform.Migrations/ErpPos.Platform.Migrations.csproj" />
+    <Project Path="src/Platform/ErpPos.SharedKernel/ErpPos.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ErpPos.Identity.Tests/ErpPos.Identity.Tests.csproj" />
+    <Project Path="tests/ErpPos.SharedKernel.Tests/ErpPos.SharedKernel.Tests.csproj" />
+  </Folder>
+</Solution>

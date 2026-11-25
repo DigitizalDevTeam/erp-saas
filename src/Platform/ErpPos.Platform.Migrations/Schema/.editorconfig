@@ -1,0 +1,3 @@
+# EF Core generated migrations: not hand-written code
+[*.cs]
+generated_code = true

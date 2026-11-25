@@ -1,0 +1,118 @@
+using ErpPos.Identity.Contracts;
+using ErpPos.Identity.Domain;
+using ErpPos.Platform.Data;
+using ErpPos.SharedKernel;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ErpPos.Identity.Application;
+
+/// <summary>Creates the roles and the first admin during first-run setup.</summary>
+public sealed class IdentitySetupService(ErpPosDbContext db, SecretHasher hasher)
+{
+    public Task<bool> HasUsersAsync(CancellationToken cancellationToken = default) =>
+        db.Set<User>().IgnoreQueryFilters().AnyAsync(cancellationToken);
+
+    /// <summary>Seeds the system roles, creates the admin with access to the first branch, returns the recovery key (shown once).</summary>
+    public async Task<string> CreateFirstAdminAsync(
+        Guid companyId, Guid branchId, string adminName, string pin, string language,
+        CancellationToken cancellationToken = default)
+    {
+        var roles = SystemRoles.All.Select(r => new Role(r.Code, r.Name, isSystem: true) { CompanyId = companyId }).ToList();
+        db.AddRange(roles);
+
+        var admin = new User(adminName, hasher.Hash(pin)) { CompanyId = companyId, Language = language };
+        db.Add(admin);
+        db.Add(new UserRole { UserId = admin.Id, RoleId = roles.Single(r => r.Code == SystemRoles.Admin).Id });
+        db.Add(new UserBranch { UserId = admin.Id, BranchId = branchId, IsDefault = true });
+
+        var recoveryKey = RecoveryKeyGenerator.Create();
+        db.Add(new RecoveryKey(hasher.Hash(RecoveryKeyGenerator.Normalize(recoveryKey))) { CompanyId = companyId });
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return recoveryKey;
+    }
+}
+
+/// <summary>Login screen: user tiles and PIN login (LOGIN-POS-SECURITY §3.1).</summary>
+public sealed class LoginService(ErpPosDbContext db, SecretHasher hasher, ITokenIssuer tokens, IClock clock)
+{
+    /// <summary>Active users shown on the login screen; filtered to a branch when given.</summary>
+    public async Task<IReadOnlyList<LoginTile>> GetTilesAsync(Guid? branchId, CancellationToken cancellationToken = default)
+    {
+        var now = clock.UtcNow.UtcDateTime;
+        var users = db.Set<User>().Where(u => u.IsActive && u.ShowOnLogin);
+        if (branchId is { } b)
+        {
+            users = users.Where(u => db.Set<UserBranch>().Any(ub => ub.UserId == u.Id && ub.BranchId == b));
+        }
+
+        var rows = await users
+            .OrderByDescending(u => u.LastLoginAtUtc)
+            .ThenBy(u => u.DisplayName)
+            .Select(u => new
+            {
+                u.Id,
+                u.DisplayName,
+                u.Initials,
+                u.LockedUntilUtc,
+                Role = db.Set<UserRole>().Where(ur => ur.UserId == u.Id)
+                    .Join(db.Set<Role>(), ur => ur.RoleId, r => r.Id, (ur, r) => r.Name)
+                    .FirstOrDefault(),
+            })
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+        return rows
+            .Select(r => new LoginTile(r.Id, r.DisplayName, r.Initials, r.Role ?? string.Empty,
+                r.LockedUntilUtc is { } until && until > now))
+            .ToList();
+    }
+
+    public async Task<LoginResult> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var now = clock.UtcNow.UtcDateTime;
+
+        var user = await db.Set<User>().FirstOrDefaultAsync(u => u.Id == request.UserId, cancellationToken)
+            .ConfigureAwait(false);
+        if (user is null || !user.IsActive)
+        {
+            return LoginResult.Failed("user.inactive");
+        }
+
+        if (user.IsLocked(now))
+        {
+            return LoginResult.Failed("user.locked", new DateTimeOffset(user.LockedUntilUtc!.Value, TimeSpan.Zero));
+        }
+
+        if (!hasher.Verify(user.PinHash, request.Pin ?? string.Empty))
+        {
+            user.RegisterFailedAttempt(now);
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return user.IsLocked(now)
+                ? LoginResult.Failed("user.locked", new DateTimeOffset(user.LockedUntilUtc!.Value, TimeSpan.Zero))
+                : LoginResult.Failed("pin.wrong");
+        }
+
+        user.RegisterSuccessfulLogin(now);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        var roles = await db.Set<UserRole>().Where(ur => ur.UserId == user.Id)
+            .Join(db.Set<Role>(), ur => ur.RoleId, r => r.Id, (ur, r) => r.Code)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+        var (token, expires) = tokens.Issue(user.Id, user.DisplayName, roles);
+        return new LoginResult(true, token, expires, user.Id, user.DisplayName, user.Language, user.MustChangePin, null, null);
+    }
+}
+
+public static class IdentityApplicationRegistration
+{
+    public static IServiceCollection AddIdentityApplication(this IServiceCollection services)
+    {
+        services.AddSingleton<SecretHasher>();
+        services.AddScoped<IdentitySetupService>();
+        services.AddScoped<LoginService>();
+        return services;
+    }
+}
