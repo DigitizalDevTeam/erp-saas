@@ -24,8 +24,9 @@
 - [x] **Permissions & approval** (`cf01738`): permission catalogue with None / With approval / Direct per role, server-side checks, Roles & permissions screen, manager approval dialog (approver + PIN + reason recorded, single use, 5 min)
 - [x] **Language switch** (`39c146b`): small PT/EN button in the title bar on every screen; data-bound texts switch live
 - [x] **Settings** (`8ff99e8`): company & document branding (logo, colour, footer), branches, tax codes, document numbering (25 types, per year and per POS till, locked numbers); 50 tests
+- [x] **Document engine** (`26c9b3d`): branded A4 + 80 mm documents (QuestPDF, embedded font), Hub renders PDF + 300 dpi pages, preview / print / save PDF on the PCs, sample documents in Settings; 55 tests
 
-**Next in Phase 0:** document engine + printing, notification centre, audit log, employee core, HTTPS + certificate pinning, backup/restore, installer (MariaDB + Hub as services, firewall), code signing.
+**Next in Phase 0:** printer per document type per PC, notification centre, audit log, employee core, HTTPS + certificate pinning, backup/restore, installer (MariaDB + Hub as services, firewall), code signing.
 
 ## Modules & features
 
