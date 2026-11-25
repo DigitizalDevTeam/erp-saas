@@ -35,6 +35,9 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <ui:TitleBar Grid.Row="0" Title="ERPPOS" />
+        <!-- Language switch on every screen: in the title bar, left of the window buttons. -->
+        <shell:LanguageSwitcher Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,150,0"
+                                WindowChrome.IsHitTestVisibleInChrome="True" />
         <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" Focusable="False" />
     </Grid>
 </ui:FluentWindow>

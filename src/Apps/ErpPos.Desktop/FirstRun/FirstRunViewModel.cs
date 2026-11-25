@@ -156,7 +156,7 @@ public sealed partial class FirstRunViewModel(
         config.Current.ServerAddress = address;
         config.Current.ServerId = Role == PcRole.Client ? SelectedServer!.Info.ServerId : null;
         config.Current.Role = Role.ToString();
-        config.Current.Language = SelectedLanguage.Code;
+        config.Current.Language = LocalizationManager.Instance.Culture.TwoLetterISOLanguageName;
 
         try
         {

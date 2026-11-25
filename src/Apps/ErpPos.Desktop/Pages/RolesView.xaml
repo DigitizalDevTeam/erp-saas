@@ -33,7 +33,7 @@
                 <DataTemplate>
                     <TextBlock Height="28" VerticalAlignment="Center" Padding="0,5,0,0" FontWeight="SemiBold">
                         <TextBlock.Text>
-                            <MultiBinding Converter="{StaticResource RoleName}"><Binding Path="Code" /><Binding Path="Name" /></MultiBinding>
+                            <MultiBinding Converter="{StaticResource RoleName}"><Binding Path="Code" /><Binding Path="Name" /><Binding Path="Culture" Source="{x:Static loc:LocalizationManager.Instance}" /></MultiBinding>
                         </TextBlock.Text>
                     </TextBlock>
                 </DataTemplate>
@@ -65,7 +65,7 @@
                     <GroupStyle>
                         <GroupStyle.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding Name, Converter={StaticResource LocKey}}" FontWeight="SemiBold"
+                                <TextBlock Text="{loc:LocKey Name}" FontWeight="SemiBold"
                                            Margin="0,12,0,4" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
                             </DataTemplate>
                         </GroupStyle.HeaderTemplate>
@@ -78,11 +78,11 @@
                                       IsEnabled="{Binding IsEditable}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding LabelKey, Converter={StaticResource LocKey}}" />
+                                        <TextBlock Text="{loc:LocKey LabelKey}" />
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                            <TextBlock Text="{Binding LabelKey, Converter={StaticResource LocKey}}" VerticalAlignment="Center"
+                            <TextBlock Text="{loc:LocKey LabelKey}" VerticalAlignment="Center"
                                        TextWrapping="Wrap" Margin="0,0,12,0" />
                         </DockPanel>
                     </DataTemplate>

@@ -47,7 +47,7 @@
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                 <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
-                                           <TextBlock.Text><MultiBinding Converter="{StaticResource RoleName}"><Binding Path="RoleCode" /><Binding Path="RoleName" /></MultiBinding></TextBlock.Text>
+                                           <TextBlock.Text><MultiBinding Converter="{StaticResource RoleName}"><Binding Path="RoleCode" /><Binding Path="RoleName" /><Binding Path="Culture" Source="{x:Static loc:LocalizationManager.Instance}" /></MultiBinding></TextBlock.Text>
                                            </TextBlock>
                             </StackPanel>
                         </DockPanel>
@@ -67,7 +67,7 @@
                 <ComboBox ItemsSource="{Binding Roles}" SelectedItem="{Binding FormRole}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock><TextBlock.Text><MultiBinding Converter="{StaticResource RoleName}"><Binding Path="Code" /><Binding Path="Name" /></MultiBinding></TextBlock.Text></TextBlock>
+                            <TextBlock><TextBlock.Text><MultiBinding Converter="{StaticResource RoleName}"><Binding Path="Code" /><Binding Path="Name" /><Binding Path="Culture" Source="{x:Static loc:LocalizationManager.Instance}" /></MultiBinding></TextBlock.Text></TextBlock>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>

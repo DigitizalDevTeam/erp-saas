@@ -41,7 +41,7 @@
                             <Run Text=" · " />
                             <Run>
                                 <Run.Text>
-                                    <MultiBinding Mode="OneWay" Converter="{StaticResource RoleName}"><Binding Path="RoleCode" /><Binding Path="RoleName" /></MultiBinding>
+                                    <MultiBinding Mode="OneWay" Converter="{StaticResource RoleName}"><Binding Path="RoleCode" /><Binding Path="RoleName" /><Binding Path="Culture" Source="{x:Static loc:LocalizationManager.Instance}" /></MultiBinding>
                                 </Run.Text>
                             </Run>
                         </TextBlock>

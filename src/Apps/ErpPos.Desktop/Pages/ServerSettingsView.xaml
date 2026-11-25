@@ -86,7 +86,7 @@
                                                            Visibility="{Binding Device.IsRevoked, Converter={StaticResource BoolToVisibility}}" />
                                             </StackPanel>
                                             <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
-                                                <Run Text="{Binding KindKey, Converter={StaticResource LocKey}, Mode=OneWay}" />
+                                                <Run Text="{loc:LocKey KindKey}" />
                                                 <Run Text=" · " />
                                                 <Run Text="{Binding Device.MachineName, Mode=OneWay}" />
                                                 <Run Text=" · " />

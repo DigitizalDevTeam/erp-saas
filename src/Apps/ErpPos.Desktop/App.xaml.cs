@@ -16,6 +16,9 @@ public partial class App : Application
 {
     private IHost? _host;
 
+    /// <summary>App services, for the few UI pieces created by XAML instead of DI (e.g. the language switcher).</summary>
+    public static IServiceProvider? Services { get; private set; }
+
     private static readonly string LogFile = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ErpPos", "logs", "desktop.log");
 
@@ -80,6 +83,7 @@ public partial class App : Application
             .Build();
 
         await _host.StartAsync().ConfigureAwait(true);
+        Services = _host.Services;
 
         var config = _host.Services.GetRequiredService<DeviceConfigStore>();
         config.Load();

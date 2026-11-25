@@ -25,11 +25,6 @@
                         <TextBlock Text="{loc:Loc FirstRun_Subtitle}" FontSize="{StaticResource Font.Body}"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,4,0,0" />
                     </StackPanel>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-                        <TextBlock Text="{loc:Loc App_Language}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
-                                  DisplayMemberPath="NativeName" MinWidth="140" />
-                    </StackPanel>
                 </DockPanel>
 
                 <!-- Role cards -->

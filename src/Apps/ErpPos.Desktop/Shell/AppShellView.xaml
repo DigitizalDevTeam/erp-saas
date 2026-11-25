@@ -13,9 +13,9 @@
         <!-- Menu entry: icon + label; label hidden in compact mode. -->
         <DataTemplate x:Key="NavItemTemplate" DataType="{x:Type shell:NavItem}">
             <StackPanel Orientation="Horizontal" Height="{StaticResource Row.Compact}"
-                        ToolTip="{Binding TitleKey, Converter={StaticResource LocKey}}">
+                        ToolTip="{loc:LocKey TitleKey}">
                 <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="18" Margin="4,0,12,0" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding TitleKey, Converter={StaticResource LocKey}}" VerticalAlignment="Center"
+                <TextBlock Text="{loc:LocKey TitleKey}" VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis" MaxWidth="160"
                            Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolToVisibility}}" />
             </StackPanel>
@@ -25,7 +25,7 @@
         <Style x:Key="NavItemContainer" TargetType="ListBoxItem">
             <Setter Property="Margin" Value="0,1" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="AutomationProperties.Name" Value="{Binding TitleKey, Converter={StaticResource LocKey}}" />
+            <Setter Property="AutomationProperties.Name" Value="{loc:LocKey TitleKey}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
@@ -111,7 +111,7 @@
                         <ui:Button Icon="{ui:SymbolIcon PersonSwap24}" Content="{loc:Loc Home_SwitchUser}"
                                    Command="{Binding SwitchUserCommand}" />
                     </StackPanel>
-                    <TextBlock Text="{Binding SelectedItem.TitleKey, Converter={StaticResource LocKey}}"
+                    <TextBlock Text="{loc:LocKey SelectedItem.TitleKey}"
                                FontSize="{StaticResource Font.Subtitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </DockPanel>
             </Border>
