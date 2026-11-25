@@ -152,4 +152,75 @@
   <data name="Approval_Pin" xml:space="preserve"><value>PIN de quem aprova</value></data>
   <data name="Approval_Approve" xml:space="preserve"><value>Aprovar</value></data>
   <data name="Approval_NotAllowed" xml:space="preserve"><value>Não tem permissão para fazer isto.</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>Definições</value></data>
+  <data name="Settings_TabCompany" xml:space="preserve"><value>Empresa e imagem</value></data>
+  <data name="Settings_TabBranches" xml:space="preserve"><value>Lojas</value></data>
+  <data name="Settings_TabTaxes" xml:space="preserve"><value>Impostos</value></data>
+  <data name="Settings_TabNumbering" xml:space="preserve"><value>Numeração</value></data>
+  <data name="Settings_Phone" xml:space="preserve"><value>Telefone</value></data>
+  <data name="Settings_Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Settings_Website" xml:space="preserve"><value>Website</value></data>
+  <data name="Settings_Address" xml:space="preserve"><value>Morada</value></data>
+  <data name="Settings_Branding" xml:space="preserve"><value>Imagem dos documentos</value></data>
+  <data name="Settings_BrandingHint" xml:space="preserve"><value>Usado em todos os documentos impressos: um logótipo, uma cor e um rodapé para toda a empresa.</value></data>
+  <data name="Settings_Logo" xml:space="preserve"><value>Logótipo dos documentos</value></data>
+  <data name="Settings_ChooseLogo" xml:space="preserve"><value>Escolher imagem…</value></data>
+  <data name="Settings_AccentColor" xml:space="preserve"><value>Cor de destaque</value></data>
+  <data name="Settings_DocLanguage" xml:space="preserve"><value>Idioma dos documentos impressos</value></data>
+  <data name="Settings_Footer" xml:space="preserve"><value>Rodapé dos documentos</value></data>
+  <data name="Settings_NewBranch" xml:space="preserve"><value>Nova loja</value></data>
+  <data name="Settings_NewTax" xml:space="preserve"><value>Novo imposto</value></data>
+  <data name="Settings_Code" xml:space="preserve"><value>Código</value></data>
+  <data name="Settings_TimeZone" xml:space="preserve"><value>Fuso horário</value></data>
+  <data name="Settings_Retail" xml:space="preserve"><value>Loja (POS de retalho)</value></data>
+  <data name="Settings_Restaurant" xml:space="preserve"><value>Restaurante</value></data>
+  <data name="Settings_Rate" xml:space="preserve"><value>Taxa (%)</value></data>
+  <data name="Settings_TaxKind" xml:space="preserve"><value>Aplica-se a</value></data>
+  <data name="Settings_TaxKind_Sales" xml:space="preserve"><value>Vendas</value></data>
+  <data name="Settings_TaxKind_Purchases" xml:space="preserve"><value>Compras</value></data>
+  <data name="Settings_TaxKind_Both" xml:space="preserve"><value>Vendas e compras</value></data>
+  <data name="Settings_NumberingHint" xml:space="preserve"><value>Cada tipo de documento tem o seu prefixo e número. A numeração recomeça todos os anos; cada caixa (POS) tem a sua série. O exemplo mostra o próximo número.</value></data>
+  <data name="Settings_Err_company_name" xml:space="preserve"><value>Introduza o nome da empresa.</value></data>
+  <data name="Settings_Err_logo_type" xml:space="preserve"><value>Use uma imagem PNG ou JPEG.</value></data>
+  <data name="Settings_Err_logo_size" xml:space="preserve"><value>O logótipo deve ter menos de 1 MB.</value></data>
+  <data name="Settings_Err_branch_required" xml:space="preserve"><value>Introduza o código e o nome.</value></data>
+  <data name="Settings_Err_branch_kind" xml:space="preserve"><value>Uma loja é retalho, restaurante, ou ambos.</value></data>
+  <data name="Settings_Err_branch_code_taken" xml:space="preserve"><value>Outra loja já usa este código.</value></data>
+  <data name="Settings_Err_branch_last" xml:space="preserve"><value>Pelo menos uma loja tem de ficar ativa.</value></data>
+  <data name="Settings_Err_tax_required" xml:space="preserve"><value>Introduza o código e o nome.</value></data>
+  <data name="Settings_Err_tax_rate" xml:space="preserve"><value>A taxa deve estar entre 0 e 100 %.</value></data>
+  <data name="Settings_Err_tax_code_taken" xml:space="preserve"><value>Outro imposto já usa este código.</value></data>
+  <data name="Settings_Err_numbering_format" xml:space="preserve"><value>Prefixo até 20 caracteres; 1 a 10 dígitos.</value></data>
+  <data name="DocModule_sales" xml:space="preserve"><value>Vendas</value></data>
+  <data name="DocModule_purchases" xml:space="preserve"><value>Compras</value></data>
+  <data name="DocModule_pos" xml:space="preserve"><value>POS</value></data>
+  <data name="DocModule_accounting" xml:space="preserve"><value>Contabilidade</value></data>
+  <data name="DocModule_inventory" xml:space="preserve"><value>Stock</value></data>
+  <data name="DocModule_codes" xml:space="preserve"><value>Códigos</value></data>
+  <data name="Doc_invoice" xml:space="preserve"><value>Factura</value></data>
+  <data name="Doc_proforma" xml:space="preserve"><value>Factura proforma</value></data>
+  <data name="Doc_quotation" xml:space="preserve"><value>Orçamento</value></data>
+  <data name="Doc_proposal" xml:space="preserve"><value>Proposta</value></data>
+  <data name="Doc_delivery_note" xml:space="preserve"><value>Guia de remessa</value></data>
+  <data name="Doc_credit_note" xml:space="preserve"><value>Nota de crédito</value></data>
+  <data name="Doc_debit_note" xml:space="preserve"><value>Nota de débito</value></data>
+  <data name="Doc_receipt" xml:space="preserve"><value>Recibo</value></data>
+  <data name="Doc_purchase_order" xml:space="preserve"><value>Encomenda a fornecedor</value></data>
+  <data name="Doc_purchase_quotation" xml:space="preserve"><value>Cotação de fornecedor</value></data>
+  <data name="Doc_purchase_proforma" xml:space="preserve"><value>Proforma de fornecedor</value></data>
+  <data name="Doc_goods_received" xml:space="preserve"><value>Guia de entrada</value></data>
+  <data name="Doc_bill" xml:space="preserve"><value>Factura de fornecedor</value></data>
+  <data name="Doc_bill_credit_note" xml:space="preserve"><value>Nota de crédito de fornecedor</value></data>
+  <data name="Doc_expense" xml:space="preserve"><value>Despesa</value></data>
+  <data name="Doc_pos_cash_sale" xml:space="preserve"><value>Venda a dinheiro (POS)</value></data>
+  <data name="Doc_pos_credit_sale" xml:space="preserve"><value>Venda a crédito (POS)</value></data>
+  <data name="Doc_pos_internal" xml:space="preserve"><value>Consumo interno</value></data>
+  <data name="Doc_pos_bill" xml:space="preserve"><value>Conta de mesa (antes do pagamento)</value></data>
+  <data name="Doc_journal" xml:space="preserve"><value>Lançamento contabilístico</value></data>
+  <data name="Doc_stock_transfer" xml:space="preserve"><value>Transferência de stock</value></data>
+  <data name="Doc_stock_adjustment" xml:space="preserve"><value>Ajuste de stock</value></data>
+  <data name="Doc_customer" xml:space="preserve"><value>Código de cliente</value></data>
+  <data name="Doc_vendor" xml:space="preserve"><value>Código de fornecedor</value></data>
+  <data name="Doc_employee" xml:space="preserve"><value>Código de funcionário</value></data>
+  <data name="Settings_Err_company_color" xml:space="preserve"><value>A cor deve ter o formato #1F4E79.</value></data>
 </root>

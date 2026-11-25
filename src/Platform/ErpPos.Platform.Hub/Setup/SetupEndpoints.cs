@@ -30,6 +30,7 @@ public static class SetupEndpoints
         ISettingsSetup settings,
         IdentitySetupService identity,
         PermissionService permissions,
+        ErpPos.Settings.Infrastructure.SettingsService settingsService,
         ErpPosDbContext db,
         CancellationToken ct)
     {
@@ -72,6 +73,7 @@ public static class SetupEndpoints
             company.CompanyId, company.BranchId, request.AdminName, request.AdminPin,
             request.DocumentLanguage is "en" ? "en" : "pt", ct).ConfigureAwait(false);
         await permissions.EnsureDefaultsAsync(ct).ConfigureAwait(false);
+        await settingsService.EnsureDefaultsAsync(ct).ConfigureAwait(false);
         await tx.CommitAsync(ct).ConfigureAwait(false);
 
         return Results.Ok(new SetupResult(true, recoveryKey, null, null));

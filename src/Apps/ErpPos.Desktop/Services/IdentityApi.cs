@@ -173,6 +173,27 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
             ?? new RecoverAdminResult(false, null, "recover.failed");
     }
 
+    /// <summary>GET with this PC's device key and the session; null when not found / not allowed.</summary>
+    public async Task<T?> GetAsync<T>(string route, CancellationToken ct = default)
+    {
+        using var response = await SendAsync(HttpMethod.Get, route, null, ct).ConfigureAwait(false);
+        return response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<T>(ct).ConfigureAwait(false) : default;
+    }
+
+    public async Task<byte[]?> GetBytesAsync(string route, CancellationToken ct = default)
+    {
+        using var response = await SendAsync(HttpMethod.Get, route, null, ct).ConfigureAwait(false);
+        return response.IsSuccessStatusCode ? await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false) : null;
+    }
+
+    /// <summary>POST/PUT a JSON body and read a JSON result (module screens use this).</summary>
+    public async Task<TResult?> SendJsonAsync<TResult>(HttpMethod method, string route, object body, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        using var response = await SendAsync(method, route, JsonContent.Create(body, body.GetType()), ct).ConfigureAwait(false);
+        return response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<TResult>(ct).ConfigureAwait(false) : default;
+    }
+
     private async Task<List<T>> GetListAsync<T>(string route, CancellationToken ct)
     {
         using var response = await SendAsync(HttpMethod.Get, route, null, ct).ConfigureAwait(false);

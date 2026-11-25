@@ -1,0 +1,48 @@
+using ErpPos.Identity.Api;
+using ErpPos.Settings.Contracts;
+using ErpPos.Settings.Infrastructure;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+
+namespace ErpPos.Settings.Api;
+
+/// <summary>Settings API. Reading is open to logged-in users (documents need it); changing needs "settings.manage".</summary>
+public static class SettingsEndpoints
+{
+    private const string Manage = "settings.manage";
+
+    public static IEndpointRouteBuilder MapSettingsEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapGet(SettingsApi.Company, async (SettingsService s, CancellationToken ct) =>
+            await s.GetCompanyAsync(ct).ConfigureAwait(false) is { } c ? Results.Ok(c) : Results.NotFound());
+        app.MapPut(SettingsApi.Company, async (CompanyDto dto, SettingsService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveCompanyAsync(dto, ct).ConfigureAwait(false))).RequirePermission(Manage);
+
+        app.MapGet(SettingsApi.CompanyLogo, async (SettingsService s, CancellationToken ct) =>
+            await s.GetLogoAsync(ct).ConfigureAwait(false) is { } logo ? Results.File(logo.Bytes, logo.ContentType) : Results.NotFound());
+        app.MapPut(SettingsApi.CompanyLogo, async (LogoUpload upload, SettingsService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveLogoAsync(upload, ct).ConfigureAwait(false))).RequirePermission(Manage);
+
+        app.MapGet(SettingsApi.AllBranches, async (SettingsService s, CancellationToken ct) =>
+            Results.Ok(await s.ListBranchesAsync(ct).ConfigureAwait(false)));
+        app.MapPost(SettingsApi.AllBranches, async (SaveBranchRequest r, SettingsService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveBranchAsync(null, r, ct).ConfigureAwait(false))).RequirePermission(Manage);
+        app.MapPut(SettingsApi.AllBranches + "/{id:guid}", async (Guid id, SaveBranchRequest r, SettingsService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveBranchAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(Manage);
+
+        app.MapGet(SettingsApi.Taxes, async (SettingsService s, CancellationToken ct) =>
+            Results.Ok(await s.ListTaxesAsync(ct).ConfigureAwait(false)));
+        app.MapPost(SettingsApi.Taxes, async (SaveTaxRequest r, SettingsService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveTaxAsync(null, r, ct).ConfigureAwait(false))).RequirePermission(Manage);
+        app.MapPut(SettingsApi.Taxes + "/{id:guid}", async (Guid id, SaveTaxRequest r, SettingsService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveTaxAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(Manage);
+
+        app.MapGet(SettingsApi.Numbering, async (SettingsService s, CancellationToken ct) =>
+            Results.Ok(await s.ListNumberingAsync(ct).ConfigureAwait(false)));
+        app.MapPut(SettingsApi.Numbering, async (SaveNumberingRequest r, SettingsService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveNumberingAsync(r, ct).ConfigureAwait(false))).RequirePermission(Manage);
+
+        return app;
+    }
+}

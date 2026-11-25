@@ -61,6 +61,10 @@ public partial class App : Application
                 services.AddTransient<Pages.ServerSettingsViewModel>();
                 services.AddTransient<Pages.UsersViewModel>();
                 services.AddTransient<Pages.RolesViewModel>();
+                services.AddTransient<Pages.SettingsViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Settings", Wpf.Ui.Controls.SymbolRegular.Settings24, typeof(Pages.SettingsViewModel),
+                    RequiredRole: "admin", Order: 790, InFooter: true));
                 services.AddSingleton<Approvals.ApprovalPrompt>();
                 services.AddSingleton(new NavItem(
                     "Nav_Roles", Wpf.Ui.Controls.SymbolRegular.ShieldKeyhole24, typeof(Pages.RolesViewModel),

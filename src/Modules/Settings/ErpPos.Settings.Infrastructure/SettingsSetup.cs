@@ -44,6 +44,8 @@ public static class SettingsModule
         services.AddSingleton<IModuleModel, SettingsModel>();
         services.AddScoped<ISettingsSetup, SettingsSetup>();
         services.AddScoped<IBranchDirectory, BranchDirectory>();
+        services.AddScoped<SettingsService>();
+        services.AddScoped<IDocumentNumbering, DocumentNumbering>();
         return services;
     }
 }

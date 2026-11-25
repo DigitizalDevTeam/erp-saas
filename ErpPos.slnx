@@ -12,6 +12,7 @@
     <Project Path="src/Modules/Identity/ErpPos.Identity.Infrastructure/ErpPos.Identity.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Settings/">
+    <Project Path="src/Modules/Settings/ErpPos.Settings.Api/ErpPos.Settings.Api.csproj" />
     <Project Path="src/Modules/Settings/ErpPos.Settings.Contracts/ErpPos.Settings.Contracts.csproj" />
     <Project Path="src/Modules/Settings/ErpPos.Settings.Domain/ErpPos.Settings.Domain.csproj" />
     <Project Path="src/Modules/Settings/ErpPos.Settings.Infrastructure/ErpPos.Settings.Infrastructure.csproj" />
@@ -26,6 +27,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ErpPos.Identity.Tests/ErpPos.Identity.Tests.csproj" />
+    <Project Path="tests/ErpPos.Settings.Tests/ErpPos.Settings.Tests.csproj" />
     <Project Path="tests/ErpPos.SharedKernel.Tests/ErpPos.SharedKernel.Tests.csproj" />
   </Folder>
 </Solution>

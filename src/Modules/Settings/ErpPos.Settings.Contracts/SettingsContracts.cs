@@ -1,0 +1,61 @@
+namespace ErpPos.Settings.Contracts;
+
+public static class SettingsApi
+{
+    public const string Company = "/api/v1/settings/company";
+    public const string CompanyLogo = "/api/v1/settings/company/logo";
+    public const string AllBranches = "/api/v1/settings/branches";
+    public const string Taxes = "/api/v1/settings/taxes";
+    public const string Numbering = "/api/v1/settings/numbering";
+}
+
+public sealed record CompanyDto(
+    string Name,
+    string? TaxNumber,
+    string? Address,
+    string? Phone,
+    string? Email,
+    string? Website,
+    string BaseCurrency,
+    string DocumentLanguage,
+    string? DocumentFooter,
+    string AccentColor,
+    bool HasLogo);
+
+/// <summary>Logo upload: PNG or JPEG, base64, max 1 MB.</summary>
+public sealed record LogoUpload(string FileName, string Base64);
+
+public sealed record BranchDto(
+    Guid Id, string Code, string Name, string? Address, string TimeZoneId, bool IsRetail, bool IsRestaurant, bool IsActive);
+
+public sealed record SaveBranchRequest(
+    string Code, string Name, string? Address, string TimeZoneId, bool IsRetail, bool IsRestaurant, bool IsActive);
+
+/// <param name="Kind">0 sales, 1 purchases, 2 both.</param>
+public sealed record TaxDto(Guid Id, string Code, string Name, decimal RatePercent, int Kind, bool IsActive);
+
+public sealed record SaveTaxRequest(string Code, string Name, decimal RatePercent, int Kind, bool IsActive);
+
+/// <summary>A numbering template row in Settings → Numbering, with an example of the next number.</summary>
+public sealed record NumberingDto(string DocumentType, string Module, string Prefix, int Padding, string Example);
+
+public sealed record SaveNumberingRequest(string DocumentType, string Prefix, int Padding);
+
+public sealed record SettingsResult(bool Success, string? ErrorCode, string? ErrorMessage, Guid? Id = null)
+{
+    public static SettingsResult Ok(Guid? id = null) => new(true, null, null, id);
+
+    public static SettingsResult Fail(string code, string message) => new(false, code, message);
+}
+
+/// <summary>
+/// Document numbers for every module (PLAN §3.4). Call inside the posting transaction; the number
+/// is taken under a row lock, so it is unique and gap-free within the series.
+/// </summary>
+public interface IDocumentNumbering
+{
+    /// <param name="documentType">e.g. "invoice", "pos_cash_sale".</param>
+    /// <param name="businessDate">Picks the fiscal year (calendar year for now).</param>
+    /// <param name="tillId">POS till for till series (offline-capable POS documents); null for back office.</param>
+    Task<string> NextAsync(string documentType, DateOnly businessDate, Guid? tillId = null, CancellationToken cancellationToken = default);
+}

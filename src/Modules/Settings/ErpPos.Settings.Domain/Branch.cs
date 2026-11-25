@@ -38,6 +38,16 @@ public sealed class Branch : Entity
 
     public bool IsActive { get; set; }
 
+    public void Update(string name, string? address, string timeZoneId, bool isRetail, bool isRestaurant, bool isActive)
+    {
+        Rename(name);
+        Address = string.IsNullOrWhiteSpace(address) ? null : address.Trim();
+        TimeZoneId = string.IsNullOrWhiteSpace(timeZoneId) ? TimeZoneId : timeZoneId;
+        IsRetail = isRetail;
+        IsRestaurant = isRestaurant;
+        IsActive = isActive;
+    }
+
     public void Rename(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);

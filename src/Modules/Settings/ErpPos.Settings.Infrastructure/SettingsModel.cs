@@ -18,6 +18,32 @@ public sealed class SettingsModel : IModuleModel
             e.Property(x => x.TaxNumber).HasMaxLength(30);
             e.Property(x => x.BaseCurrency).HasMaxLength(3).IsFixedLength().IsRequired();
             e.Property(x => x.DocumentLanguage).HasMaxLength(10).IsRequired();
+            e.Property(x => x.Address).HasMaxLength(300);
+            e.Property(x => x.Phone).HasMaxLength(40);
+            e.Property(x => x.Email).HasMaxLength(120);
+            e.Property(x => x.Website).HasMaxLength(120);
+            e.Property(x => x.DocumentFooter).HasMaxLength(500);
+            e.Property(x => x.AccentColor).HasMaxLength(9).IsRequired();
+            e.Property(x => x.LogoFile).HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<TaxCode>(e =>
+        {
+            e.ToTable("set_tax_code");
+            e.Property(x => x.Code).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Name).HasMaxLength(80).IsRequired();
+            e.Property(x => x.RatePercent).HasPrecision(9, 4);
+            e.Property(x => x.Kind).HasConversion<int>();
+            e.HasIndex(x => x.Code).IsUnique();
+        });
+
+        modelBuilder.Entity<DocumentSeries>(e =>
+        {
+            e.ToTable("set_document_series");
+            e.Property(x => x.DocumentType).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Prefix).HasMaxLength(20).IsRequired();
+            // One series per type + fiscal year + till. Template rows have no year and no till.
+            e.HasIndex(x => new { x.DocumentType, x.FiscalYear, x.TillId }).IsUnique();
         });
 
         modelBuilder.Entity<Branch>(e =>
