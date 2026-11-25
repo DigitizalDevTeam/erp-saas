@@ -14,7 +14,7 @@ public static class DeviceEndpoints
     {
         // Admin on any paired PC (normally the server): show a code on the connection card.
         app.MapPost(DeviceRoutes.PairingCode, (DeviceService devices) => Results.Ok(devices.CreatePairingCode()))
-            .RequireAuthorization(p => p.RequireRole(SystemRoles.Admin));
+            .RequirePermission("devices.manage");
 
         // A new PC enters the code once. No login and no device key yet — the code is the proof.
         app.MapPost(DeviceRoutes.Pair, async (PairRequest request, DeviceService devices, CancellationToken ct) =>
@@ -35,11 +35,11 @@ public static class DeviceEndpoints
 
         app.MapGet(DeviceRoutes.List, async (DeviceService devices, CancellationToken ct) =>
                 Results.Ok(await devices.ListAsync(ct).ConfigureAwait(false)))
-            .RequireAuthorization(p => p.RequireRole(SystemRoles.Admin));
+            .RequirePermission("devices.manage");
 
         app.MapPost(DeviceRoutes.List + "/{id:guid}/revoke", async (Guid id, DeviceService devices, CancellationToken ct) =>
                 await devices.RevokeAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound())
-            .RequireAuthorization(p => p.RequireRole(SystemRoles.Admin));
+            .RequirePermission("devices.manage");
 
         return app;
     }

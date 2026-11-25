@@ -12,7 +12,7 @@ public static class UserEndpoints
 {
     public static IEndpointRouteBuilder MapUserEndpoints(this IEndpointRouteBuilder app)
     {
-        var admin = app.MapGroup(string.Empty).RequireAuthorization(p => p.RequireRole(SystemRoles.Admin));
+        var admin = app.MapGroup(string.Empty).RequirePermission("users.manage");
 
         admin.MapGet(UserRoutes.Roles, async (UserAdminService users, CancellationToken ct) =>
             Results.Ok(await users.ListRolesAsync(ct).ConfigureAwait(false)));

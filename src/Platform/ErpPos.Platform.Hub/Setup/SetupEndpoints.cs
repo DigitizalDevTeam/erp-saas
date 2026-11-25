@@ -29,6 +29,7 @@ public static class SetupEndpoints
         HttpContext http,
         ISettingsSetup settings,
         IdentitySetupService identity,
+        PermissionService permissions,
         ErpPosDbContext db,
         CancellationToken ct)
     {
@@ -70,6 +71,7 @@ public static class SetupEndpoints
         var recoveryKey = await identity.CreateFirstAdminAsync(
             company.CompanyId, company.BranchId, request.AdminName, request.AdminPin,
             request.DocumentLanguage is "en" ? "en" : "pt", ct).ConfigureAwait(false);
+        await permissions.EnsureDefaultsAsync(ct).ConfigureAwait(false);
         await tx.CommitAsync(ct).ConfigureAwait(false);
 
         return Results.Ok(new SetupResult(true, recoveryKey, null, null));

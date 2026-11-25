@@ -106,6 +106,31 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
 
     public bool HasRole(string roleCode) => Session?.Roles?.Contains(roleCode) == true;
 
+    /// <summary>The logged-in user's level for a permission (UI only; the server checks again).</summary>
+    public PermissionMode PermissionLevel(string code) =>
+        Session?.Permissions?.GetValueOrDefault(code, PermissionMode.None) ?? PermissionMode.None;
+
+    public bool Can(string code) => PermissionLevel(code) == PermissionMode.Direct;
+
+    public Task<List<PermissionDefinition>> GetPermissionCatalogueAsync(CancellationToken ct = default) =>
+        GetListAsync<PermissionDefinition>(PermissionRoutes.Catalogue, ct);
+
+    public Task<List<RolePermissionLevel>> GetRolePermissionsAsync(Guid roleId, CancellationToken ct = default) =>
+        GetListAsync<RolePermissionLevel>($"/api/v1/roles/{roleId}/permissions", ct);
+
+    public Task<CommandResult> SaveRolePermissionsAsync(Guid roleId, IReadOnlyList<RolePermissionLevel> levels, CancellationToken ct = default) =>
+        CommandAsync(HttpMethod.Put, $"/api/v1/roles/{roleId}/permissions", new SaveRolePermissionsRequest(levels), ct);
+
+    public Task<List<ApproverTile>> ListApproversAsync(string actionCode, CancellationToken ct = default) =>
+        GetListAsync<ApproverTile>($"{PermissionRoutes.Approvers}?action={Uri.EscapeDataString(actionCode)}", ct);
+
+    public async Task<ApprovalResult> ApproveAsync(ApprovalRequest request, CancellationToken ct = default)
+    {
+        using var response = await SendAsync(HttpMethod.Post, PermissionRoutes.Approvals, JsonContent.Create(request), ct).ConfigureAwait(false);
+        return await response.Content.ReadFromJsonAsync<ApprovalResult>(ct).ConfigureAwait(false)
+            ?? new ApprovalResult(false, null, "approval.failed");
+    }
+
     public async Task<IReadOnlyList<DeviceSummary>> ListDevicesAsync(CancellationToken ct = default)
     {
         using var response = await SendAsync(HttpMethod.Get, DeviceRoutes.List, null, ct).ConfigureAwait(false);

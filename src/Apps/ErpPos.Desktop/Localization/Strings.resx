@@ -115,4 +115,41 @@
   <data name="Role_waiter" xml:space="preserve"><value>Waiter</value></data>
   <data name="Role_kitchen" xml:space="preserve"><value>Kitchen</value></data>
   <data name="Role_bar" xml:space="preserve"><value>Bar</value></data>
+  <data name="Nav_Roles" xml:space="preserve"><value>Roles &amp; permissions</value></data>
+  <data name="Roles_Help" xml:space="preserve"><value>Choose for each action whether this role may do it: No, With approval (a manager enters their PIN each time) or Yes.</value></data>
+  <data name="Roles_AdminFixed" xml:space="preserve"><value>The Administrator role always has every permission.</value></data>
+  <data name="Roles_TestApproval" xml:space="preserve"><value>Test approval</value></data>
+  <data name="Perm_Level_No" xml:space="preserve"><value>No</value></data>
+  <data name="Perm_Level_Approval" xml:space="preserve"><value>With approval</value></data>
+  <data name="Perm_Level_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="PermModule_admin" xml:space="preserve"><value>Administration</value></data>
+  <data name="PermModule_pos" xml:space="preserve"><value>POS</value></data>
+  <data name="PermModule_production" xml:space="preserve"><value>Production</value></data>
+  <data name="Perm_users_manage" xml:space="preserve"><value>Manage users</value></data>
+  <data name="Perm_roles_manage" xml:space="preserve"><value>Manage roles and permissions</value></data>
+  <data name="Perm_devices_manage" xml:space="preserve"><value>Manage paired PCs</value></data>
+  <data name="Perm_settings_manage" xml:space="preserve"><value>Change settings</value></data>
+  <data name="Perm_pos_line_remove_unsent" xml:space="preserve"><value>Remove an item not yet sent to production</value></data>
+  <data name="Perm_pos_line_void" xml:space="preserve"><value>Void an item already sent to production</value></data>
+  <data name="Perm_pos_line_delete_sent" xml:space="preserve"><value>Delete an item already sent to production</value></data>
+  <data name="Perm_pos_order_cancel" xml:space="preserve"><value>Cancel a whole order</value></data>
+  <data name="Perm_pos_discount_over_limit" xml:space="preserve"><value>Discount above the limit</value></data>
+  <data name="Perm_pos_price_override" xml:space="preserve"><value>Change a price</value></data>
+  <data name="Perm_pos_doctype_change" xml:space="preserve"><value>Change document type (credit / internal consumption)</value></data>
+  <data name="Perm_pos_credit_over_limit" xml:space="preserve"><value>Credit sale above the customer's limit</value></data>
+  <data name="Perm_pos_stock_negative" xml:space="preserve"><value>Sell without enough stock</value></data>
+  <data name="Perm_pos_refund" xml:space="preserve"><value>Refund / return</value></data>
+  <data name="Perm_pos_table_reopen" xml:space="preserve"><value>Reopen a closed table or paid order</value></data>
+  <data name="Perm_pos_table_transfer" xml:space="preserve"><value>Transfer, merge or split tables and items</value></data>
+  <data name="Perm_pos_cash_movement" xml:space="preserve"><value>Cash in / cash drop / cash-out expense</value></data>
+  <data name="Perm_pos_drawer_open" xml:space="preserve"><value>Open the cash drawer without a sale</value></data>
+  <data name="Perm_pos_shift_close" xml:space="preserve"><value>Close the shift and print the Z report</value></data>
+  <data name="Perm_pos_receipt_reprint" xml:space="preserve"><value>Reprint a receipt</value></data>
+  <data name="Perm_production_screen" xml:space="preserve"><value>Use the production screen</value></data>
+  <data name="Approval_Title" xml:space="preserve"><value>Manager approval</value></data>
+  <data name="Approval_Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="Approval_ApprovedBy" xml:space="preserve"><value>Approved by</value></data>
+  <data name="Approval_Pin" xml:space="preserve"><value>Approver's PIN</value></data>
+  <data name="Approval_Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Approval_NotAllowed" xml:space="preserve"><value>You are not allowed to do this.</value></data>
 </root>

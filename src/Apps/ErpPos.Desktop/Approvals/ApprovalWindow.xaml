@@ -1,0 +1,80 @@
+<ui:FluentWindow x:Class="ErpPos.Desktop.Approvals.ApprovalWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:loc="clr-namespace:ErpPos.Desktop.Localization"
+                 xmlns:shell="clr-namespace:ErpPos.Desktop.Shell"
+                 Title="ERPPOS" Width="460" SizeToContent="Height" ResizeMode="NoResize"
+                 WindowStartupLocation="CenterOwner" ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica"
+                 PreviewTextInput="OnPreviewTextInput" PreviewKeyDown="OnPreviewKeyDown">
+    <ui:FluentWindow.Resources>
+        <shell:RoleNameConverter x:Key="RoleName" />
+        <Style x:Key="PadKey" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+            <Setter Property="Width" Value="64" />
+            <Setter Property="Height" Value="{StaticResource Row.Touch}" />
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+    </ui:FluentWindow.Resources>
+
+    <StackPanel>
+        <ui:TitleBar Title="{loc:Loc Approval_Title}" ShowMaximize="False" ShowMinimize="False" />
+        <StackPanel Margin="20,4,20,20">
+            <StackPanel Orientation="Horizontal">
+                <ui:SymbolIcon Symbol="ShieldCheckmark24" FontSize="22" Margin="0,0,8,0"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                <TextBlock Text="{Binding ActionDescription}" FontSize="{StaticResource Font.Subtitle}" FontWeight="SemiBold"
+                           TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <TextBlock Text="{loc:Loc Approval_Reason}" Margin="0,14,0,4" />
+            <ui:TextBox Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" MaxLength="200"
+                        AutomationProperties.Name="{loc:Loc Approval_Reason}" />
+
+            <TextBlock Text="{loc:Loc Approval_ApprovedBy}" Margin="0,12,0,4" />
+            <ComboBox ItemsSource="{Binding Approvers}" SelectedItem="{Binding SelectedApprover}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock>
+                            <Run Text="{Binding DisplayName, Mode=OneWay}" FontWeight="SemiBold" />
+                            <Run Text=" · " />
+                            <Run>
+                                <Run.Text>
+                                    <MultiBinding Mode="OneWay" Converter="{StaticResource RoleName}"><Binding Path="RoleCode" /><Binding Path="RoleName" /></MultiBinding>
+                                </Run.Text>
+                            </Run>
+                        </TextBlock>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <TextBlock Text="{loc:Loc Approval_Pin}" Margin="0,12,0,4" />
+            <Border Height="40" CornerRadius="6" BorderThickness="1" Width="210" HorizontalAlignment="Left"
+                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                <TextBlock Text="{Binding PinDots}" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <UniformGrid Columns="3" Width="210" HorizontalAlignment="Left" Margin="0,6,0,0">
+                <ui:Button Style="{StaticResource PadKey}" Content="1" Command="{Binding DigitCommand}" CommandParameter="1" />
+                <ui:Button Style="{StaticResource PadKey}" Content="2" Command="{Binding DigitCommand}" CommandParameter="2" />
+                <ui:Button Style="{StaticResource PadKey}" Content="3" Command="{Binding DigitCommand}" CommandParameter="3" />
+                <ui:Button Style="{StaticResource PadKey}" Content="4" Command="{Binding DigitCommand}" CommandParameter="4" />
+                <ui:Button Style="{StaticResource PadKey}" Content="5" Command="{Binding DigitCommand}" CommandParameter="5" />
+                <ui:Button Style="{StaticResource PadKey}" Content="6" Command="{Binding DigitCommand}" CommandParameter="6" />
+                <ui:Button Style="{StaticResource PadKey}" Content="7" Command="{Binding DigitCommand}" CommandParameter="7" />
+                <ui:Button Style="{StaticResource PadKey}" Content="8" Command="{Binding DigitCommand}" CommandParameter="8" />
+                <ui:Button Style="{StaticResource PadKey}" Content="9" Command="{Binding DigitCommand}" CommandParameter="9" />
+                <ui:Button Style="{StaticResource PadKey}" Icon="{ui:SymbolIcon Backspace24}" AutomationProperties.Name="Backspace"
+                           Command="{Binding BackspaceCommand}" />
+                <ui:Button Style="{StaticResource PadKey}" Content="0" Command="{Binding DigitCommand}" CommandParameter="0" />
+                <Border />
+            </UniformGrid>
+
+            <TextBlock Text="{Binding Error}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                <ui:Button Content="{loc:Loc Common_Cancel}" Margin="0,0,8,0" Command="{Binding CancelCommand}" />
+                <ui:Button Content="{loc:Loc Approval_Approve}" Appearance="Primary" MinWidth="120" Command="{Binding ApproveCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</ui:FluentWindow>

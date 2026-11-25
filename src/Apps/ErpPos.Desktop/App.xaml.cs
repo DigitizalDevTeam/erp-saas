@@ -57,6 +57,11 @@ public partial class App : Application
                 services.AddTransient<Pages.DashboardViewModel>();
                 services.AddTransient<Pages.ServerSettingsViewModel>();
                 services.AddTransient<Pages.UsersViewModel>();
+                services.AddTransient<Pages.RolesViewModel>();
+                services.AddSingleton<Approvals.ApprovalPrompt>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Roles", Wpf.Ui.Controls.SymbolRegular.ShieldKeyhole24, typeof(Pages.RolesViewModel),
+                    RequiredRole: "admin", Order: 810, InFooter: true));
                 services.AddTransient<ChangePinViewModel>();
                 services.AddTransient<RecoverPinViewModel>();
                 services.AddSingleton(new NavItem(

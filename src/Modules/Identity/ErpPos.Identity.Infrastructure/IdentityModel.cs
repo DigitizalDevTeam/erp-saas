@@ -61,6 +61,25 @@ public sealed class IdentityModel : IModuleModel
             e.Property(x => x.RevokedAtUtc).HasPrecision(6);
         });
 
+        modelBuilder.Entity<RolePermissionGrant>(e =>
+        {
+            e.ToTable("iam_role_permission");
+            e.HasKey(x => new { x.RoleId, x.PermissionCode });
+            e.Property(x => x.PermissionCode).HasMaxLength(80);
+            e.HasOne<Role>().WithMany().HasForeignKey(x => x.RoleId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Approval>(e =>
+        {
+            e.ToTable("iam_approval");
+            e.Property(x => x.ActionCode).HasMaxLength(80).IsRequired();
+            e.Property(x => x.TargetType).HasMaxLength(40);
+            e.Property(x => x.Reason).HasMaxLength(500);
+            e.Property(x => x.ApprovedAtUtc).HasPrecision(6);
+            e.Property(x => x.UsedAtUtc).HasPrecision(6);
+            e.HasIndex(x => new { x.ActionCode, x.ApprovedAtUtc });
+        });
+
         modelBuilder.Entity<RecoveryKey>(e =>
         {
             e.ToTable("iam_recovery_key");

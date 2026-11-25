@@ -59,6 +59,8 @@ var app = builder.Build();
 await using (var scope = app.Services.CreateAsyncScope())
 {
     await scope.ServiceProvider.GetRequiredService<ErpPosDbContext>().Database.MigrateAsync().ConfigureAwait(false);
+    // New permissions from new modules get their default levels for every role.
+    await scope.ServiceProvider.GetRequiredService<PermissionService>().EnsureDefaultsAsync().ConfigureAwait(false);
 }
 
 app.UseMiddleware<DeviceGate>();
@@ -72,6 +74,7 @@ app.MapSetupEndpoints();
 app.MapIdentityEndpoints();
 app.MapDeviceEndpoints();
 app.MapUserEndpoints();
+app.MapPermissionEndpoints();
 app.MapGet(ErpPos.Settings.Contracts.SettingsRoutes.Branches, async (ErpPos.Settings.Contracts.IBranchDirectory branches, CancellationToken ct) =>
     Results.Ok(await branches.ListActiveAsync(ct).ConfigureAwait(false)));
 

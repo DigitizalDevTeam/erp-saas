@@ -22,6 +22,94 @@ namespace ErpPos.Platform.Migrations.Schema
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("ErpPos.Identity.Domain.Approval", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ActionCode")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("action_code");
+
+                    b.Property<DateTime>("ApprovedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("approved_at_utc");
+
+                    b.Property<Guid>("ApprovedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("approved_by");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("DeviceId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("device_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid?>("RequestedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("requested_by");
+
+                    b.Property<Guid?>("TargetId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("target_id");
+
+                    b.Property<string>("TargetType")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)")
+                        .HasColumnName("target_type");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("updated_by");
+
+                    b.Property<DateTime?>("UsedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("used_at_utc");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_iam_approval");
+
+                    b.HasIndex("ActionCode", "ApprovedAtUtc")
+                        .HasDatabaseName("ix_iam_approval_action_code_approved_at_utc");
+
+                    b.ToTable("iam_approval", (string)null);
+                });
+
             modelBuilder.Entity("ErpPos.Identity.Domain.Device", b =>
                 {
                     b.Property<Guid>("Id")
@@ -237,6 +325,27 @@ namespace ErpPos.Platform.Migrations.Schema
                         .HasDatabaseName("ix_iam_role_code");
 
                     b.ToTable("iam_role", (string)null);
+                });
+
+            modelBuilder.Entity("ErpPos.Identity.Domain.RolePermissionGrant", b =>
+                {
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("role_id");
+
+                    b.Property<string>("PermissionCode")
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("permission_code");
+
+                    b.Property<int>("Mode")
+                        .HasColumnType("int")
+                        .HasColumnName("mode");
+
+                    b.HasKey("RoleId", "PermissionCode")
+                        .HasName("pk_iam_role_permission");
+
+                    b.ToTable("iam_role_permission", (string)null);
                 });
 
             modelBuilder.Entity("ErpPos.Identity.Domain.User", b =>
@@ -538,6 +647,16 @@ namespace ErpPos.Platform.Migrations.Schema
                         .HasName("pk_set_company");
 
                     b.ToTable("set_company", (string)null);
+                });
+
+            modelBuilder.Entity("ErpPos.Identity.Domain.RolePermissionGrant", b =>
+                {
+                    b.HasOne("ErpPos.Identity.Domain.Role", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_iam_role_permission_iam_role_role_id");
                 });
 
             modelBuilder.Entity("ErpPos.Identity.Domain.UserBranch", b =>

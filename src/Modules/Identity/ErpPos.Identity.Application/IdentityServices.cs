@@ -35,7 +35,7 @@ public sealed class IdentitySetupService(ErpPosDbContext db, SecretHasher hasher
 }
 
 /// <summary>Login screen: user tiles and PIN login (LOGIN-POS-SECURITY §3.1).</summary>
-public sealed class LoginService(ErpPosDbContext db, SecretHasher hasher, ITokenIssuer tokens, IClock clock)
+public sealed class LoginService(ErpPosDbContext db, SecretHasher hasher, ITokenIssuer tokens, IClock clock, PermissionService permissions)
 {
     /// <summary>Active users shown on the login screen; filtered to a branch when given.</summary>
     public async Task<IReadOnlyList<LoginTile>> GetTilesAsync(Guid? branchId, CancellationToken cancellationToken = default)
@@ -105,7 +105,8 @@ public sealed class LoginService(ErpPosDbContext db, SecretHasher hasher, IToken
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
         var (token, expires) = tokens.Issue(user.Id, user.DisplayName, roles);
-        return new LoginResult(true, token, expires, user.Id, user.DisplayName, user.Language, user.MustChangePin, null, null, roles);
+        var granted = await permissions.GetUserPermissionsAsync(user.Id, cancellationToken).ConfigureAwait(false);
+        return new LoginResult(true, token, expires, user.Id, user.DisplayName, user.Language, user.MustChangePin, null, null, roles, granted);
     }
 }
 
@@ -118,6 +119,7 @@ public static class IdentityApplicationRegistration
         services.AddSingleton<DeviceKeyCache>();
         services.AddScoped<DeviceService>();
         services.AddScoped<UserAdminService>();
+        services.AddScoped<PermissionService>();
         services.AddScoped<IdentitySetupService>();
         services.AddScoped<LoginService>();
         return services;

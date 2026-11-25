@@ -115,4 +115,41 @@
   <data name="Role_waiter" xml:space="preserve"><value>Empregado de mesa</value></data>
   <data name="Role_kitchen" xml:space="preserve"><value>Cozinha</value></data>
   <data name="Role_bar" xml:space="preserve"><value>Bar</value></data>
+  <data name="Nav_Roles" xml:space="preserve"><value>Funções e permissões</value></data>
+  <data name="Roles_Help" xml:space="preserve"><value>Escolha para cada ação se esta função a pode fazer: Não, Com aprovação (um gerente introduz o PIN de cada vez) ou Sim.</value></data>
+  <data name="Roles_AdminFixed" xml:space="preserve"><value>A função Administrador tem sempre todas as permissões.</value></data>
+  <data name="Roles_TestApproval" xml:space="preserve"><value>Testar aprovação</value></data>
+  <data name="Perm_Level_No" xml:space="preserve"><value>Não</value></data>
+  <data name="Perm_Level_Approval" xml:space="preserve"><value>Com aprovação</value></data>
+  <data name="Perm_Level_Yes" xml:space="preserve"><value>Sim</value></data>
+  <data name="PermModule_admin" xml:space="preserve"><value>Administração</value></data>
+  <data name="PermModule_pos" xml:space="preserve"><value>POS</value></data>
+  <data name="PermModule_production" xml:space="preserve"><value>Produção</value></data>
+  <data name="Perm_users_manage" xml:space="preserve"><value>Gerir utilizadores</value></data>
+  <data name="Perm_roles_manage" xml:space="preserve"><value>Gerir funções e permissões</value></data>
+  <data name="Perm_devices_manage" xml:space="preserve"><value>Gerir computadores emparelhados</value></data>
+  <data name="Perm_settings_manage" xml:space="preserve"><value>Alterar definições</value></data>
+  <data name="Perm_pos_line_remove_unsent" xml:space="preserve"><value>Remover artigo ainda não enviado para produção</value></data>
+  <data name="Perm_pos_line_void" xml:space="preserve"><value>Anular artigo já enviado para produção</value></data>
+  <data name="Perm_pos_line_delete_sent" xml:space="preserve"><value>Eliminar artigo já enviado para produção</value></data>
+  <data name="Perm_pos_order_cancel" xml:space="preserve"><value>Cancelar um pedido inteiro</value></data>
+  <data name="Perm_pos_discount_over_limit" xml:space="preserve"><value>Desconto acima do limite</value></data>
+  <data name="Perm_pos_price_override" xml:space="preserve"><value>Alterar um preço</value></data>
+  <data name="Perm_pos_doctype_change" xml:space="preserve"><value>Alterar tipo de documento (crédito / consumo interno)</value></data>
+  <data name="Perm_pos_credit_over_limit" xml:space="preserve"><value>Venda a crédito acima do limite do cliente</value></data>
+  <data name="Perm_pos_stock_negative" xml:space="preserve"><value>Vender sem stock suficiente</value></data>
+  <data name="Perm_pos_refund" xml:space="preserve"><value>Reembolso / devolução</value></data>
+  <data name="Perm_pos_table_reopen" xml:space="preserve"><value>Reabrir mesa fechada ou pedido pago</value></data>
+  <data name="Perm_pos_table_transfer" xml:space="preserve"><value>Transferir, juntar ou dividir mesas e artigos</value></data>
+  <data name="Perm_pos_cash_movement" xml:space="preserve"><value>Entrada / sangria / despesa de caixa</value></data>
+  <data name="Perm_pos_drawer_open" xml:space="preserve"><value>Abrir a gaveta sem venda</value></data>
+  <data name="Perm_pos_shift_close" xml:space="preserve"><value>Fechar o turno e imprimir o relatório Z</value></data>
+  <data name="Perm_pos_receipt_reprint" xml:space="preserve"><value>Reimprimir um recibo</value></data>
+  <data name="Perm_production_screen" xml:space="preserve"><value>Usar o ecrã de produção</value></data>
+  <data name="Approval_Title" xml:space="preserve"><value>Aprovação do gerente</value></data>
+  <data name="Approval_Reason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="Approval_ApprovedBy" xml:space="preserve"><value>Aprovado por</value></data>
+  <data name="Approval_Pin" xml:space="preserve"><value>PIN de quem aprova</value></data>
+  <data name="Approval_Approve" xml:space="preserve"><value>Aprovar</value></data>
+  <data name="Approval_NotAllowed" xml:space="preserve"><value>Não tem permissão para fazer isto.</value></data>
 </root>
