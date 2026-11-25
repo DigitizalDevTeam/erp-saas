@@ -53,6 +53,13 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
         Error = null;
         try
         {
+            // The server PC pairs itself; any other unpaired PC must enter a pairing code first.
+            if (!await api.EnsurePairedAsync().ConfigureAwait(true))
+            {
+                shell.Navigate<Pairing.PairingViewModel>();
+                return;
+            }
+
             Users.Clear();
             foreach (var tile in await api.GetTilesAsync().ConfigureAwait(true))
             {
@@ -60,6 +67,10 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
             }
 
             SelectedUser = Users.Count == 1 ? Users[0] : null;
+        }
+        catch (DeviceNotPairedException)
+        {
+            shell.Navigate<Pairing.PairingViewModel>();
         }
         catch (HttpRequestException)
         {
@@ -131,15 +142,3 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
     }
 }
 
-/// <summary>Placeholder home until the app shell with modules is built.</summary>
-public sealed partial class HomeViewModel(IdentityApi api, ShellViewModel shell) : ObservableObject
-{
-    public string DisplayName => api.Session?.DisplayName ?? string.Empty;
-
-    [RelayCommand]
-    private void SwitchUser()
-    {
-        api.Logout();
-        shell.Navigate<LoginViewModel>();
-    }
-}

@@ -49,6 +49,18 @@ public sealed class IdentityModel : IModuleModel
             e.HasIndex(x => x.BranchId);
         });
 
+        modelBuilder.Entity<Device>(e =>
+        {
+            e.ToTable("iam_device");
+            e.Property(x => x.Name).HasMaxLength(80).IsRequired();
+            e.Property(x => x.MachineName).HasMaxLength(80).IsRequired();
+            e.Property(x => x.KeyHash).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Kind).HasConversion<int>();
+            e.Property(x => x.PairedAtUtc).HasPrecision(6);
+            e.Property(x => x.LastSeenAtUtc).HasPrecision(6);
+            e.Property(x => x.RevokedAtUtc).HasPrecision(6);
+        });
+
         modelBuilder.Entity<RecoveryKey>(e =>
         {
             e.ToTable("iam_recovery_key");

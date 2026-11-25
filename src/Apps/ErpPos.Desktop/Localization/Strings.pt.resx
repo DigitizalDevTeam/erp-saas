@@ -54,4 +54,23 @@
   <data name="Home_Hello" xml:space="preserve"><value>Olá,</value></data>
   <data name="Home_SwitchUser" xml:space="preserve"><value>Trocar utilizador</value></data>
   <data name="Home_Placeholder" xml:space="preserve"><value>Sessão iniciada. Os módulos (POS, produtos, stock…) aparecerão aqui à medida que forem construídos.</value></data>
+  <data name="Pair_Title" xml:space="preserve"><value>Emparelhar este computador com o servidor</value></data>
+  <data name="Pair_Text" xml:space="preserve"><value>Peça ao administrador para abrir o cartão de ligação no servidor e criar um código de emparelhamento. Introduza-o aqui uma vez.</value></data>
+  <data name="Pair_Server" xml:space="preserve"><value>Servidor</value></data>
+  <data name="Pair_Code" xml:space="preserve"><value>Código de emparelhamento (6 dígitos)</value></data>
+  <data name="Pair_DeviceName" xml:space="preserve"><value>Nome deste computador</value></data>
+  <data name="Pair_Kind" xml:space="preserve"><value>Este computador é usado como</value></data>
+  <data name="Pair_Kind_BackOffice" xml:space="preserve"><value>Escritório</value></data>
+  <data name="Pair_Kind_Pos" xml:space="preserve"><value>Caixa (POS)</value></data>
+  <data name="Pair_Kind_Production" xml:space="preserve"><value>Ecrã de cozinha / bar</value></data>
+  <data name="Pair_Button" xml:space="preserve"><value>Emparelhar</value></data>
+  <data name="Pair_ChangeServer" xml:space="preserve"><value>Escolher outro servidor</value></data>
+  <data name="Pair_InvalidCode" xml:space="preserve"><value>Este código está errado ou expirou. Peça um novo código.</value></data>
+  <data name="Pair_Blocked" xml:space="preserve"><value>Demasiados códigos errados. Aguarde 5 minutos e tente novamente.</value></data>
+  <data name="Conn_Title" xml:space="preserve"><value>Ligação ao servidor</value></data>
+  <data name="Conn_ServerName" xml:space="preserve"><value>Nome do servidor</value></data>
+  <data name="Conn_Addresses" xml:space="preserve"><value>Endereço (IP)</value></data>
+  <data name="Conn_Port" xml:space="preserve"><value>Porta</value></data>
+  <data name="Conn_PairHint" xml:space="preserve"><value>Para adicionar outro computador: instale o ERPPOS, escolha "Ligar a um servidor na rede" e introduza um código daqui. Os códigos são válidos 10 minutos e funcionam uma vez.</value></data>
+  <data name="Conn_NewCode" xml:space="preserve"><value>Novo código</value></data>
 </root>

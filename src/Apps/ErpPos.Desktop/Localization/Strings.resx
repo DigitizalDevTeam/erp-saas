@@ -54,4 +54,23 @@
   <data name="Home_Hello" xml:space="preserve"><value>Hello,</value></data>
   <data name="Home_SwitchUser" xml:space="preserve"><value>Switch user</value></data>
   <data name="Home_Placeholder" xml:space="preserve"><value>You are logged in. The modules (POS, products, stock…) will appear here as they are built.</value></data>
+  <data name="Pair_Title" xml:space="preserve"><value>Pair this PC with the server</value></data>
+  <data name="Pair_Text" xml:space="preserve"><value>Ask the administrator to open the connection card on the server and create a pairing code. Enter it here once.</value></data>
+  <data name="Pair_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Pair_Code" xml:space="preserve"><value>Pairing code (6 digits)</value></data>
+  <data name="Pair_DeviceName" xml:space="preserve"><value>Name of this PC</value></data>
+  <data name="Pair_Kind" xml:space="preserve"><value>This PC is used as</value></data>
+  <data name="Pair_Kind_BackOffice" xml:space="preserve"><value>Back office</value></data>
+  <data name="Pair_Kind_Pos" xml:space="preserve"><value>POS till</value></data>
+  <data name="Pair_Kind_Production" xml:space="preserve"><value>Kitchen / bar screen</value></data>
+  <data name="Pair_Button" xml:space="preserve"><value>Pair</value></data>
+  <data name="Pair_ChangeServer" xml:space="preserve"><value>Choose another server</value></data>
+  <data name="Pair_InvalidCode" xml:space="preserve"><value>This code is wrong or has expired. Ask for a new code.</value></data>
+  <data name="Pair_Blocked" xml:space="preserve"><value>Too many wrong codes. Wait 5 minutes and try again.</value></data>
+  <data name="Conn_Title" xml:space="preserve"><value>Server connection</value></data>
+  <data name="Conn_ServerName" xml:space="preserve"><value>Server name</value></data>
+  <data name="Conn_Addresses" xml:space="preserve"><value>Address (IP)</value></data>
+  <data name="Conn_Port" xml:space="preserve"><value>Port</value></data>
+  <data name="Conn_PairHint" xml:space="preserve"><value>To add another PC: install ERPPOS on it, choose "Connect to a server on the network" and enter a pairing code from here. Codes are valid for 10 minutes and work once.</value></data>
+  <data name="Conn_NewCode" xml:space="preserve"><value>New pairing code</value></data>
 </root>

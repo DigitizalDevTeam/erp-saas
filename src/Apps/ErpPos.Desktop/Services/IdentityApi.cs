@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -5,12 +6,14 @@ using ErpPos.Identity.Contracts;
 
 namespace ErpPos.Desktop.Services;
 
-/// <summary>Setup + login calls to the Hub. Holds the session token after login.</summary>
+/// <summary>Setup, pairing and login calls to the Hub. Sends this PC's device key; holds the session token after login.</summary>
 public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
 {
     public string? Token { get; private set; }
 
     public LoginResult? Session { get; private set; }
+
+    public bool IsAdmin { get; private set; }
 
     private Uri Server => config.Current.ServerUri
         ?? throw new InvalidOperationException("No server selected.");
@@ -26,13 +29,67 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
             ?? new SetupResult(false, null, "setup.failed", null);
     }
 
-    public async Task<IReadOnlyList<LoginTile>> GetTilesAsync(CancellationToken ct = default) =>
-        await http.GetFromJsonAsync<List<LoginTile>>(new Uri(Server, IdentityRoutes.LoginUsers), ct).ConfigureAwait(false)
-        ?? [];
+    /// <summary>
+    /// Makes sure this PC is paired. The server PC pairs itself; another PC returns false and must
+    /// show the pairing screen.
+    /// </summary>
+    public async Task<bool> EnsurePairedAsync(CancellationToken ct = default)
+    {
+        if (config.IsPaired && config.GetDeviceKey() is not null)
+        {
+            return true;
+        }
+
+        if (!config.Current.IsServerPc)
+        {
+            return false;
+        }
+
+        using var response = await http.PostAsJsonAsync(
+            new Uri(Server, DeviceRoutes.PairLocal),
+            new PairLocalRequest(Environment.MachineName, Environment.MachineName), ct).ConfigureAwait(false);
+        var result = await response.Content.ReadFromJsonAsync<PairResult>(ct).ConfigureAwait(false);
+        if (result is { Success: true, DeviceId: { } id, DeviceKey: { } key })
+        {
+            config.SetDevice(id, key);
+            return true;
+        }
+
+        return false;
+    }
+
+    public async Task<PairResult> PairAsync(string code, string deviceName, int kind, CancellationToken ct = default)
+    {
+        using var response = await http.PostAsJsonAsync(
+            new Uri(Server, DeviceRoutes.Pair),
+            new PairRequest(code, deviceName, Environment.MachineName, kind), ct).ConfigureAwait(false);
+        var result = await response.Content.ReadFromJsonAsync<PairResult>(ct).ConfigureAwait(false)
+            ?? new PairResult(false, null, null, "pair.failed");
+        if (result is { Success: true, DeviceId: { } id, DeviceKey: { } key })
+        {
+            config.SetDevice(id, key);
+        }
+
+        return result;
+    }
+
+    public async Task<PairingCodeResult?> CreatePairingCodeAsync(CancellationToken ct = default)
+    {
+        using var response = await SendAsync(HttpMethod.Post, DeviceRoutes.PairingCode, null, ct).ConfigureAwait(false);
+        return response.IsSuccessStatusCode
+            ? await response.Content.ReadFromJsonAsync<PairingCodeResult>(ct).ConfigureAwait(false)
+            : null;
+    }
+
+    public async Task<IReadOnlyList<LoginTile>> GetTilesAsync(CancellationToken ct = default)
+    {
+        using var response = await SendAsync(HttpMethod.Get, IdentityRoutes.LoginUsers, null, ct).ConfigureAwait(false);
+        return await response.Content.ReadFromJsonAsync<List<LoginTile>>(ct).ConfigureAwait(false) ?? [];
+    }
 
     public async Task<LoginResult> LoginAsync(Guid userId, string pin, CancellationToken ct = default)
     {
-        using var response = await http.PostAsJsonAsync(new Uri(Server, IdentityRoutes.Login), new LoginRequest(userId, pin), ct)
+        using var response = await SendAsync(HttpMethod.Post, IdentityRoutes.Login, JsonContent.Create(new LoginRequest(userId, pin)), ct)
             .ConfigureAwait(false);
         var result = await response.Content.ReadFromJsonAsync<LoginResult>(ct).ConfigureAwait(false)
             ?? LoginResult.Failed("login.failed");
@@ -40,7 +97,7 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
         {
             Token = result.Token;
             Session = result;
-            http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token);
+            IsAdmin = result.Roles?.Contains("admin") == true;
         }
 
         return result;
@@ -51,6 +108,51 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
     {
         Token = null;
         Session = null;
-        http.DefaultRequestHeaders.Authorization = null;
+        IsAdmin = false;
+    }
+
+    /// <summary>Sends a request with this PC's device key and the session token. 401 "not paired" clears the pairing.</summary>
+    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string route, HttpContent? content, CancellationToken ct)
+    {
+        using var request = new HttpRequestMessage(method, new Uri(Server, route)) { Content = content };
+        if (config.Current.DeviceId is { } deviceId && config.GetDeviceKey() is { } key)
+        {
+            request.Headers.Add(DeviceRoutes.DeviceIdHeader, deviceId.ToString());
+            request.Headers.Add(DeviceRoutes.DeviceKeyHeader, key);
+        }
+
+        if (Token is not null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token);
+        }
+
+        var response = await http.SendAsync(request, ct).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.Unauthorized && Token is null)
+        {
+            // Not logged in yet, so 401 means the device itself was refused (revoked or unknown).
+            config.ClearDevice();
+            throw new DeviceNotPairedException();
+        }
+
+        return response;
+    }
+}
+
+/// <summary>The server no longer accepts this PC (revoked or never paired): show the pairing screen.</summary>
+public sealed class DeviceNotPairedException : Exception
+{
+    public DeviceNotPairedException()
+        : base("This PC is not paired with the server.")
+    {
+    }
+
+    public DeviceNotPairedException(string message)
+        : base(message)
+    {
+    }
+
+    public DeviceNotPairedException(string message, Exception innerException)
+        : base(message, innerException)
+    {
     }
 }

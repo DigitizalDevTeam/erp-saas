@@ -24,7 +24,8 @@ public sealed record LoginResult(
     string? Language,
     bool MustChangePin,
     string? ErrorCode,
-    DateTimeOffset? LockedUntilUtc)
+    DateTimeOffset? LockedUntilUtc,
+    IReadOnlyList<string>? Roles = null)
 {
     public static LoginResult Failed(string code, DateTimeOffset? lockedUntil = null) =>
         new(false, null, null, null, null, null, false, code, lockedUntil);

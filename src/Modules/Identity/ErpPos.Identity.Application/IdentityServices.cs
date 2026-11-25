@@ -102,7 +102,7 @@ public sealed class LoginService(ErpPosDbContext db, SecretHasher hasher, IToken
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
         var (token, expires) = tokens.Issue(user.Id, user.DisplayName, roles);
-        return new LoginResult(true, token, expires, user.Id, user.DisplayName, user.Language, user.MustChangePin, null, null);
+        return new LoginResult(true, token, expires, user.Id, user.DisplayName, user.Language, user.MustChangePin, null, null, roles);
     }
 }
 
@@ -111,6 +111,9 @@ public static class IdentityApplicationRegistration
     public static IServiceCollection AddIdentityApplication(this IServiceCollection services)
     {
         services.AddSingleton<SecretHasher>();
+        services.AddSingleton<PairingCodeStore>();
+        services.AddSingleton<DeviceKeyCache>();
+        services.AddScoped<DeviceService>();
         services.AddScoped<IdentitySetupService>();
         services.AddScoped<LoginService>();
         return services;

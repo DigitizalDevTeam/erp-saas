@@ -25,6 +25,11 @@ builder.Services.AddSingleton<ServerInfoProvider>();
 builder.Services.AddHostedService<DiscoveryResponder>();
 builder.Services.AddSignalR();
 
+// Who is acting: user from the login token, PC from the device key (DeviceGate).
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<HttpCurrentActor>();
+builder.Services.AddScoped<ErpPos.SharedKernel.ICurrentActor>(sp => sp.GetRequiredService<HttpCurrentActor>());
+
 // Database + modules (each module adds its tables and services).
 var connection = builder.Configuration.GetConnectionString("Main")
     ?? throw new InvalidOperationException("ConnectionStrings:Main is not configured.");
@@ -56,6 +61,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     await scope.ServiceProvider.GetRequiredService<ErpPosDbContext>().Database.MigrateAsync().ConfigureAwait(false);
 }
 
+app.UseMiddleware<DeviceGate>();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -64,5 +70,6 @@ app.MapGet(ApiRoutes.ServerInfo, (ServerInfoProvider info) => Results.Ok(info.Cu
 app.MapHub<LiveUpdatesHub>(LiveHub.Path);
 app.MapSetupEndpoints();
 app.MapIdentityEndpoints();
+app.MapDeviceEndpoints();
 
 await app.RunAsync().ConfigureAwait(false);

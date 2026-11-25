@@ -36,6 +36,7 @@ public partial class App : Application
                 services.AddTransient<RecoveryKeyViewModel>();
                 services.AddTransient<LoginViewModel>();
                 services.AddTransient<HomeViewModel>();
+                services.AddTransient<Pairing.PairingViewModel>();
                 services.AddSingleton<MainWindow>();
             })
             .Build();
