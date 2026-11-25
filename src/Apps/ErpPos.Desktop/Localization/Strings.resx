@@ -229,4 +229,23 @@
   <data name="Print_Saved" xml:space="preserve"><value>PDF saved.</value></data>
   <data name="Settings_PreviewA4" xml:space="preserve"><value>Preview A4 document</value></data>
   <data name="Settings_PreviewReceipt" xml:space="preserve"><value>Preview 80 mm receipt</value></data>
+  <data name="Print_Printer" xml:space="preserve"><value>Printer</value></data>
+  <data name="Print_ThisPc" xml:space="preserve"><value>This PC (choose printer…)</value></data>
+  <data name="Print_OnServer" xml:space="preserve"><value>{0} · server</value></data>
+  <data name="Print_Copies" xml:space="preserve"><value>Copies</value></data>
+  <data name="Print_SentServer" xml:space="preserve"><value>Sent to {0} on the server PC.</value></data>
+  <data name="Print_Sending" xml:space="preserve"><value>Sending…</value></data>
+  <data name="Print_Failed" xml:space="preserve"><value>Printing failed: {0}</value></data>
+  <data name="Settings_TabPrinters" xml:space="preserve"><value>Printers</value></data>
+  <data name="Settings_PrintersHint" xml:space="preserve"><value>Printers installed on the server PC. Turn on "Shared" so every PC on the network can print to it. The server prints the job, so Windows printer sharing is not needed.</value></data>
+  <data name="Printers_Shared" xml:space="preserve"><value>Shared</value></data>
+  <data name="Printers_Default" xml:space="preserve"><value>Default</value></data>
+  <data name="Printers_Offline" xml:space="preserve"><value>Not available</value></data>
+  <data name="Printers_Label" xml:space="preserve"><value>Name shown on the PCs</value></data>
+  <data name="Printers_TestA4" xml:space="preserve"><value>Test A4</value></data>
+  <data name="Printers_Test80" xml:space="preserve"><value>Test 80 mm</value></data>
+  <data name="Printers_None" xml:space="preserve"><value>No printers are installed on the server PC.</value></data>
+  <data name="Printers_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Settings_Err_printer_not_found" xml:space="preserve"><value>This printer is not installed on the server PC.</value></data>
+  <data name="Settings_Err_printer_label" xml:space="preserve"><value>The name can have at most 80 characters.</value></data>
 </root>

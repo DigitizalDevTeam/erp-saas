@@ -43,6 +43,19 @@ public static class SettingsEndpoints
         app.MapPut(SettingsApi.Numbering, async (SaveNumberingRequest r, SettingsService s, CancellationToken ct) =>
             Results.Ok(await s.SaveNumberingAsync(r, ct).ConfigureAwait(false))).RequirePermission(Manage);
 
+        // Printers on the server PC shared with the LAN. The list and the share switch are admin;
+        // shared printers and printing are open to any logged-in PC.
+        app.MapGet(PrinterApi.ServerPrinters, async (PrinterService p, CancellationToken ct) =>
+            Results.Ok(await p.ListServerAsync(ct).ConfigureAwait(false))).RequirePermission(Manage);
+        app.MapPut(PrinterApi.ServerPrinters, async (SaveSharedPrinterRequest r, PrinterService p, CancellationToken ct) =>
+            Results.Ok(await p.SaveAsync(r, ct).ConfigureAwait(false))).RequirePermission(Manage);
+        app.MapGet(PrinterApi.SharedPrinters, async (PrinterService p, CancellationToken ct) =>
+            Results.Ok(await p.ListSharedAsync(ct).ConfigureAwait(false)));
+        app.MapPost(PrinterApi.Print, async (ServerPrintRequest r, PrinterService p, CancellationToken ct) =>
+            Results.Ok(await p.PrintAsync(r, ct: ct).ConfigureAwait(false)));
+        app.MapPost(PrinterApi.TestPrint, async (ServerPrintRequest r, PrinterService p, CancellationToken ct) =>
+            Results.Ok(await p.PrintAsync(r, allowUnshared: true, ct).ConfigureAwait(false))).RequirePermission(Manage);
+
         // Sample documents (branding check / test print). Any logged-in user may print a test page.
         app.MapGet(SettingsApi.SampleDocument, async (string format, ErpPos.Platform.Documents.IDocumentBrandingSource branding, CancellationToken ct) =>
         {

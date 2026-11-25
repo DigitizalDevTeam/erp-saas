@@ -35,6 +35,7 @@ var connection = builder.Configuration.GetConnectionString("Main")
     ?? throw new InvalidOperationException("ConnectionStrings:Main is not configured.");
 builder.Services.AddErpPosData(connection, typeof(DesignTimeFactory).Assembly.GetName().Name!);
 builder.Services.AddSettingsModule();
+builder.Services.AddSingleton<ErpPos.Settings.Contracts.IServerPrinterDriver, ErpPos.Platform.Hub.Printing.WindowsPrinterDriver>();
 builder.Services.AddSingleton(new ErpPos.Platform.Data.FileStore(Path.Combine(hubOptions.ResolvedDataDirectory, "files")));
 builder.Services.AddIdentityModule();
 

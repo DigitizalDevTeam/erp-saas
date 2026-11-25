@@ -45,6 +45,7 @@ public static class SettingsModule
         services.AddScoped<ISettingsSetup, SettingsSetup>();
         services.AddScoped<IBranchDirectory, BranchDirectory>();
         services.AddScoped<SettingsService>();
+        services.AddScoped<PrinterService>();
         services.AddScoped<IDocumentNumbering, DocumentNumbering>();
         services.AddScoped<ErpPos.Platform.Documents.IDocumentBrandingSource, BrandingSource>();
         return services;

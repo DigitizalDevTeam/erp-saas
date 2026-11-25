@@ -12,6 +12,31 @@ public static class SettingsApi
     public const string SampleDocument = "/api/v1/documents/sample/{format}";
 }
 
+public static class PrinterApi
+{
+    /// <summary>Admin: all printers on the server PC with their share setting.</summary>
+    public const string ServerPrinters = "/api/v1/printers/server";
+
+    /// <summary>Any PC: only the printers shared on the network.</summary>
+    public const string SharedPrinters = "/api/v1/printers/shared";
+
+    public const string Print = "/api/v1/printers/server/print";
+
+    /// <summary>Admin: test page on any installed printer, shared or not.</summary>
+    public const string TestPrint = "/api/v1/printers/server/test";
+}
+
+/// <summary>A printer installed on the server PC.</summary>
+public sealed record ServerPrinterDto(string PrinterName, string Label, bool IsShared, bool IsDefault, bool IsOnline);
+
+public sealed record SaveSharedPrinterRequest(string PrinterName, string Label, bool IsShared);
+
+/// <summary>Print rendered pages on a shared server printer.</summary>
+/// <param name="PagesPngBase64">Page images at <paramref name="RasterDpi"/> (from the document engine).</param>
+public sealed record ServerPrintRequest(string PrinterName, string Title, IReadOnlyList<string> PagesPngBase64, int RasterDpi, int Copies);
+
+public sealed record ServerPrintResult(bool Success, string? ErrorCode, string? ErrorMessage);
+
 /// <summary>A rendered document sent to a PC: PDF + one PNG per page (base64), and the raster DPI.</summary>
 public sealed record RenderedDocumentDto(string FileName, string PdfBase64, IReadOnlyList<string> PagesPngBase64, int RasterDpi);
 
@@ -64,4 +89,19 @@ public interface IDocumentNumbering
     /// <param name="businessDate">Picks the fiscal year (calendar year for now).</param>
     /// <param name="tillId">POS till for till series (offline-capable POS documents); null for back office.</param>
     Task<string> NextAsync(string documentType, DateOnly businessDate, Guid? tillId = null, CancellationToken cancellationToken = default);
+}
+
+/// <summary>A printer installed in Windows on the server PC.</summary>
+public sealed record InstalledPrinter(string Name, bool IsDefault, bool IsOnline);
+
+/// <summary>
+/// Talks to the printers installed on the server PC. Implemented by the Hub (Windows GDI), so the
+/// Settings module itself stays platform-neutral and testable.
+/// </summary>
+public interface IServerPrinterDriver
+{
+    IReadOnlyList<InstalledPrinter> ListInstalled();
+
+    /// <summary>Prints page images at their real size. Returns null on success or an error message.</summary>
+    Task<string?> PrintAsync(string printerName, string title, IReadOnlyList<byte[]> pagesPng, int rasterDpi, int copies, CancellationToken cancellationToken = default);
 }

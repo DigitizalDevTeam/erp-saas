@@ -229,4 +229,23 @@
   <data name="Print_Saved" xml:space="preserve"><value>PDF guardado.</value></data>
   <data name="Settings_PreviewA4" xml:space="preserve"><value>Pré-visualizar documento A4</value></data>
   <data name="Settings_PreviewReceipt" xml:space="preserve"><value>Pré-visualizar recibo 80 mm</value></data>
+  <data name="Print_Printer" xml:space="preserve"><value>Impressora</value></data>
+  <data name="Print_ThisPc" xml:space="preserve"><value>Este PC (escolher impressora…)</value></data>
+  <data name="Print_OnServer" xml:space="preserve"><value>{0} · servidor</value></data>
+  <data name="Print_Copies" xml:space="preserve"><value>Cópias</value></data>
+  <data name="Print_SentServer" xml:space="preserve"><value>Enviado para {0} no PC servidor.</value></data>
+  <data name="Print_Sending" xml:space="preserve"><value>A enviar…</value></data>
+  <data name="Print_Failed" xml:space="preserve"><value>A impressão falhou: {0}</value></data>
+  <data name="Settings_TabPrinters" xml:space="preserve"><value>Impressoras</value></data>
+  <data name="Settings_PrintersHint" xml:space="preserve"><value>Impressoras instaladas no PC servidor. Ative "Partilhada" para que todos os PCs da rede possam imprimir nela. O servidor imprime o trabalho, por isso não é preciso partilhar impressoras no Windows.</value></data>
+  <data name="Printers_Shared" xml:space="preserve"><value>Partilhada</value></data>
+  <data name="Printers_Default" xml:space="preserve"><value>Predefinida</value></data>
+  <data name="Printers_Offline" xml:space="preserve"><value>Indisponível</value></data>
+  <data name="Printers_Label" xml:space="preserve"><value>Nome mostrado nos PCs</value></data>
+  <data name="Printers_TestA4" xml:space="preserve"><value>Teste A4</value></data>
+  <data name="Printers_Test80" xml:space="preserve"><value>Teste 80 mm</value></data>
+  <data name="Printers_None" xml:space="preserve"><value>Não há impressoras instaladas no PC servidor.</value></data>
+  <data name="Printers_Refresh" xml:space="preserve"><value>Atualizar</value></data>
+  <data name="Settings_Err_printer_not_found" xml:space="preserve"><value>Esta impressora não está instalada no PC servidor.</value></data>
+  <data name="Settings_Err_printer_label" xml:space="preserve"><value>O nome pode ter no máximo 80 caracteres.</value></data>
 </root>

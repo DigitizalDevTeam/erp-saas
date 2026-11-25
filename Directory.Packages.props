@@ -23,6 +23,8 @@
     <PackageVersion Include="MySqlConnector" Version="2.6.2" />
     <!-- Documents (PDF). Community licence: check revenue terms before release (AUDIT D27). -->
     <PackageVersion Include="QuestPDF" Version="2026.9.2" />
+    <!-- Server-side printing to printers installed on the server PC (Windows GDI). -->
+    <PackageVersion Include="System.Drawing.Common" Version="10.0.15" />
     <!-- tests -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageVersion Include="xunit" Version="2.9.3" />

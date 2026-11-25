@@ -149,6 +149,8 @@ public sealed partial class SettingsViewModel(IdentityApi api) : ObservableObjec
             {
                 Numbering.Add(new NumberingRow(n));
             }
+
+            await LoadPrintersAsync().ConfigureAwait(true);
         }
         catch (HttpRequestException)
         {
@@ -335,6 +337,89 @@ public sealed partial class SettingsViewModel(IdentityApi api) : ObservableObjec
         }
     }
 
+    // ---- printers on the server PC ----------------------------------------------------------
+
+    public ObservableCollection<PrinterRow> Printers { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasNoPrinters { get; set; }
+
+    [RelayCommand]
+    private async Task LoadPrintersAsync()
+    {
+        try
+        {
+            Printers.Clear();
+            foreach (var p in await api.GetAsync<List<ServerPrinterDto>>(PrinterApi.ServerPrinters).ConfigureAwait(true) ?? [])
+            {
+                Printers.Add(new PrinterRow(p));
+            }
+
+            HasNoPrinters = Printers.Count == 0;
+        }
+        catch (HttpRequestException)
+        {
+            Show(LocalizationManager.Instance["Server_Unreachable"], error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task SavePrinterAsync(PrinterRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        if (await RunAsync(api.SendJsonAsync<SettingsResult>(
+                HttpMethod.Put, PrinterApi.ServerPrinters, new SaveSharedPrinterRequest(row.PrinterName, row.Label, row.IsShared))).ConfigureAwait(true))
+        {
+            await LoadPrintersAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private Task TestA4Async(PrinterRow? row) => TestPrintAsync(row, "a4");
+
+    [RelayCommand]
+    private Task Test80Async(PrinterRow? row) => TestPrintAsync(row, "roll80");
+
+    /// <summary>Prints the sample document straight on the server printer (no preview).</summary>
+    private async Task TestPrintAsync(PrinterRow? row, string format)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        var t = LocalizationManager.Instance;
+        try
+        {
+            var document = await api.GetAsync<RenderedDocumentDto>(
+                SettingsApi.SampleDocument.Replace("{format}", format, StringComparison.Ordinal)).ConfigureAwait(true);
+            if (document is null)
+            {
+                Show(t["Common_Error"], error: true);
+                return;
+            }
+
+            var result = await api.SendJsonAsync<ServerPrintResult>(HttpMethod.Post, PrinterApi.TestPrint,
+                new ServerPrintRequest(row.PrinterName, "ERPPOS test", document.PagesPngBase64, document.RasterDpi, 1)).ConfigureAwait(true);
+            if (result is { Success: true })
+            {
+                Show(string.Format(t.Culture, t["Print_SentServer"], row.Label), error: false);
+            }
+            else
+            {
+                Show(string.Format(t.Culture, t["Print_Failed"], result?.ErrorMessage ?? t["Common_Error"]), error: true);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            Show(t["Server_Unreachable"], error: true);
+        }
+    }
+
     // ---- helpers ----------------------------------------------------------------------------
 
     private async Task<bool> RunAsync(Task<SettingsResult?> call)
@@ -384,6 +469,22 @@ public sealed partial class NumberingRow(NumberingDto dto) : ObservableObject
 
     [ObservableProperty]
     public partial int Padding { get; set; } = dto.Padding;
+}
+
+/// <summary>A printer on the server PC with its editable share setting.</summary>
+public sealed partial class PrinterRow(ServerPrinterDto dto) : ObservableObject
+{
+    public string PrinterName { get; } = dto.PrinterName;
+
+    public bool IsDefault { get; } = dto.IsDefault;
+
+    public bool IsOffline { get; } = !dto.IsOnline;
+
+    [ObservableProperty]
+    public partial string Label { get; set; } = dto.Label;
+
+    [ObservableProperty]
+    public partial bool IsShared { get; set; } = dto.IsShared;
 }
 
 public partial class SettingsView

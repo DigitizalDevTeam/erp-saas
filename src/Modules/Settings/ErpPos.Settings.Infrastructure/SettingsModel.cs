@@ -37,6 +37,14 @@ public sealed class SettingsModel : IModuleModel
             e.HasIndex(x => x.Code).IsUnique();
         });
 
+        modelBuilder.Entity<SharedPrinter>(e =>
+        {
+            e.ToTable("set_shared_printer");
+            e.Property(x => x.PrinterName).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Label).HasMaxLength(80).IsRequired();
+            e.HasIndex(x => x.PrinterName).IsUnique();
+        });
+
         modelBuilder.Entity<DocumentSeries>(e =>
         {
             e.ToTable("set_document_series");

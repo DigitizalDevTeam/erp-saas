@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -58,6 +59,8 @@ public sealed partial class PdfPreviewViewModel : ObservableObject
             _pages.Add((image, widthDip, heightDip));
             Pages.Add(image);
         }
+
+        _ = LoadTargetsAsync();
     }
 
     public string Title { get; }
@@ -80,8 +83,87 @@ public sealed partial class PdfPreviewViewModel : ObservableObject
     [RelayCommand]
     private void ZoomOut() => ZoomPercent = Math.Max(25, ZoomPercent - 25);
 
+    /// <summary>"This PC" first, then the printers the server PC shares on the LAN.</summary>
+    public ObservableCollection<PrintTarget> Targets { get; } = [PrintTarget.ThisPc()];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsServerTarget))]
+    public partial PrintTarget? SelectedTarget { get; set; }
+
+    [ObservableProperty]
+    public partial double Copies { get; set; } = 1;
+
+    public bool IsServerTarget => SelectedTarget?.ServerPrinter is not null;
+
+    /// <summary>Receipts and A4 documents remember their own last printer (for this session).</summary>
+    private bool IsRoll => _pages.Count > 0 && _pages[0].WidthDip * 25.4 / 96 <= 100;
+
+    private static readonly Dictionary<bool, string?> LastServerPrinter = [];
+
+    private async Task LoadTargetsAsync()
+    {
+        SelectedTarget = Targets[0];
+        if (App.Services?.GetService(typeof(Services.IdentityApi)) is not Services.IdentityApi api)
+        {
+            return;
+        }
+
+        try
+        {
+            var shared = await api.GetAsync<List<ServerPrinterDto>>(PrinterApi.SharedPrinters).ConfigureAwait(true) ?? [];
+            foreach (var p in shared)
+            {
+                Targets.Add(new PrintTarget(string.Format(LocalizationManager.Instance.Culture, LocalizationManager.Instance["Print_OnServer"], p.Label), p.PrinterName, p.Label));
+            }
+
+            if (LastServerPrinter.TryGetValue(IsRoll, out var last) && Targets.FirstOrDefault(t => t.ServerPrinter == last) is { } remembered)
+            {
+                SelectedTarget = remembered;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            // Server unreachable: printing on this PC still works.
+        }
+    }
+
     [RelayCommand]
-    private void Print()
+    private async Task PrintAsync()
+    {
+        LastServerPrinter[IsRoll] = SelectedTarget?.ServerPrinter;
+        if (SelectedTarget?.ServerPrinter is { } serverPrinter)
+        {
+            await PrintOnServerAsync(serverPrinter, SelectedTarget.PrinterLabel ?? SelectedTarget.Label).ConfigureAwait(true);
+            return;
+        }
+
+        PrintOnThisPc();
+    }
+
+    private async Task PrintOnServerAsync(string printerName, string label)
+    {
+        var t = LocalizationManager.Instance;
+        if (App.Services?.GetService(typeof(Services.IdentityApi)) is not Services.IdentityApi api)
+        {
+            return;
+        }
+
+        Status = t["Print_Sending"];
+        try
+        {
+            var request = new ServerPrintRequest(printerName, Title, _document.PagesPngBase64, _document.RasterDpi, (int)Math.Clamp(Copies, 1, 10));
+            var result = await api.SendJsonAsync<ServerPrintResult>(HttpMethod.Post, PrinterApi.Print, request).ConfigureAwait(true);
+            Status = result is { Success: true }
+                ? string.Format(t.Culture, t["Print_SentServer"], label)
+                : string.Format(t.Culture, t["Print_Failed"], result?.ErrorMessage ?? t["Common_Error"]);
+        }
+        catch (HttpRequestException)
+        {
+            Status = t["Server_Unreachable"];
+        }
+    }
+
+    private void PrintOnThisPc()
     {
         var dialog = new PrintDialog();
         if (dialog.ShowDialog() != true)
@@ -114,4 +196,13 @@ public sealed partial class PdfPreviewViewModel : ObservableObject
             Status = LocalizationManager.Instance["Print_Saved"];
         }
     }
+}
+
+/// <summary>Where to print: this PC (<see cref="ServerPrinter"/> null) or a printer shared by the server PC (<see cref="PrinterLabel"/> = its plain name).</summary>
+public sealed record PrintTarget(string Label, string? ServerPrinter, string? PrinterLabel = null)
+{
+    public static PrintTarget ThisPc() => new(LocalizationManager.Instance["Print_ThisPc"], null);
+
+    /// <summary>What screen readers and UI Automation announce for the list item.</summary>
+    public override string ToString() => Label;
 }
