@@ -71,5 +71,8 @@ app.MapHub<LiveUpdatesHub>(LiveHub.Path);
 app.MapSetupEndpoints();
 app.MapIdentityEndpoints();
 app.MapDeviceEndpoints();
+app.MapUserEndpoints();
+app.MapGet(ErpPos.Settings.Contracts.SettingsRoutes.Branches, async (ErpPos.Settings.Contracts.IBranchDirectory branches, CancellationToken ct) =>
+    Results.Ok(await branches.ListActiveAsync(ct).ConfigureAwait(false)));
 
 await app.RunAsync().ConfigureAwait(false);

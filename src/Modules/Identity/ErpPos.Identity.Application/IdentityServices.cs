@@ -59,12 +59,15 @@ public sealed class LoginService(ErpPosDbContext db, SecretHasher hasher, IToken
                 Role = db.Set<UserRole>().Where(ur => ur.UserId == u.Id)
                     .Join(db.Set<Role>(), ur => ur.RoleId, r => r.Id, (ur, r) => r.Name)
                     .FirstOrDefault(),
+                RoleCode = db.Set<UserRole>().Where(ur => ur.UserId == u.Id)
+                    .Join(db.Set<Role>(), ur => ur.RoleId, r => r.Id, (ur, r) => r.Code)
+                    .FirstOrDefault(),
             })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
         return rows
             .Select(r => new LoginTile(r.Id, r.DisplayName, r.Initials, r.Role ?? string.Empty,
-                r.LockedUntilUtc is { } until && until > now))
+                r.LockedUntilUtc is { } until && until > now, r.RoleCode ?? string.Empty))
             .ToList();
     }
 
@@ -114,6 +117,7 @@ public static class IdentityApplicationRegistration
         services.AddSingleton<PairingCodeStore>();
         services.AddSingleton<DeviceKeyCache>();
         services.AddScoped<DeviceService>();
+        services.AddScoped<UserAdminService>();
         services.AddScoped<IdentitySetupService>();
         services.AddScoped<LoginService>();
         return services;

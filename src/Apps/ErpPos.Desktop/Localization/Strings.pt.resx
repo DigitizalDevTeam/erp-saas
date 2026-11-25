@@ -80,4 +80,39 @@
   <data name="Devices_Revoke" xml:space="preserve"><value>Revogar</value></data>
   <data name="Devices_ThisPc" xml:space="preserve"><value>(este computador)</value></data>
   <data name="Devices_Revoked" xml:space="preserve"><value>Revogado</value></data>
+  <data name="Common_Save" xml:space="preserve"><value>Guardar</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Nav_Users" xml:space="preserve"><value>Utilizadores</value></data>
+  <data name="Users_Title" xml:space="preserve"><value>Utilizadores</value></data>
+  <data name="Users_New" xml:space="preserve"><value>Novo utilizador</value></data>
+  <data name="Users_Name" xml:space="preserve"><value>Nome</value></data>
+  <data name="Users_Role" xml:space="preserve"><value>Função</value></data>
+  <data name="Users_Branches" xml:space="preserve"><value>Lojas que este utilizador pode usar</value></data>
+  <data name="Users_Active" xml:space="preserve"><value>Ativo</value></data>
+  <data name="Users_ShowOnLogin" xml:space="preserve"><value>Mostrar no ecrã de entrada</value></data>
+  <data name="Users_TempPin" xml:space="preserve"><value>PIN temporário (o utilizador escolhe um novo na primeira entrada)</value></data>
+  <data name="Users_ResetPin" xml:space="preserve"><value>Novo PIN temporário (deixe vazio para manter o PIN atual)</value></data>
+  <data name="Users_TempPinHint" xml:space="preserve"><value>4–6 dígitos, difícil de adivinhar.</value></data>
+  <data name="Users_Unlock" xml:space="preserve"><value>Desbloquear</value></data>
+  <data name="Users_Locked" xml:space="preserve"><value>Bloqueado após PIN errados</value></data>
+  <data name="Users_Saved" xml:space="preserve"><value>Guardado.</value></data>
+  <data name="Users_Unlocked" xml:space="preserve"><value>Utilizador desbloqueado.</value></data>
+  <data name="Users_ErrName" xml:space="preserve"><value>Introduza o nome do utilizador.</value></data>
+  <data name="Users_ErrBranches" xml:space="preserve"><value>Dê acesso a pelo menos uma loja.</value></data>
+  <data name="Users_ErrRole" xml:space="preserve"><value>Escolha uma função.</value></data>
+  <data name="Users_ErrLastAdmin" xml:space="preserve"><value>Este é o único administrador ativo. Torne primeiro outro utilizador administrador.</value></data>
+  <data name="ChangePin_Title" xml:space="preserve"><value>Escolha o seu PIN</value></data>
+  <data name="ChangePin_Text" xml:space="preserve"><value>Entrou com um PIN temporário. Escolha um novo PIN que só você conhece.</value></data>
+  <data name="Login_ForgotPin" xml:space="preserve"><value>Esqueceu o PIN?</value></data>
+  <data name="Recover_Title" xml:space="preserve"><value>Repor o PIN do administrador</value></data>
+  <data name="Recover_Text" xml:space="preserve"><value>Introduza a chave de recuperação que guardou quando o servidor foi configurado e escolha um novo PIN. Depois será mostrada uma nova chave.</value></data>
+  <data name="Recover_Key" xml:space="preserve"><value>Chave de recuperação</value></data>
+  <data name="Recover_Button" xml:space="preserve"><value>Repor PIN</value></data>
+  <data name="Recover_WrongKey" xml:space="preserve"><value>Esta chave de recuperação não está correta.</value></data>
+  <data name="Role_admin" xml:space="preserve"><value>Administrador</value></data>
+  <data name="Role_manager" xml:space="preserve"><value>Gerente</value></data>
+  <data name="Role_cashier" xml:space="preserve"><value>Caixa</value></data>
+  <data name="Role_waiter" xml:space="preserve"><value>Empregado de mesa</value></data>
+  <data name="Role_kitchen" xml:space="preserve"><value>Cozinha</value></data>
+  <data name="Role_bar" xml:space="preserve"><value>Bar</value></data>
 </root>

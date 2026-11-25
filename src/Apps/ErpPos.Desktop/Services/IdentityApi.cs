@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using ErpPos.Identity.Contracts;
+using ErpPos.Settings.Contracts;
 
 namespace ErpPos.Desktop.Services;
 
@@ -117,6 +118,55 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
     {
         using var response = await SendAsync(HttpMethod.Post, $"{DeviceRoutes.List}/{deviceId}/revoke", null, ct).ConfigureAwait(false);
         return response.IsSuccessStatusCode;
+    }
+
+    public Task<List<UserSummary>> ListUsersAsync(CancellationToken ct = default) => GetListAsync<UserSummary>(UserRoutes.Users, ct);
+
+    public Task<List<RoleSummary>> ListRolesAsync(CancellationToken ct = default) => GetListAsync<RoleSummary>(UserRoutes.Roles, ct);
+
+    public Task<List<BranchSummary>> ListBranchesAsync(CancellationToken ct = default) =>
+        GetListAsync<BranchSummary>(SettingsRoutes.Branches, ct);
+
+    public Task<CommandResult> CreateUserAsync(SaveUserRequest request, CancellationToken ct = default) =>
+        CommandAsync(HttpMethod.Post, UserRoutes.Users, request, ct);
+
+    public Task<CommandResult> UpdateUserAsync(Guid id, SaveUserRequest request, CancellationToken ct = default) =>
+        CommandAsync(HttpMethod.Put, $"{UserRoutes.Users}/{id}", request, ct);
+
+    public Task<CommandResult> UnlockUserAsync(Guid id, CancellationToken ct = default) =>
+        CommandAsync(HttpMethod.Post, $"{UserRoutes.Users}/{id}/unlock", null, ct);
+
+    public Task<CommandResult> ChangeOwnPinAsync(string newPin, CancellationToken ct = default) =>
+        CommandAsync(HttpMethod.Post, UserRoutes.ChangeOwnPin, new ChangePinRequest(newPin), ct);
+
+    public async Task<RecoverAdminResult> RecoverAdminAsync(Guid userId, string recoveryKey, string newPin, CancellationToken ct = default)
+    {
+        using var response = await SendAsync(
+            HttpMethod.Post, UserRoutes.RecoverAdmin,
+            JsonContent.Create(new RecoverAdminRequest(userId, recoveryKey, newPin)), ct).ConfigureAwait(false);
+        return await response.Content.ReadFromJsonAsync<RecoverAdminResult>(ct).ConfigureAwait(false)
+            ?? new RecoverAdminResult(false, null, "recover.failed");
+    }
+
+    private async Task<List<T>> GetListAsync<T>(string route, CancellationToken ct)
+    {
+        using var response = await SendAsync(HttpMethod.Get, route, null, ct).ConfigureAwait(false);
+        return response.IsSuccessStatusCode
+            ? await response.Content.ReadFromJsonAsync<List<T>>(ct).ConfigureAwait(false) ?? []
+            : [];
+    }
+
+    private async Task<CommandResult> CommandAsync(HttpMethod method, string route, object? body, CancellationToken ct)
+    {
+        using var response = await SendAsync(method, route, body is null ? null : JsonContent.Create(body, body.GetType()), ct)
+            .ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+        {
+            return CommandResult.Fail("http." + (int)response.StatusCode, response.ReasonPhrase ?? string.Empty);
+        }
+
+        return await response.Content.ReadFromJsonAsync<CommandResult>(ct).ConfigureAwait(false)
+            ?? CommandResult.Fail("command.failed", string.Empty);
     }
 
     /// <summary>Switch user / idle lock: forget the session on this PC (LOGIN-POS-SECURITY §3.2).</summary>

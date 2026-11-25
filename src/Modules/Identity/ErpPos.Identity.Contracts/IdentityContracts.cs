@@ -10,7 +10,7 @@ public static class IdentityRoutes
 }
 
 /// <summary>A user tile on the login screen.</summary>
-public sealed record LoginTile(Guid UserId, string DisplayName, string Initials, string RoleName, bool IsLocked);
+public sealed record LoginTile(Guid UserId, string DisplayName, string Initials, string RoleName, bool IsLocked, string RoleCode = "");
 
 public sealed record LoginRequest(Guid UserId, string Pin);
 

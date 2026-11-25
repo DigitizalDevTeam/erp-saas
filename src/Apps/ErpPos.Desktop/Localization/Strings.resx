@@ -80,4 +80,39 @@
   <data name="Devices_Revoke" xml:space="preserve"><value>Revoke</value></data>
   <data name="Devices_ThisPc" xml:space="preserve"><value>(this PC)</value></data>
   <data name="Devices_Revoked" xml:space="preserve"><value>Revoked</value></data>
+  <data name="Common_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Nav_Users" xml:space="preserve"><value>Users</value></data>
+  <data name="Users_Title" xml:space="preserve"><value>Users</value></data>
+  <data name="Users_New" xml:space="preserve"><value>New user</value></data>
+  <data name="Users_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Users_Role" xml:space="preserve"><value>Role</value></data>
+  <data name="Users_Branches" xml:space="preserve"><value>Branches (shops) this user can use</value></data>
+  <data name="Users_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Users_ShowOnLogin" xml:space="preserve"><value>Show on the login screen</value></data>
+  <data name="Users_TempPin" xml:space="preserve"><value>Temporary PIN (the user chooses a new one at first login)</value></data>
+  <data name="Users_ResetPin" xml:space="preserve"><value>New temporary PIN (leave empty to keep the current PIN)</value></data>
+  <data name="Users_TempPinHint" xml:space="preserve"><value>4–6 digits, not easy to guess.</value></data>
+  <data name="Users_Unlock" xml:space="preserve"><value>Unlock</value></data>
+  <data name="Users_Locked" xml:space="preserve"><value>Locked after wrong PINs</value></data>
+  <data name="Users_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Users_Unlocked" xml:space="preserve"><value>User unlocked.</value></data>
+  <data name="Users_ErrName" xml:space="preserve"><value>Enter the user's name.</value></data>
+  <data name="Users_ErrBranches" xml:space="preserve"><value>Give the user access to at least one shop.</value></data>
+  <data name="Users_ErrRole" xml:space="preserve"><value>Choose a role.</value></data>
+  <data name="Users_ErrLastAdmin" xml:space="preserve"><value>This is the only active admin. Make another user admin first.</value></data>
+  <data name="ChangePin_Title" xml:space="preserve"><value>Choose your own PIN</value></data>
+  <data name="ChangePin_Text" xml:space="preserve"><value>You logged in with a temporary PIN. Choose a new PIN that only you know.</value></data>
+  <data name="Login_ForgotPin" xml:space="preserve"><value>Forgot PIN?</value></data>
+  <data name="Recover_Title" xml:space="preserve"><value>Reset the administrator PIN</value></data>
+  <data name="Recover_Text" xml:space="preserve"><value>Enter the recovery key you saved when this server was set up, and choose a new PIN. A new recovery key will be shown afterwards.</value></data>
+  <data name="Recover_Key" xml:space="preserve"><value>Recovery key</value></data>
+  <data name="Recover_Button" xml:space="preserve"><value>Reset PIN</value></data>
+  <data name="Recover_WrongKey" xml:space="preserve"><value>This recovery key is not correct.</value></data>
+  <data name="Role_admin" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Role_manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="Role_cashier" xml:space="preserve"><value>Cashier</value></data>
+  <data name="Role_waiter" xml:space="preserve"><value>Waiter</value></data>
+  <data name="Role_kitchen" xml:space="preserve"><value>Kitchen</value></data>
+  <data name="Role_bar" xml:space="preserve"><value>Bar</value></data>
 </root>

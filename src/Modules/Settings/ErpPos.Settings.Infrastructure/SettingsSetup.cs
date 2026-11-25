@@ -29,12 +29,21 @@ internal sealed class SettingsSetup(ErpPosDbContext db) : ISettingsSetup
     }
 }
 
+internal sealed class BranchDirectory(ErpPosDbContext db) : IBranchDirectory
+{
+    public async Task<IReadOnlyList<BranchSummary>> ListActiveAsync(CancellationToken cancellationToken = default) =>
+        await db.Set<Branch>().Where(b => b.IsActive && !b.IsDeleted).OrderBy(b => b.Name)
+            .Select(b => new BranchSummary(b.Id, b.Code, b.Name, b.IsRetail, b.IsRestaurant))
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+}
+
 public static class SettingsModule
 {
     public static IServiceCollection AddSettingsModule(this IServiceCollection services)
     {
         services.AddSingleton<IModuleModel, SettingsModel>();
         services.AddScoped<ISettingsSetup, SettingsSetup>();
+        services.AddScoped<IBranchDirectory, BranchDirectory>();
         return services;
     }
 }

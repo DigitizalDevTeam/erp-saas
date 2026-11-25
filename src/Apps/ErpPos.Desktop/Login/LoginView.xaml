@@ -3,9 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:loc="clr-namespace:ErpPos.Desktop.Localization"
+             xmlns:shell="clr-namespace:ErpPos.Desktop.Shell"
              Focusable="True" PreviewTextInput="OnPreviewTextInput" PreviewKeyDown="OnPreviewKeyDown">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <shell:RoleNameConverter x:Key="RoleName" />
         <!-- On-screen PIN pad key (touch size). -->
         <Style x:Key="PadKey" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
             <Setter Property="Width" Value="72" />
@@ -73,8 +75,9 @@
                             </Border>
                             <TextBlock Text="{Binding DisplayName}" TextAlignment="Center" TextTrimming="CharacterEllipsis"
                                        FontWeight="SemiBold" Margin="0,6,0,0" />
-                            <TextBlock Text="{Binding RoleName}" TextAlignment="Center" FontSize="{StaticResource Font.Caption}"
-                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock TextAlignment="Center" FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                       <TextBlock.Text><MultiBinding Converter="{StaticResource RoleName}"><Binding Path="RoleCode" /><Binding Path="RoleName" /></MultiBinding></TextBlock.Text>
+                                       </TextBlock>
                         </StackPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
@@ -110,6 +113,9 @@
                 </UniformGrid>
                 <TextBlock Text="{Binding Error}" Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                            TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0" />
+                <ui:HyperlinkButton Content="{loc:Loc Login_ForgotPin}" HorizontalAlignment="Center" Margin="0,4,0,0"
+                                    Command="{Binding ForgotPinCommand}"
+                                    Visibility="{Binding CanRecover, Converter={StaticResource BoolToVisibility}}" />
             </StackPanel>
         </ui:Card>
     </Grid>

@@ -20,8 +20,22 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
     public ObservableCollection<LoginTile> Users { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelectedUser))]
+    [NotifyPropertyChangedFor(nameof(HasSelectedUser), nameof(CanRecover))]
     public partial LoginTile? SelectedUser { get; set; }
+
+    /// <summary>"Forgot PIN?" is offered on admin tiles only; other users ask an admin.</summary>
+    public bool CanRecover => SelectedUser is { RoleCode: "admin" };
+
+    [RelayCommand]
+    private void ForgotPin()
+    {
+        if (SelectedUser is { } user)
+        {
+            var page = shell.Navigate<RecoverPinViewModel>();
+            page.UserId = user.UserId;
+            page.DisplayName = user.DisplayName;
+        }
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PinDots))]
@@ -119,7 +133,14 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
                     LocalizationManager.Instance.SetLanguage(lang);
                 }
 
-                shell.Navigate<AppShellViewModel>();
+                if (result.MustChangePin)
+                {
+                    shell.Navigate<ChangePinViewModel>();
+                }
+                else
+                {
+                    shell.Navigate<AppShellViewModel>();
+                }
                 return;
             }
 

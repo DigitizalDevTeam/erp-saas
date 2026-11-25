@@ -16,9 +16,27 @@ public partial class App : Application
 {
     private IHost? _host;
 
+    private static readonly string LogFile = System.IO.Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ErpPos", "logs", "desktop.log");
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // A shop app must not close silently: log any unexpected error and keep running.
+        DispatcherUnhandledException += (_, args) =>
+        {
+            WriteLog(args.Exception);
+            args.Handled = true;
+            System.Windows.MessageBox.Show(
+                LocalizationManager.Instance["Common_Error"] + "\n\n" + args.Exception.Message,
+                "ERPPOS", MessageBoxButton.OK, MessageBoxImage.Warning);
+        };
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            WriteLog(args.Exception);
+            args.SetObserved();
+        };
 
         _host = Host.CreateDefaultBuilder(e.Args)
             .ConfigureServices(services =>
@@ -38,6 +56,12 @@ public partial class App : Application
                 services.AddTransient<AppShellViewModel>();
                 services.AddTransient<Pages.DashboardViewModel>();
                 services.AddTransient<Pages.ServerSettingsViewModel>();
+                services.AddTransient<Pages.UsersViewModel>();
+                services.AddTransient<ChangePinViewModel>();
+                services.AddTransient<RecoverPinViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Users", Wpf.Ui.Controls.SymbolRegular.People24, typeof(Pages.UsersViewModel),
+                    RequiredRole: "admin", Order: 800, InFooter: true));
 
                 // Menu entries. Each module registers its own entries here as modules are added.
                 services.AddSingleton(new NavItem(
@@ -70,6 +94,19 @@ public partial class App : Application
         var window = _host.Services.GetRequiredService<MainWindow>();
         MainWindow = window;
         window.Show();
+    }
+
+    private static void WriteLog(Exception exception)
+    {
+        try
+        {
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(LogFile)!);
+            System.IO.File.AppendAllText(LogFile, $"{DateTime.Now:O} {exception}{Environment.NewLine}{Environment.NewLine}");
+        }
+        catch (System.IO.IOException)
+        {
+            // logging must never crash the app
+        }
     }
 
     protected override async void OnExit(ExitEventArgs e)

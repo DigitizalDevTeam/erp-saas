@@ -18,5 +18,16 @@ public sealed record CompanySetupData(
 
 public sealed record CompanySetupResult(Guid CompanyId, Guid BranchId);
 
+/// <summary>Branch lookups for other modules and pickers.</summary>
+public interface IBranchDirectory
+{
+    Task<IReadOnlyList<BranchSummary>> ListActiveAsync(CancellationToken cancellationToken = default);
+}
+
+public static class SettingsRoutes
+{
+    public const string Branches = "/api/v1/branches";
+}
+
 /// <summary>Branch list for pickers (login screen branch, reports filters…).</summary>
 public sealed record BranchSummary(Guid Id, string Code, string Name, bool IsRetail, bool IsRestaurant);
