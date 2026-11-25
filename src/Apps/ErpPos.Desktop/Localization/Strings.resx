@@ -73,4 +73,11 @@
   <data name="Conn_Port" xml:space="preserve"><value>Port</value></data>
   <data name="Conn_PairHint" xml:space="preserve"><value>To add another PC: install ERPPOS on it, choose "Connect to a server on the network" and enter a pairing code from here. Codes are valid for 10 minutes and work once.</value></data>
   <data name="Conn_NewCode" xml:space="preserve"><value>New pairing code</value></data>
+  <data name="Nav_Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Nav_ServerDevices" xml:space="preserve"><value>Server &amp; PCs</value></data>
+  <data name="Shell_ServerOnline" xml:space="preserve"><value>Server connected</value></data>
+  <data name="Devices_Title" xml:space="preserve"><value>Paired PCs</value></data>
+  <data name="Devices_Revoke" xml:space="preserve"><value>Revoke</value></data>
+  <data name="Devices_ThisPc" xml:space="preserve"><value>(this PC)</value></data>
+  <data name="Devices_Revoked" xml:space="preserve"><value>Revoked</value></data>
 </root>

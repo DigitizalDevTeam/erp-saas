@@ -103,6 +103,22 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
         return result;
     }
 
+    public bool HasRole(string roleCode) => Session?.Roles?.Contains(roleCode) == true;
+
+    public async Task<IReadOnlyList<DeviceSummary>> ListDevicesAsync(CancellationToken ct = default)
+    {
+        using var response = await SendAsync(HttpMethod.Get, DeviceRoutes.List, null, ct).ConfigureAwait(false);
+        return response.IsSuccessStatusCode
+            ? await response.Content.ReadFromJsonAsync<List<DeviceSummary>>(ct).ConfigureAwait(false) ?? []
+            : [];
+    }
+
+    public async Task<bool> RevokeDeviceAsync(Guid deviceId, CancellationToken ct = default)
+    {
+        using var response = await SendAsync(HttpMethod.Post, $"{DeviceRoutes.List}/{deviceId}/revoke", null, ct).ConfigureAwait(false);
+        return response.IsSuccessStatusCode;
+    }
+
     /// <summary>Switch user / idle lock: forget the session on this PC (LOGIN-POS-SECURITY §3.2).</summary>
     public void Logout()
     {

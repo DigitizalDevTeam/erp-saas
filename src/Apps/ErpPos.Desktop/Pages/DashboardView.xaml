@@ -1,0 +1,16 @@
+<UserControl x:Class="ErpPos.Desktop.Pages.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="{StaticResource Page.Padding}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{loc:Loc Home_Hello}" FontSize="{StaticResource Font.Title}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding DisplayName}" FontSize="{StaticResource Font.Title}" FontWeight="SemiBold" Margin="6,0,0,0" />
+            </StackPanel>
+            <TextBlock Text="{loc:Loc Home_Placeholder}" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

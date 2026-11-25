@@ -73,4 +73,11 @@
   <data name="Conn_Port" xml:space="preserve"><value>Porta</value></data>
   <data name="Conn_PairHint" xml:space="preserve"><value>Para adicionar outro computador: instale o ERPPOS, escolha "Ligar a um servidor na rede" e introduza um código daqui. Os códigos são válidos 10 minutos e funcionam uma vez.</value></data>
   <data name="Conn_NewCode" xml:space="preserve"><value>Novo código</value></data>
+  <data name="Nav_Home" xml:space="preserve"><value>Início</value></data>
+  <data name="Nav_ServerDevices" xml:space="preserve"><value>Servidor e PCs</value></data>
+  <data name="Shell_ServerOnline" xml:space="preserve"><value>Servidor ligado</value></data>
+  <data name="Devices_Title" xml:space="preserve"><value>Computadores emparelhados</value></data>
+  <data name="Devices_Revoke" xml:space="preserve"><value>Revogar</value></data>
+  <data name="Devices_ThisPc" xml:space="preserve"><value>(este computador)</value></data>
+  <data name="Devices_Revoked" xml:space="preserve"><value>Revogado</value></data>
 </root>

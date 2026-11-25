@@ -1,0 +1,105 @@
+<UserControl x:Class="ErpPos.Desktop.Pages.ServerSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:ErpPos.Desktop.Localization"
+             xmlns:shell="clr-namespace:ErpPos.Desktop.Shell">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <shell:LocKeyConverter x:Key="LocKey" />
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <!-- Cards wrap: side by side on wide screens, stacked on narrow ones. -->
+        <WrapPanel Margin="{StaticResource Page.Padding}">
+
+            <!-- Connection card -->
+            <ui:Card Width="440" Margin="0,0,16,16" VerticalAlignment="Top">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="Server24" Margin="0,0,8,0" />
+                        <TextBlock Text="{loc:Loc Conn_Title}" FontWeight="SemiBold" FontSize="{StaticResource Font.Subtitle}" />
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition /><RowDefinition /><RowDefinition />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="{loc:Loc Conn_ServerName}" Margin="0,2,16,2" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Server.ServerName}" FontWeight="SemiBold" Margin="0,2" />
+                        <TextBlock Grid.Row="1" Text="{loc:Loc Conn_Addresses}" Margin="0,2,16,2" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Server.Addresses}" Margin="0,2">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontWeight="SemiBold" FontFamily="Consolas" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Grid.Row="2" Text="{loc:Loc Conn_Port}" Margin="0,2,16,2" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Server.Port}" FontWeight="SemiBold" FontFamily="Consolas" Margin="0,2" />
+                    </Grid>
+
+                    <Separator Margin="0,12" />
+                    <TextBlock Text="{loc:Loc Conn_PairHint}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <ui:Button Content="{loc:Loc Conn_NewCode}" Icon="{ui:SymbolIcon Key24}" Command="{Binding CreatePairingCodeCommand}" />
+                        <StackPanel Margin="16,0,0,0" VerticalAlignment="Center"
+                                    Visibility="{Binding HasPairingCode, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{Binding PairingCode}" FontFamily="Consolas" FontSize="26" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding PairingExpiresLocal, StringFormat='⏱ {0:HH:mm}'}"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ui:Card>
+
+            <!-- Paired PCs -->
+            <ui:Card Width="520" Margin="0,0,16,16" VerticalAlignment="Top">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding RefreshCommand}"
+                                   AutomationProperties.Name="Refresh" />
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Desktop24" Margin="0,0,8,0" />
+                            <TextBlock Text="{loc:Loc Devices_Title}" FontWeight="SemiBold" FontSize="{StaticResource Font.Subtitle}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Devices}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,6">
+                                    <DockPanel>
+                                        <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Devices_Revoke}" VerticalAlignment="Center"
+                                                   Command="{Binding DataContext.RevokeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                   CommandParameter="{Binding}"
+                                                   Visibility="{Binding CanRevoke, Converter={StaticResource BoolToVisibility}}" />
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Device.Name}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{loc:Loc Devices_ThisPc}" Margin="8,0,0,0"
+                                                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                                           Visibility="{Binding IsThisPc, Converter={StaticResource BoolToVisibility}}" />
+                                                <TextBlock Text="{loc:Loc Devices_Revoked}" Margin="8,0,0,0"
+                                                           Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                                                           Visibility="{Binding Device.IsRevoked, Converter={StaticResource BoolToVisibility}}" />
+                                            </StackPanel>
+                                            <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                <Run Text="{Binding KindKey, Converter={StaticResource LocKey}, Mode=OneWay}" />
+                                                <Run Text=" · " />
+                                                <Run Text="{Binding Device.MachineName, Mode=OneWay}" />
+                                                <Run Text=" · " />
+                                                <Run Text="{Binding Device.LastSeenAtUtc, StringFormat='{}{0:g}', Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ui:Card>
+        </WrapPanel>
+    </ScrollViewer>
+</UserControl>

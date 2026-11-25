@@ -119,7 +119,7 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
                     LocalizationManager.Instance.SetLanguage(lang);
                 }
 
-                shell.Navigate<HomeViewModel>();
+                shell.Navigate<AppShellViewModel>();
                 return;
             }
 

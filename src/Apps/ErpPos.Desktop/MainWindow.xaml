@@ -6,6 +6,8 @@
                  xmlns:setup="clr-namespace:ErpPos.Desktop.Setup"
                  xmlns:login="clr-namespace:ErpPos.Desktop.Login"
                  xmlns:pairing="clr-namespace:ErpPos.Desktop.Pairing"
+                 xmlns:shell="clr-namespace:ErpPos.Desktop.Shell"
+                 xmlns:pages="clr-namespace:ErpPos.Desktop.Pages"
                  Title="ERPPOS"
                  Width="1100" Height="720" MinWidth="720" MinHeight="560"
                  WindowStartupLocation="CenterScreen"
@@ -17,7 +19,9 @@
         <DataTemplate DataType="{x:Type setup:SetupViewModel}"><setup:SetupView /></DataTemplate>
         <DataTemplate DataType="{x:Type setup:RecoveryKeyViewModel}"><setup:RecoveryKeyView /></DataTemplate>
         <DataTemplate DataType="{x:Type login:LoginViewModel}"><login:LoginView /></DataTemplate>
-        <DataTemplate DataType="{x:Type login:HomeViewModel}"><login:HomeView /></DataTemplate>
+        <DataTemplate DataType="{x:Type shell:AppShellViewModel}"><shell:AppShellView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:DashboardViewModel}"><pages:DashboardView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:ServerSettingsViewModel}"><pages:ServerSettingsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pairing:PairingViewModel}"><pairing:PairingView /></DataTemplate>
     </ui:FluentWindow.Resources>
 

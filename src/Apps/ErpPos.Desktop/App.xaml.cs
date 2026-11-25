@@ -35,7 +35,16 @@ public partial class App : Application
                 services.AddTransient<SetupViewModel>();
                 services.AddTransient<RecoveryKeyViewModel>();
                 services.AddTransient<LoginViewModel>();
-                services.AddTransient<HomeViewModel>();
+                services.AddTransient<AppShellViewModel>();
+                services.AddTransient<Pages.DashboardViewModel>();
+                services.AddTransient<Pages.ServerSettingsViewModel>();
+
+                // Menu entries. Each module registers its own entries here as modules are added.
+                services.AddSingleton(new NavItem(
+                    "Nav_Home", Wpf.Ui.Controls.SymbolRegular.Home24, typeof(Pages.DashboardViewModel), Order: 0));
+                services.AddSingleton(new NavItem(
+                    "Nav_ServerDevices", Wpf.Ui.Controls.SymbolRegular.Server24, typeof(Pages.ServerSettingsViewModel),
+                    RequiredRole: "admin", Order: 900, InFooter: true));
                 services.AddTransient<Pairing.PairingViewModel>();
                 services.AddSingleton<MainWindow>();
             })

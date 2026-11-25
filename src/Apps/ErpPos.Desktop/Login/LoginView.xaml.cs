@@ -42,8 +42,3 @@ public partial class LoginView
         }
     }
 }
-
-public partial class HomeView
-{
-    public HomeView() => InitializeComponent();
-}
