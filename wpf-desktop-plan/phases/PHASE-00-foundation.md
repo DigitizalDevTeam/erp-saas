@@ -21,7 +21,11 @@
 - [x] **App shell** (`8f6115d`): side menu from registered entries (role-filtered), top bar (server status, user, switch user), compact menu below 1100 px, idle auto-lock (15 min), Settings → Server & PCs (connection card + paired PCs + revoke), dates/numbers in the UI language
 - [x] **Users** (`b10962c`): users page (create, role, branches, language, active, show on login, temporary PIN, unlock), last-admin protection, forced PIN change after a temporary PIN, admin "Forgot PIN?" with recovery key (new key issued), role names translated, crash-safe error logging; 34 tests
 
-**Next in Phase 0:** permission catalogue + approval dialog, settings screens (company, branches, taxes, numbering, branding), Document Series, document engine + printing, notification centre, audit log, employee core, HTTPS + certificate pinning, backup/restore, installer (MariaDB + Hub as services, firewall), code signing.
+- [x] **Permissions & approval** (`cf01738`): permission catalogue with None / With approval / Direct per role, server-side checks, Roles & permissions screen, manager approval dialog (approver + PIN + reason recorded, single use, 5 min)
+- [x] **Language switch** (`39c146b`): small PT/EN button in the title bar on every screen; data-bound texts switch live
+- [x] **Settings** (`8ff99e8`): company & document branding (logo, colour, footer), branches, tax codes, document numbering (25 types, per year and per POS till, locked numbers); 50 tests
+
+**Next in Phase 0:** document engine + printing, notification centre, audit log, employee core, HTTPS + certificate pinning, backup/restore, installer (MariaDB + Hub as services, firewall), code signing.
 
 ## Modules & features
 
