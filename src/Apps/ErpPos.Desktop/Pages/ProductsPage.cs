@@ -49,6 +49,11 @@ public sealed partial class ProductsViewModel(IdentityApi api) : ObservableObjec
 
     public bool CanManage => api.PermissionLevel(InventoryPermissions.ProductsManage) != PermissionMode.None;
 
+    private ProductCompositionEditor? _composition;
+
+    /// <summary>Variants, options, kit and recipe of the open product.</summary>
+    public ProductCompositionEditor Composition => _composition ??= new ProductCompositionEditor(api, Report);
+
     [ObservableProperty]
     public partial string? Search { get; set; }
 
@@ -278,6 +283,7 @@ public sealed partial class ProductsViewModel(IdentityApi api) : ObservableObjec
 
             HasForm = true;
             Message = null;
+            await Composition.LoadAsync(p.Id, p.Kind, p.BaseUnitId, UnitOptions).ConfigureAwait(true);
         }
         catch (HttpRequestException)
         {
@@ -309,6 +315,8 @@ public sealed partial class ProductsViewModel(IdentityApi api) : ObservableObjec
         (ExpiryAlertDays, WarrantyDays, PrepMinutes) = (null, null, null);
         Zone = Zones[0];
         Barcodes.Clear();
+        Composition.Clear();
+        Composition.Kind = Kinds[0].Value;
         HasForm = true;
         Message = null;
     }
@@ -367,6 +375,25 @@ public sealed partial class ProductsViewModel(IdentityApi api) : ObservableObjec
         catch (HttpRequestException)
         {
             Show(t["Server_Unreachable"], error: true);
+        }
+    }
+
+    /// <summary>Shows the outcome of a save (null = server unreachable).</summary>
+    private void Report(InventoryResult? result)
+    {
+        var t = LocalizationManager.Instance;
+        if (result is null)
+        {
+            Show(t["Server_Unreachable"], error: true);
+        }
+        else if (result.Success)
+        {
+            Show(t["Users_Saved"], error: false);
+        }
+        else
+        {
+            var text = t["Inv_Err_" + (result.ErrorCode ?? "failed").Replace('.', '_')];
+            Show(text.StartsWith('[') ? result.ErrorMessage ?? t["Common_Error"] : text, error: true);
         }
     }
 

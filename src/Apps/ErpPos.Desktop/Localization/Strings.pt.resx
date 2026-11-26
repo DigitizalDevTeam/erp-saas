@@ -685,4 +685,61 @@
   <data name="Inv_Err_transfer_received_qty" xml:space="preserve"><value>A quantidade recebida tem de estar entre 0 e o que foi enviado.</value></data>
   <data name="Inv_Err_count_open" xml:space="preserve"><value>Este armazém já tem uma contagem em curso. Lance-a ou cancele-a primeiro.</value></data>
   <data name="Inv_Err_count_status" xml:space="preserve"><value>Esta contagem está fechada.</value></data>
+  <data name="Products_TabVariants" xml:space="preserve"><value>Variantes</value></data>
+  <data name="Products_TabOptions" xml:space="preserve"><value>Opções</value></data>
+  <data name="Products_TabKit" xml:space="preserve"><value>Kit</value></data>
+  <data name="Products_TabRecipe" xml:space="preserve"><value>Receita</value></data>
+  <data name="Comp_SaveFirst" xml:space="preserve"><value>Guarde primeiro o produto; depois adicione aqui as variantes, opções, kit ou receita.</value></data>
+  <data name="Comp_Attributes" xml:space="preserve"><value>Atributos</value></data>
+  <data name="Comp_AttributeName" xml:space="preserve"><value>Atributo (ex.: Tamanho)</value></data>
+  <data name="Comp_AttributeValues" xml:space="preserve"><value>Valores, separados por vírgulas (ex.: S, M, L)</value></data>
+  <data name="Comp_AddAttribute" xml:space="preserve"><value>Adicionar atributo</value></data>
+  <data name="Comp_SaveVariants" xml:space="preserve"><value>Guardar variantes</value></data>
+  <data name="Comp_VariantsHint" xml:space="preserve"><value>Ao guardar é criada uma variante por cada combinação de valores. As combinações removidas são desativadas, não apagadas. Preço vazio = preço do produto.</value></data>
+  <data name="Comp_Variants" xml:space="preserve"><value>Variantes</value></data>
+  <data name="Comp_Variant" xml:space="preserve"><value>Variante</value></data>
+  <data name="Comp_Code" xml:space="preserve"><value>Código</value></data>
+  <data name="Comp_SalePrice" xml:space="preserve"><value>Preço de venda</value></data>
+  <data name="Comp_CostPrice" xml:space="preserve"><value>Custo</value></data>
+  <data name="Comp_Active" xml:space="preserve"><value>Ativa</value></data>
+  <data name="Comp_OptionsHint" xml:space="preserve"><value>Escolhas oferecidas na venda (extras, molhos, tamanhos). Cada escolha retira o seu produto do stock.</value></data>
+  <data name="Comp_AddGroup" xml:space="preserve"><value>Adicionar grupo</value></data>
+  <data name="Comp_SaveOptions" xml:space="preserve"><value>Guardar opções</value></data>
+  <data name="Comp_GroupName" xml:space="preserve"><value>Grupo (ex.: Extras)</value></data>
+  <data name="Comp_Required" xml:space="preserve"><value>Obrigatório</value></data>
+  <data name="Comp_Min" xml:space="preserve"><value>Mín.</value></data>
+  <data name="Comp_Max" xml:space="preserve"><value>Máx. (0 = sem limite)</value></data>
+  <data name="Comp_AddChoice" xml:space="preserve"><value>Adicionar escolha</value></data>
+  <data name="Comp_ExtraPrice" xml:space="preserve"><value>Preço extra</value></data>
+  <data name="Comp_Product" xml:space="preserve"><value>Produto</value></data>
+  <data name="Comp_Qty" xml:space="preserve"><value>Quantidade</value></data>
+  <data name="Comp_Unit" xml:space="preserve"><value>Unidade</value></data>
+  <data name="Comp_KitHint" xml:space="preserve"><value>Vender o kit retira estes produtos do stock, e não o próprio kit.</value></data>
+  <data name="Comp_AddComponent" xml:space="preserve"><value>Adicionar componente</value></data>
+  <data name="Comp_SaveKit" xml:space="preserve"><value>Guardar kit</value></data>
+  <data name="Comp_RecipeHint" xml:space="preserve"><value>As vendas usam a versão aprovada. Alterar uma receita aprovada cria um novo rascunho.</value></data>
+  <data name="Comp_SaveRecipe" xml:space="preserve"><value>Guardar rascunho</value></data>
+  <data name="Comp_Approve" xml:space="preserve"><value>Aprovar</value></data>
+  <data name="Comp_Yield" xml:space="preserve"><value>Rende</value></data>
+  <data name="Comp_Note" xml:space="preserve"><value>Nota (preparação, empratamento…)</value></data>
+  <data name="Comp_Ingredients" xml:space="preserve"><value>Ingredientes (para a quantidade que rende)</value></data>
+  <data name="Comp_AddIngredient" xml:space="preserve"><value>Adicionar ingrediente</value></data>
+  <data name="Comp_LossPct" xml:space="preserve"><value>Perda %</value></data>
+  <data name="Comp_AddAlternative" xml:space="preserve"><value>Alternativa</value></data>
+  <data name="Comp_Or" xml:space="preserve"><value>ou em vez disso</value></data>
+  <data name="Comp_History" xml:space="preserve"><value>Versões anteriores</value></data>
+  <data name="RecipeStatus_0" xml:space="preserve"><value>Rascunho</value></data>
+  <data name="RecipeStatus_1" xml:space="preserve"><value>Aprovada</value></data>
+  <data name="RecipeStatus_2" xml:space="preserve"><value>Retirada</value></data>
+  <data name="Inv_Err_composition_part" xml:space="preserve"><value>Escolha o produto e uma quantidade acima de zero.</value></data>
+  <data name="Inv_Err_kit_kind" xml:space="preserve"><value>Só os kits têm componentes.</value></data>
+  <data name="Inv_Err_option_group" xml:space="preserve"><value>Cada grupo de opções precisa de nome, escolhas e um mínimo não superior ao máximo.</value></data>
+  <data name="Inv_Err_recipe_kind" xml:space="preserve"><value>Kits e serviços não têm receita.</value></data>
+  <data name="Inv_Err_recipe_lines" xml:space="preserve"><value>Adicione os ingredientes.</value></data>
+  <data name="Inv_Err_recipe_loss" xml:space="preserve"><value>A perda tem de estar entre 0 e 99 %.</value></data>
+  <data name="Inv_Err_recipe_status" xml:space="preserve"><value>Só um rascunho pode ser aprovado.</value></data>
+  <data name="Inv_Err_recipe_yield" xml:space="preserve"><value>Indique quanto a receita rende, numa unidade do produto.</value></data>
+  <data name="Inv_Err_resolve_cycle" xml:space="preserve"><value>Um kit, opção ou receita não pode conter-se a si próprio (direta ou indiretamente).</value></data>
+  <data name="Inv_Err_variant_attributes" xml:space="preserve"><value>Cada atributo precisa de um nome único e de pelo menos um valor.</value></data>
+  <data name="Inv_Err_variant_code_taken" xml:space="preserve"><value>Duas variantes têm o mesmo código.</value></data>
 </root>

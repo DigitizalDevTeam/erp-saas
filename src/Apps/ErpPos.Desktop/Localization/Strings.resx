@@ -685,4 +685,61 @@
   <data name="Inv_Err_transfer_received_qty" xml:space="preserve"><value>The quantity received must be between 0 and what was sent.</value></data>
   <data name="Inv_Err_count_open" xml:space="preserve"><value>This warehouse already has a count in progress. Post or cancel it first.</value></data>
   <data name="Inv_Err_count_status" xml:space="preserve"><value>This count is closed.</value></data>
+  <data name="Products_TabVariants" xml:space="preserve"><value>Variants</value></data>
+  <data name="Products_TabOptions" xml:space="preserve"><value>Options</value></data>
+  <data name="Products_TabKit" xml:space="preserve"><value>Kit</value></data>
+  <data name="Products_TabRecipe" xml:space="preserve"><value>Recipe</value></data>
+  <data name="Comp_SaveFirst" xml:space="preserve"><value>Save the product first, then add its variants, options, kit or recipe here.</value></data>
+  <data name="Comp_Attributes" xml:space="preserve"><value>Attributes</value></data>
+  <data name="Comp_AttributeName" xml:space="preserve"><value>Attribute (e.g. Size)</value></data>
+  <data name="Comp_AttributeValues" xml:space="preserve"><value>Values, separated by commas (e.g. S, M, L)</value></data>
+  <data name="Comp_AddAttribute" xml:space="preserve"><value>Add attribute</value></data>
+  <data name="Comp_SaveVariants" xml:space="preserve"><value>Save variants</value></data>
+  <data name="Comp_VariantsHint" xml:space="preserve"><value>Saving makes one variant per combination of values. Removed combinations are switched off, not deleted. An empty price uses the product's price.</value></data>
+  <data name="Comp_Variants" xml:space="preserve"><value>Variants</value></data>
+  <data name="Comp_Variant" xml:space="preserve"><value>Variant</value></data>
+  <data name="Comp_Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Comp_SalePrice" xml:space="preserve"><value>Sale price</value></data>
+  <data name="Comp_CostPrice" xml:space="preserve"><value>Cost</value></data>
+  <data name="Comp_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Comp_OptionsHint" xml:space="preserve"><value>Choices offered when selling (extras, sauces, sizes). Each choice takes its product from stock.</value></data>
+  <data name="Comp_AddGroup" xml:space="preserve"><value>Add group</value></data>
+  <data name="Comp_SaveOptions" xml:space="preserve"><value>Save options</value></data>
+  <data name="Comp_GroupName" xml:space="preserve"><value>Group (e.g. Extras)</value></data>
+  <data name="Comp_Required" xml:space="preserve"><value>Required</value></data>
+  <data name="Comp_Min" xml:space="preserve"><value>Min</value></data>
+  <data name="Comp_Max" xml:space="preserve"><value>Max (0 = any)</value></data>
+  <data name="Comp_AddChoice" xml:space="preserve"><value>Add choice</value></data>
+  <data name="Comp_ExtraPrice" xml:space="preserve"><value>Extra price</value></data>
+  <data name="Comp_Product" xml:space="preserve"><value>Product</value></data>
+  <data name="Comp_Qty" xml:space="preserve"><value>Quantity</value></data>
+  <data name="Comp_Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Comp_KitHint" xml:space="preserve"><value>Selling the kit takes these products from stock, not the kit itself.</value></data>
+  <data name="Comp_AddComponent" xml:space="preserve"><value>Add component</value></data>
+  <data name="Comp_SaveKit" xml:space="preserve"><value>Save kit</value></data>
+  <data name="Comp_RecipeHint" xml:space="preserve"><value>Sales use the approved version. Saving changes to an approved recipe starts a new draft.</value></data>
+  <data name="Comp_SaveRecipe" xml:space="preserve"><value>Save draft</value></data>
+  <data name="Comp_Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Comp_Yield" xml:space="preserve"><value>Makes</value></data>
+  <data name="Comp_Note" xml:space="preserve"><value>Note (preparation, plating…)</value></data>
+  <data name="Comp_Ingredients" xml:space="preserve"><value>Ingredients (for the quantity it makes)</value></data>
+  <data name="Comp_AddIngredient" xml:space="preserve"><value>Add ingredient</value></data>
+  <data name="Comp_LossPct" xml:space="preserve"><value>Loss %</value></data>
+  <data name="Comp_AddAlternative" xml:space="preserve"><value>Alternative</value></data>
+  <data name="Comp_Or" xml:space="preserve"><value>or instead</value></data>
+  <data name="Comp_History" xml:space="preserve"><value>Earlier versions</value></data>
+  <data name="RecipeStatus_0" xml:space="preserve"><value>Draft</value></data>
+  <data name="RecipeStatus_1" xml:space="preserve"><value>Approved</value></data>
+  <data name="RecipeStatus_2" xml:space="preserve"><value>Retired</value></data>
+  <data name="Inv_Err_composition_part" xml:space="preserve"><value>Choose the product and a quantity above zero.</value></data>
+  <data name="Inv_Err_kit_kind" xml:space="preserve"><value>Only kits have components.</value></data>
+  <data name="Inv_Err_option_group" xml:space="preserve"><value>Each option group needs a name, choices, and a minimum not above the maximum.</value></data>
+  <data name="Inv_Err_recipe_kind" xml:space="preserve"><value>Kits and services don't have recipes.</value></data>
+  <data name="Inv_Err_recipe_lines" xml:space="preserve"><value>Add the ingredients.</value></data>
+  <data name="Inv_Err_recipe_loss" xml:space="preserve"><value>The loss must be between 0 and 99 %.</value></data>
+  <data name="Inv_Err_recipe_status" xml:space="preserve"><value>Only a draft recipe can be approved.</value></data>
+  <data name="Inv_Err_recipe_yield" xml:space="preserve"><value>Enter what the recipe makes, in a unit of the product.</value></data>
+  <data name="Inv_Err_resolve_cycle" xml:space="preserve"><value>A kit, option or recipe can't contain itself (directly or through other products).</value></data>
+  <data name="Inv_Err_variant_attributes" xml:space="preserve"><value>Each attribute needs a unique name and at least one value.</value></data>
+  <data name="Inv_Err_variant_code_taken" xml:space="preserve"><value>Two variants have the same code.</value></data>
 </root>
