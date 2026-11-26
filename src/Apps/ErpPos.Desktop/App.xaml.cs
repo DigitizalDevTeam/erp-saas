@@ -70,6 +70,14 @@ public partial class App : Application
                 services.AddTransient<Pages.AuditViewModel>();
                 services.AddTransient<Pages.EmployeesViewModel>();
                 services.AddTransient<Pages.BackupsViewModel>();
+                services.AddTransient<Pages.ProductsViewModel>();
+                services.AddTransient<Pages.InventorySetupViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Products", Wpf.Ui.Controls.SymbolRegular.Box24, typeof(Pages.ProductsViewModel),
+                    Order: 300, RequiredPermission: ErpPos.Inventory.Contracts.InventoryPermissions.ProductsView));
+                services.AddSingleton(new NavItem(
+                    "Nav_InventorySetup", Wpf.Ui.Controls.SymbolRegular.BuildingRetailMore24, typeof(Pages.InventorySetupViewModel),
+                    Order: 780, InFooter: true, RequiredPermission: ErpPos.Inventory.Contracts.InventoryPermissions.Setup));
                 services.AddSingleton(new NavItem(
                     "Nav_Backups", Wpf.Ui.Controls.SymbolRegular.ArchiveArrowBack24, typeof(Pages.BackupsViewModel),
                     Order: 890, InFooter: true, RequiredPermission: "backup.manage"));

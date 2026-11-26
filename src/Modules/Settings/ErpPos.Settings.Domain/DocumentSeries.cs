@@ -94,8 +94,11 @@ public static class DocumentTypes
         ("journal", "LJ", "accounting"),
         ("stock_transfer", "TR", "inventory"),
         ("stock_adjustment", "AJ", "inventory"),
+        ("stock_receipt", "ENT", "inventory"),
+        ("stock_count", "CNT", "inventory"),
         ("customer", "CL", "codes"),
         ("vendor", "FO", "codes"),
         ("employee", "EMP", "codes"),
+        ("product", "P", "codes"),
     ];
 }

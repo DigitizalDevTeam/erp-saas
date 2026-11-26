@@ -4,6 +4,34 @@
 **Spec:** [specs/PRODUCTS-INVENTORY.md](../specs/PRODUCTS-INVENTORY.md). **Size:** L · 8–12 person-weeks.
 **Before starting:** costing method (decision 11), per-branch prices?, weighed items?, central warehouses?
 
+## Progress (code in `C:\laragon\www\erppos`)
+
+Decisions for the open questions:
+- costing is a moving weighted average per warehouse;
+- central warehouses (no branch) are allowed;
+- price lists, weighed (scale) barcodes and the AI description button are left out for now.
+
+- [x] **Part 1 — master data:**
+  - **Inventory module** (`inv_` tables).
+  - **Units and conversions:** global or per product. Default units are un / kg / g / L / ml / cx, with kg→g and L→ml.
+  - **Categories:** a tree with path, POS visibility, production zone and default tax; a category can't be inside itself.
+  - **Warehouses:** per branch or central. Each branch gets one store warehouse automatically, plus a system in-transit warehouse.
+  - **Bins.**
+  - **User ↔ warehouse access** (`inv_user_warehouse`): no rows means no access; admins see all; one default per branch.
+  - **Products:** the 5 kinds, where kits, dishes and services never keep their own stock.
+    - Code from the "product" series.
+    - Several taxes and several barcodes (box = 12) per product.
+    - Sale and purchase units must have a conversion.
+    - Lot or serial tracking; serials need a whole unit.
+    - POS colour, restaurant zone and preparation time.
+  - Barcode scan lookup.
+  - **Screens:** Products (list + tabbed form) and Inventory setup (categories, units, conversions, warehouses, access).
+  - 110 tests.
+- [ ] Part 2 — stock ledger + balances (StockService), moving average cost, lots/serials, receipts, adjustments
+- [ ] Part 3 — transfers (in transit), stock counts
+- [ ] Part 4 — variants, options, kits, recipes, ConsumptionResolver, availability API
+- [ ] Part 5 — remaining screens and prints (labels, stock lists, transfer notes, count sheets)
+
 ## Module 4 — Products
 - [ ] Product kinds: stock item, service, ingredient, kit, composite dish
 - [ ] Product form (compact, tabbed, responsive): general, sales & tax (**tax group**), purchase, **units + conversions**, stock (track, negative, lot/serial, FEFO/FIFO/LIFO, expiry alert, warranty), barcodes (several), restaurant (zone, prep time), accounting accounts, dimensions

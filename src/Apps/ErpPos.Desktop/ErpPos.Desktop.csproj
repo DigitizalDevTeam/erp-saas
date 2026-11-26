@@ -6,6 +6,7 @@
     <ProjectReference Include="..\..\Modules\Settings\ErpPos.Settings.Contracts\ErpPos.Settings.Contracts.csproj" />
     <ProjectReference Include="..\..\Platform\ErpPos.Platform.Contracts\ErpPos.Platform.Contracts.csproj" />
     <ProjectReference Include="..\..\Modules\Hrm\ErpPos.Hrm.Contracts\ErpPos.Hrm.Contracts.csproj" />
+    <ProjectReference Include="..\..\Modules\Inventory\ErpPos.Inventory.Contracts\ErpPos.Inventory.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

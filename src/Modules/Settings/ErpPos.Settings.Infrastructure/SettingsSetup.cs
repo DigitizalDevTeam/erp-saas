@@ -44,6 +44,7 @@ public static class SettingsModule
         services.AddSingleton<IModuleModel, SettingsModel>();
         services.AddScoped<ISettingsSetup, SettingsSetup>();
         services.AddScoped<IBranchDirectory, BranchDirectory>();
+        services.AddScoped<ITaxDirectory, TaxDirectory>();
         services.AddScoped<SettingsService>();
         services.AddScoped<PrinterService>();
         services.AddScoped<DevicePrinterService>();
@@ -51,4 +52,12 @@ public static class SettingsModule
         services.AddScoped<ErpPos.Platform.Documents.IDocumentBrandingSource, BrandingSource>();
         return services;
     }
+}
+
+internal sealed class TaxDirectory(ErpPosDbContext db) : ITaxDirectory
+{
+    public async Task<IReadOnlyList<TaxDto>> ListActiveAsync(CancellationToken cancellationToken = default) =>
+        await db.Set<TaxCode>().AsNoTracking().Where(t => t.IsActive && !t.IsDeleted).OrderBy(t => t.Code)
+            .Select(t => new TaxDto(t.Id, t.Code, t.Name, t.RatePercent, (int)t.Kind, t.IsActive))
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
 }

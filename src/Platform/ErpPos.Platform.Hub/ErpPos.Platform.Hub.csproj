@@ -10,6 +10,7 @@
     <ProjectReference Include="..\..\Modules\Settings\ErpPos.Settings.Api\ErpPos.Settings.Api.csproj" />
     <ProjectReference Include="..\ErpPos.Platform.Documents\ErpPos.Platform.Documents.csproj" />
     <ProjectReference Include="..\..\Modules\Hrm\ErpPos.Hrm.Api\ErpPos.Hrm.Api.csproj" />
+    <ProjectReference Include="..\..\Modules\Inventory\ErpPos.Inventory.Api\ErpPos.Inventory.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>

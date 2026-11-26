@@ -24,6 +24,12 @@ public interface IBranchDirectory
     Task<IReadOnlyList<BranchSummary>> ListActiveAsync(CancellationToken cancellationToken = default);
 }
 
+/// <summary>Tax codes for other modules (products, documents).</summary>
+public interface ITaxDirectory
+{
+    Task<IReadOnlyList<TaxDto>> ListActiveAsync(CancellationToken cancellationToken = default);
+}
+
 public static class SettingsRoutes
 {
     public const string Branches = "/api/v1/branches";

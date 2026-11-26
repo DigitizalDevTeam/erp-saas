@@ -1,0 +1,262 @@
+<UserControl x:Class="ErpPos.Desktop.Pages.ProductsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style x:Key="Field" TargetType="StackPanel">
+            <Setter Property="Width" Value="250" />
+            <Setter Property="Margin" Value="0,0,12,10" />
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel Margin="{StaticResource Page.Padding}">
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" Margin="0,8,0,0" TextWrapping="Wrap">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- List -->
+            <DockPanel Grid.Column="0" Margin="0,0,12,0">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                    <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Add24}" Appearance="Primary" Margin="6,0,0,0"
+                               Command="{Binding AddProductCommand}" AutomationProperties.Name="{loc:Loc Products_Add}" ToolTip="{loc:Loc Products_Add}"
+                               Visibility="{Binding CanManage, Converter={StaticResource BoolToVisibility}}" />
+                    <ui:TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Products_SearchHint}"
+                                Icon="{ui:SymbolIcon Search24}" AutomationProperties.Name="{loc:Loc Audit_Search}">
+                        <ui:TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding SearchProductsCommand}" />
+                        </ui:TextBox.InputBindings>
+                    </ui:TextBox>
+                </DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                    <CheckBox DockPanel.Dock="Right" Content="{loc:Loc Products_Inactive}" IsChecked="{Binding IncludeInactive}" Margin="8,0,0,0" />
+                    <ComboBox ItemsSource="{Binding KindFilters}" SelectedItem="{Binding KindFilter}" DisplayMemberPath="Label"
+                              AutomationProperties.Name="{loc:Loc Products_Kind}" />
+                </DockPanel>
+                <ListBox ItemsSource="{Binding Products}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{loc:Loc Nav_Products}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,2">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding SalePrice, StringFormat=N2}" VerticalAlignment="Center" Margin="8,0,0,0" FontFamily="Consolas" />
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis">
+                                        <Run Text="{Binding Code, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Category, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding BaseUnit, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+
+            <!-- Form -->
+            <DockPanel Grid.Column="1" Visibility="{Binding HasForm, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                    <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary"
+                               Command="{Binding SaveCommand}" IsEnabled="{Binding CanManage}" />
+                    <TextBlock Text="{Binding Name}" FontSize="{StaticResource Font.Title}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+
+                <TabControl IsEnabled="{Binding CanManage}">
+                    <!-- General -->
+                    <TabItem Header="{loc:Loc Products_TabGeneral}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <WrapPanel Margin="0,10,0,0">
+                                <StackPanel Style="{StaticResource Field}">
+                                    <TextBlock Text="{loc:Loc Products_Kind}" Style="{StaticResource Label}" />
+                                    <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" DisplayMemberPath="Label" />
+                                </StackPanel>
+                                <StackPanel Style="{StaticResource Field}">
+                                    <TextBlock Text="{loc:Loc Products_Name}" Style="{StaticResource Label}" />
+                                    <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="150" />
+                                </StackPanel>
+                                <StackPanel Style="{StaticResource Field}">
+                                    <TextBlock Text="{loc:Loc Products_Code}" Style="{StaticResource Label}" />
+                                    <ui:TextBox Text="{Binding Code}" MaxLength="30" PlaceholderText="{loc:Loc Hrm_CodeAuto}" />
+                                </StackPanel>
+                                <StackPanel Style="{StaticResource Field}">
+                                    <TextBlock Text="{loc:Loc Products_Category}" Style="{StaticResource Label}" />
+                                    <ComboBox ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding Category}" DisplayMemberPath="Label" />
+                                </StackPanel>
+                                <StackPanel Style="{StaticResource Field}">
+                                    <TextBlock Text="{loc:Loc Products_Brand}" Style="{StaticResource Label}" />
+                                    <ui:TextBox Text="{Binding Brand}" MaxLength="60" />
+                                </StackPanel>
+                                <StackPanel Style="{StaticResource Field}" VerticalAlignment="Bottom">
+                                    <CheckBox Content="{loc:Loc Common_Active}" IsChecked="{Binding IsActive}" />
+                                </StackPanel>
+                                <StackPanel Style="{StaticResource Field}" Width="774">
+                                    <TextBlock Text="{loc:Loc Products_Description}" Style="{StaticResource Label}" />
+                                    <ui:TextBox Text="{Binding Description}" MaxLength="1000" AcceptsReturn="True" MinLines="2" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </WrapPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- Sales & tax -->
+                    <TabItem Header="{loc:Loc Products_TabSales}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="0,10,0,0">
+                                <WrapPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Products_SalePrice}" Style="{StaticResource Label}" />
+                                        <ui:NumberBox Value="{Binding SalePrice, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Products_CostPrice}" Style="{StaticResource Label}" />
+                                        <ui:NumberBox Value="{Binding CostPrice, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}" VerticalAlignment="Bottom">
+                                        <CheckBox Content="{loc:Loc Products_PriceIncludesTax}" IsChecked="{Binding PriceIncludesTax}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}" VerticalAlignment="Bottom">
+                                        <CheckBox Content="{loc:Loc Products_ShowOnPos}" IsChecked="{Binding ShowOnPos}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Products_PosColor}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding PosColor}" MaxLength="7" PlaceholderText="#1F4E79" />
+                                    </StackPanel>
+                                </WrapPanel>
+                                <TextBlock Text="{loc:Loc Products_Taxes}" FontWeight="SemiBold" Margin="0,8,0,6" />
+                                <ItemsControl ItemsSource="{Binding Taxes}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,0,16,6" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- Units & barcodes -->
+                    <TabItem Header="{loc:Loc Products_TabUnits}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="0,10,0,0">
+                                <WrapPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Products_BaseUnit}" Style="{StaticResource Label}" />
+                                        <ComboBox ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding BaseUnit}" DisplayMemberPath="Label" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Products_SaleUnit}" Style="{StaticResource Label}" />
+                                        <ComboBox ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding SaleUnit}" DisplayMemberPath="Label" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Products_PurchaseUnit}" Style="{StaticResource Label}" />
+                                        <ComboBox ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding PurchaseUnit}" DisplayMemberPath="Label" />
+                                    </StackPanel>
+                                </WrapPanel>
+                                <DockPanel Margin="0,8,0,6">
+                                    <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Products_AddBarcode}" Icon="{ui:SymbolIcon BarcodeScanner24}" Command="{Binding AddBarcodeCommand}" />
+                                    <TextBlock Text="{loc:Loc Products_Barcodes}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding Barcodes}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <WrapPanel Margin="0,2">
+                                                <ui:TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Width="220" MaxLength="50" Margin="0,0,8,0"
+                                                            FontFamily="Consolas" PlaceholderText="{loc:Loc Products_Barcode}" />
+                                                <ComboBox ItemsSource="{Binding Units}" SelectedItem="{Binding Unit}" DisplayMemberPath="Label" Width="180" Margin="0,0,8,0"
+                                                          AutomationProperties.Name="{loc:Loc Products_BaseUnit}" />
+                                                <ui:NumberBox Value="{Binding Qty, UpdateSourceTrigger=PropertyChanged}" Minimum="0.000001" MaxDecimalPlaces="6" Width="130" Margin="0,0,8,0"
+                                                              ToolTip="{loc:Loc Products_QtyPerScan}" AutomationProperties.Name="{loc:Loc Products_QtyPerScan}" />
+                                                <ui:Button Icon="{ui:SymbolIcon Delete24}" AutomationProperties.Name="{loc:Loc Hrm_Remove}" ToolTip="{loc:Loc Hrm_Remove}"
+                                                           Command="{Binding DataContext.RemoveBarcodeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           CommandParameter="{Binding}" />
+                                            </WrapPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- Stock -->
+                    <TabItem Header="{loc:Loc Products_TabStock}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="0,10,0,0">
+                                <TextBlock Text="{loc:Loc Products_NoOwnStock}" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasOwnStock}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <WrapPanel IsEnabled="{Binding HasOwnStock}">
+                                    <StackPanel Style="{StaticResource Field}" VerticalAlignment="Bottom">
+                                        <CheckBox Content="{loc:Loc Products_TrackStock}" IsChecked="{Binding TrackStock}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}" VerticalAlignment="Bottom">
+                                        <CheckBox Content="{loc:Loc Products_AllowNegative}" IsChecked="{Binding AllowNegative}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Products_Tracking}" Style="{StaticResource Label}" />
+                                        <ComboBox ItemsSource="{Binding Trackings}" SelectedItem="{Binding Tracking}" DisplayMemberPath="Label" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}" Visibility="{Binding IsLot, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="{loc:Loc Products_LotPolicy}" Style="{StaticResource Label}" />
+                                        <ComboBox ItemsSource="{Binding LotPolicies}" SelectedItem="{Binding LotPolicy}" DisplayMemberPath="Label" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}" Visibility="{Binding IsLot, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="{loc:Loc Products_ExpiryAlert}" Style="{StaticResource Label}" />
+                                        <ui:NumberBox Value="{Binding ExpiryAlertDays, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="3650" MaxDecimalPlaces="0" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}" Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="{loc:Loc Products_SerialKind}" Style="{StaticResource Label}" />
+                                        <ComboBox ItemsSource="{Binding SerialKinds}" SelectedItem="{Binding SerialKind}" DisplayMemberPath="Label" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}" Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="{loc:Loc Products_Warranty}" Style="{StaticResource Label}" />
+                                        <ui:NumberBox Value="{Binding WarrantyDays, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" />
+                                    </StackPanel>
+                                </WrapPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- Restaurant -->
+                    <TabItem Header="{loc:Loc Products_TabRestaurant}">
+                        <WrapPanel Margin="0,10,0,0">
+                            <StackPanel Style="{StaticResource Field}">
+                                <TextBlock Text="{loc:Loc Products_Zone}" Style="{StaticResource Label}" />
+                                <ComboBox ItemsSource="{Binding Zones}" SelectedItem="{Binding Zone}" DisplayMemberPath="Label" />
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Field}">
+                                <TextBlock Text="{loc:Loc Products_PrepMinutes}" Style="{StaticResource Label}" />
+                                <ui:NumberBox Value="{Binding PrepMinutes, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="600" MaxDecimalPlaces="0" />
+                            </StackPanel>
+                        </WrapPanel>
+                    </TabItem>
+                </TabControl>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>

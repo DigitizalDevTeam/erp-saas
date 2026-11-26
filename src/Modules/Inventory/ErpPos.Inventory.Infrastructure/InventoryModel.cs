@@ -1,0 +1,108 @@
+using ErpPos.Inventory.Domain;
+using ErpPos.Platform.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace ErpPos.Inventory.Infrastructure;
+
+/// <summary>Inventory tables: prefix <c>inv_</c> (PRODUCTS-INVENTORY §3.3).</summary>
+public sealed class InventoryModel : IModuleModel
+{
+    public string TablePrefix => "inv";
+
+    public void Configure(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Unit>(e =>
+        {
+            e.ToTable("inv_unit");
+            e.Property(x => x.Name).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Symbol).HasMaxLength(10).IsRequired();
+            e.Property(x => x.Kind).HasConversion<int>();
+            e.HasIndex(x => x.Symbol).IsUnique();
+        });
+
+        modelBuilder.Entity<UnitConversion>(e =>
+        {
+            e.ToTable("inv_unit_conversion");
+            e.Property(x => x.Factor).HasPrecision(19, 6);
+            e.HasIndex(x => new { x.ProductId, x.FromUnitId, x.ToUnitId }).IsUnique();
+            e.HasOne<Unit>().WithMany().HasForeignKey(x => x.FromUnitId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Unit>().WithMany().HasForeignKey(x => x.ToUnitId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Category>(e =>
+        {
+            e.ToTable("inv_category");
+            e.Property(x => x.Name).HasMaxLength(80).IsRequired();
+            e.Property(x => x.ProductionZone).HasConversion<int>();
+            e.HasIndex(x => new { x.ParentId, x.Name }).IsUnique();
+            e.HasOne<Category>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Product>(e =>
+        {
+            e.ToTable("inv_product");
+            e.Property(x => x.Code).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Name).HasMaxLength(150).IsRequired();
+            e.Property(x => x.Description).HasMaxLength(1000);
+            e.Property(x => x.Brand).HasMaxLength(60);
+            e.Property(x => x.PosColor).HasMaxLength(9);
+            e.Property(x => x.Kind).HasConversion<int>();
+            e.Property(x => x.Tracking).HasConversion<int>();
+            e.Property(x => x.LotPolicy).HasConversion<int>();
+            e.Property(x => x.SerialKind).HasConversion<int>();
+            e.Property(x => x.ProductionZone).HasConversion<int>();
+            e.HasIndex(x => x.Code).IsUnique();
+            e.HasIndex(x => x.Name);
+            e.HasIndex(x => x.CategoryId);
+            e.HasOne<Category>().WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Unit>().WithMany().HasForeignKey(x => x.BaseUnitId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Unit>().WithMany().HasForeignKey(x => x.SaleUnitId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Unit>().WithMany().HasForeignKey(x => x.PurchaseUnitId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ProductTax>(e =>
+        {
+            e.ToTable("inv_product_tax");
+            e.HasIndex(x => new { x.ProductId, x.TaxCodeId }).IsUnique();
+            e.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Barcode>(e =>
+        {
+            e.ToTable("inv_barcode");
+            e.Property(x => x.Value).HasMaxLength(50).IsRequired();
+            e.Property(x => x.QtyPerUnit).HasPrecision(19, 6);
+            e.HasIndex(x => x.Value).IsUnique();
+            e.HasIndex(x => x.ProductId);
+            e.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Unit>().WithMany().HasForeignKey(x => x.UnitId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Warehouse>(e =>
+        {
+            e.ToTable("inv_warehouse");
+            e.Property(x => x.Code).HasMaxLength(10).IsRequired();
+            e.Property(x => x.Name).HasMaxLength(80).IsRequired();
+            e.Property(x => x.Address).HasMaxLength(300);
+            e.Property(x => x.Kind).HasConversion<int>();
+            e.HasIndex(x => x.Code).IsUnique();
+            e.HasIndex(x => x.BranchId);
+        });
+
+        modelBuilder.Entity<Bin>(e =>
+        {
+            e.ToTable("inv_bin");
+            e.Property(x => x.Code).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Description).HasMaxLength(120);
+            e.HasIndex(x => new { x.WarehouseId, x.Code }).IsUnique();
+            e.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<UserWarehouse>(e =>
+        {
+            e.ToTable("inv_user_warehouse");
+            e.HasIndex(x => new { x.UserId, x.WarehouseId }).IsUnique();
+            e.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
+        });
+    }
+}

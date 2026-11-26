@@ -449,4 +449,123 @@
   <data name="Backup_Err_backup_restore_failed" xml:space="preserve"><value>The restore failed and the previous data was put back.</value></data>
   <data name="Backup_Err_pin_wrong" xml:space="preserve"><value>Wrong PIN.</value></data>
   <data name="Backup_Err_user_locked" xml:space="preserve"><value>Locked after too many wrong PINs. Try again later.</value></data>
+  <data name="Nav_Products" xml:space="preserve"><value>Products</value></data>
+  <data name="Nav_InventorySetup" xml:space="preserve"><value>Inventory setup</value></data>
+  <data name="Perm_inventory_products_view" xml:space="preserve"><value>See products</value></data>
+  <data name="Perm_inventory_products_manage" xml:space="preserve"><value>Add and edit products</value></data>
+  <data name="Perm_inventory_setup_manage" xml:space="preserve"><value>Units, categories, warehouses and warehouse access</value></data>
+  <data name="AuditModule_inventory" xml:space="preserve"><value>Inventory</value></data>
+  <data name="Entity_Product" xml:space="preserve"><value>Product</value></data>
+  <data name="Entity_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Entity_Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Entity_UnitConversion" xml:space="preserve"><value>Unit conversion</value></data>
+  <data name="Entity_Warehouse" xml:space="preserve"><value>Warehouse</value></data>
+  <data name="Entity_Bin" xml:space="preserve"><value>Location</value></data>
+  <data name="Entity_UserWarehouse" xml:space="preserve"><value>Warehouse access</value></data>
+  <data name="Entity_Barcode" xml:space="preserve"><value>Barcode</value></data>
+  <data name="Entity_ProductTax" xml:space="preserve"><value>Product tax</value></data>
+  <data name="Doc_product" xml:space="preserve"><value>Product code</value></data>
+  <data name="Doc_stock_receipt" xml:space="preserve"><value>Stock receipt</value></data>
+  <data name="Doc_stock_count" xml:space="preserve"><value>Stock count</value></data>
+  <data name="ProductKind_0" xml:space="preserve"><value>Stock item</value></data>
+  <data name="ProductKind_1" xml:space="preserve"><value>Service</value></data>
+  <data name="ProductKind_2" xml:space="preserve"><value>Ingredient</value></data>
+  <data name="ProductKind_3" xml:space="preserve"><value>Kit</value></data>
+  <data name="ProductKind_4" xml:space="preserve"><value>Dish (recipe)</value></data>
+  <data name="Products_AllKinds" xml:space="preserve"><value>All kinds</value></data>
+  <data name="Tracking_0" xml:space="preserve"><value>No lots or serials</value></data>
+  <data name="Tracking_1" xml:space="preserve"><value>Lots (batch / expiry)</value></data>
+  <data name="Tracking_2" xml:space="preserve"><value>Serial numbers</value></data>
+  <data name="SerialKind_0" xml:space="preserve"><value>Serial number</value></data>
+  <data name="SerialKind_1" xml:space="preserve"><value>MAC address</value></data>
+  <data name="SerialKind_2" xml:space="preserve"><value>Both</value></data>
+  <data name="Zone_0" xml:space="preserve"><value>From the category</value></data>
+  <data name="Zone_1" xml:space="preserve"><value>Kitchen</value></data>
+  <data name="Zone_2" xml:space="preserve"><value>Bar</value></data>
+  <data name="UnitKind_0" xml:space="preserve"><value>Count</value></data>
+  <data name="UnitKind_1" xml:space="preserve"><value>Weight</value></data>
+  <data name="UnitKind_2" xml:space="preserve"><value>Volume</value></data>
+  <data name="UnitKind_3" xml:space="preserve"><value>Length</value></data>
+  <data name="UnitKind_4" xml:space="preserve"><value>Area</value></data>
+  <data name="UnitKind_5" xml:space="preserve"><value>Time</value></data>
+  <data name="WarehouseKind_0" xml:space="preserve"><value>Store</value></data>
+  <data name="WarehouseKind_1" xml:space="preserve"><value>Kitchen</value></data>
+  <data name="WarehouseKind_2" xml:space="preserve"><value>Bar</value></data>
+  <data name="WarehouseKind_3" xml:space="preserve"><value>Central</value></data>
+  <data name="Products_Add" xml:space="preserve"><value>New product</value></data>
+  <data name="Products_SearchHint" xml:space="preserve"><value>Name, code or barcode…</value></data>
+  <data name="Products_Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="Products_Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Products_TabGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="Products_TabSales" xml:space="preserve"><value>Sales &amp; tax</value></data>
+  <data name="Products_TabUnits" xml:space="preserve"><value>Units &amp; barcodes</value></data>
+  <data name="Products_TabStock" xml:space="preserve"><value>Stock</value></data>
+  <data name="Products_TabRestaurant" xml:space="preserve"><value>Restaurant</value></data>
+  <data name="Products_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Products_Code" xml:space="preserve"><value>Code / SKU</value></data>
+  <data name="Products_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Products_Brand" xml:space="preserve"><value>Brand</value></data>
+  <data name="Products_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Products_SalePrice" xml:space="preserve"><value>Sale price</value></data>
+  <data name="Products_CostPrice" xml:space="preserve"><value>Cost price</value></data>
+  <data name="Products_PriceIncludesTax" xml:space="preserve"><value>Price includes tax</value></data>
+  <data name="Products_ShowOnPos" xml:space="preserve"><value>Show on POS</value></data>
+  <data name="Products_PosColor" xml:space="preserve"><value>POS button colour</value></data>
+  <data name="Products_Taxes" xml:space="preserve"><value>Taxes</value></data>
+  <data name="Products_BaseUnit" xml:space="preserve"><value>Stock unit</value></data>
+  <data name="Products_SaleUnit" xml:space="preserve"><value>Sale unit</value></data>
+  <data name="Products_PurchaseUnit" xml:space="preserve"><value>Purchase unit</value></data>
+  <data name="Products_Barcodes" xml:space="preserve"><value>Barcodes</value></data>
+  <data name="Products_Barcode" xml:space="preserve"><value>Barcode</value></data>
+  <data name="Products_AddBarcode" xml:space="preserve"><value>Add barcode</value></data>
+  <data name="Products_QtyPerScan" xml:space="preserve"><value>Stock units per scan (e.g. 12 for a box)</value></data>
+  <data name="Products_NoOwnStock" xml:space="preserve"><value>Services, kits and dishes don't keep their own stock: kits take their components, dishes their recipe ingredients.</value></data>
+  <data name="Products_TrackStock" xml:space="preserve"><value>Keep stock</value></data>
+  <data name="Products_AllowNegative" xml:space="preserve"><value>Allow negative stock</value></data>
+  <data name="Products_Tracking" xml:space="preserve"><value>Tracking</value></data>
+  <data name="Products_LotPolicy" xml:space="preserve"><value>Lot taken first</value></data>
+  <data name="Products_ExpiryAlert" xml:space="preserve"><value>Expiry alert (days before)</value></data>
+  <data name="Products_SerialKind" xml:space="preserve"><value>Serial kind</value></data>
+  <data name="Products_Warranty" xml:space="preserve"><value>Warranty (days)</value></data>
+  <data name="Products_Zone" xml:space="preserve"><value>Prepared in</value></data>
+  <data name="Products_PrepMinutes" xml:space="preserve"><value>Preparation time (min)</value></data>
+  <data name="InvSetup_TabCategories" xml:space="preserve"><value>Categories</value></data>
+  <data name="InvSetup_TabUnits" xml:space="preserve"><value>Units</value></data>
+  <data name="InvSetup_TabWarehouses" xml:space="preserve"><value>Warehouses</value></data>
+  <data name="InvSetup_TabAccess" xml:space="preserve"><value>Warehouse access</value></data>
+  <data name="InvSetup_Parent" xml:space="preserve"><value>Inside category</value></data>
+  <data name="InvSetup_ProductsCount" xml:space="preserve"><value>products</value></data>
+  <data name="InvSetup_Symbol" xml:space="preserve"><value>Symbol</value></data>
+  <data name="InvSetup_UnitKind" xml:space="preserve"><value>Kind of unit</value></data>
+  <data name="InvSetup_Decimals" xml:space="preserve"><value>Decimals in quantities</value></data>
+  <data name="InvSetup_Conversions" xml:space="preserve"><value>Conversions</value></data>
+  <data name="InvSetup_From" xml:space="preserve"><value>From unit</value></data>
+  <data name="InvSetup_To" xml:space="preserve"><value>To unit</value></data>
+  <data name="InvSetup_Factor" xml:space="preserve"><value>Factor</value></data>
+  <data name="InvSetup_Code" xml:space="preserve"><value>Code</value></data>
+  <data name="InvSetup_WarehouseKind" xml:space="preserve"><value>Kind of warehouse</value></data>
+  <data name="InvSetup_AllowSales" xml:space="preserve"><value>Sales allowed</value></data>
+  <data name="InvSetup_AccessHint" xml:space="preserve"><value>Choose a user and tick the warehouses they work with. Users only see their own warehouses (admins see all). One default per branch.</value></data>
+  <data name="InvSetup_Default" xml:space="preserve"><value>Default</value></data>
+  <data name="InvSetup_CanSell" xml:space="preserve"><value>Sell</value></data>
+  <data name="InvSetup_CanReceive" xml:space="preserve"><value>Receive</value></data>
+  <data name="InvSetup_CanTransfer" xml:space="preserve"><value>Transfer</value></data>
+  <data name="Inv_Central" xml:space="preserve"><value>Central (no branch)</value></data>
+  <data name="Inv_Err_product_name" xml:space="preserve"><value>Enter the product name (up to 150 characters).</value></data>
+  <data name="Inv_Err_product_code_taken" xml:space="preserve"><value>Another product already has this code.</value></data>
+  <data name="Inv_Err_product_unit" xml:space="preserve"><value>Choose the stock unit.</value></data>
+  <data name="Inv_Err_product_price" xml:space="preserve"><value>Prices can't be negative.</value></data>
+  <data name="Inv_Err_product_color" xml:space="preserve"><value>The colour must look like #1F4E79.</value></data>
+  <data name="Inv_Err_product_serial_unit" xml:space="preserve"><value>Serial numbers need a whole-unit stock unit (e.g. un).</value></data>
+  <data name="Inv_Err_product_tax" xml:space="preserve"><value>Choose active taxes.</value></data>
+  <data name="Inv_Err_product_category" xml:space="preserve"><value>Choose an existing category.</value></data>
+  <data name="Inv_Err_barcode_value" xml:space="preserve"><value>Barcodes have up to 50 characters and no spaces.</value></data>
+  <data name="Inv_Err_barcode_qty" xml:space="preserve"><value>Each barcode needs a unit and a quantity above zero.</value></data>
+  <data name="Inv_Err_category_cycle" xml:space="preserve"><value>A category can't be inside itself.</value></data>
+  <data name="Inv_Err_category_name_taken" xml:space="preserve"><value>There is already a category with this name here.</value></data>
+  <data name="Inv_Err_warehouse_code_taken" xml:space="preserve"><value>Another warehouse already uses this code.</value></data>
+  <data name="Inv_Err_access_default" xml:space="preserve"><value>Choose only one default warehouse per branch.</value></data>
+  <data name="Inv_Err_unit_symbol_taken" xml:space="preserve"><value>Another unit already uses this symbol.</value></data>
+  <data name="Inv_Err_conversion_exists" xml:space="preserve"><value>This conversion already exists.</value></data>
+  <data name="Inv_Err_conversion_invalid" xml:space="preserve"><value>Choose two different units and a factor above zero.</value></data>
 </root>
