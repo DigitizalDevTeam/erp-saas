@@ -24,6 +24,7 @@ builder.Services.AddSingleton(_ => ServerIdentity.LoadOrCreate(hubOptions.Resolv
 builder.Services.AddSingleton<ServerInfoProvider>();
 builder.Services.AddHostedService<DiscoveryResponder>();
 builder.Services.AddSignalR();
+builder.Services.AddSingleton<ErpPos.Platform.Data.Platform.ILivePush, SignalRLivePush>();
 
 // Who is acting: user from the login token, PC from the device key (DeviceGate).
 builder.Services.AddHttpContextAccessor();
@@ -44,12 +45,30 @@ var jwtKey = JwtKey.LoadOrCreate(hubOptions.ResolvedDataDirectory);
 builder.Services.AddSingleton(jwtKey);
 builder.Services.AddSingleton<ITokenIssuer, JwtTokenIssuer>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(o => o.TokenValidationParameters = new TokenValidationParameters
+    .AddJwtBearer(o =>
     {
-        ValidIssuer = JwtTokenIssuer.Issuer,
-        ValidAudience = JwtTokenIssuer.Issuer,
-        IssuerSigningKey = jwtKey.SecurityKey,
-        ClockSkew = TimeSpan.FromMinutes(2),
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = JwtTokenIssuer.Issuer,
+            ValidAudience = JwtTokenIssuer.Issuer,
+            IssuerSigningKey = jwtKey.SecurityKey,
+            ClockSkew = TimeSpan.FromMinutes(2),
+        };
+
+        // SignalR WebSockets may carry the token in the query string.
+        o.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var token = context.Request.Query["access_token"].ToString();
+                if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments(LiveHub.Path))
+                {
+                    context.Token = token;
+                }
+
+                return Task.CompletedTask;
+            },
+        };
     });
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
@@ -78,6 +97,7 @@ app.MapIdentityEndpoints();
 app.MapDeviceEndpoints();
 app.MapUserEndpoints();
 app.MapPermissionEndpoints();
+app.MapPlatformEndpoints();
 ErpPos.Settings.Api.SettingsEndpoints.MapSettingsEndpoints(app);
 app.MapGet(ErpPos.Settings.Contracts.SettingsRoutes.Branches, async (ErpPos.Settings.Contracts.IBranchDirectory branches, CancellationToken ct) =>
     Results.Ok(await branches.ListActiveAsync(ct).ConfigureAwait(false)));

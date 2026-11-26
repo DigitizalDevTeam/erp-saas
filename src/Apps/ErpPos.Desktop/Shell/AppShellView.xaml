@@ -101,6 +101,57 @@
                             <TextBlock Text="{loc:Loc Shell_ServerOnline}" FontSize="{StaticResource Font.Caption}"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
+                        <!-- Notification centre: bell with unread badge, panel below -->
+                        <Grid Margin="0,0,12,0" VerticalAlignment="Center">
+                            <ui:Button x:Name="BellButton" Icon="{ui:SymbolIcon Alert24}" Appearance="Transparent" Padding="6"
+                                       Command="{Binding ToggleNotificationsCommand}"
+                                       AutomationProperties.Name="{loc:Loc Notifications_Title}" ToolTip="{loc:Loc Notifications_Title}" />
+                            <Border Background="{DynamicResource SystemFillColorCriticalBrush}" CornerRadius="8" MinWidth="16" Height="16" Padding="4,0"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-2,-4,0" IsHitTestVisible="False"
+                                    Visibility="{Binding HasUnread, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="{Binding UnreadText}" Foreground="White" FontSize="10" FontWeight="SemiBold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Popup IsOpen="{Binding IsNotificationsOpen, Mode=TwoWay}" PlacementTarget="{Binding ElementName=BellButton}"
+                                   Placement="Bottom" HorizontalOffset="-300" StaysOpen="False" AllowsTransparency="True">
+                                <Border Width="360" MaxHeight="460" Padding="0" CornerRadius="8" Margin="0,4,0,0"
+                                        Background="{DynamicResource ApplicationBackgroundBrush}"
+                                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
+                                    <DockPanel>
+                                        <DockPanel DockPanel.Dock="Top" Margin="12,8">
+                                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Notifications_MarkAll}" Appearance="Transparent"
+                                                       Command="{Binding MarkAllReadCommand}" Padding="6,2" />
+                                            <TextBlock Text="{loc:Loc Notifications_Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                        <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Notifications_None}" Margin="12,4,12,12"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Visibility="{Binding HasNoNotifications, Converter={StaticResource BoolToVisibility}}" />
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                            <ItemsControl ItemsSource="{Binding Notifications}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Command="{Binding DataContext.OpenNotificationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}" HorizontalContentAlignment="Stretch" Background="Transparent"
+                                                                BorderThickness="0,1,0,0" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="12,8">
+                                                            <DockPanel>
+                                                                <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Margin="0,5,8,0" VerticalAlignment="Top"
+                                                                         Fill="{DynamicResource AccentFillColorDefaultBrush}"
+                                                                         Visibility="{Binding IsRead, Converter={StaticResource InverseBoolToVisibility}}" />
+                                                                <StackPanel>
+                                                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                                                    <TextBlock Text="{Binding When}" FontSize="11" Margin="0,2,0,0"
+                                                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                                </StackPanel>
+                                                            </DockPanel>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </DockPanel>
+                                </Border>
+                            </Popup>
+                        </Grid>
                         <!-- User -->
                         <Border Width="28" Height="28" CornerRadius="14" Background="{DynamicResource AccentFillColorDefaultBrush}"
                                 VerticalAlignment="Center" Margin="0,0,8,0">

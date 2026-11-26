@@ -215,6 +215,13 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
             ?? CommandResult.Fail("command.failed", string.Empty);
     }
 
+    /// <summary>The server this PC talks to (for the live connection).</summary>
+    public Uri ServerUri => Server;
+
+    /// <summary>This PC's device id and key, for connections that can't go through <see cref="SendAsync"/>.</summary>
+    public (string Id, string Key)? DeviceCredentials =>
+        config.Current.DeviceId is { } id && config.GetDeviceKey() is { } key ? (id.ToString(), key) : null;
+
     /// <summary>Switch user / idle lock: forget the session on this PC (LOGIN-POS-SECURITY §3.2).</summary>
     public void Logout()
     {

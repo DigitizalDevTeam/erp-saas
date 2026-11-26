@@ -1,6 +1,7 @@
 using ErpPos.Identity.Contracts;
 using ErpPos.Identity.Domain;
 using ErpPos.Platform.Data;
+using ErpPos.Platform.Data.Platform;
 using ErpPos.SharedKernel;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,7 +11,7 @@ namespace ErpPos.Identity.Application;
 /// Users screen (admin): create users (no sign-up exists), roles, branch access, temporary PINs,
 /// unlock and deactivate. Also the user's own PIN change and the admin recovery (LOGIN-POS-SECURITY §3.3).
 /// </summary>
-public sealed class UserAdminService(ErpPosDbContext db, SecretHasher hasher, IClock clock)
+public sealed class UserAdminService(ErpPosDbContext db, SecretHasher hasher, IClock clock, IAuditLog? audit = null, INotifier? notifier = null)
 {
     public async Task<IReadOnlyList<RoleSummary>> ListRolesAsync(CancellationToken ct = default) =>
         await db.Set<Role>().OrderBy(r => r.Name)
@@ -64,6 +65,7 @@ public sealed class UserAdminService(ErpPosDbContext db, SecretHasher hasher, IC
         db.Add(user);
         db.Add(new UserRole { UserId = user.Id, RoleId = role.Id });
         AddBranches(user.Id, request.BranchIds);
+        audit?.Add("identity", "user.access", user.DisplayName, new { role = role.Code, branches = request.BranchIds }, nameof(User), user.Id);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return CommandResult.Ok(user.Id);
     }
@@ -104,8 +106,10 @@ public sealed class UserAdminService(ErpPosDbContext db, SecretHasher hasher, IC
         if (!string.IsNullOrEmpty(request.TemporaryPin))
         {
             user.SetPinHash(hasher.Hash(request.TemporaryPin), mustChange: true, clock.UtcNow.UtcDateTime);
+            audit?.Add("identity", "pin.reset", user.DisplayName, null, nameof(User), user.Id);
         }
 
+        audit?.Add("identity", "user.access", user.DisplayName, new { role = role.Code, branches = request.BranchIds }, nameof(User), user.Id);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return CommandResult.Ok(userId);
     }
@@ -126,6 +130,7 @@ public sealed class UserAdminService(ErpPosDbContext db, SecretHasher hasher, IC
         }
 
         user.SetPinHash(hasher.Hash(temporaryPin), mustChange: true, clock.UtcNow.UtcDateTime);
+        audit?.Add("identity", "pin.reset", user.DisplayName, null, nameof(User), user.Id);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return CommandResult.Ok(userId);
     }
@@ -159,6 +164,7 @@ public sealed class UserAdminService(ErpPosDbContext db, SecretHasher hasher, IC
         }
 
         user.SetPinHash(hasher.Hash(newPin), mustChange: false, clock.UtcNow.UtcDateTime);
+        audit?.Add("identity", "pin.changed", user.DisplayName, null, nameof(User), user.Id);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return CommandResult.Ok(userId);
     }
@@ -194,6 +200,7 @@ public sealed class UserAdminService(ErpPosDbContext db, SecretHasher hasher, IC
         if (match is null)
         {
             user.RegisterFailedAttempt(now);
+            audit?.Add("identity", "recover.failed", user.DisplayName, null, nameof(User), user.Id, user.Id);
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
             return new RecoverAdminResult(false, null, "recover.wrong_key");
         }
@@ -202,7 +209,15 @@ public sealed class UserAdminService(ErpPosDbContext db, SecretHasher hasher, IC
         user.SetPinHash(hasher.Hash(request.NewPin), mustChange: false, now);
         var newKey = RecoveryKeyGenerator.Create();
         db.Add(new RecoveryKey(hasher.Hash(RecoveryKeyGenerator.Normalize(newKey))) { CompanyId = user.CompanyId });
+        audit?.Add("identity", "admin.recovered", user.DisplayName, null, nameof(User), user.Id, user.Id);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        if (notifier is not null)
+        {
+            // Every admin learns that the recovery key was used (and a new one issued).
+            await notifier.NotifyPermissionAsync("users.manage",
+                new NotificationMessage("admin.recovered", "Notify_admin_recovered", user.DisplayName, "users"), ct).ConfigureAwait(false);
+        }
+
         return new RecoverAdminResult(true, newKey, null);
     }
 

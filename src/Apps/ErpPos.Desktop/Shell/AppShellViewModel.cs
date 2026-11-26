@@ -3,6 +3,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ErpPos.Desktop.Login;
 using ErpPos.Desktop.Services;
+using ErpPos.Platform.Contracts;
+using System.Net.Http;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ErpPos.Desktop.Shell;
@@ -18,11 +20,14 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
     private readonly ShellViewModel _shell;
     private readonly IReadOnlyList<NavItem> _allItems;
 
-    public AppShellViewModel(IServiceProvider services, IdentityApi api, ShellViewModel shell, IEnumerable<NavItem> items)
+    private readonly LiveConnection _live;
+
+    public AppShellViewModel(IServiceProvider services, IdentityApi api, ShellViewModel shell, IEnumerable<NavItem> items, LiveConnection live)
     {
         _services = services;
         _api = api;
         _shell = shell;
+        _live = live;
         _allItems = items.OrderBy(i => i.Order).ToList();
     }
 
@@ -77,12 +82,19 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
     {
         MainItems.Clear();
         FooterItems.Clear();
-        foreach (var item in _allItems.Where(i => i.RequiredRole is null || _api.HasRole(i.RequiredRole)))
+        foreach (var item in _allItems.Where(i =>
+                     (i.RequiredRole is null || _api.HasRole(i.RequiredRole))
+                     && (i.RequiredPermission is null || _api.PermissionLevel(i.RequiredPermission) != ErpPos.Identity.Contracts.PermissionMode.None)))
         {
             (item.InFooter ? FooterItems : MainItems).Add(item);
         }
 
         SelectedMainItem = MainItems.FirstOrDefault();
+
+        _live.NotificationsChanged -= OnNotificationsChanged;
+        _live.NotificationsChanged += OnNotificationsChanged;
+        _ = _live.StartAsync();
+        _ = RefreshUnreadAsync();
     }
 
     partial void OnSelectedItemChanged(NavItem? value)
@@ -104,7 +116,149 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
     [RelayCommand]
     public void SwitchUser()
     {
+        _live.NotificationsChanged -= OnNotificationsChanged;
+        _ = _live.StopAsync();
         _api.Logout();
         _shell.Navigate<LoginViewModel>();
     }
+
+    // ---- notification centre ------------------------------------------------------------------
+
+    public ObservableCollection<NotificationRow> Notifications { get; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUnread), nameof(UnreadText))]
+    public partial int UnreadCount { get; set; }
+
+    public bool HasUnread => UnreadCount > 0;
+
+    public string UnreadText => UnreadCount > 99 ? "99+" : UnreadCount.ToString(System.Globalization.CultureInfo.CurrentCulture);
+
+    [ObservableProperty]
+    public partial bool IsNotificationsOpen { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasNoNotifications { get; set; }
+
+    private async void OnNotificationsChanged(object? sender, EventArgs e)
+    {
+        await RefreshUnreadAsync().ConfigureAwait(true);
+        if (IsNotificationsOpen)
+        {
+            await LoadNotificationsAsync().ConfigureAwait(true);
+        }
+    }
+
+    private async Task RefreshUnreadAsync()
+    {
+        try
+        {
+            UnreadCount = (await _api.GetAsync<UnreadCount>(PlatformApi.NotificationsUnread).ConfigureAwait(true))?.Count ?? 0;
+        }
+        catch (HttpRequestException)
+        {
+            // offline: keep the last count
+        }
+    }
+
+    private async Task LoadNotificationsAsync()
+    {
+        try
+        {
+            var list = await _api.GetAsync<List<NotificationDto>>(PlatformApi.Notifications + "?take=50").ConfigureAwait(true) ?? [];
+            Notifications.Clear();
+            list.ForEach(n => Notifications.Add(new NotificationRow(n)));
+            HasNoNotifications = Notifications.Count == 0;
+        }
+        catch (HttpRequestException)
+        {
+            HasNoNotifications = Notifications.Count == 0;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ToggleNotificationsAsync()
+    {
+        IsNotificationsOpen = !IsNotificationsOpen;
+        if (IsNotificationsOpen)
+        {
+            await LoadNotificationsAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task MarkAllReadAsync() => await MarkReadAsync("all").ConfigureAwait(true);
+
+    /// <summary>Clicking a notification marks it read and opens the page it points to.</summary>
+    [RelayCommand]
+    private async Task OpenNotificationAsync(NotificationRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        if (!row.IsRead)
+        {
+            await MarkReadAsync(row.Id.ToString()).ConfigureAwait(true);
+        }
+
+        var target = row.Link switch
+        {
+            "users" => typeof(Pages.UsersViewModel),
+            "server" => typeof(Pages.ServerSettingsViewModel),
+            _ => null,
+        };
+        var item = target is null ? null : FooterItems.Concat(MainItems).FirstOrDefault(i => i.PageType == target);
+        if (item is not null)
+        {
+            IsNotificationsOpen = false;
+            if (item.InFooter)
+            {
+                SelectedFooterItem = item;
+            }
+            else
+            {
+                SelectedMainItem = item;
+            }
+        }
+    }
+
+    private async Task MarkReadAsync(string id)
+    {
+        try
+        {
+            var result = await _api.SendJsonAsync<UnreadCount>(HttpMethod.Post,
+                PlatformApi.NotificationRead.Replace("{id}", id, StringComparison.Ordinal), new { }).ConfigureAwait(true);
+            UnreadCount = result?.Count ?? UnreadCount;
+            await LoadNotificationsAsync().ConfigureAwait(true);
+        }
+        catch (HttpRequestException)
+        {
+            // offline: try again later
+        }
+    }
+}
+
+/// <summary>A notification shown in the panel; the text key is translated with its value.</summary>
+public sealed class NotificationRow(NotificationDto dto)
+{
+    public Guid Id { get; } = dto.Id;
+
+    public bool IsRead { get; } = dto.IsRead;
+
+    public string? Link { get; } = dto.Link;
+
+    public string Text
+    {
+        get
+        {
+            var t = Localization.LocalizationManager.Instance;
+            var template = t[dto.Title];
+            return template.StartsWith('[') ? dto.Title + (dto.Body is null ? string.Empty : ": " + dto.Body)
+                : string.Format(t.Culture, template, dto.Body);
+        }
+    }
+
+    public string When => dto.AtUtc.ToLocalTime().ToString("g", Localization.LocalizationManager.Instance.Culture);
 }

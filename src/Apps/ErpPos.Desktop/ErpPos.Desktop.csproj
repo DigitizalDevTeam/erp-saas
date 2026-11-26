@@ -4,10 +4,12 @@
     <ProjectReference Include="..\..\Platform\ErpPos.Platform.Client\ErpPos.Platform.Client.csproj" />
     <ProjectReference Include="..\..\Modules\Identity\ErpPos.Identity.Contracts\ErpPos.Identity.Contracts.csproj" />
     <ProjectReference Include="..\..\Modules\Settings\ErpPos.Settings.Contracts\ErpPos.Settings.Contracts.csproj" />
+    <ProjectReference Include="..\..\Platform\ErpPos.Platform.Contracts\ErpPos.Platform.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="WPF-UI" />
   </ItemGroup>

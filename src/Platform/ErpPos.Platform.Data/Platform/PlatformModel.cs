@@ -1,0 +1,38 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace ErpPos.Platform.Data.Platform;
+
+/// <summary>Platform tables: prefix <c>sys_</c> (audit trail, notifications).</summary>
+public sealed class PlatformModel : IModuleModel
+{
+    public string TablePrefix => "sys";
+
+    public void Configure(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<AuditEntry>(e =>
+        {
+            e.ToTable("sys_audit");
+            e.Property(x => x.AtUtc).HasPrecision(6);
+            e.Property(x => x.Module).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Action).HasMaxLength(60).IsRequired();
+            e.Property(x => x.EntityType).HasMaxLength(80);
+            e.Property(x => x.Summary).HasMaxLength(500);
+            e.Property(x => x.Details).HasColumnType("longtext");
+            e.HasIndex(x => x.AtUtc);
+            e.HasIndex(x => new { x.EntityType, x.EntityId });
+            e.HasIndex(x => x.UserId);
+        });
+
+        modelBuilder.Entity<Notification>(e =>
+        {
+            e.ToTable("sys_notification");
+            e.Property(x => x.AtUtc).HasPrecision(6);
+            e.Property(x => x.ReadAtUtc).HasPrecision(6);
+            e.Property(x => x.Kind).HasMaxLength(60).IsRequired();
+            e.Property(x => x.Title).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Body).HasMaxLength(500);
+            e.Property(x => x.Link).HasMaxLength(200);
+            e.HasIndex(x => new { x.UserId, x.ReadAtUtc, x.AtUtc });
+        });
+    }
+}

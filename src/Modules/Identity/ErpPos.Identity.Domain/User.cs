@@ -27,6 +27,7 @@ public sealed class User : Entity
     /// <summary>Shown on the tile when there is no photo, e.g. "JS".</summary>
     public string Initials { get; private set; } = string.Empty;
 
+    [NotAudited]
     public string PinHash { get; private set; } = string.Empty;
 
     public DateTime PinChangedAtUtc { get; private set; }
@@ -41,10 +42,13 @@ public sealed class User : Entity
     /// <summary>UI language of this user ("en" / "pt").</summary>
     public string Language { get; set; } = "pt";
 
+    [NotAudited]
     public int FailedAttempts { get; private set; }
 
+    [NotAudited]
     public DateTime? LockedUntilUtc { get; private set; }
 
+    [NotAudited]
     public DateTime? LastLoginAtUtc { get; private set; }
 
     public bool IsLocked(DateTime nowUtc) => LockedUntilUtc is { } until && until > nowUtc;

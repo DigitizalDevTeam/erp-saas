@@ -63,6 +63,11 @@ public partial class App : Application
                 services.AddTransient<Pages.UsersViewModel>();
                 services.AddTransient<Pages.RolesViewModel>();
                 services.AddTransient<Pages.SettingsViewModel>();
+                services.AddTransient<Pages.AuditViewModel>();
+                services.AddSingleton<Services.LiveConnection>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Audit", Wpf.Ui.Controls.SymbolRegular.History24, typeof(Pages.AuditViewModel),
+                    Order: 820, InFooter: true, RequiredPermission: "audit.view"));
                 services.AddSingleton(new NavItem(
                     "Nav_Settings", Wpf.Ui.Controls.SymbolRegular.Settings24, typeof(Pages.SettingsViewModel),
                     RequiredRole: "admin", Order: 790, InFooter: true));

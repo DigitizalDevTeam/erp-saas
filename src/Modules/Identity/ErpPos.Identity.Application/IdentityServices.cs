@@ -1,6 +1,7 @@
 using ErpPos.Identity.Contracts;
 using ErpPos.Identity.Domain;
 using ErpPos.Platform.Data;
+using ErpPos.Platform.Data.Platform;
 using ErpPos.SharedKernel;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,7 +36,9 @@ public sealed class IdentitySetupService(ErpPosDbContext db, SecretHasher hasher
 }
 
 /// <summary>Login screen: user tiles and PIN login (LOGIN-POS-SECURITY §3.1).</summary>
-public sealed class LoginService(ErpPosDbContext db, SecretHasher hasher, ITokenIssuer tokens, IClock clock, PermissionService permissions)
+public sealed class LoginService(
+    ErpPosDbContext db, SecretHasher hasher, ITokenIssuer tokens, IClock clock, PermissionService permissions,
+    IAuditLog? audit = null, INotifier? notifier = null)
 {
     /// <summary>Active users shown on the login screen; filtered to a branch when given.</summary>
     public async Task<IReadOnlyList<LoginTile>> GetTilesAsync(Guid? branchId, CancellationToken cancellationToken = default)
@@ -91,13 +94,26 @@ public sealed class LoginService(ErpPosDbContext db, SecretHasher hasher, IToken
         if (!hasher.Verify(user.PinHash, request.Pin ?? string.Empty))
         {
             user.RegisterFailedAttempt(now);
+            var locked = user.IsLocked(now);
+            audit?.Add("identity", locked ? "login.locked" : "login.failed", user.DisplayName,
+                new { user.FailedAttempts, lockedUntilUtc = user.LockedUntilUtc }, nameof(User), user.Id, user.Id);
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            return user.IsLocked(now)
-                ? LoginResult.Failed("user.locked", new DateTimeOffset(user.LockedUntilUtc!.Value, TimeSpan.Zero))
-                : LoginResult.Failed("pin.wrong");
+            if (!locked)
+            {
+                return LoginResult.Failed("pin.wrong");
+            }
+
+            if (notifier is not null)
+            {
+                await notifier.NotifyPermissionAsync("users.manage",
+                    new NotificationMessage("user.locked", "Notify_user_locked", user.DisplayName, "users"), cancellationToken).ConfigureAwait(false);
+            }
+
+            return LoginResult.Failed("user.locked", new DateTimeOffset(user.LockedUntilUtc!.Value, TimeSpan.Zero));
         }
 
         user.RegisterSuccessfulLogin(now);
+        audit?.Add("identity", "login", user.DisplayName, null, nameof(User), user.Id, user.Id);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         var roles = await db.Set<UserRole>().Where(ur => ur.UserId == user.Id)
@@ -122,6 +138,7 @@ public static class IdentityApplicationRegistration
         services.AddScoped<PermissionService>();
         services.AddScoped<IdentitySetupService>();
         services.AddScoped<LoginService>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.INotificationAudience, NotificationAudience>();
         return services;
     }
 }

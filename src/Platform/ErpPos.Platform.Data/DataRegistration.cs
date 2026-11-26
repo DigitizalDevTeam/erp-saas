@@ -21,6 +21,12 @@ public static class DataRegistration
         services.TryAddSingleton<IClock, SystemClock>();
         services.TryAddScoped<ICurrentActor, SystemActor>();
         services.AddScoped<AuditInterceptor>();
+        services.AddSingleton<IModuleModel, Platform.PlatformModel>();
+        services.AddScoped<Platform.IAuditLog, Platform.AuditLog>();
+        services.AddScoped<Platform.INotifier, Platform.Notifier>();
+        services.AddScoped<Platform.NotificationInbox>();
+        services.AddScoped<Platform.AuditQuery>();
+        services.TryAddSingleton<Platform.ILivePush, Platform.NoLivePush>();
         services.AddDbContext<ErpPosDbContext>((sp, options) =>
         {
             ConfigureDb(options, connectionString, migrationsAssembly);

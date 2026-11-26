@@ -1,6 +1,7 @@
 using ErpPos.Identity.Contracts;
 using ErpPos.Identity.Domain;
 using ErpPos.Platform.Data;
+using ErpPos.Platform.Data.Platform;
 using ErpPos.SharedKernel;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,7 +11,7 @@ namespace ErpPos.Identity.Application;
 /// Permission catalogue, role levels (none / with approval / direct) and manager approvals
 /// (LOGIN-POS-SECURITY §3.4–3.5). Replaces erp-saas's hard-coded role checks.
 /// </summary>
-public sealed class PermissionService(ErpPosDbContext db, SecretHasher hasher, IClock clock)
+public sealed class PermissionService(ErpPosDbContext db, SecretHasher hasher, IClock clock, IAuditLog? audit = null)
 {
     public static IReadOnlyList<PermissionDefinition> Catalogue { get; } =
         PermissionCatalogue.All.Select(p => new PermissionDefinition(p.Code, p.Module, p.Sensitive)).ToList();
@@ -76,11 +77,13 @@ public sealed class PermissionService(ErpPosDbContext db, SecretHasher hasher, I
         }
 
         var grants = await db.Set<RolePermissionGrant>().Where(g => g.RoleId == roleId).ToListAsync(ct).ConfigureAwait(false);
+        var changes = new Dictionary<string, object>();
         foreach (var p in permissions.Where(p => Catalogue.Any(c => c.Code == p.Code)))
         {
             var definition = Catalogue.First(c => c.Code == p.Code);
             var mode = p.Mode == PermissionMode.WithApproval && !definition.IsSensitive ? PermissionMode.Direct : p.Mode;
             var grant = grants.FirstOrDefault(g => g.PermissionCode == p.Code);
+            var before = (PermissionMode)(grant?.Mode ?? 0);
             if (grant is null)
             {
                 db.Add(new RolePermissionGrant { RoleId = roleId, PermissionCode = p.Code, Mode = (int)mode });
@@ -89,6 +92,17 @@ public sealed class PermissionService(ErpPosDbContext db, SecretHasher hasher, I
             {
                 grant.Mode = (int)mode;
             }
+
+            if (before != mode)
+            {
+                changes[p.Code] = new { from = before.ToString(), to = mode.ToString() };
+            }
+        }
+
+        // Grants are a link table (no entity), so the change is logged here.
+        if (changes.Count > 0)
+        {
+            audit?.Add("identity", "role.permissions", $"{role.Name} ({string.Join(", ", changes.Keys)})", changes, nameof(Role), role.Id);
         }
 
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
@@ -136,6 +150,8 @@ public sealed class PermissionService(ErpPosDbContext db, SecretHasher hasher, I
         if (!hasher.Verify(approver.PinHash, request.ApproverPin ?? string.Empty))
         {
             approver.RegisterFailedAttempt(now);
+            audit?.Add("identity", "approval.failed", $"{request.ActionCode}: {approver.DisplayName}",
+                new { request.ActionCode, request.TargetType, request.TargetId, approver = approver.Id }, request.TargetType, request.TargetId);
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
             return new ApprovalResult(false, null, approver.IsLocked(now) ? "user.locked" : "pin.wrong");
         }

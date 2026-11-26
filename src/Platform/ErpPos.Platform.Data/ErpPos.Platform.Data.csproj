@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ErpPos.SharedKernel\ErpPos.SharedKernel.csproj" />
+    <ProjectReference Include="..\ErpPos.Platform.Contracts\ErpPos.Platform.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

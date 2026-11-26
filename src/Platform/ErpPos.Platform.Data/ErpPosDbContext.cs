@@ -12,6 +12,15 @@ public sealed class ErpPosDbContext(DbContextOptions<ErpPosDbContext> options, I
 {
     private readonly IReadOnlyList<IModuleModel> _modules = modules.ToList();
 
+    /// <summary>Identifies the loaded module set for the model cache.</summary>
+    internal string ModuleKey => string.Join("|", _modules.Select(m => m.GetType().FullName).Order(StringComparer.Ordinal));
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(optionsBuilder);
+        optionsBuilder.ReplaceService<Microsoft.EntityFrameworkCore.Infrastructure.IModelCacheKeyFactory, ModuleSetCacheKeyFactory>();
+    }
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         // Money by default; quantities override to (19,6) in their module configuration (PLAN §3.0).
@@ -38,4 +47,14 @@ public sealed class ErpPosDbContext(DbContextOptions<ErpPosDbContext> options, I
             entity.Property(nameof(Entity.UpdatedAtUtc)).HasPrecision(6);
         }
     }
+}
+
+/// <summary>
+/// EF caches one model per context type; the model here depends on which modules are loaded
+/// (a module's tests load only that module), so the module list is part of the cache key.
+/// </summary>
+internal sealed class ModuleSetCacheKeyFactory : Microsoft.EntityFrameworkCore.Infrastructure.IModelCacheKeyFactory
+{
+    public object Create(DbContext context, bool designTime) =>
+        context is ErpPosDbContext erp ? (erp.ModuleKey, designTime) : (object)(context.GetType(), designTime);
 }

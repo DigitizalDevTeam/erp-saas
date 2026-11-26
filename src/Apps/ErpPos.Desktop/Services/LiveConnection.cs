@@ -1,0 +1,72 @@
+using System.Net.Http;
+using System.Windows;
+using ErpPos.Identity.Contracts;
+using ErpPos.Platform.Contracts;
+using Microsoft.AspNetCore.SignalR.Client;
+
+namespace ErpPos.Desktop.Services;
+
+/// <summary>
+/// The PC's live link to the Hub (SignalR) while a user is logged in. Today it carries "new
+/// notification"; modules add live screens on the same connection. After a reconnect the app
+/// refetches, because missed messages are not replayed (AUDIT D25).
+/// </summary>
+public sealed class LiveConnection(IdentityApi api) : IAsyncDisposable
+{
+    private HubConnection? _connection;
+
+    /// <summary>Raised on the UI thread when a notification arrives or after a reconnect.</summary>
+    public event EventHandler? NotificationsChanged;
+
+    public async Task StartAsync()
+    {
+        await StopAsync().ConfigureAwait(true);
+        if (api.Token is null)
+        {
+            return;
+        }
+
+        var connection = new HubConnectionBuilder()
+            .WithUrl(new Uri(api.ServerUri, LiveHub.Path), options =>
+            {
+                options.AccessTokenProvider = () => Task.FromResult<string?>(api.Token);
+                if (api.DeviceCredentials is { } device)
+                {
+                    options.Headers[DeviceRoutes.DeviceIdHeader] = device.Id;
+                    options.Headers[DeviceRoutes.DeviceKeyHeader] = device.Key;
+                }
+            })
+            .WithAutomaticReconnect([TimeSpan.Zero, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(30)])
+            .Build();
+        connection.On(LiveHub.NotificationEvent, Raise);
+        connection.Reconnected += _ =>
+        {
+            Raise();
+            return Task.CompletedTask;
+        };
+
+        _connection = connection;
+        try
+        {
+            await connection.StartAsync().ConfigureAwait(true);
+        }
+        catch (HttpRequestException)
+        {
+            // Server not reachable now: the shell's status shows it; notifications refresh on the next start.
+        }
+    }
+
+    public async Task StopAsync()
+    {
+        if (_connection is { } connection)
+        {
+            _connection = null;
+            await connection.DisposeAsync().ConfigureAwait(true);
+        }
+    }
+
+    public async ValueTask DisposeAsync() => await StopAsync().ConfigureAwait(false);
+
+    private void Raise() =>
+        Application.Current?.Dispatcher.BeginInvoke(() => NotificationsChanged?.Invoke(this, EventArgs.Empty));
+}

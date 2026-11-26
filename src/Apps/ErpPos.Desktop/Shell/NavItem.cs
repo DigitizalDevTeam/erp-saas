@@ -12,10 +12,12 @@ namespace ErpPos.Desktop.Shell;
 /// <param name="RequiredRole">Role code needed to see it (null = everyone). Replaced by permissions later.</param>
 /// <param name="Order">Position in the menu.</param>
 /// <param name="InFooter">Shown at the bottom of the menu (Settings).</param>
+/// <param name="RequiredPermission">Permission needed to see it at any level (null = no check).</param>
 public sealed record NavItem(
     string TitleKey,
     SymbolRegular Icon,
     Type PageType,
     string? RequiredRole = null,
     int Order = 100,
-    bool InFooter = false);
+    bool InFooter = false,
+    string? RequiredPermission = null);

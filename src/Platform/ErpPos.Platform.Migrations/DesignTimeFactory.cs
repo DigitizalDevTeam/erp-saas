@@ -16,6 +16,7 @@ public sealed class DesignTimeFactory : IDesignTimeDbContextFactory<ErpPosDbCont
     [
         new SettingsModel(),
         new IdentityModel(),
+        new ErpPos.Platform.Data.Platform.PlatformModel(),
     ];
 
     public ErpPosDbContext CreateDbContext(string[] args)

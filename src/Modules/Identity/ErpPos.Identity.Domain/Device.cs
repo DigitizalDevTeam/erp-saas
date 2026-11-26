@@ -40,10 +40,12 @@ public sealed class Device : Entity
     /// <summary>The branch this terminal works in (set when it is first used for POS).</summary>
     public Guid? BranchId { get; set; }
 
+    [NotAudited]
     public string KeyHash { get; private set; } = string.Empty;
 
     public DateTime PairedAtUtc { get; private set; }
 
+    [NotAudited]
     public DateTime? LastSeenAtUtc { get; set; }
 
     public DateTime? RevokedAtUtc { get; private set; }

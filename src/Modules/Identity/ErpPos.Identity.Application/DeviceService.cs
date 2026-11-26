@@ -3,13 +3,14 @@ using System.Security.Cryptography;
 using ErpPos.Identity.Contracts;
 using ErpPos.Identity.Domain;
 using ErpPos.Platform.Data;
+using ErpPos.Platform.Data.Platform;
 using ErpPos.SharedKernel;
 using Microsoft.EntityFrameworkCore;
 
 namespace ErpPos.Identity.Application;
 
 /// <summary>Pairing PCs with the server and checking their device key on every request.</summary>
-public sealed class DeviceService(ErpPosDbContext db, SecretHasher hasher, PairingCodeStore codes, DeviceKeyCache cache, IClock clock)
+public sealed class DeviceService(ErpPosDbContext db, SecretHasher hasher, PairingCodeStore codes, DeviceKeyCache cache, IClock clock, INotifier? notifier = null)
 {
     public PairingCodeResult CreatePairingCode()
     {
@@ -102,6 +103,13 @@ public sealed class DeviceService(ErpPosDbContext db, SecretHasher hasher, Pairi
         var device = new Device(name, machineName ?? string.Empty, kind, hasher.Hash(key), clock.UtcNow.UtcDateTime);
         db.Add(device);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        if (notifier is not null)
+        {
+            // A new PC on the network is worth knowing about: admins can revoke it if unexpected.
+            await notifier.NotifyPermissionAsync("devices.manage",
+                new NotificationMessage("device.paired", "Notify_device_paired", name, "server"), ct).ConfigureAwait(false);
+        }
+
         return new PairResult(true, device.Id, key, null);
     }
 }

@@ -128,6 +128,7 @@
   <data name="Perm_users_manage" xml:space="preserve"><value>Gerir utilizadores</value></data>
   <data name="Perm_roles_manage" xml:space="preserve"><value>Gerir funções e permissões</value></data>
   <data name="Perm_devices_manage" xml:space="preserve"><value>Gerir computadores emparelhados</value></data>
+  <data name="Perm_audit_view" xml:space="preserve"><value>Ver o registo de auditoria</value></data>
   <data name="Perm_settings_manage" xml:space="preserve"><value>Alterar definições</value></data>
   <data name="Perm_pos_line_remove_unsent" xml:space="preserve"><value>Remover artigo ainda não enviado para produção</value></data>
   <data name="Perm_pos_line_void" xml:space="preserve"><value>Anular artigo já enviado para produção</value></data>
@@ -273,4 +274,52 @@
   <data name="Slot_pos_bill" xml:space="preserve"><value>Conta do restaurante</value></data>
   <data name="Slot_kitchen_ticket" xml:space="preserve"><value>Pedido cozinha / bar</value></data>
   <data name="Slot_till_slips" xml:space="preserve"><value>Talões de caixa (X / Z, dinheiro)</value></data>
+  <data name="Nav_Audit" xml:space="preserve"><value>Registo de auditoria</value></data>
+  <data name="Notifications_Title" xml:space="preserve"><value>Notificações</value></data>
+  <data name="Notifications_None" xml:space="preserve"><value>Sem notificações.</value></data>
+  <data name="Notifications_MarkAll" xml:space="preserve"><value>Marcar todas como lidas</value></data>
+  <data name="Notify_user_locked" xml:space="preserve"><value>{0} foi bloqueado após demasiados PINs errados.</value></data>
+  <data name="Notify_device_paired" xml:space="preserve"><value>Novo PC ligado: {0}.</value></data>
+  <data name="Notify_admin_recovered" xml:space="preserve"><value>A chave de recuperação foi usada para redefinir o PIN de {0}. Foi emitida uma nova chave.</value></data>
+  <data name="Audit_From" xml:space="preserve"><value>De</value></data>
+  <data name="Audit_To" xml:space="preserve"><value>Até</value></data>
+  <data name="Audit_Module" xml:space="preserve"><value>Módulo</value></data>
+  <data name="Audit_Search" xml:space="preserve"><value>Pesquisar</value></data>
+  <data name="Audit_SearchHint" xml:space="preserve"><value>Nome, registo, ação…</value></data>
+  <data name="Audit_Apply" xml:space="preserve"><value>Pesquisar</value></data>
+  <data name="Audit_LoadMore" xml:space="preserve"><value>Carregar mais</value></data>
+  <data name="Audit_Count" xml:space="preserve"><value>{0} de {1}</value></data>
+  <data name="Audit_When" xml:space="preserve"><value>Quando</value></data>
+  <data name="Audit_User" xml:space="preserve"><value>Utilizador</value></data>
+  <data name="Audit_Action" xml:space="preserve"><value>Ação</value></data>
+  <data name="Audit_Record" xml:space="preserve"><value>Registo</value></data>
+  <data name="Audit_Summary" xml:space="preserve"><value>Detalhes</value></data>
+  <data name="Audit_System" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Audit_AllModules" xml:space="preserve"><value>Todos os módulos</value></data>
+  <data name="AuditModule_identity" xml:space="preserve"><value>Utilizadores e acessos</value></data>
+  <data name="AuditModule_settings" xml:space="preserve"><value>Definições</value></data>
+  <data name="AuditModule_platform" xml:space="preserve"><value>Sistema</value></data>
+  <data name="AuditAction_created" xml:space="preserve"><value>Criado</value></data>
+  <data name="AuditAction_updated" xml:space="preserve"><value>Alterado</value></data>
+  <data name="AuditAction_deleted" xml:space="preserve"><value>Eliminado</value></data>
+  <data name="AuditAction_login" xml:space="preserve"><value>Entrou</value></data>
+  <data name="AuditAction_login_failed" xml:space="preserve"><value>PIN errado</value></data>
+  <data name="AuditAction_login_locked" xml:space="preserve"><value>Bloqueado (PINs errados)</value></data>
+  <data name="AuditAction_pin_reset" xml:space="preserve"><value>PIN temporário atribuído</value></data>
+  <data name="AuditAction_pin_changed" xml:space="preserve"><value>PIN alterado</value></data>
+  <data name="AuditAction_user_access" xml:space="preserve"><value>Função e lojas definidas</value></data>
+  <data name="AuditAction_role_permissions" xml:space="preserve"><value>Permissões alteradas</value></data>
+  <data name="AuditAction_approval_failed" xml:space="preserve"><value>Aprovação recusada (PIN errado)</value></data>
+  <data name="AuditAction_recover_failed" xml:space="preserve"><value>Chave de recuperação errada</value></data>
+  <data name="AuditAction_admin_recovered" xml:space="preserve"><value>PIN de admin redefinido com chave de recuperação</value></data>
+  <data name="Entity_User" xml:space="preserve"><value>Utilizador</value></data>
+  <data name="Entity_Role" xml:space="preserve"><value>Função</value></data>
+  <data name="Entity_Device" xml:space="preserve"><value>PC</value></data>
+  <data name="Entity_Approval" xml:space="preserve"><value>Aprovação</value></data>
+  <data name="Entity_Company" xml:space="preserve"><value>Empresa</value></data>
+  <data name="Entity_Branch" xml:space="preserve"><value>Loja</value></data>
+  <data name="Entity_TaxCode" xml:space="preserve"><value>Imposto</value></data>
+  <data name="Entity_DocumentSeries" xml:space="preserve"><value>Numeração</value></data>
+  <data name="Entity_SharedPrinter" xml:space="preserve"><value>Impressora do servidor</value></data>
+  <data name="Entity_DevicePrinter" xml:space="preserve"><value>Impressora do PC</value></data>
 </root>

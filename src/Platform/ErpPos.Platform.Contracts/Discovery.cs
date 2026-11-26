@@ -22,6 +22,9 @@ public static class LiveHub
 
     /// <summary>Server → client: "something of this kind changed, refetch if you show it".</summary>
     public const string ChangedEvent = "Changed";
+
+    /// <summary>Server → client: "you have a new notification" (refetch the unread count / list).</summary>
+    public const string NotificationEvent = "Notification";
 }
 
 /// <summary>Payload of <see cref="LiveHub.ChangedEvent"/>.</summary>

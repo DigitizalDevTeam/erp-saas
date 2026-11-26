@@ -14,6 +14,7 @@ public sealed class RecoveryKey : Entity
 
     public RecoveryKey(string keyHash) => KeyHash = keyHash;
 
+    [NotAudited]
     public string KeyHash { get; private set; } = string.Empty;
 
     public DateTime? UsedAtUtc { get; private set; }
