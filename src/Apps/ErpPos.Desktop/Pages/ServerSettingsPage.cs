@@ -20,6 +20,7 @@ public sealed partial class ServerSettingsViewModel(IdentityApi api, HubApiClien
     public ObservableCollection<DeviceRow> Devices { get; } = [];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SecurityCode))]
     public partial ServerInfo? Server { get; set; }
 
     [ObservableProperty]
@@ -28,6 +29,9 @@ public sealed partial class ServerSettingsViewModel(IdentityApi api, HubApiClien
 
     [ObservableProperty]
     public partial DateTimeOffset? PairingExpiresLocal { get; set; }
+
+    /// <summary>Short code of the HTTPS certificate; PCs being paired show the same code.</summary>
+    public string? SecurityCode => Server?.CertificateFingerprint is { Length: > 0 } fp ? Platform.Contracts.ServerTrust.ShortCode(fp) : null;
 
     public bool HasPairingCode => PairingCode is not null;
 

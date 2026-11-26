@@ -17,7 +17,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseWindowsService(o => o.ServiceName = "ErpPosHub");
 
 var hubOptions = builder.Configuration.GetSection("Hub").Get<HubOptions>() ?? new HubOptions();
-builder.WebHost.ConfigureKestrel(k => k.ListenAnyIP(hubOptions.Port));
+// HTTPS only, with the server's own certificate (PCs pin its fingerprint when they pair).
+var serverCertificate = ErpPos.Platform.Hub.Auth.ServerCertificate.LoadOrCreate(hubOptions.ResolvedDataDirectory, Environment.MachineName);
+builder.WebHost.ConfigureKestrel(k => k.ListenAnyIP(hubOptions.Port, listen => listen.UseHttps(serverCertificate)));
+builder.Services.AddSingleton<ErpPos.Identity.Application.IServerFingerprint>(new ServerFingerprint(ServerTrust.Fingerprint(serverCertificate)));
 
 builder.Services.AddSingleton(hubOptions);
 builder.Services.AddSingleton(_ => ServerIdentity.LoadOrCreate(hubOptions.ResolvedDataDirectory));

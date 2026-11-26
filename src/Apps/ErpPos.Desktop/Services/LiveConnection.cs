@@ -11,7 +11,7 @@ namespace ErpPos.Desktop.Services;
 /// notification"; modules add live screens on the same connection. After a reconnect the app
 /// refetches, because missed messages are not replayed (AUDIT D25).
 /// </summary>
-public sealed class LiveConnection(IdentityApi api) : IAsyncDisposable
+public sealed class LiveConnection(IdentityApi api, ErpPos.Platform.Client.PinnedServer pin) : IAsyncDisposable
 {
     private HubConnection? _connection;
 
@@ -30,6 +30,10 @@ public sealed class LiveConnection(IdentityApi api) : IAsyncDisposable
             .WithUrl(new Uri(api.ServerUri, LiveHub.Path), options =>
             {
                 options.AccessTokenProvider = () => Task.FromResult<string?>(api.Token);
+
+                // Same pinned HTTPS as the API: negotiate over HttpClient, then the WebSocket.
+                options.HttpMessageHandlerFactory = _ => pin.CreateHandler();
+                options.WebSocketConfiguration = socket => socket.RemoteCertificateValidationCallback = pin.Validate;
                 if (api.DeviceCredentials is { } device)
                 {
                     options.Headers[DeviceRoutes.DeviceIdHeader] = device.Id;

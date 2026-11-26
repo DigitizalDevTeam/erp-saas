@@ -25,7 +25,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
-                            <RowDefinition /><RowDefinition /><RowDefinition />
+                            <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
                         </Grid.RowDefinitions>
                         <TextBlock Grid.Row="0" Text="{loc:Loc Conn_ServerName}" Margin="0,2,16,2" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Server.ServerName}" FontWeight="SemiBold" Margin="0,2" />
@@ -39,6 +39,9 @@
                         </ItemsControl>
                         <TextBlock Grid.Row="2" Text="{loc:Loc Conn_Port}" Margin="0,2,16,2" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Server.Port}" FontWeight="SemiBold" FontFamily="Consolas" Margin="0,2" />
+                        <TextBlock Grid.Row="3" Text="{loc:Loc Conn_SecurityCode}" Margin="0,2,16,2" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SecurityCode}" FontWeight="SemiBold" FontFamily="Consolas" Margin="0,2"
+                                   ToolTip="{loc:Loc Conn_SecurityCodeHint}" />
                     </Grid>
 
                     <Separator Margin="0,12" />

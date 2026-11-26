@@ -24,6 +24,7 @@
     <ProjectReference Include="..\..\src\Modules\Identity\ErpPos.Identity.Application\ErpPos.Identity.Application.csproj" />
     <ProjectReference Include="..\..\src\Modules\Identity\ErpPos.Identity.Infrastructure\ErpPos.Identity.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Platform\ErpPos.Platform.Data\ErpPos.Platform.Data.csproj" />
+    <ProjectReference Include="..\..\src\Platform\ErpPos.Platform.Client\ErpPos.Platform.Client.csproj" />
   </ItemGroup>
 
 </Project>

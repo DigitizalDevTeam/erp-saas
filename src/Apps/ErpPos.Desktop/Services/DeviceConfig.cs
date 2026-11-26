@@ -19,6 +19,9 @@ public sealed class DeviceConfig
 
     public string Language { get; set; } = "en";
 
+    /// <summary>Fingerprint of the server.s HTTPS certificate, pinned at pairing; any other server is refused.</summary>
+    public string? ServerFingerprint { get; set; }
+
     /// <summary>This PC's ID on the server, after pairing.</summary>
     public Guid? DeviceId { get; set; }
 
@@ -47,6 +50,13 @@ public sealed class DeviceConfigStore
         if (File.Exists(_path))
         {
             Current = JsonSerializer.Deserialize<DeviceConfig>(File.ReadAllText(_path)) ?? new DeviceConfig();
+
+            // PCs set up before HTTPS stored http://; the Hub now serves HTTPS only, on the same port.
+            if (Current.ServerAddress?.StartsWith("http://", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                Current.ServerAddress = "https://" + Current.ServerAddress["http://".Length..];
+                Save();
+            }
         }
     }
 

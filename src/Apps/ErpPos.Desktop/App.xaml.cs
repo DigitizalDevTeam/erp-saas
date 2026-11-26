@@ -47,11 +47,15 @@ public partial class App : Application
                 services.AddSingleton<DeviceConfigStore>();
                 services.AddSingleton<ShellViewModel>();
                 services.AddSingleton<IServerDiscovery, ServerDiscoveryClient>();
-                services.AddHttpClient<HubApiClient>(c => c.Timeout = TimeSpan.FromSeconds(3));
+                // Searching for a server: no pin yet (any server certificate is accepted; pairing proves it).
+                services.AddHttpClient<HubApiClient>(c => c.Timeout = TimeSpan.FromSeconds(3))
+                    .ConfigurePrimaryHttpMessageHandler(() => new PinnedServer(() => null).CreateHandler());
+                services.AddSingleton(sp => new PinnedServer(() => sp.GetRequiredService<DeviceConfigStore>().Current.ServerFingerprint));
                 services.AddSingleton<Printing.DocumentPrinter>();
                 services.AddSingleton(sp => new IdentityApi(
-                    new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) },
-                    sp.GetRequiredService<DeviceConfigStore>()));
+                    new System.Net.Http.HttpClient(sp.GetRequiredService<PinnedServer>().CreateHandler()) { Timeout = TimeSpan.FromSeconds(10) },
+                    sp.GetRequiredService<DeviceConfigStore>(),
+                    sp.GetRequiredService<PinnedServer>()));
 
                 services.AddTransient<FirstRunViewModel>();
                 services.AddTransient<SetupViewModel>();

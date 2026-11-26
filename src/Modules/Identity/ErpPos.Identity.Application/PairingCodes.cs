@@ -68,6 +68,40 @@ public sealed class PairingCodeStore(IClock clock)
         }
     }
 
+    /// <summary>
+    /// Uses up the active code for which <paramref name="matches"/> is true (the PC sends a proof
+    /// made from the code, not the code). Wrong proofs count like wrong codes (brute-force block).
+    /// </summary>
+    public string? TryConsumeMatching(Func<string, bool> matches)
+    {
+        ArgumentNullException.ThrowIfNull(matches);
+        lock (_gate)
+        {
+            var now = clock.UtcNow;
+            if (_blockedUntil is { } until && until > now)
+            {
+                return "pair.blocked";
+            }
+
+            RemoveExpired();
+            var code = _codes.Keys.FirstOrDefault(matches);
+            if (code is not null && _codes.Remove(code))
+            {
+                _wrongAttempts = 0;
+                return null;
+            }
+
+            if (++_wrongAttempts >= MaxWrongAttempts)
+            {
+                _blockedUntil = now.Add(BlockDuration);
+                _wrongAttempts = 0;
+                return "pair.blocked";
+            }
+
+            return "pair.invalid_code";
+        }
+    }
+
     private void RemoveExpired()
     {
         var now = clock.UtcNow;

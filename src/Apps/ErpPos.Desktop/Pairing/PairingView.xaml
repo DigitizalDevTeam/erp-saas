@@ -12,7 +12,11 @@
             <ui:Card>
                 <StackPanel>
                     <TextBlock Text="{loc:Loc Pair_Server}" Margin="0,0,0,2" />
-                    <TextBlock Text="{Binding ServerAddress}" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="{Binding ServerAddress}" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <TextBlock Text="{loc:Loc Conn_SecurityCode}" Margin="0,0,0,2" />
+                    <TextBlock Text="{Binding SecurityCode}" FontWeight="SemiBold" FontFamily="Consolas" FontSize="16" Margin="0,0,0,2" />
+                    <TextBlock Text="{loc:Loc Pair_SecurityHint}" TextWrapping="Wrap" Margin="0,0,0,12" FontSize="{StaticResource Font.Caption}"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
                     <TextBlock Text="{loc:Loc Pair_Code}" Margin="0,0,0,4" />
                     <ui:TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" MaxLength="7"

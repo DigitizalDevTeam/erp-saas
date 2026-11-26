@@ -22,7 +22,8 @@ public static class DeviceRoutes
 public sealed record PairingCodeResult(string Code, DateTimeOffset ExpiresAtUtc);
 
 /// <param name="Kind">0 back office, 1 POS, 2 production screen.</param>
-public sealed record PairRequest(string Code, string DeviceName, string MachineName, int Kind);
+/// <param name="ServerProof">ServerTrust.PairingProof(code, fingerprint of the certificate the PC saw).</param>
+public sealed record PairRequest(string Code, string DeviceName, string MachineName, int Kind, string? ServerProof = null);
 
 public sealed record PairLocalRequest(string DeviceName, string MachineName);
 

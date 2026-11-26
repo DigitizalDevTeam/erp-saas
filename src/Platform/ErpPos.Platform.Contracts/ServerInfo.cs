@@ -9,8 +9,9 @@ namespace ErpPos.Platform.Contracts;
 /// <param name="ProductName">Product name from Directory.Build.props (ERPPOS for now).</param>
 /// <param name="AppVersion">Hub version; clients use it for the version check.</param>
 /// <param name="ApiVersion">Highest API version the Hub serves, e.g. "v1".</param>
-/// <param name="Port">HTTPS/HTTP port of the Hub API (default 5080).</param>
+/// <param name="Port">HTTPS port of the Hub API (default 5080).</param>
 /// <param name="Addresses">All IPv4 LAN addresses of the server PC.</param>
+/// <param name="CertificateFingerprint">SHA-256 of the HTTPS certificate key (see <see cref="ServerTrust"/>).</param>
 public sealed record ServerInfo(
     Guid ServerId,
     string ServerName,
@@ -18,4 +19,5 @@ public sealed record ServerInfo(
     string AppVersion,
     string ApiVersion,
     int Port,
-    IReadOnlyList<string> Addresses);
+    IReadOnlyList<string> Addresses,
+    string CertificateFingerprint);

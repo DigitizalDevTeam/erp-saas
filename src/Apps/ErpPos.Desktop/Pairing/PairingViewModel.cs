@@ -12,9 +12,28 @@ namespace ErpPos.Desktop.Pairing;
 /// Pair this PC with the server (PLAN §2.3 B): the admin shows a 6-digit code on the server's
 /// connection card; it is entered here once. Afterwards this PC goes straight to the login tiles.
 /// </summary>
-public sealed partial class PairingViewModel(IdentityApi api, DeviceConfigStore config, ShellViewModel shell) : ObservableObject
+public sealed partial class PairingViewModel(IdentityApi api, DeviceConfigStore config, ShellViewModel shell) : ObservableObject, Shell.IPageActivated
 {
     public string ServerAddress => config.Current.ServerAddress ?? string.Empty;
+
+    /// <summary>Security code of the server this PC reaches; must match the one on the server card.</summary>
+    [ObservableProperty]
+    public partial string? SecurityCode { get; set; }
+
+    public void OnActivated() => _ = LoadSecurityCodeAsync();
+
+    /// <summary>Called when the screen opens.</summary>
+    public async Task LoadSecurityCodeAsync()
+    {
+        try
+        {
+            SecurityCode = await api.GetServerSecurityCodeAsync().ConfigureAwait(true);
+        }
+        catch (System.Net.Http.HttpRequestException)
+        {
+            SecurityCode = null;
+        }
+    }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PairCommand))]
@@ -55,6 +74,7 @@ public sealed partial class PairingViewModel(IdentityApi api, DeviceConfigStore 
             Error = result.ErrorCode switch
             {
                 "pair.invalid_code" => t["Pair_InvalidCode"],
+                "pair.proof_required" => t["Pair_Err_pair_proof_required"],
                 "pair.blocked" => t["Pair_Blocked"],
                 _ => t["Common_Error"],
             };
@@ -75,6 +95,7 @@ public sealed partial class PairingViewModel(IdentityApi api, DeviceConfigStore 
     {
         config.Current.ServerAddress = null;
         config.Current.ServerId = null;
+        config.Current.ServerFingerprint = null;
         config.ClearDevice();
         shell.Navigate<FirstRun.FirstRunViewModel>();
     }

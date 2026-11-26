@@ -71,6 +71,10 @@
   <data name="Conn_ServerName" xml:space="preserve"><value>Nome do servidor</value></data>
   <data name="Conn_Addresses" xml:space="preserve"><value>Endereço (IP)</value></data>
   <data name="Conn_Port" xml:space="preserve"><value>Porta</value></data>
+  <data name="Conn_SecurityCode" xml:space="preserve"><value>Código de segurança</value></data>
+  <data name="Conn_SecurityCodeHint" xml:space="preserve"><value>Um PC a ser emparelhado mostra o código de segurança do servidor. Se for diferente, o PC não está a falar com este servidor: não o emparelhe.</value></data>
+  <data name="Pair_SecurityHint" xml:space="preserve"><value>Confirme que este código é igual ao "Código de segurança" no cartão de ligação do PC servidor. Se for diferente, não emparelhe.</value></data>
+  <data name="Pair_Err_pair_proof_required" xml:space="preserve"><value>Esta aplicação é demasiado antiga para o servidor. Atualize-a e tente outra vez.</value></data>
   <data name="Conn_PairHint" xml:space="preserve"><value>Para adicionar outro computador: instale o ERPPOS, escolha "Ligar a um servidor na rede" e introduza um código daqui. Os códigos são válidos 10 minutos e funcionam uma vez.</value></data>
   <data name="Conn_NewCode" xml:space="preserve"><value>Novo código</value></data>
   <data name="Nav_Home" xml:space="preserve"><value>Início</value></data>

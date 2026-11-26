@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using ErpPos.Identity.Contracts;
 using ErpPos.Identity.Domain;
 using ErpPos.Platform.Data;
+using ErpPos.Platform.Contracts;
 using ErpPos.Platform.Data.Platform;
 using ErpPos.SharedKernel;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +11,9 @@ using Microsoft.EntityFrameworkCore;
 namespace ErpPos.Identity.Application;
 
 /// <summary>Pairing PCs with the server and checking their device key on every request.</summary>
-public sealed class DeviceService(ErpPosDbContext db, SecretHasher hasher, PairingCodeStore codes, DeviceKeyCache cache, IClock clock, INotifier? notifier = null)
+public sealed class DeviceService(
+    ErpPosDbContext db, SecretHasher hasher, PairingCodeStore codes, DeviceKeyCache cache, IClock clock,
+    INotifier? notifier = null, IServerFingerprint? server = null)
 {
     public PairingCodeResult CreatePairingCode()
     {
@@ -26,7 +29,22 @@ public sealed class DeviceService(ErpPosDbContext db, SecretHasher hasher, Pairi
             return new PairResult(false, null, null, "pair.name_required");
         }
 
-        var error = codes.TryConsume(request.Code);
+        // With HTTPS the PC proves which server certificate it saw (and never sends the code itself).
+        string? error;
+        if (server is not null)
+        {
+            if (string.IsNullOrEmpty(request.ServerProof))
+            {
+                return new PairResult(false, null, null, "pair.proof_required");
+            }
+
+            error = codes.TryConsumeMatching(code => ServerTrust.ProofMatches(ServerTrust.PairingProof(code, server.Value), request.ServerProof));
+        }
+        else
+        {
+            error = codes.TryConsume(request.Code);
+        }
+
         if (error is not null)
         {
             return new PairResult(false, null, null, error);
@@ -138,4 +156,10 @@ public sealed class DeviceKeyCache
 
     /// <summary>After a restore the device table is different: check every key again.</summary>
     public void Clear() => _entries.Clear();
+}
+
+/// <summary>The fingerprint of the server's HTTPS certificate (from the Hub); pairing checks the PC's proof against it.</summary>
+public interface IServerFingerprint
+{
+    string Value { get; }
 }

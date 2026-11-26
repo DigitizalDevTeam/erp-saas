@@ -36,8 +36,14 @@
   - **Restore:** server PC only, needs the admin PIN. It takes a safety backup first, enters maintenance mode (503), replaces the database and files, migrates, and refreshes defaults and device keys. If anything fails it puts the safety backup back by itself. A backup from a newer version is refused.
   - Copies can be downloaded (USB stick) and uploaded. Backups page: status, schedule, list, inline restore confirmation. The backup settings live in a file outside the database.
 - [x] **English is the default app language** (new PCs, new users, the first admin). The EN / PT button also saves the logged-in user's language, so it survives the next login. Printed documents keep the company document language. Dev logins in `DEV-LOGINS.md`.
+- [x] **HTTPS + certificate pinning**:
+  - **Server certificate:** the Hub serves HTTPS only. On first start it makes its own certificate (ECDSA P-256, 20 years, kept in the data folder).
+  - **Pinning:** each PC pins the certificate's public-key fingerprint when it pairs and refuses any other server, on every request and on the live (SignalR) connection.
+  - **Pairing:** the PC never sends the pairing code. It sends an HMAC of the fingerprint it saw, keyed with the code, so a server in the middle (different certificate) can't pass. The 6-digit code could be brute-forced from a captured proof within its 10 minutes, so the final check is human: the server card and the pairing screen both show a short **security code** to compare.
+  - **Upgrade:** PCs paired before HTTPS move to `https://` and pin the certificate of the first server that accepts their device key.
+  - 100 tests.
 
-**Next in Phase 0:** HTTPS + certificate pinning, installer (MariaDB + Hub as services, firewall), code signing.
+**Next in Phase 0:** installer (MariaDB + Hub as services, firewall), code signing.
 
 ## Modules & features
 

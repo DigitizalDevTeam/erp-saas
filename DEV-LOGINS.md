@@ -24,7 +24,7 @@ These are **test accounts on the development database** (`erppos_dev` in Laragon
 | Part | How |
 |---|---|
 | Database | Laragon MySQL 8.4 on `127.0.0.1:3306`, user `root`, no password, database `erppos_dev` |
-| Server (Hub) | `dotnet run --project src/Platform/ErpPos.Platform.Hub`. It listens on port **5080** and applies database updates on start; it backs up first if the database already exists. |
+| Server (Hub) | `dotnet run --project src/Platform/ErpPos.Platform.Hub`. It listens on **https://…:5080** (HTTPS only, own certificate; `curl -k https://127.0.0.1:5080/api/v1/health`) and applies database updates on start; it backs up first if the database already exists. |
 | App | `src/Apps/ErpPos.Desktop/bin/Debug/net10.0-windows/ErpPos.Desktop.exe`. This PC is paired as the server PC. |
 | Backups | `C:\ProgramData\ErpPos\hub\backups`. An automatic backup runs daily at 02:00 (or as soon as the server starts after a missed day). |
 | Server data | `C:\ProgramData\ErpPos\hub` (files, keys, backup settings) |

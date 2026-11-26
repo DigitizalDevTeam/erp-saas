@@ -109,7 +109,7 @@ public sealed partial class FirstRunViewModel(
             text += ":" + Platform.Contracts.Discovery.DefaultHubPort;
         }
 
-        if (!Uri.TryCreate("http://" + text, UriKind.Absolute, out var uri))
+        if (!Uri.TryCreate("https://" + text, UriKind.Absolute, out var uri))
         {
             ManualError = LocalizationManager.Instance["Servers_ManualNotFound"];
             return;
@@ -151,7 +151,7 @@ public sealed partial class FirstRunViewModel(
         // Windows service; in development it is started by hand.) Client: the server picked above.
         var address = Role == PcRole.Client
             ? SelectedServer!.BaseUri.ToString()
-            : $"http://127.0.0.1:{Platform.Contracts.Discovery.DefaultHubPort}";
+            : $"https://127.0.0.1:{Platform.Contracts.Discovery.DefaultHubPort}";
 
         config.Current.ServerAddress = address;
         config.Current.ServerId = Role == PcRole.Client ? SelectedServer!.Info.ServerId : null;

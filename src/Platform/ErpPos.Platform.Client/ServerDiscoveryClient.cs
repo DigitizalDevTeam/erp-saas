@@ -9,7 +9,7 @@ namespace ErpPos.Platform.Client;
 /// <summary>A server found on the LAN, with the address it answered from.</summary>
 public sealed record DiscoveredServer(ServerInfo Info, string AnsweredFrom)
 {
-    public Uri BaseUri => new($"http://{AnsweredFrom}:{Info.Port}");
+    public Uri BaseUri => new($"https://{AnsweredFrom}:{Info.Port}");
 }
 
 /// <summary>

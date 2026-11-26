@@ -9,8 +9,20 @@ using ErpPos.Settings.Contracts;
 namespace ErpPos.Desktop.Services;
 
 /// <summary>Setup, pairing and login calls to the Hub. Sends this PC's device key; holds the session token after login.</summary>
-public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
+public sealed class IdentityApi(HttpClient http, DeviceConfigStore config, ErpPos.Platform.Client.PinnedServer pin) : IDisposable
 {
+    /// <summary>Backups, restores and large files: minutes instead of the normal 10 seconds (same pinned HTTPS).</summary>
+    private readonly HttpClient _longRunning = new(pin.CreateHandler()) { Timeout = TimeSpan.FromMinutes(30) };
+
+    public void Dispose() => _longRunning.Dispose();
+
+    /// <summary>The short security code of the server this PC talks to (compare with the server card).</summary>
+    public async Task<string?> GetServerSecurityCodeAsync(CancellationToken ct = default)
+    {
+        await http.GetFromJsonAsync<ErpPos.Platform.Contracts.ServerInfo>(new Uri(Server, ErpPos.Platform.Contracts.ApiRoutes.ServerInfo), ct).ConfigureAwait(false);
+        return pin.LastSeenFingerprint is { } fp ? ErpPos.Platform.Contracts.ServerTrust.ShortCode(fp) : null;
+    }
+
     public string? Token { get; private set; }
 
     public LoginResult? Session { get; private set; }
@@ -53,6 +65,8 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
         var result = await response.Content.ReadFromJsonAsync<PairResult>(ct).ConfigureAwait(false);
         if (result is { Success: true, DeviceId: { } id, DeviceKey: { } key })
         {
+            // The server PC talks to its own Hub on 127.0.0.1, so the certificate it sees is the real one.
+            config.Current.ServerFingerprint ??= pin.LastSeenFingerprint;
             config.SetDevice(id, key);
             return true;
         }
@@ -60,15 +74,28 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
         return false;
     }
 
+    /// <summary>
+    /// Pairs with the code shown on the server PC. The code itself is never sent: the PC sends a
+    /// proof made from the code and the certificate it sees, then pins that certificate.
+    /// </summary>
     public async Task<PairResult> PairAsync(string code, string deviceName, int kind, CancellationToken ct = default)
     {
+        // Connect first, so we know which certificate this server shows.
+        await http.GetFromJsonAsync<ErpPos.Platform.Contracts.ServerInfo>(new Uri(Server, ErpPos.Platform.Contracts.ApiRoutes.ServerInfo), ct).ConfigureAwait(false);
+        if (pin.LastSeenFingerprint is not { } seen)
+        {
+            return new PairResult(false, null, null, "pair.failed");
+        }
+
+        var proof = ErpPos.Platform.Contracts.ServerTrust.PairingProof(code, seen);
         using var response = await http.PostAsJsonAsync(
             new Uri(Server, DeviceRoutes.Pair),
-            new PairRequest(code, deviceName, Environment.MachineName, kind), ct).ConfigureAwait(false);
+            new PairRequest(string.Empty, deviceName, Environment.MachineName, kind, proof), ct).ConfigureAwait(false);
         var result = await response.Content.ReadFromJsonAsync<PairResult>(ct).ConfigureAwait(false)
             ?? new PairResult(false, null, null, "pair.failed");
         if (result is { Success: true, DeviceId: { } id, DeviceKey: { } key })
         {
+            config.Current.ServerFingerprint = seen;
             config.SetDevice(id, key);
         }
 
@@ -267,9 +294,6 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
     }
 
     /// <summary>Sends a request with this PC's device key and the session token. 401 "not paired" clears the pairing.</summary>
-    /// <summary>Backups, restores and large files: minutes instead of the normal 10 seconds.</summary>
-    private static readonly HttpClient LongRunning = new() { Timeout = TimeSpan.FromMinutes(30) };
-
     private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string route, HttpContent? content, CancellationToken ct, bool longRunning = false)
     {
         using var request = new HttpRequestMessage(method, new Uri(Server, route)) { Content = content };
@@ -284,12 +308,19 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token);
         }
 
-        var response = await (longRunning ? LongRunning : http).SendAsync(request, ct).ConfigureAwait(false);
+        var response = await (longRunning ? _longRunning : http).SendAsync(request, ct).ConfigureAwait(false);
         if (response.StatusCode == HttpStatusCode.Unauthorized && Token is null)
         {
             // Not logged in yet, so 401 means the device itself was refused (revoked or unknown).
             config.ClearDevice();
             throw new DeviceNotPairedException();
+        }
+
+        // PCs paired before HTTPS have no pin yet: the first server that accepts their device key is pinned.
+        if (response.IsSuccessStatusCode && config.Current.ServerFingerprint is null && config.IsPaired && pin.LastSeenFingerprint is { } seen)
+        {
+            config.Current.ServerFingerprint = seen;
+            config.Save();
         }
 
         return response;

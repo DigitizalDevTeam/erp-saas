@@ -71,6 +71,10 @@
   <data name="Conn_ServerName" xml:space="preserve"><value>Server name</value></data>
   <data name="Conn_Addresses" xml:space="preserve"><value>Address (IP)</value></data>
   <data name="Conn_Port" xml:space="preserve"><value>Port</value></data>
+  <data name="Conn_SecurityCode" xml:space="preserve"><value>Security code</value></data>
+  <data name="Conn_SecurityCodeHint" xml:space="preserve"><value>A PC being paired shows the server's security code. If it is different, the PC is not talking to this server: don't pair it.</value></data>
+  <data name="Pair_SecurityHint" xml:space="preserve"><value>Check that this code is the same as the "Security code" on the server PC's connection card. If it is different, don't pair.</value></data>
+  <data name="Pair_Err_pair_proof_required" xml:space="preserve"><value>This app is too old for the server. Update it and try again.</value></data>
   <data name="Conn_PairHint" xml:space="preserve"><value>To add another PC: install ERPPOS on it, choose "Connect to a server on the network" and enter a pairing code from here. Codes are valid for 10 minutes and work once.</value></data>
   <data name="Conn_NewCode" xml:space="preserve"><value>New pairing code</value></data>
   <data name="Nav_Home" xml:space="preserve"><value>Home</value></data>
