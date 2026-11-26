@@ -142,6 +142,10 @@ public sealed partial class FirstRunViewModel(
     [ObservableProperty]
     public partial string? NextError { get; set; }
 
+    /// <summary>Shown while the server is being set up on this PC.</summary>
+    [ObservableProperty]
+    public partial string? SetupProgress { get; set; }
+
     [RelayCommand(CanExecute = nameof(CanGoNext))]
     private async Task NextAsync()
     {
@@ -157,6 +161,21 @@ public sealed partial class FirstRunViewModel(
         config.Current.ServerId = Role == PcRole.Client ? SelectedServer!.Info.ServerId : null;
         config.Current.Role = Role.ToString();
         config.Current.Language = LocalizationManager.Instance.Culture.TwoLetterISOLanguageName;
+
+        // Installed copy, server role, server not running yet: set it up now (database, services,
+        // firewall). Windows asks once for an administrator. Development copies have no helper.
+        if (Role != PcRole.Client && ServerSetupRunner.IsAvailable && !await ServerSetupRunner.IsServerUpAsync().ConfigureAwait(true))
+        {
+            NextError = null;
+            SetupProgress = LocalizationManager.Instance["FirstRun_SettingUpServer"];
+            var (ok, message) = await ServerSetupRunner.InstallServerAsync().ConfigureAwait(true);
+            SetupProgress = null;
+            if (!ok)
+            {
+                NextError = message;
+                return;
+            }
+        }
 
         try
         {

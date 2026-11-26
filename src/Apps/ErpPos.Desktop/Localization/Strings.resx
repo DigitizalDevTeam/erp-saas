@@ -71,6 +71,10 @@
   <data name="Conn_ServerName" xml:space="preserve"><value>Server name</value></data>
   <data name="Conn_Addresses" xml:space="preserve"><value>Address (IP)</value></data>
   <data name="Conn_Port" xml:space="preserve"><value>Port</value></data>
+  <data name="FirstRun_SettingUpServer" xml:space="preserve"><value>Setting up the server on this PC (database, services, firewall)… This takes about a minute.</value></data>
+  <data name="FirstRun_SetupCancelled" xml:space="preserve"><value>The server needs administrator rights once. Choose Next again and answer "Yes".</value></data>
+  <data name="FirstRun_SetupFailed" xml:space="preserve"><value>The server could not be set up.</value></data>
+  <data name="FirstRun_SetupFailedLog" xml:space="preserve"><value>The server could not be set up: {0}. Details: {1}</value></data>
   <data name="Conn_SecurityCode" xml:space="preserve"><value>Security code</value></data>
   <data name="Conn_SecurityCodeHint" xml:space="preserve"><value>A PC being paired shows the server's security code. If it is different, the PC is not talking to this server: don't pair it.</value></data>
   <data name="Pair_SecurityHint" xml:space="preserve"><value>Check that this code is the same as the "Security code" on the server PC's connection card. If it is different, don't pair.</value></data>

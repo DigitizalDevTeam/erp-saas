@@ -13,6 +13,12 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// An installed server keeps its own settings (database connection, tool folder) in the data folder,
+// written by ErpPos.ServerSetup; they override the defaults shipped next to the program.
+builder.Configuration.AddJsonFile(
+    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "ErpPos", "hub", "hub.json"),
+    optional: true, reloadOnChange: false);
+
 // Runs as the "ErpPosHub" Windows service when installed; as a console app in development.
 builder.Host.UseWindowsService(o => o.ServiceName = "ErpPosHub");
 

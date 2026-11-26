@@ -21,6 +21,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <!-- Placeholder "EP" icon (taskbar, shortcuts, installer); replace Assets\erppos.ico with the real logo. -->
+    <ApplicationIcon>Assets\erppos.ico</ApplicationIcon>
   </PropertyGroup>
 
 </Project>

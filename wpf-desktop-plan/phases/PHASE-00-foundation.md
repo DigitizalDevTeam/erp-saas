@@ -42,8 +42,21 @@
   - **Pairing:** the PC never sends the pairing code. It sends an HMAC of the fingerprint it saw, keyed with the code, so a server in the middle (different certificate) can't pass. The 6-digit code could be brute-forced from a captured proof within its 10 minutes, so the final check is human: the server card and the pairing screen both show a short **security code** to compare.
   - **Upgrade:** PCs paired before HTTPS move to `https://` and pin the certificate of the first server that accepts their device key.
   - 100 tests.
+- [x] **Installer** (`installer\build.ps1` → `ERPPOS-Setup-<version>.msi`, WiX 5 as a local dotnet tool):
+  - **One MSI for every PC:** app + server + setup helper, self-contained (no .NET needed), plus MariaDB 11.4.14 LTS (pinned, SHA-256 checked). Start menu and desktop shortcut; major upgrades replace older versions.
+  - **Server set-up happens in the app**, not in the MSI: "Make this PC the server" (or standalone) runs `setup\ErpPos.ServerSetup.exe install-server` with one administrator prompt. It:
+    - creates MariaDB on 127.0.0.1:3307 (own port, utf8mb4) with a random root password and an `erppos` user;
+    - writes `%ProgramData%\ErpPos\hub\hub.json` (SYSTEM + Administrators only);
+    - registers the services `ErpPosMariaDB` and `ErpPosHub` (delayed start, restart on failure);
+    - adds firewall rules for TCP 5080 and UDP 47800 (private and domain networks only);
+    - waits until the server answers. Every step can run again safely.
+  - **Updates** stop the services, replace the files and start them again.
+  - **Uninstall** removes the services and firewall rules; the data and backups in ProgramData stay.
+  - The MSI passes ICE validation.
+  - **Still to do:** a test install on a clean PC or VM (not done on the development PC, to keep its services and firewall unchanged).
+- [ ] **Code signing**: `build.ps1` signs every program and the MSI when `ERPPOS_SIGN_PFX` / `ERPPOS_SIGN_PASSWORD` are set (signtool from the Windows SDK, SHA-256 with a timestamp). Needs a code-signing certificate.
 
-**Next in Phase 0:** installer (MariaDB + Hub as services, firewall), code signing.
+**Next:** test install on a clean PC, code-signing certificate, then Phase 1.
 
 ## Modules & features
 

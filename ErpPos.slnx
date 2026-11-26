@@ -2,6 +2,7 @@
   <Folder Name="/src/" />
   <Folder Name="/src/Apps/">
     <Project Path="src/Apps/ErpPos.Desktop/ErpPos.Desktop.csproj" />
+    <Project Path="src/Apps/ErpPos.ServerSetup/ErpPos.ServerSetup.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
   <Folder Name="/src/Modules/Hrm/">

@@ -33,3 +33,17 @@ These are **test accounts on the development database** (`erppos_dev` in Laragon
 ## Language
 
 The app starts in **English**. The **EN / PT** button in the title bar switches it live. The choice is saved for this PC and for the logged-in user, so their next login keeps it. Printed documents use the company's document language (Settings → Company), which is separate from the app language.
+
+## Building the installer
+
+`powershell -ExecutionPolicy Bypass -File installer\build.ps1 -Version 0.1.0` produces `installer\ERPPOS-Setup-0.1.0.msi` (about 170 MB). The first run downloads MariaDB into `installer\cache`; the build output, the cache and the MSI are not in git.
+
+Test it on a **clean PC or VM**, not on this development PC:
+
+1. Install the MSI and open ERPPOS from the desktop.
+2. Choose **Make this PC the server**, then **Next**. Windows asks once for administrator rights. The server is ready in about a minute.
+3. Do the setup (company, admin PIN) and log in.
+4. On a second PC, install the same MSI, choose **Connect to a server**, and pair it with a code from **Server & PCs**. The security codes on both screens must match.
+5. Check the services (`services.msc`: "ERPPOS Server", "ERPPOS Database") and **Backups → Back up now**.
+
+The setup log is in `C:\ProgramData\ErpPos\logs\server-setup.log`.
