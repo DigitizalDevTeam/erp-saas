@@ -400,4 +400,45 @@
   <data name="Hrm_Err_document_type" xml:space="preserve"><value>Escolha o tipo de documento.</value></data>
   <data name="Hrm_Err_document_size" xml:space="preserve"><value>O ficheiro tem de ter menos de 5 MB.</value></data>
   <data name="Hrm_Err_document_format" xml:space="preserve"><value>Use um ficheiro PDF, PNG ou JPEG.</value></data>
+  <data name="Nav_Backups" xml:space="preserve"><value>Cópias de segurança</value></data>
+  <data name="Perm_backup_manage" xml:space="preserve"><value>Cópias de segurança e restauro</value></data>
+  <data name="Notify_backup_failed" xml:space="preserve"><value>A cópia de segurança automática falhou: {0}</value></data>
+  <data name="Backup_NoTool" xml:space="preserve"><value>O programa de cópia da base de dados não foi encontrado no PC servidor, por isso as cópias não podem ser feitas. Reinstale o servidor ou defina Backup:BinDirectory.</value></data>
+  <data name="Backup_Last" xml:space="preserve"><value>Última cópia</value></data>
+  <data name="Backup_Next" xml:space="preserve"><value>Próxima cópia automática</value></data>
+  <data name="Backup_Never" xml:space="preserve"><value>Nunca</value></data>
+  <data name="Backup_Off" xml:space="preserve"><value>Desligada</value></data>
+  <data name="Backup_Now" xml:space="preserve"><value>Fazer cópia agora</value></data>
+  <data name="Backup_Import" xml:space="preserve"><value>Restaurar de um ficheiro…</value></data>
+  <data name="Backup_Daily" xml:space="preserve"><value>Cópia automática diária às</value></data>
+  <data name="Backup_Time" xml:space="preserve"><value>Hora (HH:mm)</value></data>
+  <data name="Backup_Keep" xml:space="preserve"><value>Guardar cópias automáticas</value></data>
+  <data name="Backup_Folder" xml:space="preserve"><value>Pasta no PC servidor</value></data>
+  <data name="Backup_Download" xml:space="preserve"><value>Guardar cópia…</value></data>
+  <data name="Backup_Restore" xml:space="preserve"><value>Restaurar…</value></data>
+  <data name="Backup_RestoreTitle" xml:space="preserve"><value>Restaurar a cópia de</value></data>
+  <data name="Backup_RestoreWarning" xml:space="preserve"><value>Todos os dados atuais são substituídos pela cópia: vendas, stock, utilizadores, definições e documentos feitos depois dela perdem-se. Antes é feita uma cópia de segurança dos dados atuais. Todos saem da sessão, e os PCs emparelhados depois da cópia têm de ser emparelhados outra vez.</value></data>
+  <data name="Backup_YourPin" xml:space="preserve"><value>O seu PIN</value></data>
+  <data name="Backup_RestoreNow" xml:space="preserve"><value>Restaurar</value></data>
+  <data name="Backup_Running" xml:space="preserve"><value>A fazer a cópia…</value></data>
+  <data name="Backup_Restoring" xml:space="preserve"><value>A restaurar… O servidor fica indisponível até terminar.</value></data>
+  <data name="Backup_Done" xml:space="preserve"><value>Cópia de segurança feita.</value></data>
+  <data name="Backup_Saved" xml:space="preserve"><value>Cópia guardada.</value></data>
+  <data name="Backup_Imported" xml:space="preserve"><value>A cópia foi adicionada à lista. Escolha "Restaurar…" nela.</value></data>
+  <data name="BackupKind_manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="BackupKind_daily" xml:space="preserve"><value>Automática</value></data>
+  <data name="BackupKind_before_update" xml:space="preserve"><value>Antes da atualização</value></data>
+  <data name="BackupKind_before_restore" xml:space="preserve"><value>Antes do restauro</value></data>
+  <data name="BackupKind_uploaded" xml:space="preserve"><value>De ficheiro</value></data>
+  <data name="Backup_Err_backup_busy" xml:space="preserve"><value>Já está a decorrer uma cópia ou um restauro.</value></data>
+  <data name="Backup_Err_backup_no_tool" xml:space="preserve"><value>O programa de cópia da base de dados não foi encontrado no PC servidor.</value></data>
+  <data name="Backup_Err_backup_failed" xml:space="preserve"><value>A cópia falhou:</value></data>
+  <data name="Backup_Err_backup_time" xml:space="preserve"><value>Use uma hora como 02:00.</value></data>
+  <data name="Backup_Err_backup_keep" xml:space="preserve"><value>Guarde entre 1 e 365 cópias.</value></data>
+  <data name="Backup_Err_backup_invalid" xml:space="preserve"><value>Este ficheiro não é uma cópia de segurança do ERPPOS.</value></data>
+  <data name="Backup_Err_backup_newer" xml:space="preserve"><value>Esta cópia vem de uma versão mais recente do ERPPOS. Atualize primeiro este servidor.</value></data>
+  <data name="Backup_Err_backup_server_only" xml:space="preserve"><value>Só é possível restaurar no PC servidor.</value></data>
+  <data name="Backup_Err_backup_restore_failed" xml:space="preserve"><value>O restauro falhou e os dados anteriores foram repostos.</value></data>
+  <data name="Backup_Err_pin_wrong" xml:space="preserve"><value>PIN errado.</value></data>
+  <data name="Backup_Err_user_locked" xml:space="preserve"><value>Bloqueado após demasiados PINs errados. Tente mais tarde.</value></data>
 </root>

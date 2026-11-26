@@ -148,6 +148,20 @@ public sealed class UserAdminService(ErpPosDbContext db, SecretHasher hasher, IC
         return CommandResult.Ok(userId);
     }
 
+    /// <summary>The logged-in user's app language ("en" / "pt").</summary>
+    public async Task<CommandResult> SetOwnLanguageAsync(Guid userId, string? language, CancellationToken ct = default)
+    {
+        var user = await db.Set<User>().FirstOrDefaultAsync(u => u.Id == userId, ct).ConfigureAwait(false);
+        if (user is null)
+        {
+            return CommandResult.Fail("user.not_found", "User not found.");
+        }
+
+        user.Language = NormalizeLanguage(language);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return CommandResult.Ok(userId);
+    }
+
     /// <summary>The logged-in user sets their own new PIN (after a temporary PIN).</summary>
     public async Task<CommandResult> ChangeOwnPinAsync(Guid userId, string newPin, CancellationToken ct = default)
     {
@@ -269,5 +283,5 @@ public sealed class UserAdminService(ErpPosDbContext db, SecretHasher hasher, IC
             .Join(db.Set<Role>(), roleId => roleId, r => r.Id, (roleId, r) => r.Code)
             .CountAsync(code => code == SystemRoles.Admin, ct);
 
-    private static string NormalizeLanguage(string? language) => language is "en" ? "en" : "pt";
+    private static string NormalizeLanguage(string? language) => language is "pt" ? "pt" : "en";
 }

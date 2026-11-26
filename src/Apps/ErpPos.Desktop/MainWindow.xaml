@@ -27,6 +27,7 @@
         <DataTemplate DataType="{x:Type pages:SettingsViewModel}"><pages:SettingsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:AuditViewModel}"><pages:AuditView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:EmployeesViewModel}"><pages:EmployeesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:BackupsViewModel}"><pages:BackupsView /></DataTemplate>
         <DataTemplate DataType="{x:Type login:ChangePinViewModel}"><login:ChangePinView /></DataTemplate>
         <DataTemplate DataType="{x:Type login:RecoverPinViewModel}"><login:RecoverPinView /></DataTemplate>
         <DataTemplate DataType="{x:Type pairing:PairingViewModel}"><pairing:PairingView /></DataTemplate>

@@ -74,6 +74,30 @@ public sealed class LoginService(
             .ToList();
     }
 
+    /// <summary>
+    /// The logged-in user re-enters their PIN before a dangerous action (restore). Wrong PINs count
+    /// towards the lockout like a login. Returns null when correct, else "pin.wrong" / "user.locked".
+    /// </summary>
+    public async Task<string?> ConfirmPinAsync(Guid userId, string? pin, CancellationToken cancellationToken = default)
+    {
+        var now = clock.UtcNow.UtcDateTime;
+        var user = await db.Set<User>().FirstOrDefaultAsync(u => u.Id == userId && u.IsActive, cancellationToken).ConfigureAwait(false);
+        if (user is null || user.IsLocked(now))
+        {
+            return "user.locked";
+        }
+
+        if (hasher.Verify(user.PinHash, pin ?? string.Empty))
+        {
+            return null;
+        }
+
+        user.RegisterFailedAttempt(now);
+        audit?.Add("identity", user.IsLocked(now) ? "login.locked" : "login.failed", user.DisplayName, new { purpose = "confirm" }, nameof(User), user.Id);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return user.IsLocked(now) ? "user.locked" : "pin.wrong";
+    }
+
     public async Task<LoginResult> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

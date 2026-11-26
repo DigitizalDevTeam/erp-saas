@@ -39,6 +39,7 @@ builder.Services.AddSettingsModule();
 ErpPos.Hrm.Infrastructure.HrmModule.AddHrmModule(builder.Services);
 builder.Services.AddSingleton<ErpPos.Settings.Contracts.IServerPrinterDriver, ErpPos.Platform.Hub.Printing.WindowsPrinterDriver>();
 builder.Services.AddSingleton(new ErpPos.Platform.Data.FileStore(Path.Combine(hubOptions.ResolvedDataDirectory, "files")));
+ErpPos.Platform.Hub.Backups.BackupEndpoints.AddBackups(builder.Services);
 builder.Services.AddIdentityModule();
 
 // Session tokens (PIN login → JWT).
@@ -77,15 +78,30 @@ builder.Services.AddAuthorizationBuilder()
 
 var app = builder.Build();
 
-// Bring the database schema up to date before serving (backup-before-migrate comes with the installer, AUDIT D18).
+// Bring the database schema up to date before serving. An update of an existing database is
+// backed up first (AUDIT D18); without a successful backup the schema is not touched.
 await using (var scope = app.Services.CreateAsyncScope())
 {
-    await scope.ServiceProvider.GetRequiredService<ErpPosDbContext>().Database.MigrateAsync().ConfigureAwait(false);
+    var database = scope.ServiceProvider.GetRequiredService<ErpPosDbContext>().Database;
+    var pending = (await database.GetPendingMigrationsAsync().ConfigureAwait(false)).Any();
+    var existing = (await database.GetAppliedMigrationsAsync().ConfigureAwait(false)).Any();
+    if (pending && existing)
+    {
+        var backups = app.Services.GetRequiredService<ErpPos.Platform.Hub.Backups.BackupService>();
+        var result = await backups.CreateAsync(ErpPos.Platform.Contracts.BackupKinds.BeforeUpdate).ConfigureAwait(false);
+        if (!result.Success && result.ErrorCode != "backup.no_tool")
+        {
+            throw new InvalidOperationException("The backup before the database update failed, so the update was not applied: " + result.ErrorMessage);
+        }
+    }
+
+    await database.MigrateAsync().ConfigureAwait(false);
     // New permissions from new modules get their default levels for every role.
     await scope.ServiceProvider.GetRequiredService<PermissionService>().EnsureDefaultsAsync().ConfigureAwait(false);
     await scope.ServiceProvider.GetRequiredService<SettingsService>().EnsureDefaultsAsync().ConfigureAwait(false);
 }
 
+app.UseMiddleware<ErpPos.Platform.Hub.Backups.MaintenanceGate>();
 app.UseMiddleware<DeviceGate>();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -99,6 +115,7 @@ app.MapDeviceEndpoints();
 app.MapUserEndpoints();
 app.MapPermissionEndpoints();
 app.MapPlatformEndpoints();
+ErpPos.Platform.Hub.Backups.BackupEndpoints.MapBackupEndpoints(app);
 ErpPos.Hrm.Api.HrmEndpoints.MapHrmEndpoints(app);
 ErpPos.Settings.Api.SettingsEndpoints.MapSettingsEndpoints(app);
 app.MapGet(ErpPos.Settings.Contracts.SettingsRoutes.Branches, async (ErpPos.Settings.Contracts.IBranchDirectory branches, CancellationToken ct) =>

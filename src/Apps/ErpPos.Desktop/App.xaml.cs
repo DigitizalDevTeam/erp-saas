@@ -65,6 +65,10 @@ public partial class App : Application
                 services.AddTransient<Pages.SettingsViewModel>();
                 services.AddTransient<Pages.AuditViewModel>();
                 services.AddTransient<Pages.EmployeesViewModel>();
+                services.AddTransient<Pages.BackupsViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Backups", Wpf.Ui.Controls.SymbolRegular.ArchiveArrowBack24, typeof(Pages.BackupsViewModel),
+                    Order: 890, InFooter: true, RequiredPermission: "backup.manage"));
                 services.AddSingleton(new NavItem(
                     "Nav_Employees", Wpf.Ui.Controls.SymbolRegular.PeopleTeam24, typeof(Pages.EmployeesViewModel),
                     Order: 600, RequiredPermission: ErpPos.Hrm.Contracts.HrmPermissions.View));

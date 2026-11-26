@@ -1,3 +1,4 @@
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -161,6 +162,9 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
     public Task<CommandResult> UnlockUserAsync(Guid id, CancellationToken ct = default) =>
         CommandAsync(HttpMethod.Post, $"{UserRoutes.Users}/{id}/unlock", null, ct);
 
+    public Task<CommandResult> SetOwnLanguageAsync(string language, CancellationToken ct = default) =>
+        CommandAsync(HttpMethod.Put, UserRoutes.OwnLanguage, new ChangeLanguageRequest(language), ct);
+
     public Task<CommandResult> ChangeOwnPinAsync(string newPin, CancellationToken ct = default) =>
         CommandAsync(HttpMethod.Post, UserRoutes.ChangeOwnPin, new ChangePinRequest(newPin), ct);
 
@@ -184,6 +188,38 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
     {
         using var response = await SendAsync(HttpMethod.Get, route, null, ct).ConfigureAwait(false);
         return response.IsSuccessStatusCode ? await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false) : null;
+    }
+
+    /// <summary>Long operation with a JSON body (backup, restore): no 10-second limit.</summary>
+    public async Task<TResult?> SendJsonLongAsync<TResult>(HttpMethod method, string route, object body, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        using var response = await SendAsync(method, route, JsonContent.Create(body, body.GetType()), ct, longRunning: true).ConfigureAwait(false);
+        return response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<TResult>(ct).ConfigureAwait(false) : default;
+    }
+
+    /// <summary>Uploads a file as the raw request body (e.g. a backup .zip).</summary>
+    public async Task<TResult?> UploadFileAsync<TResult>(string route, string path, string contentType, CancellationToken ct = default)
+    {
+        await using var file = File.OpenRead(path);
+        using var content = new StreamContent(file);
+        content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+        using var response = await SendAsync(HttpMethod.Post, route, content, ct, longRunning: true).ConfigureAwait(false);
+        return response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<TResult>(ct).ConfigureAwait(false) : default;
+    }
+
+    /// <summary>Streams a download straight to a file (large backups never sit in memory).</summary>
+    public async Task<bool> DownloadToFileAsync(string route, string path, CancellationToken ct = default)
+    {
+        using var response = await SendAsync(HttpMethod.Get, route, null, ct, longRunning: true).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+        {
+            return false;
+        }
+
+        await using var target = File.Create(path);
+        await response.Content.CopyToAsync(target, ct).ConfigureAwait(false);
+        return true;
     }
 
     /// <summary>POST/PUT a JSON body and read a JSON result (module screens use this).</summary>
@@ -231,7 +267,10 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
     }
 
     /// <summary>Sends a request with this PC's device key and the session token. 401 "not paired" clears the pairing.</summary>
-    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string route, HttpContent? content, CancellationToken ct)
+    /// <summary>Backups, restores and large files: minutes instead of the normal 10 seconds.</summary>
+    private static readonly HttpClient LongRunning = new() { Timeout = TimeSpan.FromMinutes(30) };
+
+    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string route, HttpContent? content, CancellationToken ct, bool longRunning = false)
     {
         using var request = new HttpRequestMessage(method, new Uri(Server, route)) { Content = content };
         if (config.Current.DeviceId is { } deviceId && config.GetDeviceKey() is { } key)
@@ -245,7 +284,7 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config)
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token);
         }
 
-        var response = await http.SendAsync(request, ct).ConfigureAwait(false);
+        var response = await (longRunning ? LongRunning : http).SendAsync(request, ct).ConfigureAwait(false);
         if (response.StatusCode == HttpStatusCode.Unauthorized && Token is null)
         {
             // Not logged in yet, so 401 means the device itself was refused (revoked or unknown).

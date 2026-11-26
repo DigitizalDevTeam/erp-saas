@@ -135,4 +135,7 @@ public sealed class DeviceKeyCache
     public void Set(Guid deviceId, string key, bool valid) => _entries[deviceId] = (key, valid, DateTimeOffset.UtcNow);
 
     public void Forget(Guid deviceId) => _entries.TryRemove(deviceId, out _);
+
+    /// <summary>After a restore the device table is different: check every key again.</summary>
+    public void Clear() => _entries.Clear();
 }

@@ -5,6 +5,9 @@ public static class UserRoutes
     public const string Users = "/api/v1/users";
     public const string Roles = "/api/v1/roles";
     public const string ChangeOwnPin = "/api/v1/auth/change-pin";
+
+    /// <summary>PUT: the logged-in user's app language ("en" / "pt").</summary>
+    public const string OwnLanguage = "/api/v1/auth/language";
     public const string RecoverAdmin = "/api/v1/auth/recover";
 }
 
@@ -37,6 +40,8 @@ public sealed record SaveUserRequest(
 public sealed record ResetPinRequest(string TemporaryPin);
 
 public sealed record ChangePinRequest(string NewPin);
+
+public sealed record ChangeLanguageRequest(string Language);
 
 public sealed record RecoverAdminRequest(Guid UserId, string RecoveryKey, string NewPin);
 

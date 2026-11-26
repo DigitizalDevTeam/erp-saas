@@ -17,7 +17,7 @@ public sealed class DeviceConfig
 
     public string Role { get; set; } = string.Empty;
 
-    public string Language { get; set; } = "pt";
+    public string Language { get; set; } = "en";
 
     /// <summary>This PC's ID on the server, after pairing.</summary>
     public Guid? DeviceId { get; set; }

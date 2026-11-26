@@ -71,7 +71,7 @@ public static class SetupEndpoints
 
         var recoveryKey = await identity.CreateFirstAdminAsync(
             company.CompanyId, company.BranchId, request.AdminName, request.AdminPin,
-            request.DocumentLanguage is "en" ? "en" : "pt", ct).ConfigureAwait(false);
+            "en", ct).ConfigureAwait(false); // app language (English by default); documents use the company's document language
         await permissions.EnsureDefaultsAsync(ct).ConfigureAwait(false);
         await settingsService.EnsureDefaultsAsync(ct).ConfigureAwait(false);
         await tx.CommitAsync(ct).ConfigureAwait(false);

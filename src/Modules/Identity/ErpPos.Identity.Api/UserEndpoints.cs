@@ -41,6 +41,15 @@ public static class UserEndpoints
                 : Results.Unauthorized();
         });
 
+        // Any logged-in user: their app language (the language button saves it, so the next login keeps it).
+        app.MapPut(UserRoutes.OwnLanguage, async (ChangeLanguageRequest request, HttpContext http, UserAdminService users, CancellationToken ct) =>
+        {
+            var sub = http.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? http.User.FindFirstValue("sub");
+            return Guid.TryParse(sub, out var userId)
+                ? Results.Ok(await users.SetOwnLanguageAsync(userId, request.Language, ct).ConfigureAwait(false))
+                : Results.Unauthorized();
+        });
+
         // Paired PC, not logged in (that is the point): admin recovery with the recovery key.
         app.MapPost(UserRoutes.RecoverAdmin, async (RecoverAdminRequest request, UserAdminService users, CancellationToken ct) =>
                 Results.Ok(await users.RecoverAdminAsync(request, ct).ConfigureAwait(false)))

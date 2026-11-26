@@ -67,5 +67,23 @@ public partial class LanguageSwitcher
             config.Current.Language = code;
             config.Save();
         }
+
+        // And for the logged-in user, so their next login (on any PC) keeps it.
+        if (App.Services?.GetService<IdentityApi>() is { Session: not null } api)
+        {
+            _ = SaveForUserAsync(api, code);
+        }
+    }
+
+    private static async Task SaveForUserAsync(IdentityApi api, string code)
+    {
+        try
+        {
+            await api.SetOwnLanguageAsync(code).ConfigureAwait(true);
+        }
+        catch (System.Net.Http.HttpRequestException)
+        {
+            // offline: the PC setting is already saved; the user's own setting follows next time
+        }
     }
 }

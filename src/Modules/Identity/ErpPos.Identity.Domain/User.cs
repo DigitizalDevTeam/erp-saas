@@ -40,7 +40,7 @@ public sealed class User : Entity
     public bool IsActive { get; set; }
 
     /// <summary>UI language of this user ("en" / "pt").</summary>
-    public string Language { get; set; } = "pt";
+    public string Language { get; set; } = "en";
 
     [NotAudited]
     public int FailedAttempts { get; private set; }

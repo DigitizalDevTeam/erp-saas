@@ -400,4 +400,45 @@
   <data name="Hrm_Err_document_type" xml:space="preserve"><value>Choose the document type.</value></data>
   <data name="Hrm_Err_document_size" xml:space="preserve"><value>The file must be smaller than 5 MB.</value></data>
   <data name="Hrm_Err_document_format" xml:space="preserve"><value>Use a PDF, PNG or JPEG file.</value></data>
+  <data name="Nav_Backups" xml:space="preserve"><value>Backups</value></data>
+  <data name="Perm_backup_manage" xml:space="preserve"><value>Backups and restore</value></data>
+  <data name="Notify_backup_failed" xml:space="preserve"><value>The automatic backup failed: {0}</value></data>
+  <data name="Backup_NoTool" xml:space="preserve"><value>The database backup program was not found on the server PC, so backups can't run. Reinstall the server or set Backup:BinDirectory.</value></data>
+  <data name="Backup_Last" xml:space="preserve"><value>Last backup</value></data>
+  <data name="Backup_Next" xml:space="preserve"><value>Next automatic backup</value></data>
+  <data name="Backup_Never" xml:space="preserve"><value>Never</value></data>
+  <data name="Backup_Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Backup_Now" xml:space="preserve"><value>Back up now</value></data>
+  <data name="Backup_Import" xml:space="preserve"><value>Restore from a file…</value></data>
+  <data name="Backup_Daily" xml:space="preserve"><value>Daily automatic backup at</value></data>
+  <data name="Backup_Time" xml:space="preserve"><value>Time (HH:mm)</value></data>
+  <data name="Backup_Keep" xml:space="preserve"><value>Keep automatic backups</value></data>
+  <data name="Backup_Folder" xml:space="preserve"><value>Folder on the server PC</value></data>
+  <data name="Backup_Download" xml:space="preserve"><value>Save copy…</value></data>
+  <data name="Backup_Restore" xml:space="preserve"><value>Restore…</value></data>
+  <data name="Backup_RestoreTitle" xml:space="preserve"><value>Restore the backup of</value></data>
+  <data name="Backup_RestoreWarning" xml:space="preserve"><value>All current data is replaced by the backup: sales, stock, users, settings and documents made after it are lost. A safety backup of the current data is made first. Everyone is logged out, and PCs paired after the backup must be paired again.</value></data>
+  <data name="Backup_YourPin" xml:space="preserve"><value>Your PIN</value></data>
+  <data name="Backup_RestoreNow" xml:space="preserve"><value>Restore</value></data>
+  <data name="Backup_Running" xml:space="preserve"><value>Backing up…</value></data>
+  <data name="Backup_Restoring" xml:space="preserve"><value>Restoring… The server is unavailable until it finishes.</value></data>
+  <data name="Backup_Done" xml:space="preserve"><value>Backup created.</value></data>
+  <data name="Backup_Saved" xml:space="preserve"><value>Copy saved.</value></data>
+  <data name="Backup_Imported" xml:space="preserve"><value>The backup was added to the list. Choose "Restore…" on it.</value></data>
+  <data name="BackupKind_manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="BackupKind_daily" xml:space="preserve"><value>Automatic</value></data>
+  <data name="BackupKind_before_update" xml:space="preserve"><value>Before update</value></data>
+  <data name="BackupKind_before_restore" xml:space="preserve"><value>Before restore</value></data>
+  <data name="BackupKind_uploaded" xml:space="preserve"><value>From file</value></data>
+  <data name="Backup_Err_backup_busy" xml:space="preserve"><value>A backup or restore is already running.</value></data>
+  <data name="Backup_Err_backup_no_tool" xml:space="preserve"><value>The database backup program was not found on the server PC.</value></data>
+  <data name="Backup_Err_backup_failed" xml:space="preserve"><value>The backup failed:</value></data>
+  <data name="Backup_Err_backup_time" xml:space="preserve"><value>Use a time like 02:00.</value></data>
+  <data name="Backup_Err_backup_keep" xml:space="preserve"><value>Keep between 1 and 365 backups.</value></data>
+  <data name="Backup_Err_backup_invalid" xml:space="preserve"><value>This file is not an ERPPOS backup.</value></data>
+  <data name="Backup_Err_backup_newer" xml:space="preserve"><value>This backup comes from a newer version of ERPPOS. Update this server first.</value></data>
+  <data name="Backup_Err_backup_server_only" xml:space="preserve"><value>Restore is only possible on the server PC.</value></data>
+  <data name="Backup_Err_backup_restore_failed" xml:space="preserve"><value>The restore failed and the previous data was put back.</value></data>
+  <data name="Backup_Err_pin_wrong" xml:space="preserve"><value>Wrong PIN.</value></data>
+  <data name="Backup_Err_user_locked" xml:space="preserve"><value>Locked after too many wrong PINs. Try again later.</value></data>
 </root>

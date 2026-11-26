@@ -207,6 +207,7 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
         {
             "users" => typeof(Pages.UsersViewModel),
             "server" => typeof(Pages.ServerSettingsViewModel),
+            "backups" => typeof(Pages.BackupsViewModel),
             _ => null,
         };
         var item = target is null ? null : FooterItems.Concat(MainItems).FirstOrDefault(i => i.PageType == target);

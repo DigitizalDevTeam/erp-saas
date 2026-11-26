@@ -121,7 +121,7 @@ public sealed partial class UsersViewModel(IdentityApi api) : ObservableObject, 
         CreatingNew = true;
         FormName = string.Empty;
         FormRole = Roles.FirstOrDefault(r => r.Code == "cashier") ?? Roles.FirstOrDefault();
-        FormLanguage = Languages.FirstOrDefault(l => l.Code == "pt");
+        FormLanguage = Languages.FirstOrDefault(l => l.Code == "en");
         FormActive = true;
         FormShowOnLogin = true;
         FormTemporaryPin = string.Empty;
@@ -142,7 +142,7 @@ public sealed partial class UsersViewModel(IdentityApi api) : ObservableObject, 
             Branches.Where(b => b.IsSelected).Select(b => b.Branch.Id).ToList(),
             FormActive,
             FormShowOnLogin,
-            FormLanguage?.Code ?? "pt",
+            FormLanguage?.Code ?? "en",
             string.IsNullOrWhiteSpace(FormTemporaryPin) ? null : FormTemporaryPin.Trim());
 
         try
