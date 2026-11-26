@@ -60,8 +60,15 @@ public sealed class TransferService(
                     return InventoryResult.Fail("document.unit", $"{product.Name}: this unit can't be converted to its stock unit.");
                 }
 
+                var hasVariants = await db.Set<Variant>().AnyAsync(v => v.ProductId == product.Id && !v.IsDeleted, ct).ConfigureAwait(false);
+                if (hasVariants != (line.VariantId is not null))
+                {
+                    return InventoryResult.Fail("document.variant", $"{product.Name}: choose the variant.");
+                }
+
                 db.Add(new StockTransferLine(transfer.Id, line.ProductId, line.Qty, line.UnitId, baseQty.Value)
                 {
+                    VariantId = line.VariantId ?? Guid.Empty,
                     LotNo = Clean(line.LotNo)?.ToUpperInvariant(),
                     Serials = SerialText(line.Serials),
                 });

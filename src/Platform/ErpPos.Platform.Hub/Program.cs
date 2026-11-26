@@ -132,6 +132,7 @@ ErpPos.Hrm.Api.HrmEndpoints.MapHrmEndpoints(app);
 ErpPos.Inventory.Api.InventoryEndpoints.MapInventoryEndpoints(app);
 ErpPos.Inventory.Api.StockEndpoints.MapStockEndpoints(app);
 ErpPos.Inventory.Api.TransferEndpoints.MapTransferEndpoints(app);
+ErpPos.Inventory.Api.CompositionEndpoints.MapCompositionEndpoints(app);
 ErpPos.Settings.Api.SettingsEndpoints.MapSettingsEndpoints(app);
 app.MapGet(ErpPos.Settings.Contracts.SettingsRoutes.Branches, async (ErpPos.Settings.Contracts.IBranchDirectory branches, CancellationToken ct) =>
     Results.Ok(await branches.ListActiveAsync(ct).ConfigureAwait(false)));

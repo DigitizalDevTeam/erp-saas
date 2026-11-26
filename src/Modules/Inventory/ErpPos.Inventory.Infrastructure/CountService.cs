@@ -38,6 +38,7 @@ public sealed class CountService(ErpPosDbContext db, StockService stock, IDocume
                 .ToListAsync(ct).ConfigureAwait(false);
             var ids = products.Select(p => p.Id).ToList();
             var balances = await db.Set<StockBalance>().AsNoTracking().Where(b => b.WarehouseId == r.WarehouseId && ids.Contains(b.ProductId)).ToListAsync(ct).ConfigureAwait(false);
+            var variants = await db.Set<Variant>().AsNoTracking().Where(v => ids.Contains(v.ProductId) && v.IsActive && !v.IsDeleted).ToListAsync(ct).ConfigureAwait(false);
 
             var number = await numbering.NextAsync("stock_count", r.Date, null, ct).ConfigureAwait(false);
             var count = new StockCount(number, r.Date, r.WarehouseId) { CategoryId = r.CategoryId, Note = string.IsNullOrWhiteSpace(r.Note) ? null : r.Note.Trim() };
@@ -54,8 +55,20 @@ public sealed class CountService(ErpPosDbContext db, StockService stock, IDocume
                 }
                 else
                 {
-                    var qty = balances.Where(b => b.ProductId == p.Id && b.LotId == Guid.Empty).Sum(b => b.QtyOnHand);
-                    db.Add(new StockCountLine(count.Id, p.Id, Guid.Empty, qty));
+                    // One line per variant (active ones, plus any old variant that still has stock).
+                    var variantIds = variants.Where(v => v.ProductId == p.Id).Select(v => v.Id)
+                        .Concat(balances.Where(b => b.ProductId == p.Id && b.VariantId != Guid.Empty && b.QtyOnHand != 0).Select(b => b.VariantId))
+                        .Distinct().ToList();
+                    if (variantIds.Count == 0)
+                    {
+                        variantIds.Add(Guid.Empty);
+                    }
+
+                    foreach (var variantId in variantIds)
+                    {
+                        var qty = balances.Where(b => b.ProductId == p.Id && b.VariantId == variantId && b.LotId == Guid.Empty).Sum(b => b.QtyOnHand);
+                        db.Add(new StockCountLine(count.Id, p.Id, Guid.Empty, qty) { VariantId = variantId });
+                    }
                 }
             }
 
@@ -180,11 +193,13 @@ public sealed class CountService(ErpPosDbContext db, StockService stock, IDocume
         var symbols = await db.Set<Unit>().AsNoTracking().ToDictionaryAsync(u => u.Id, u => u.Symbol, ct).ConfigureAwait(false);
         var lotIds = lines.Where(l => l.LotId != Guid.Empty).Select(l => l.LotId).ToList();
         var lots = await db.Set<Lot>().AsNoTracking().Where(l => lotIds.Contains(l.Id)).ToDictionaryAsync(l => l.Id, l => l.LotNo, ct).ConfigureAwait(false);
+        var variantLabels = await db.Set<Variant>().AsNoTracking().Where(v => productIds.Contains(v.ProductId)).ToDictionaryAsync(v => v.Id, v => v.Label, ct).ConfigureAwait(false);
         return new CountDto(summary, lines.Select(l =>
             {
                 var p = products[l.ProductId];
                 return new CountLineDto(l.Id, p.Id, p.Code, p.Name, symbols.GetValueOrDefault(p.BaseUnitId) ?? "?",
-                    l.LotId == Guid.Empty ? null : lots.GetValueOrDefault(l.LotId), l.SystemQty, l.CountedQty, (int)p.Tracking);
+                    l.LotId == Guid.Empty ? null : lots.GetValueOrDefault(l.LotId), l.SystemQty, l.CountedQty, (int)p.Tracking,
+                    l.VariantId == Guid.Empty ? null : variantLabels.GetValueOrDefault(l.VariantId));
             })
             .OrderBy(l => l.Product, StringComparer.CurrentCultureIgnoreCase).ThenBy(l => l.LotNo, StringComparer.Ordinal).ToList());
     }

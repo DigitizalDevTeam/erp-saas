@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <!--
         Shared control styles of the ERPPOS design system. Screens use these instead of local styles,
         so every list and form looks the same (PLAN §2.4).
@@ -42,5 +43,16 @@
     <!-- Dates in forms: short format (26/11/2026), which fits compact fields; keeps the theme's look. -->
     <Style TargetType="DatePicker" BasedOn="{StaticResource {x:Type DatePicker}}">
         <Setter Property="SelectedDateFormat" Value="Short" />
+    </Style>
+
+    <!--
+        Number fields: no clear (x) button and no up/down arrows, which in compact fields took the
+        whole width and hid the number. The keyboard arrows and the mouse wheel still step the value.
+    -->
+    <Style TargetType="ui:NumberBox" BasedOn="{StaticResource {x:Type ui:NumberBox}}">
+        <Setter Property="ClearButtonEnabled" Value="False" />
+        <Setter Property="SpinButtonPlacementMode" Value="Hidden" />
+        <Setter Property="HorizontalContentAlignment" Value="Right" />
+        <Setter Property="MinWidth" Value="80" />
     </Style>
 </ResourceDictionary>

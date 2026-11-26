@@ -45,12 +45,13 @@ public sealed class StockDocumentService(ErpPosDbContext db, StockService stock,
                 var unitCost = line.UnitCost is { } c ? Math.Round(c * line.Qty / baseQty, Money.StoragePrecision) : (decimal?)null;
                 var row = new StockReceiptLine(receipt.Id, line.ProductId, line.Qty, line.UnitId, baseQty, unitCost ?? 0)
                 {
+                    VariantId = line.VariantId ?? Guid.Empty,
                     LotNo = Clean(line.LotNo)?.ToUpperInvariant(),
                     ExpiryDate = line.ExpiryDate,
                     Serials = SerialText(line.Serials),
                 };
                 db.Add(row);
-                lines.Add(new StockLine(r.WarehouseId, line.ProductId, baseQty, unitCost, row.Id, row.LotNo, line.ExpiryDate, line.Serials));
+                lines.Add(new StockLine(r.WarehouseId, line.ProductId, baseQty, unitCost, row.Id, row.LotNo, line.ExpiryDate, line.Serials, line.VariantId ?? Guid.Empty));
             }
 
             var type = receipt.Kind == StockReceiptKind.Opening ? MovementType.Opening : MovementType.Receipt;
@@ -104,12 +105,13 @@ public sealed class StockDocumentService(ErpPosDbContext db, StockService stock,
                 var signedBase = outward ? -Math.Abs(baseQty) : baseQty;
                 var row = new StockAdjustmentLine(adjustment.Id, line.ProductId, signedQty, line.UnitId, signedBase)
                 {
+                    VariantId = line.VariantId ?? Guid.Empty,
                     LotNo = Clean(line.LotNo)?.ToUpperInvariant(),
                     Serials = SerialText(line.Serials),
                 };
                 db.Add(row);
                 rows.Add(row);
-                (outward ? outs : ins).Add(new StockLine(r.WarehouseId, line.ProductId, signedBase, line.UnitCost, row.Id, row.LotNo, line.ExpiryDate, line.Serials));
+                (outward ? outs : ins).Add(new StockLine(r.WarehouseId, line.ProductId, signedBase, line.UnitCost, row.Id, row.LotNo, line.ExpiryDate, line.Serials, line.VariantId ?? Guid.Empty));
             }
 
             var outType = kind switch
@@ -225,6 +227,7 @@ public sealed class StockDocumentService(ErpPosDbContext db, StockService stock,
         }
 
         var unitSymbols = await db.Set<Unit>().AsNoTracking().ToDictionaryAsync(u => u.Id, u => u.Symbol, ct).ConfigureAwait(false);
+        var variantLabels = await db.Set<Variant>().AsNoTracking().Where(v => productIds.Contains(v.ProductId)).ToDictionaryAsync(v => v.Id, v => v.Label, ct).ConfigureAwait(false);
         var names = await WarehouseNamesAsync(ct).ConfigureAwait(false);
         var lotBalances = await db.Set<StockBalance>().AsNoTracking()
             .Where(b => warehouses.Contains(b.WarehouseId) && productIds.Contains(b.ProductId) && b.LotId != Guid.Empty && b.QtyOnHand > 0)
@@ -234,10 +237,11 @@ public sealed class StockDocumentService(ErpPosDbContext db, StockService stock,
         return rows.Where(r => products.ContainsKey(r.ProductId)).Select(r =>
         {
             var p = products[r.ProductId];
-            var myLots = lotBalances.Where(b => b.WarehouseId == r.WarehouseId && b.ProductId == r.ProductId).ToList();
+            var myLots = lotBalances.Where(b => b.WarehouseId == r.WarehouseId && b.ProductId == r.ProductId && b.VariantId == r.VariantId).ToList();
             var nextExpiry = myLots.Select(b => lots.GetValueOrDefault(b.LotId)?.ExpiryDate).Where(e => e is not null).Min();
             return new StockRow(r.WarehouseId, names.GetValueOrDefault(r.WarehouseId) ?? "?", p.Id, p.Code, p.Name, unitSymbols.GetValueOrDefault(p.BaseUnitId) ?? "?",
-                r.QtyOnHand, r.AvgCost, Math.Round(r.QtyOnHand * r.AvgCost, 2), (int)p.Tracking, myLots.Count, nextExpiry);
+                r.QtyOnHand, r.AvgCost, Math.Round(r.QtyOnHand * r.AvgCost, 2), (int)p.Tracking, myLots.Count, nextExpiry,
+                r.VariantId == Guid.Empty ? null : r.VariantId, r.VariantId == Guid.Empty ? null : variantLabels.GetValueOrDefault(r.VariantId));
         }).OrderBy(r => r.Product, StringComparer.CurrentCultureIgnoreCase).ThenBy(r => r.Warehouse, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
@@ -321,6 +325,13 @@ public sealed class StockDocumentService(ErpPosDbContext db, StockService stock,
                 return new(InventoryResult.Fail("document.product", $"{product?.Name ?? "Product"} doesn't keep stock."), []);
             }
 
+            // Products with variants keep stock per variant: the line must say which one.
+            var variantError = await CheckVariantAsync(product, line.VariantId, ct).ConfigureAwait(false);
+            if (variantError is not null)
+            {
+                return new(variantError, []);
+            }
+
             var baseQty = await units.ToBaseAsync(line.ProductId, line.UnitId, line.Qty, ct).ConfigureAwait(false);
             if (baseQty is null)
             {
@@ -337,6 +348,23 @@ public sealed class StockDocumentService(ErpPosDbContext db, StockService stock,
 
     private async Task<Dictionary<Guid, string>> WarehouseNamesAsync(CancellationToken ct) =>
         await db.Set<Warehouse>().AsNoTracking().ToDictionaryAsync(w => w.Id, w => w.Name, ct).ConfigureAwait(false);
+
+    /// <summary>A product with variants needs one of its variants on every stock line; others need none.</summary>
+    internal async Task<InventoryResult?> CheckVariantAsync(Product product, Guid? variantId, CancellationToken ct)
+    {
+        var hasVariants = await db.Set<Variant>().AnyAsync(v => v.ProductId == product.Id && !v.IsDeleted, ct).ConfigureAwait(false);
+        if (hasVariants && variantId is null)
+        {
+            return InventoryResult.Fail("document.variant", $"{product.Name}: choose the variant.");
+        }
+
+        if (variantId is { } v && !await db.Set<Variant>().AnyAsync(x => x.Id == v && x.ProductId == product.Id, ct).ConfigureAwait(false))
+        {
+            return InventoryResult.Fail("document.variant", $"{product.Name}: unknown variant.");
+        }
+
+        return null;
+    }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 

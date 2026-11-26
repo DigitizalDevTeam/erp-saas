@@ -339,6 +339,8 @@ public static class InventoryModule
         services.AddScoped<StockDocumentService>();
         services.AddScoped<TransferService>();
         services.AddScoped<CountService>();
+        services.AddScoped<ConsumptionResolver>();
+        services.AddScoped<CompositionService>();
         services.AddScoped<IProductDirectory, ProductDirectory>();
         return services;
     }

@@ -226,6 +226,79 @@ public sealed class InventoryModel : IModuleModel
             e.HasIndex(x => x.CountId);
         });
 
+        modelBuilder.Entity<VariantAttributeDef>(e =>
+        {
+            e.ToTable("inv_attribute");
+            e.Property(x => x.Name).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Values).HasColumnType("text").IsRequired();
+            e.HasIndex(x => x.ProductId);
+        });
+
+        modelBuilder.Entity<Variant>(e =>
+        {
+            e.ToTable("inv_variant");
+            e.Property(x => x.Code).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Label).HasMaxLength(200).IsRequired();
+            e.Property(x => x.SalePrice).HasPrecision(19, 4);
+            e.Property(x => x.CostPrice).HasPrecision(19, 4);
+            e.HasIndex(x => x.Code).IsUnique();
+            e.HasIndex(x => x.ProductId);
+            e.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<OptionGroup>(e =>
+        {
+            e.ToTable("inv_option_group");
+            e.Property(x => x.Name).HasMaxLength(60).IsRequired();
+            e.HasIndex(x => x.ProductId);
+        });
+
+        modelBuilder.Entity<OptionChoice>(e =>
+        {
+            e.ToTable("inv_option_choice");
+            e.Property(x => x.Qty).HasPrecision(19, 6);
+            e.Property(x => x.Price).HasPrecision(19, 4);
+            e.HasIndex(x => x.GroupId);
+            e.HasOne<OptionGroup>().WithMany().HasForeignKey(x => x.GroupId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Product>().WithMany().HasForeignKey(x => x.OptionProductId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<KitComponent>(e =>
+        {
+            e.ToTable("inv_kit_component");
+            e.Property(x => x.Qty).HasPrecision(19, 6);
+            e.HasIndex(x => x.KitProductId);
+            e.HasOne<Product>().WithMany().HasForeignKey(x => x.ComponentProductId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Recipe>(e =>
+        {
+            e.ToTable("inv_recipe");
+            e.Property(x => x.Status).HasConversion<int>();
+            e.Property(x => x.YieldQty).HasPrecision(19, 6);
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.HasIndex(x => new { x.ProductId, x.VariantId, x.RecipeVersion }).IsUnique();
+            e.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<RecipeLine>(e =>
+        {
+            e.ToTable("inv_recipe_line");
+            e.Property(x => x.Qty).HasPrecision(19, 6);
+            e.Property(x => x.LossPct).HasPrecision(9, 4);
+            e.HasIndex(x => x.RecipeId);
+            e.HasOne<Recipe>().WithMany().HasForeignKey(x => x.RecipeId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Product>().WithMany().HasForeignKey(x => x.IngredientProductId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<RecipeAlternative>(e =>
+        {
+            e.ToTable("inv_recipe_alternative");
+            e.Property(x => x.Qty).HasPrecision(19, 6);
+            e.HasIndex(x => x.RecipeLineId);
+            e.HasOne<Product>().WithMany().HasForeignKey(x => x.AlternativeProductId).OnDelete(DeleteBehavior.Restrict);
+        });
+
         modelBuilder.Entity<UserWarehouse>(e =>
         {
             e.ToTable("inv_user_warehouse");

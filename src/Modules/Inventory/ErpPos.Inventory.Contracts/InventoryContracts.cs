@@ -188,7 +188,7 @@ public static class StockPermissions
 
 /// <param name="Lots">Number of lots with stock (lot-tracked products).</param>
 public sealed record StockRow(Guid WarehouseId, string Warehouse, Guid ProductId, string ProductCode, string Product, string Unit,
-    decimal QtyOnHand, decimal AvgCost, decimal Value, int Tracking, int Lots, DateOnly? NextExpiry);
+    decimal QtyOnHand, decimal AvgCost, decimal Value, int Tracking, int Lots, DateOnly? NextExpiry, Guid? VariantId = null, string? Variant = null);
 
 public sealed record LotStockDto(Guid LotId, string LotNo, DateOnly? ExpiryDate, decimal QtyOnHand);
 
@@ -197,7 +197,7 @@ public sealed record MovementDto(Guid Id, DateOnly Date, DateTime PostedAtUtc, s
     string? DocumentNumber, string? LotNo, string? Serial, decimal Qty, decimal UnitCost, decimal Balance, bool IsReversal, string? User);
 
 /// <param name="Serials">One serial number per unit (serial-tracked products).</param>
-public sealed record StockDocLine(Guid ProductId, decimal Qty, Guid UnitId, decimal? UnitCost, string? LotNo, DateOnly? ExpiryDate, IReadOnlyList<string>? Serials);
+public sealed record StockDocLine(Guid ProductId, decimal Qty, Guid UnitId, decimal? UnitCost, string? LotNo, DateOnly? ExpiryDate, IReadOnlyList<string>? Serials, Guid? VariantId = null);
 
 /// <param name="Kind">0 opening stock, 1 receipt.</param>
 public sealed record CreateReceiptRequest(Guid WarehouseId, DateOnly Date, int Kind, string? Note, IReadOnlyList<StockDocLine> Lines);
@@ -267,10 +267,93 @@ public sealed record StartCountRequest(Guid WarehouseId, DateOnly Date, Guid? Ca
 /// <param name="Status">0 counting, 1 posted, 2 cancelled.</param>
 public sealed record CountSummary(Guid Id, string Number, DateOnly Date, string Warehouse, int Status, int Lines, int Counted, int Differences, string? Note);
 
-public sealed record CountLineDto(Guid Id, Guid ProductId, string ProductCode, string Product, string Unit, string? LotNo, decimal SystemQty, decimal? CountedQty, int Tracking);
+public sealed record CountLineDto(Guid Id, Guid ProductId, string ProductCode, string Product, string Unit, string? LotNo, decimal SystemQty, decimal? CountedQty, int Tracking, string? Variant = null);
 
 public sealed record CountDto(CountSummary Summary, IReadOnlyList<CountLineDto> Lines);
 
 public sealed record CountedQty(Guid LineId, decimal? Qty);
 
 public sealed record SaveCountRequest(IReadOnlyList<CountedQty> Lines);
+
+// ---- composition: variants, options, kits, recipes -----------------------------------------------
+
+public static class CompositionApi
+{
+    /// <summary>GET everything a product is made of / offers.</summary>
+    public static string Composition(Guid productId) => $"/api/v1/inventory/products/{productId}/composition";
+
+    /// <summary>PUT attributes; the variants (combinations) are generated.</summary>
+    public static string Variants(Guid productId) => $"/api/v1/inventory/products/{productId}/variants";
+
+    public static string Options(Guid productId) => $"/api/v1/inventory/products/{productId}/options";
+
+    public static string Kit(Guid productId) => $"/api/v1/inventory/products/{productId}/kit";
+
+    /// <summary>POST: save the draft recipe (a new version when the last one is approved).</summary>
+    public static string Recipes(Guid productId) => $"/api/v1/inventory/products/{productId}/recipes";
+
+    public static string ApproveRecipe(Guid recipeId) => $"/api/v1/inventory/recipes/{recipeId}/approve";
+
+    /// <summary>POST a sale line → what it takes from stock.</summary>
+    public const string Resolve = "/api/v1/inventory/resolve";
+
+    /// <summary>POST a sale line → sellable quantity per warehouse (POS warehouse picker, §3.7).</summary>
+    public const string Availability = "/api/v1/inventory/availability";
+}
+
+public sealed record AttributeDto(string Name, IReadOnlyList<string> Values);
+
+public sealed record VariantDto(Guid Id, string Code, string Label, decimal? SalePrice, decimal? CostPrice, bool IsActive);
+
+/// <summary>Attributes define the combinations; variant edits (code, price, active) are matched by label.</summary>
+public sealed record SaveVariantsRequest(IReadOnlyList<AttributeDto> Attributes, IReadOnlyList<VariantDto> Variants);
+
+public sealed record OptionChoiceDto(Guid? Id, Guid ProductId, Guid? VariantId, string? Product, decimal Qty, Guid UnitId, decimal? Price, int Sort);
+
+/// <param name="MaxChoices">0 = no limit.</param>
+public sealed record OptionGroupDto(Guid? Id, string Name, bool Required, int MinChoices, int MaxChoices, int Sort, IReadOnlyList<OptionChoiceDto> Choices);
+
+public sealed record SaveOptionsRequest(IReadOnlyList<OptionGroupDto> Groups);
+
+public sealed record KitComponentDto(Guid ProductId, Guid? VariantId, string? Product, decimal Qty, Guid UnitId);
+
+public sealed record SaveKitRequest(IReadOnlyList<KitComponentDto> Components);
+
+public sealed record RecipeAlternativeDto(Guid? Id, Guid ProductId, string? Product, decimal Qty, Guid UnitId);
+
+public sealed record RecipeLineDto(Guid? Id, Guid ProductId, Guid? VariantId, string? Product, decimal Qty, Guid UnitId, decimal LossPct, IReadOnlyList<RecipeAlternativeDto> Alternatives);
+
+/// <param name="Status">0 draft, 1 approved, 2 retired.</param>
+public sealed record RecipeDto(Guid Id, Guid? VariantId, int Version, int Status, decimal YieldQty, Guid YieldUnitId, string? Note, IReadOnlyList<RecipeLineDto> Lines);
+
+public sealed record SaveRecipeRequest(Guid? VariantId, decimal YieldQty, Guid YieldUnitId, string? Note, IReadOnlyList<RecipeLineDto> Lines);
+
+public sealed record CompositionDto(
+    IReadOnlyList<AttributeDto> Attributes,
+    IReadOnlyList<VariantDto> Variants,
+    IReadOnlyList<OptionGroupDto> OptionGroups,
+    IReadOnlyList<KitComponentDto> KitComponents,
+    IReadOnlyList<RecipeDto> Recipes);
+
+// ---- resolver & availability ------------------------------------------------------------------
+
+public sealed record ChosenOption(Guid ChoiceId, decimal Qty = 1);
+
+/// <summary>Use an alternative ingredient instead of a recipe line.</summary>
+public sealed record Substitution(Guid RecipeLineId, Guid AlternativeId);
+
+/// <summary>A line as sold: product (and variant), quantity in its stock / sale unit, chosen options and substitutions.</summary>
+public sealed record SaleLineRequest(Guid ProductId, Guid? VariantId, decimal Qty, IReadOnlyList<ChosenOption>? Options = null, IReadOnlyList<Substitution>? Substitutions = null);
+
+/// <summary>One stock item a line uses, in that item's stock unit.</summary>
+public sealed record ConsumptionDto(Guid ProductId, Guid? VariantId, string Product, decimal Qty, string Unit);
+
+public sealed record ResolveResult(bool Success, string? ErrorCode, string? ErrorMessage, IReadOnlyList<ConsumptionDto> Consumptions);
+
+/// <param name="WarehouseIds">Null = every warehouse of the user that allows sales.</param>
+public sealed record AvailabilityRequest(SaleLineRequest Line, IReadOnlyList<Guid>? WarehouseIds);
+
+/// <param name="SellableQty">How many of the line could be sold here (null = no stock limit).</param>
+/// <param name="LimitingProduct">The component that runs out first, e.g. "Mozzarella".</param>
+public sealed record WarehouseAvailability(Guid WarehouseId, string Warehouse, decimal? SellableQty, bool Sufficient,
+    string? LimitingProduct, decimal? LimitingHave, decimal? LimitingNeed, string? LimitingUnit);
