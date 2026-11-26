@@ -322,4 +322,82 @@
   <data name="Entity_DocumentSeries" xml:space="preserve"><value>Numbering</value></data>
   <data name="Entity_SharedPrinter" xml:space="preserve"><value>Server printer</value></data>
   <data name="Entity_DevicePrinter" xml:space="preserve"><value>PC printer</value></data>
+  <data name="Entity_Employee" xml:space="preserve"><value>Employee</value></data>
+  <data name="Entity_Department" xml:space="preserve"><value>Department</value></data>
+  <data name="Entity_Designation" xml:space="preserve"><value>Job title</value></data>
+  <data name="Entity_EmployeeDocumentType" xml:space="preserve"><value>Document type</value></data>
+  <data name="Entity_EmployeeDocument" xml:space="preserve"><value>Employee document</value></data>
+  <data name="AuditModule_hrm" xml:space="preserve"><value>HR</value></data>
+  <data name="Perm_hrm_employees_view" xml:space="preserve"><value>See employees</value></data>
+  <data name="Perm_hrm_employees_manage" xml:space="preserve"><value>Add and edit employees</value></data>
+  <data name="Perm_hrm_setup_manage" xml:space="preserve"><value>Departments, job titles and document types</value></data>
+  <data name="Nav_Employees" xml:space="preserve"><value>Employees</value></data>
+  <data name="Common_None" xml:space="preserve"><value>—</value></data>
+  <data name="Common_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Gender_NotSet" xml:space="preserve"><value>—</value></data>
+  <data name="Gender_Male" xml:space="preserve"><value>Male</value></data>
+  <data name="Gender_Female" xml:space="preserve"><value>Female</value></data>
+  <data name="Hrm_TabEmployees" xml:space="preserve"><value>Employees</value></data>
+  <data name="Hrm_TabDocuments" xml:space="preserve"><value>Documents</value></data>
+  <data name="Hrm_TabDepartments" xml:space="preserve"><value>Departments</value></data>
+  <data name="Hrm_TabDesignations" xml:space="preserve"><value>Job titles</value></data>
+  <data name="Hrm_TabDocumentTypes" xml:space="preserve"><value>Document types</value></data>
+  <data name="Hrm_AddEmployee" xml:space="preserve"><value>New employee</value></data>
+  <data name="Hrm_SearchHint" xml:space="preserve"><value>Name, number, phone, NUIT…</value></data>
+  <data name="Hrm_IncludeInactive" xml:space="preserve"><value>Show former employees</value></data>
+  <data name="Hrm_MissingDocuments" xml:space="preserve"><value>Missing documents</value></data>
+  <data name="Hrm_SectionPersonal" xml:space="preserve"><value>Personal</value></data>
+  <data name="Hrm_SectionJob" xml:space="preserve"><value>Job</value></data>
+  <data name="Hrm_SectionBank" xml:space="preserve"><value>Bank (salary payment)</value></data>
+  <data name="Hrm_FullName" xml:space="preserve"><value>Full name</value></data>
+  <data name="Hrm_Code" xml:space="preserve"><value>Employee number</value></data>
+  <data name="Hrm_CodeAuto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Hrm_BirthDate" xml:space="preserve"><value>Date of birth</value></data>
+  <data name="Hrm_Gender" xml:space="preserve"><value>Gender</value></data>
+  <data name="Hrm_Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Hrm_Email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="Hrm_Address" xml:space="preserve"><value>Address</value></data>
+  <data name="Hrm_Nuit" xml:space="preserve"><value>NUIT</value></data>
+  <data name="Hrm_Inss" xml:space="preserve"><value>INSS number</value></data>
+  <data name="Hrm_IdDocument" xml:space="preserve"><value>BI / passport / DIRE</value></data>
+  <data name="Hrm_Dependants" xml:space="preserve"><value>Dependants</value></data>
+  <data name="Hrm_Branch" xml:space="preserve"><value>Branch</value></data>
+  <data name="Hrm_Department" xml:space="preserve"><value>Department</value></data>
+  <data name="Hrm_Designation" xml:space="preserve"><value>Job title</value></data>
+  <data name="Hrm_HireDate" xml:space="preserve"><value>Hire date</value></data>
+  <data name="Hrm_LeaveDate" xml:space="preserve"><value>Leave date</value></data>
+  <data name="Hrm_User" xml:space="preserve"><value>App user</value></data>
+  <data name="Hrm_Biometric" xml:space="preserve"><value>Attendance device ID</value></data>
+  <data name="Hrm_BankName" xml:space="preserve"><value>Bank</value></data>
+  <data name="Hrm_BankBranch" xml:space="preserve"><value>Bank branch</value></data>
+  <data name="Hrm_AccountHolder" xml:space="preserve"><value>Account holder</value></data>
+  <data name="Hrm_AccountNumber" xml:space="preserve"><value>Account number</value></data>
+  <data name="Hrm_Nib" xml:space="preserve"><value>NIB / IBAN</value></data>
+  <data name="Hrm_Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="Hrm_DocumentType" xml:space="preserve"><value>Document type</value></data>
+  <data name="Hrm_ExpiresOn" xml:space="preserve"><value>Expires on</value></data>
+  <data name="Hrm_Upload" xml:space="preserve"><value>Upload file…</value></data>
+  <data name="Hrm_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Hrm_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Hrm_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Hrm_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Hrm_Required" xml:space="preserve"><value>Required for every employee</value></data>
+  <data name="Hrm_Err_employee_name" xml:space="preserve"><value>Enter the employee's name.</value></data>
+  <data name="Hrm_Err_employee_code" xml:space="preserve"><value>The number can have at most 20 characters.</value></data>
+  <data name="Hrm_Err_employee_code_taken" xml:space="preserve"><value>Another employee already has this number.</value></data>
+  <data name="Hrm_Err_employee_branch" xml:space="preserve"><value>Choose the branch and the hire date.</value></data>
+  <data name="Hrm_Err_employee_birth" xml:space="preserve"><value>Check the date of birth.</value></data>
+  <data name="Hrm_Err_employee_leave_date" xml:space="preserve"><value>The leave date can't be before the hire date.</value></data>
+  <data name="Hrm_Err_employee_dependants" xml:space="preserve"><value>Check the number of dependants.</value></data>
+  <data name="Hrm_Err_employee_email" xml:space="preserve"><value>Check the e-mail address.</value></data>
+  <data name="Hrm_Err_employee_nuit" xml:space="preserve"><value>The NUIT has 9 digits.</value></data>
+  <data name="Hrm_Err_employee_nib" xml:space="preserve"><value>Check the NIB / IBAN.</value></data>
+  <data name="Hrm_Err_employee_department" xml:space="preserve"><value>Choose a department.</value></data>
+  <data name="Hrm_Err_employee_designation" xml:space="preserve"><value>The job title doesn't belong to the department.</value></data>
+  <data name="Hrm_Err_employee_user_taken" xml:space="preserve"><value>This user is already linked to another employee.</value></data>
+  <data name="Hrm_Err_setup_name" xml:space="preserve"><value>Enter a name (up to 80 characters).</value></data>
+  <data name="Hrm_Err_setup_name_taken" xml:space="preserve"><value>This name is already used.</value></data>
+  <data name="Hrm_Err_document_type" xml:space="preserve"><value>Choose the document type.</value></data>
+  <data name="Hrm_Err_document_size" xml:space="preserve"><value>The file must be smaller than 5 MB.</value></data>
+  <data name="Hrm_Err_document_format" xml:space="preserve"><value>Use a PDF, PNG or JPEG file.</value></data>
 </root>

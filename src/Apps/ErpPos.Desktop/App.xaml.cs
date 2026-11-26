@@ -64,6 +64,10 @@ public partial class App : Application
                 services.AddTransient<Pages.RolesViewModel>();
                 services.AddTransient<Pages.SettingsViewModel>();
                 services.AddTransient<Pages.AuditViewModel>();
+                services.AddTransient<Pages.EmployeesViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Employees", Wpf.Ui.Controls.SymbolRegular.PeopleTeam24, typeof(Pages.EmployeesViewModel),
+                    Order: 600, RequiredPermission: ErpPos.Hrm.Contracts.HrmPermissions.View));
                 services.AddSingleton<Services.LiveConnection>();
                 services.AddSingleton(new NavItem(
                     "Nav_Audit", Wpf.Ui.Controls.SymbolRegular.History24, typeof(Pages.AuditViewModel),

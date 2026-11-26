@@ -82,6 +82,9 @@ public static class PermissionCatalogue
         ("devices.manage", "admin", false, No, No, No, No, No),
         ("settings.manage", "admin", false, No, No, No, No, No),
         ("audit.view", "admin", false, Yes, No, No, No, No),
+        ("hrm.employees.view", "hrm", false, Yes, No, No, No, No),
+        ("hrm.employees.manage", "hrm", false, Yes, No, No, No, No),
+        ("hrm.setup.manage", "hrm", false, No, No, No, No, No),
 
         ("pos.line.remove_unsent", "pos", false, Yes, Yes, Yes, No, No),
         ("pos.line.void", "pos", true, Yes, Ask, Ask, No, No),

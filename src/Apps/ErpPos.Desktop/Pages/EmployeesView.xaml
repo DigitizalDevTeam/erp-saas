@@ -1,0 +1,353 @@
+<UserControl x:Class="ErpPos.Desktop.Pages.EmployeesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style x:Key="Field" TargetType="StackPanel">
+            <Setter Property="Width" Value="250" />
+            <Setter Property="Margin" Value="0,0,12,10" />
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style x:Key="Section" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="{StaticResource Font.Subtitle}" />
+            <Setter Property="Margin" Value="0,8,0,8" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+        </Style>
+        <!-- One editable row on the setup tabs -->
+        <DataTemplate x:Key="SetupRowTemplate">
+            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,4">
+                <WrapPanel>
+                    <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="240" MaxLength="80" Margin="0,2,8,2"
+                                PlaceholderText="{loc:Loc Hrm_Name}" />
+                    <CheckBox Content="{loc:Loc Common_Active}" IsChecked="{Binding IsActive}" Margin="0,2,12,2" />
+                    <ui:Button Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}" Margin="0,2"
+                               Command="{Binding DataContext.SaveSetupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                               CommandParameter="{Binding}" />
+                </WrapPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <DockPanel Margin="{StaticResource Page.Padding}">
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" Margin="0,8,0,0" TextWrapping="Wrap">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <TabControl>
+            <!-- Employees: list + form -->
+            <TabItem Header="{loc:Loc Hrm_TabEmployees}">
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="300" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- List -->
+                    <DockPanel Grid.Column="0" Margin="0,0,12,0">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon PersonAdd24}" Appearance="Primary" Margin="6,0,0,0"
+                                       Command="{Binding AddEmployeeCommand}" AutomationProperties.Name="{loc:Loc Hrm_AddEmployee}"
+                                       ToolTip="{loc:Loc Hrm_AddEmployee}"
+                                       Visibility="{Binding CanManage, Converter={StaticResource BoolToVisibility}}" />
+                            <ui:TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Hrm_SearchHint}"
+                                        Icon="{ui:SymbolIcon Search24}" AutomationProperties.Name="{loc:Loc Audit_Search}">
+                                <ui:TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding SearchEmployeesCommand}" />
+                                </ui:TextBox.InputBindings>
+                            </ui:TextBox>
+                        </DockPanel>
+                        <CheckBox DockPanel.Dock="Top" Content="{loc:Loc Hrm_IncludeInactive}" IsChecked="{Binding IncludeInactive}" Margin="0,0,0,6" />
+                        <ListBox ItemsSource="{Binding Employees}" SelectedItem="{Binding SelectedEmployee}" AutomationProperties.Name="{loc:Loc Hrm_TabEmployees}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,2">
+                                        <ui:SymbolIcon DockPanel.Dock="Right" Symbol="DocumentError24" Margin="6,0,0,0" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource SystemFillColorCautionBrush}" ToolTip="{loc:Loc Hrm_MissingDocuments}">
+                                            <ui:SymbolIcon.Style>
+                                                <Style TargetType="ui:SymbolIcon">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding MissingDocuments}" Value="0">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:SymbolIcon.Style>
+                                        </ui:SymbolIcon>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding FullName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding Code, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Designation, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+
+                    <!-- Form -->
+                    <DockPanel Grid.Column="1" Visibility="{Binding HasForm, Converter={StaticResource BoolToVisibility}}">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary"
+                                       Command="{Binding SaveCommand}" IsEnabled="{Binding CanManage}" />
+                            <TextBlock Text="{Binding FullName}" FontSize="{StaticResource Font.Title}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                        <Border DockPanel.Dock="Top" Padding="10,6" CornerRadius="6" Margin="0,4,0,4"
+                                Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
+                                Visibility="{Binding HasMissingDocuments, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock TextWrapping="Wrap"><Run Text="{loc:Loc Hrm_MissingDocuments}" /><Run Text=": " /><Run Text="{Binding MissingDocuments, Mode=OneWay}" /></TextBlock>
+                        </Border>
+
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="0,0,12,0" IsEnabled="{Binding CanManage}">
+                                <!-- Personal -->
+                                <TextBlock Text="{loc:Loc Hrm_SectionPersonal}" Style="{StaticResource Section}" />
+                                <WrapPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_FullName}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}" MaxLength="150" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_Code}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding Code}" MaxLength="20" PlaceholderText="{loc:Loc Hrm_CodeAuto}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_BirthDate}" Style="{StaticResource Label}" />
+                                        <DatePicker SelectedDate="{Binding BirthDate}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_Gender}" Style="{StaticResource Label}" />
+                                        <ComboBox ItemsSource="{Binding Genders}" SelectedItem="{Binding Gender}" DisplayMemberPath="Label" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_Phone}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding Phone}" MaxLength="40" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_Email}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding Email}" MaxLength="120" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}" Width="512">
+                                        <TextBlock Text="{loc:Loc Hrm_Address}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding Address}" MaxLength="300" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_Nuit}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding TaxNumber}" MaxLength="20" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_Inss}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding SocialSecurityNumber}" MaxLength="30" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_IdDocument}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding IdDocumentNumber}" MaxLength="30" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_Dependants}" Style="{StaticResource Label}" />
+                                        <ui:NumberBox Value="{Binding Dependants, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="20" MaxDecimalPlaces="0" />
+                                    </StackPanel>
+                                </WrapPanel>
+
+                                <!-- Job -->
+                                <TextBlock Text="{loc:Loc Hrm_SectionJob}" Style="{StaticResource Section}" />
+                                <WrapPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_Branch}" Style="{StaticResource Label}" />
+                                        <ComboBox ItemsSource="{Binding Branches}" SelectedItem="{Binding Branch}" DisplayMemberPath="Name">
+                                            <ComboBox.ItemContainerStyle>
+                                                <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                                    <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                                                </Style>
+                                            </ComboBox.ItemContainerStyle>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_Department}" Style="{StaticResource Label}" />
+                                        <ComboBox ItemsSource="{Binding DepartmentOptions}" SelectedItem="{Binding Department}" DisplayMemberPath="Label" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_Designation}" Style="{StaticResource Label}" />
+                                        <ComboBox ItemsSource="{Binding DesignationOptions}" SelectedItem="{Binding Designation}" DisplayMemberPath="Label" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_HireDate}" Style="{StaticResource Label}" />
+                                        <DatePicker SelectedDate="{Binding HireDate}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_LeaveDate}" Style="{StaticResource Label}" />
+                                        <DatePicker SelectedDate="{Binding LeaveDate}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_User}" Style="{StaticResource Label}" />
+                                        <ComboBox ItemsSource="{Binding UserOptions}" SelectedItem="{Binding LinkedUser}" DisplayMemberPath="Label" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_Biometric}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding BiometricId}" MaxLength="30" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}" VerticalAlignment="Bottom">
+                                        <CheckBox Content="{loc:Loc Common_Active}" IsChecked="{Binding IsActive}" />
+                                    </StackPanel>
+                                </WrapPanel>
+
+                                <!-- Bank -->
+                                <TextBlock Text="{loc:Loc Hrm_SectionBank}" Style="{StaticResource Section}" />
+                                <WrapPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_BankName}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding BankName}" MaxLength="80" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_BankBranch}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding BankBranch}" MaxLength="80" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_AccountHolder}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding AccountHolder}" MaxLength="150" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Text="{loc:Loc Hrm_AccountNumber}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding AccountNumber}" MaxLength="40" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}" Width="512">
+                                        <TextBlock Text="{loc:Loc Hrm_Nib}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding Nib}" MaxLength="40" FontFamily="Consolas" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}" Width="774">
+                                        <TextBlock Text="{loc:Loc Hrm_Notes}" Style="{StaticResource Label}" />
+                                        <ui:TextBox Text="{Binding Notes}" MaxLength="1000" AcceptsReturn="True" MinLines="2" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </WrapPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- Documents of the selected employee -->
+            <TabItem Header="{loc:Loc Hrm_TabDocuments}" IsEnabled="{Binding IsSaved}">
+                <DockPanel Margin="0,12,0,0">
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding FullName}" FontWeight="SemiBold" FontSize="{StaticResource Font.Subtitle}" Margin="0,0,0,8" />
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="{Binding CanManage, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Style="{StaticResource Field}">
+                            <TextBlock Text="{loc:Loc Hrm_DocumentType}" Style="{StaticResource Label}" />
+                            <ComboBox ItemsSource="{Binding UploadTypes}" SelectedItem="{Binding UploadType}" DisplayMemberPath="Name" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Field}">
+                            <TextBlock Text="{loc:Loc Hrm_ExpiresOn}" Style="{StaticResource Label}" />
+                            <DatePicker SelectedDate="{Binding UploadExpires}" />
+                        </StackPanel>
+                        <ui:Button Content="{loc:Loc Hrm_Upload}" Icon="{ui:SymbolIcon ArrowUpload24}" Appearance="Primary"
+                                   Command="{Binding UploadCommand}" VerticalAlignment="Bottom" Margin="0,0,0,10" />
+                    </WrapPanel>
+                    <ItemsControl ItemsSource="{Binding Documents}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,6">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <ui:Button Content="{loc:Loc Hrm_Open}" Icon="{ui:SymbolIcon Open24}" Margin="0,0,8,0"
+                                                       Command="{Binding DataContext.OpenDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}" />
+                                            <ui:Button Icon="{ui:SymbolIcon Delete24}" AutomationProperties.Name="{loc:Loc Hrm_Remove}" ToolTip="{loc:Loc Hrm_Remove}"
+                                                       Command="{Binding DataContext.RemoveDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}"
+                                                       Visibility="{Binding DataContext.CanManage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
+                                        </StackPanel>
+                                        <ui:SymbolIcon Symbol="Document24" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                        <StackPanel>
+                                            <TextBlock FontWeight="SemiBold"><Run Text="{Binding DocumentType, Mode=OneWay}" /><Run Text=" — " /><Run Text="{Binding FileName, Mode=OneWay}" /></TextBlock>
+                                            <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                <Run Text="{loc:Loc Hrm_ExpiresOn}" /><Run Text=": " /><Run Text="{Binding ExpiresOn, Mode=OneWay, StringFormat=d, TargetNullValue='—'}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Setup -->
+            <TabItem Header="{loc:Loc Hrm_TabDepartments}" Visibility="{Binding CanSetup, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel Margin="0,12,0,0">
+                    <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8"
+                               Command="{Binding AddDepartmentCommand}" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding DepartmentRows}" ItemTemplate="{StaticResource SetupRowTemplate}" />
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="{loc:Loc Hrm_TabDesignations}" Visibility="{Binding CanSetup, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel Margin="0,12,0,0">
+                    <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8"
+                               Command="{Binding AddDesignationCommand}" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding DesignationRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,4">
+                                        <WrapPanel>
+                                            <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="240" MaxLength="80" Margin="0,2,8,2"
+                                                        PlaceholderText="{loc:Loc Hrm_Name}" />
+                                            <ComboBox ItemsSource="{Binding DepartmentChoices}" SelectedItem="{Binding Department}" DisplayMemberPath="Label"
+                                                      Width="200" Margin="0,2,8,2" AutomationProperties.Name="{loc:Loc Hrm_Department}" />
+                                            <CheckBox Content="{loc:Loc Common_Active}" IsChecked="{Binding IsActive}" Margin="0,2,12,2" />
+                                            <ui:Button Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}" Margin="0,2"
+                                                       Command="{Binding DataContext.SaveSetupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}" />
+                                        </WrapPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="{loc:Loc Hrm_TabDocumentTypes}" Visibility="{Binding CanSetup, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel Margin="0,12,0,0">
+                    <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8"
+                               Command="{Binding AddDocumentTypeCommand}" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding DocumentTypeRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,4">
+                                        <WrapPanel>
+                                            <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="240" MaxLength="80" Margin="0,2,8,2"
+                                                        PlaceholderText="{loc:Loc Hrm_Name}" />
+                                            <CheckBox Content="{loc:Loc Hrm_Required}" IsChecked="{Binding IsRequired}" Margin="0,2,12,2" />
+                                            <CheckBox Content="{loc:Loc Common_Active}" IsChecked="{Binding IsActive}" Margin="0,2,12,2" />
+                                            <ui:Button Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}" Margin="0,2"
+                                                       Command="{Binding DataContext.SaveSetupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}" />
+                                        </WrapPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

@@ -29,8 +29,9 @@
 - [x] **Printer per document group per PC**: Settings → Printers → "Printers for this PC" has 12 groups: A4 default, sales, purchases, inventory, accounting, HR, reports, 80 mm default, POS receipt, restaurant bill, kitchen/bar ticket, till slips. For each: a printer on this PC or a shared server printer, copies, print without preview, and print after saving. Groups on "same as default" use the A4 / 80 mm default; the defaults on "ask each time" open the preview. Settings are stored on the server per PC. One `DocumentPrinter` service for every module: `PrintAsync(document, slot, title)` and `AutoPrintAsync`. If a print without preview fails, the preview opens and shows the error. 76 tests
 - [x] **Audit log** (AUDIT E3): one table for every module (`sys_audit`). The save interceptor writes every create / change / delete with old and new values in the same transaction, so new modules are audited without code. Secrets and noisy fields are left out with `[NotAudited]`. Explicit events cover logins, wrong PINs, lockouts, PIN reset / change, role & branch assignment, role permissions, refused approvals and recovery-key use. The "Audit log" page (permission `audit.view`, managers by default) has date / module / text filters, paging and the old → new values of the selected line.
 - [x] **Notification centre** (AUDIT E4): notifications per user (`sys_notification`), addressed to users or to everyone with a permission. Pushed live over SignalR: the PC joins its user's group after login, and a reconnect refetches. A bell with an unread badge in the top bar; the panel marks one or all read, and clicking opens the related page. Current senders: user locked → user managers; new PC paired → PC managers; admin PIN reset with the recovery key → all admins. 84 tests
+- [x] **Employee core** (module 20, new `hrm_` tables): employees with number from the "employee" series (or typed), personal data, NUIT (9 digits) / INSS / BI, dependants, branch, department, job title (must belong to the department), hire and leave date (a past leave date ends employment), optional app-user link (one employee per user), attendance-device ID, bank details with NIB / IBAN; departments, job titles, document types (optionally required). Employee documents: PDF / PNG / JPEG up to 5 MB, recognised by content, stored on the server, open on any PC; missing required documents are flagged. Permissions `hrm.employees.view` / `.manage` (managers) and `hrm.setup.manage`. `IEmployeeDirectory` for fixed assets, treasury and POS. Employees page: list + form, documents tab, setup tabs. 95 tests
 
-**Next in Phase 0:** employee core, HTTPS + certificate pinning, backup/restore, installer (MariaDB + Hub as services, firewall), code signing.
+**Next in Phase 0:** HTTPS + certificate pinning, backup/restore, installer (MariaDB + Hub as services, firewall), code signing.
 
 ## Modules & features
 
@@ -75,7 +76,7 @@
 - [ ] Thermal printer spike: 2–3 models, image vs text mode, cash drawer (D22)
 
 ### Module 20 — Employee core
-- [ ] Employees (name, code, branch, department, designation, bank details, user link), departments, designations
+- [x] Employees (name, code, branch, department, designation, bank details, user link), departments, designations, document types and documents
 
 ### UI design system ([PLAN §2.4](../PLAN.md))
 - [ ] Toolkit chosen (decision 2); tokens (colour, type, spacing), light/dark

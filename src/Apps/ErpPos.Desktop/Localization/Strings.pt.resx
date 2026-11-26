@@ -322,4 +322,82 @@
   <data name="Entity_DocumentSeries" xml:space="preserve"><value>Numeração</value></data>
   <data name="Entity_SharedPrinter" xml:space="preserve"><value>Impressora do servidor</value></data>
   <data name="Entity_DevicePrinter" xml:space="preserve"><value>Impressora do PC</value></data>
+  <data name="Entity_Employee" xml:space="preserve"><value>Funcionário</value></data>
+  <data name="Entity_Department" xml:space="preserve"><value>Departamento</value></data>
+  <data name="Entity_Designation" xml:space="preserve"><value>Cargo</value></data>
+  <data name="Entity_EmployeeDocumentType" xml:space="preserve"><value>Tipo de documento</value></data>
+  <data name="Entity_EmployeeDocument" xml:space="preserve"><value>Documento do funcionário</value></data>
+  <data name="AuditModule_hrm" xml:space="preserve"><value>RH</value></data>
+  <data name="Perm_hrm_employees_view" xml:space="preserve"><value>Ver funcionários</value></data>
+  <data name="Perm_hrm_employees_manage" xml:space="preserve"><value>Adicionar e editar funcionários</value></data>
+  <data name="Perm_hrm_setup_manage" xml:space="preserve"><value>Departamentos, cargos e tipos de documento</value></data>
+  <data name="Nav_Employees" xml:space="preserve"><value>Funcionários</value></data>
+  <data name="Common_None" xml:space="preserve"><value>—</value></data>
+  <data name="Common_Active" xml:space="preserve"><value>Ativo</value></data>
+  <data name="Gender_NotSet" xml:space="preserve"><value>—</value></data>
+  <data name="Gender_Male" xml:space="preserve"><value>Masculino</value></data>
+  <data name="Gender_Female" xml:space="preserve"><value>Feminino</value></data>
+  <data name="Hrm_TabEmployees" xml:space="preserve"><value>Funcionários</value></data>
+  <data name="Hrm_TabDocuments" xml:space="preserve"><value>Documentos</value></data>
+  <data name="Hrm_TabDepartments" xml:space="preserve"><value>Departamentos</value></data>
+  <data name="Hrm_TabDesignations" xml:space="preserve"><value>Cargos</value></data>
+  <data name="Hrm_TabDocumentTypes" xml:space="preserve"><value>Tipos de documento</value></data>
+  <data name="Hrm_AddEmployee" xml:space="preserve"><value>Novo funcionário</value></data>
+  <data name="Hrm_SearchHint" xml:space="preserve"><value>Nome, número, telefone, NUIT…</value></data>
+  <data name="Hrm_IncludeInactive" xml:space="preserve"><value>Mostrar ex-funcionários</value></data>
+  <data name="Hrm_MissingDocuments" xml:space="preserve"><value>Documentos em falta</value></data>
+  <data name="Hrm_SectionPersonal" xml:space="preserve"><value>Dados pessoais</value></data>
+  <data name="Hrm_SectionJob" xml:space="preserve"><value>Trabalho</value></data>
+  <data name="Hrm_SectionBank" xml:space="preserve"><value>Banco (pagamento do salário)</value></data>
+  <data name="Hrm_FullName" xml:space="preserve"><value>Nome completo</value></data>
+  <data name="Hrm_Code" xml:space="preserve"><value>Número de funcionário</value></data>
+  <data name="Hrm_CodeAuto" xml:space="preserve"><value>Automático</value></data>
+  <data name="Hrm_BirthDate" xml:space="preserve"><value>Data de nascimento</value></data>
+  <data name="Hrm_Gender" xml:space="preserve"><value>Sexo</value></data>
+  <data name="Hrm_Phone" xml:space="preserve"><value>Telefone</value></data>
+  <data name="Hrm_Email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="Hrm_Address" xml:space="preserve"><value>Morada</value></data>
+  <data name="Hrm_Nuit" xml:space="preserve"><value>NUIT</value></data>
+  <data name="Hrm_Inss" xml:space="preserve"><value>Número INSS</value></data>
+  <data name="Hrm_IdDocument" xml:space="preserve"><value>BI / passaporte / DIRE</value></data>
+  <data name="Hrm_Dependants" xml:space="preserve"><value>Dependentes</value></data>
+  <data name="Hrm_Branch" xml:space="preserve"><value>Loja</value></data>
+  <data name="Hrm_Department" xml:space="preserve"><value>Departamento</value></data>
+  <data name="Hrm_Designation" xml:space="preserve"><value>Cargo</value></data>
+  <data name="Hrm_HireDate" xml:space="preserve"><value>Data de admissão</value></data>
+  <data name="Hrm_LeaveDate" xml:space="preserve"><value>Data de saída</value></data>
+  <data name="Hrm_User" xml:space="preserve"><value>Utilizador da aplicação</value></data>
+  <data name="Hrm_Biometric" xml:space="preserve"><value>ID no relógio de ponto</value></data>
+  <data name="Hrm_BankName" xml:space="preserve"><value>Banco</value></data>
+  <data name="Hrm_BankBranch" xml:space="preserve"><value>Balcão</value></data>
+  <data name="Hrm_AccountHolder" xml:space="preserve"><value>Titular da conta</value></data>
+  <data name="Hrm_AccountNumber" xml:space="preserve"><value>Número da conta</value></data>
+  <data name="Hrm_Nib" xml:space="preserve"><value>NIB / IBAN</value></data>
+  <data name="Hrm_Notes" xml:space="preserve"><value>Observações</value></data>
+  <data name="Hrm_DocumentType" xml:space="preserve"><value>Tipo de documento</value></data>
+  <data name="Hrm_ExpiresOn" xml:space="preserve"><value>Válido até</value></data>
+  <data name="Hrm_Upload" xml:space="preserve"><value>Carregar ficheiro…</value></data>
+  <data name="Hrm_Open" xml:space="preserve"><value>Abrir</value></data>
+  <data name="Hrm_Remove" xml:space="preserve"><value>Remover</value></data>
+  <data name="Hrm_Add" xml:space="preserve"><value>Adicionar</value></data>
+  <data name="Hrm_Name" xml:space="preserve"><value>Nome</value></data>
+  <data name="Hrm_Required" xml:space="preserve"><value>Obrigatório para todos os funcionários</value></data>
+  <data name="Hrm_Err_employee_name" xml:space="preserve"><value>Indique o nome do funcionário.</value></data>
+  <data name="Hrm_Err_employee_code" xml:space="preserve"><value>O número pode ter no máximo 20 caracteres.</value></data>
+  <data name="Hrm_Err_employee_code_taken" xml:space="preserve"><value>Outro funcionário já tem este número.</value></data>
+  <data name="Hrm_Err_employee_branch" xml:space="preserve"><value>Escolha a loja e a data de admissão.</value></data>
+  <data name="Hrm_Err_employee_birth" xml:space="preserve"><value>Verifique a data de nascimento.</value></data>
+  <data name="Hrm_Err_employee_leave_date" xml:space="preserve"><value>A data de saída não pode ser anterior à admissão.</value></data>
+  <data name="Hrm_Err_employee_dependants" xml:space="preserve"><value>Verifique o número de dependentes.</value></data>
+  <data name="Hrm_Err_employee_email" xml:space="preserve"><value>Verifique o e-mail.</value></data>
+  <data name="Hrm_Err_employee_nuit" xml:space="preserve"><value>O NUIT tem 9 dígitos.</value></data>
+  <data name="Hrm_Err_employee_nib" xml:space="preserve"><value>Verifique o NIB / IBAN.</value></data>
+  <data name="Hrm_Err_employee_department" xml:space="preserve"><value>Escolha um departamento.</value></data>
+  <data name="Hrm_Err_employee_designation" xml:space="preserve"><value>O cargo não pertence ao departamento.</value></data>
+  <data name="Hrm_Err_employee_user_taken" xml:space="preserve"><value>Este utilizador já está ligado a outro funcionário.</value></data>
+  <data name="Hrm_Err_setup_name" xml:space="preserve"><value>Indique um nome (até 80 caracteres).</value></data>
+  <data name="Hrm_Err_setup_name_taken" xml:space="preserve"><value>Este nome já está a ser usado.</value></data>
+  <data name="Hrm_Err_document_type" xml:space="preserve"><value>Escolha o tipo de documento.</value></data>
+  <data name="Hrm_Err_document_size" xml:space="preserve"><value>O ficheiro tem de ter menos de 5 MB.</value></data>
+  <data name="Hrm_Err_document_format" xml:space="preserve"><value>Use um ficheiro PDF, PNG ou JPEG.</value></data>
 </root>

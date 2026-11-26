@@ -36,6 +36,7 @@ var connection = builder.Configuration.GetConnectionString("Main")
     ?? throw new InvalidOperationException("ConnectionStrings:Main is not configured.");
 builder.Services.AddErpPosData(connection, typeof(DesignTimeFactory).Assembly.GetName().Name!);
 builder.Services.AddSettingsModule();
+ErpPos.Hrm.Infrastructure.HrmModule.AddHrmModule(builder.Services);
 builder.Services.AddSingleton<ErpPos.Settings.Contracts.IServerPrinterDriver, ErpPos.Platform.Hub.Printing.WindowsPrinterDriver>();
 builder.Services.AddSingleton(new ErpPos.Platform.Data.FileStore(Path.Combine(hubOptions.ResolvedDataDirectory, "files")));
 builder.Services.AddIdentityModule();
@@ -98,6 +99,7 @@ app.MapDeviceEndpoints();
 app.MapUserEndpoints();
 app.MapPermissionEndpoints();
 app.MapPlatformEndpoints();
+ErpPos.Hrm.Api.HrmEndpoints.MapHrmEndpoints(app);
 ErpPos.Settings.Api.SettingsEndpoints.MapSettingsEndpoints(app);
 app.MapGet(ErpPos.Settings.Contracts.SettingsRoutes.Branches, async (ErpPos.Settings.Contracts.IBranchDirectory branches, CancellationToken ct) =>
     Results.Ok(await branches.ListActiveAsync(ct).ConfigureAwait(false)));
