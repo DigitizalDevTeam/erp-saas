@@ -174,7 +174,7 @@ public sealed class CountService(ErpPosDbContext db, StockService stock, IDocume
         return rows.Select(c =>
         {
             var s = stats.GetValueOrDefault(c.Id);
-            return new CountSummary(c.Id, c.Number, c.Date, names.GetValueOrDefault(c.WarehouseId) ?? "?", (int)c.Status, s?.Lines ?? 0, s?.Counted ?? 0, s?.Differences ?? 0, c.Note);
+            return new CountSummary(c.Id, c.Number, c.Date, names.GetValueOrDefault(c.WarehouseId) ?? "?", (int)c.Status, s?.Lines ?? 0, s?.Counted ?? 0, s?.Differences ?? 0, c.Note, c.WarehouseId);
         }).ToList();
     }
 

@@ -8,6 +8,7 @@ using ErpPos.Desktop.Services;
 using ErpPos.Desktop.Shell;
 using ErpPos.Identity.Contracts;
 using ErpPos.Inventory.Contracts;
+using ErpPos.Settings.Contracts;
 
 namespace ErpPos.Desktop.Pages;
 
@@ -639,6 +640,56 @@ public sealed partial class StockViewModel(IdentityApi api, ApprovalPrompt appro
         // Stock errors carry the product and quantities in their message; show that, it is the clearest.
         Show(result?.ErrorMessage is { } m && (text.StartsWith('[') || (result.ErrorCode?.StartsWith("stock.", StringComparison.Ordinal) ?? false)) ? m
             : text.StartsWith('[') ? t["Common_Error"] : text, error: true);
+    }
+
+    // ---- prints -------------------------------------------------------------------------------
+
+    /// <summary>The stock list as filtered on screen (warehouse + search).</summary>
+    [RelayCommand]
+    private Task PrintStockListAsync()
+    {
+        var query = new List<string>();
+        if (FilterWarehouse?.Id is { } w)
+        {
+            query.Add("warehouseId=" + w);
+        }
+
+        if (!string.IsNullOrWhiteSpace(Search))
+        {
+            query.Add("q=" + Uri.EscapeDataString(Search.Trim()));
+        }
+
+        var route = InventoryPrintApi.StockList + (query.Count > 0 ? "?" + string.Join('&', query) : string.Empty);
+        return PrintAsync(route, "Print_StockList", PrintSlots.Reports);
+    }
+
+    [RelayCommand]
+    private Task PrintReceiptAsync(StockDocSummary? doc) =>
+        doc is null ? Task.CompletedTask : PrintAsync(InventoryPrintApi.Receipt(doc.Id), "Stock_TabReceipts", PrintSlots.Inventory);
+
+    [RelayCommand]
+    private Task PrintAdjustmentAsync(StockDocSummary? doc) =>
+        doc is null ? Task.CompletedTask : PrintAsync(InventoryPrintApi.Adjustment(doc.Id), "Stock_TabAdjustments", PrintSlots.Inventory);
+
+    [RelayCommand]
+    private Task PrintTransferAsync(TransferSummary? transfer) =>
+        transfer is null ? Task.CompletedTask : PrintAsync(InventoryPrintApi.Transfer(transfer.Id), "Stock_TabTransfers", PrintSlots.Inventory);
+
+    /// <summary>The sheet to count with: no system quantities.</summary>
+    [RelayCommand]
+    private Task PrintCountSheetAsync(CountSummary? count) =>
+        count is null ? Task.CompletedTask : PrintAsync(InventoryPrintApi.Count(count.Id, blind: true), "Print_CountSheet", PrintSlots.Inventory);
+
+    [RelayCommand]
+    private Task PrintCountResultAsync(CountSummary? count) =>
+        count is null ? Task.CompletedTask : PrintAsync(InventoryPrintApi.Count(count.Id, blind: false), "Print_CountResult", PrintSlots.Inventory);
+
+    private async Task PrintAsync(string route, string titleKey, string slot)
+    {
+        if (await Printing.DocumentPreview.ShowAsync(api, route, titleKey, slot).ConfigureAwait(true) is { } error)
+        {
+            Show(error, error: true);
+        }
     }
 
     private void Show(string text, bool error)

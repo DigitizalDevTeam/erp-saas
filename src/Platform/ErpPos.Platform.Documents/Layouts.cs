@@ -62,9 +62,14 @@ public static class Layouts
                     row.RelativeItem().Text(title).FontSize(14).Bold().FontColor(Colors.White);
                     row.AutoItem().AlignRight().AlignMiddle().Text(txt =>
                     {
-                        txt.Span($"{t("number")}: ").FontColor(Colors.White);
-                        txt.Span(number).Bold().FontColor(Colors.White);
-                        txt.Span($"    {t("date")}: {date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)}").FontColor(Colors.White);
+                        // Lists and reports have no number: only the date is shown.
+                        if (!string.IsNullOrEmpty(number))
+                        {
+                            txt.Span($"{t("number")}: ").FontColor(Colors.White);
+                            txt.Span(number + "    ").Bold().FontColor(Colors.White);
+                        }
+
+                        txt.Span($"{t("date")}: {date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)}").FontColor(Colors.White);
                     });
                 });
             });
@@ -133,6 +138,51 @@ public static class Layouts
             });
         })).Render();
     }
+
+    /// <summary>Product label size (PRINT-DOCUMENTS: one fixed size, set up once on the label printer).</summary>
+    public const float LabelWidthMm = 50;
+
+    public const float LabelHeightMm = 30;
+
+    /// <summary>Labels: one page per label, at the fixed label size, so label printers feed one label per page.</summary>
+    public static RenderedDocument Labels(IReadOnlyList<Action<IContainer>> labels)
+    {
+        ArgumentNullException.ThrowIfNull(labels);
+        return Document.Create(doc =>
+        {
+            foreach (var label in labels)
+            {
+                doc.Page(page =>
+                {
+                    page.Size(LabelWidthMm, LabelHeightMm, Unit.Millimetre);
+                    page.Margin(2, Unit.Millimetre);
+                    page.DefaultTextStyle(x => x.FontFamily(Font).FontSize(7).FontColor(Colors.Black));
+                    page.Content().Element(label);
+                });
+            }
+        }).Render();
+    }
+
+    /// <summary>The product label: name, variant, price and a Code 128 barcode with its text.</summary>
+    public static Action<IContainer> ProductLabel(string name, string? variant, string price, string code) => c => c.Column(col =>
+    {
+        col.Item().Height(7, Unit.Millimetre).Text(name).FontSize(7.5f).Bold().ClampLines(2);
+        col.Item().Row(row =>
+        {
+            row.RelativeItem().AlignBottom().Text(variant ?? string.Empty).FontSize(6.5f);
+            row.AutoItem().Text(price).FontSize(10).Bold();
+        });
+        if (Code128.CanEncode(code))
+        {
+            // 0.33 mm per module reads well on handheld scanners; long codes shrink to fit the label.
+            var width = Math.Min(LabelWidthMm - 4, Code128.Modules(code) * 0.33f);
+            // The SVG keeps its proportions, so it is drawn at the box's proportions to fill it.
+            var height = (int)Math.Round(Code128.Modules(code) * 9 / width);
+            col.Item().PaddingTop(1).AlignCenter().Width(width, Unit.Millimetre).Height(9, Unit.Millimetre).Svg(Code128.Svg(code, height));
+        }
+
+        col.Item().AlignCenter().Text(code).FontSize(6.5f);
+    });
 
     /// <summary>Money as printed on documents: 1 234,56 (pt) / 1,234.56 (en), always 2 decimals.</summary>
     public static string Money(decimal amount, string language) =>

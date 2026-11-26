@@ -65,7 +65,12 @@ public static class SettingsEndpoints
         // Sample documents (branding check / test print). Any logged-in user may print a test page.
         app.MapGet(SettingsApi.SampleDocument, async (string format, ErpPos.Platform.Documents.IDocumentBrandingSource branding, CancellationToken ct) =>
         {
-            var paper = format == "roll80" ? ErpPos.Platform.Documents.PaperFormat.Roll80 : ErpPos.Platform.Documents.PaperFormat.A4;
+            var paper = format switch
+            {
+                "roll80" => ErpPos.Platform.Documents.PaperFormat.Roll80,
+                "label" => ErpPos.Platform.Documents.PaperFormat.Label,
+                _ => ErpPos.Platform.Documents.PaperFormat.A4,
+            };
             var doc = ErpPos.Platform.Documents.SampleDocuments.Create(paper, await branding.GetAsync(ct).ConfigureAwait(false));
             return Results.Ok(new RenderedDocumentDto($"sample-{format}.pdf", Convert.ToBase64String(doc.Pdf),
                 doc.Pages.Select(Convert.ToBase64String).ToList(), doc.RasterDpi));

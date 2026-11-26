@@ -742,4 +742,13 @@
   <data name="Inv_Err_resolve_cycle" xml:space="preserve"><value>Um kit, opção ou receita não pode conter-se a si próprio (direta ou indiretamente).</value></data>
   <data name="Inv_Err_variant_attributes" xml:space="preserve"><value>Cada atributo precisa de um nome único e de pelo menos um valor.</value></data>
   <data name="Inv_Err_variant_code_taken" xml:space="preserve"><value>Duas variantes têm o mesmo código.</value></data>
+  <data name="Print_StockList" xml:space="preserve"><value>Imprimir lista</value></data>
+  <data name="Print_Document" xml:space="preserve"><value>Imprimir</value></data>
+  <data name="Print_CountSheet" xml:space="preserve"><value>Imprimir folha de contagem (sem quantidades do sistema)</value></data>
+  <data name="Print_CountResult" xml:space="preserve"><value>Imprimir resultado da contagem</value></data>
+  <data name="Print_Labels" xml:space="preserve"><value>Imprimir etiquetas</value></data>
+  <data name="Print_LabelCopies" xml:space="preserve"><value>Etiquetas por produto / variante</value></data>
+  <data name="Print_NotAvailable" xml:space="preserve"><value>Este documento não pode ser impresso (não encontrado, ou fora dos seus armazéns).</value></data>
+  <data name="Print_TooManyLabels" xml:space="preserve"><value>São mais de {0} etiquetas de uma vez. Reduza as cópias.</value></data>
+  <data name="Slot_labels" xml:space="preserve"><value>Etiquetas de produtos (50 × 30 mm)</value></data>
 </root>

@@ -265,7 +265,8 @@ public sealed record ReceiveTransferRequest(IReadOnlyList<ReceiveLine> Lines);
 public sealed record StartCountRequest(Guid WarehouseId, DateOnly Date, Guid? CategoryId, string? Note);
 
 /// <param name="Status">0 counting, 1 posted, 2 cancelled.</param>
-public sealed record CountSummary(Guid Id, string Number, DateOnly Date, string Warehouse, int Status, int Lines, int Counted, int Differences, string? Note);
+public sealed record CountSummary(Guid Id, string Number, DateOnly Date, string Warehouse, int Status, int Lines, int Counted, int Differences, string? Note,
+    Guid WarehouseId = default);
 
 public sealed record CountLineDto(Guid Id, Guid ProductId, string ProductCode, string Product, string Unit, string? LotNo, decimal SystemQty, decimal? CountedQty, int Tracking, string? Variant = null);
 
@@ -357,3 +358,29 @@ public sealed record AvailabilityRequest(SaleLineRequest Line, IReadOnlyList<Gui
 /// <param name="LimitingProduct">The component that runs out first, e.g. "Mozzarella".</param>
 public sealed record WarehouseAvailability(Guid WarehouseId, string Warehouse, decimal? SellableQty, bool Sufficient,
     string? LimitingProduct, decimal? LimitingHave, decimal? LimitingNeed, string? LimitingUnit);
+
+// ---- prints ------------------------------------------------------------------------------------
+
+/// <summary>Inventory prints, rendered by the Hub (PDF + page images, like every document).</summary>
+public static class InventoryPrintApi
+{
+    /// <summary>GET ?warehouseId=&amp;q= — stock on hand, valued.</summary>
+    public const string StockList = "/api/v1/inventory/print/stock";
+
+    public static string Receipt(Guid id) => $"/api/v1/inventory/print/receipts/{id}";
+
+    public static string Adjustment(Guid id) => $"/api/v1/inventory/print/adjustments/{id}";
+
+    public static string Transfer(Guid id) => $"/api/v1/inventory/print/transfers/{id}";
+
+    /// <summary>?blind=true: the sheet to count with (no system quantities).</summary>
+    public static string Count(Guid id, bool blind) => $"/api/v1/inventory/print/counts/{id}?blind={(blind ? "true" : "false")}";
+
+    /// <summary>POST <see cref="PrintLabelsRequest"/>.</summary>
+    public const string Labels = "/api/v1/inventory/print/labels";
+}
+
+/// <summary>Copies of the label of one product or variant.</summary>
+public sealed record LabelLine(Guid ProductId, Guid? VariantId, int Copies);
+
+public sealed record PrintLabelsRequest(IReadOnlyList<LabelLine> Lines);

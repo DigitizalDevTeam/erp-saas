@@ -55,6 +55,7 @@
                        Command="{Binding NewAdjustmentCommand}" Visibility="{Binding CanAdjust, Converter={StaticResource BoolToVisibility}}" />
             <ui:Button Content="{loc:Loc Stock_NewTransfer}" Icon="{ui:SymbolIcon ArrowSwap24}" Margin="0,0,8,4"
                        Command="{Binding NewTransferCommand}" Visibility="{Binding CanTransfer, Converter={StaticResource BoolToVisibility}}" />
+            <ui:Button Content="{loc:Loc Print_StockList}" Icon="{ui:SymbolIcon Print24}" Margin="0,0,8,4" Command="{Binding PrintStockListCommand}" />
         </WrapPanel>
 
         <!-- Document form (receipt or adjustment) -->
@@ -205,6 +206,8 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel>
+                                    <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Print24}" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{loc:Loc Print_Document}" AutomationProperties.Name="{loc:Loc Print_Document}"
+                                               Command="{Binding DataContext.PrintReceiptCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                     <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Stock_Void}" Icon="{ui:SymbolIcon ArrowUndo24}" Margin="12,0,0,0" VerticalAlignment="Center"
                                                Command="{Binding DataContext.VoidReceiptCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                         <ui:Button.Style>
@@ -262,6 +265,8 @@
                                     <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,6">
                                         <DockPanel>
                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <ui:Button  Icon="{ui:SymbolIcon Print24}" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{loc:Loc Print_Document}" AutomationProperties.Name="{loc:Loc Print_Document}"
+                                               Command="{Binding DataContext.PrintTransferCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                                 <ui:Button Content="{loc:Loc Stock_Send}" Icon="{ui:SymbolIcon Send24}" Margin="8,0,0,0"
                                                            Command="{Binding DataContext.SendTransferCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                                     <ui:Button.Style>
@@ -381,6 +386,10 @@
                                 <DataTemplate>
                                     <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,6">
                                         <DockPanel>
+                                            <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon DocumentCheckmark24}" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{loc:Loc Print_CountResult}" AutomationProperties.Name="{loc:Loc Print_CountResult}"
+                                               Command="{Binding DataContext.PrintCountResultCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Print24}" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{loc:Loc Print_CountSheet}" AutomationProperties.Name="{loc:Loc Print_CountSheet}"
+                                               Command="{Binding DataContext.PrintCountSheetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                             <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Stock_OpenCount}" VerticalAlignment="Center"
                                                        Command="{Binding DataContext.OpenCountCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                             <StackPanel>
@@ -404,6 +413,8 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel>
+                                    <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Print24}" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{loc:Loc Print_Document}" AutomationProperties.Name="{loc:Loc Print_Document}"
+                                               Command="{Binding DataContext.PrintAdjustmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                     <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Stock_Void}" Icon="{ui:SymbolIcon ArrowUndo24}" Margin="12,0,0,0" VerticalAlignment="Center"
                                                Command="{Binding DataContext.VoidAdjustmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                         <ui:Button.Style>

@@ -153,6 +153,13 @@ public sealed partial class ProductsViewModel(IdentityApi api) : ObservableObjec
     [ObservableProperty]
     public partial bool IsActive { get; set; } = true;
 
+    /// <summary>The Hub's cap on one label run.</summary>
+    private const int MaxLabels = 500;
+
+    /// <summary>Labels per product (or per variant, for a product with variants).</summary>
+    [ObservableProperty]
+    public partial double LabelCopies { get; set; } = 1;
+
     /// <summary>Stock items and ingredients keep stock; kits, dishes and services don't.</summary>
     public bool HasOwnStock => Kind?.Value is 0 or 2;
 
@@ -375,6 +382,33 @@ public sealed partial class ProductsViewModel(IdentityApi api) : ObservableObjec
         catch (HttpRequestException)
         {
             Show(t["Server_Unreachable"], error: true);
+        }
+    }
+
+    /// <summary>Labels of the open product; one set per active variant when it has variants.</summary>
+    [RelayCommand]
+    private async Task PrintLabelsAsync()
+    {
+        if (_editingId is not { } id)
+        {
+            return;
+        }
+
+        var copies = Math.Clamp((int)LabelCopies, 1, 500);
+        var variants = Composition.Variants.Where(v => v.IsActive).ToList();
+        var lines = variants.Count > 0
+            ? variants.Select(v => new LabelLine(id, v.Id, copies)).ToList()
+            : [new LabelLine(id, null, copies)];
+        if (lines.Sum(l => l.Copies) > MaxLabels)
+        {
+            Show(string.Format(LocalizationManager.Instance.Culture, LocalizationManager.Instance["Print_TooManyLabels"], MaxLabels), error: true);
+            return;
+        }
+
+        if (await Printing.DocumentPreview.ShowAsync(api, InventoryPrintApi.Labels, new PrintLabelsRequest(lines), "Print_Labels", PrintSlots.Labels)
+                .ConfigureAwait(true) is { } error)
+        {
+            Show(error, error: true);
         }
     }
 

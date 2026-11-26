@@ -22,6 +22,9 @@ public static class PrintSlots
     public const string KitchenTicket = "kitchen_ticket";
     public const string TillSlips = "till_slips";
 
+    /// <summary>Product labels (50 × 30 mm label printer). "Same as default" falls back to the A4 default.</summary>
+    public const string Labels = "labels";
+
     /// <summary>All slots in screen order, with their paper format ("a4" or "roll80").</summary>
     public static IReadOnlyList<(string Slot, string Format)> All { get; } =
     [
@@ -37,6 +40,7 @@ public static class PrintSlots
         (PosBill, "roll80"),
         (KitchenTicket, "roll80"),
         (TillSlips, "roll80"),
+        (Labels, "label"),
     ];
 
     public static bool IsKnown(string slot) => All.Any(s => s.Slot == slot);

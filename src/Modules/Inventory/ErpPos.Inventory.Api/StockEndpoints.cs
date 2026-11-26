@@ -72,7 +72,7 @@ public static class StockEndpoints
     }
 
     /// <summary>The warehouses the caller may use (admins: all). With <paramref name="only"/>: that one, if allowed.</summary>
-    private static async Task<IReadOnlyCollection<Guid>> AllowedAsync(HttpContext http, InventorySetupService setup, Guid? only, bool needReceive, CancellationToken ct)
+    internal static async Task<IReadOnlyCollection<Guid>> AllowedAsync(HttpContext http, InventorySetupService setup, Guid? only, bool needReceive, CancellationToken ct)
     {
         if (PermissionEndpoints.CurrentUserId(http) is not { } user)
         {

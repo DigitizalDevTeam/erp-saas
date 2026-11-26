@@ -65,7 +65,12 @@ Decisions for the open questions:
   - Product form: Variants / Options / Kit / Recipe tabs, shown for the kinds that use them. Stock on hand shows the variant.
   - Number fields no longer show the clear and spin buttons, which hid the value. Lists no longer show rows twice when two loads overlap.
   - 142 tests. Checked live on MySQL: a burger menu takes 0.315 kg of beef for two menus (150 g + 5 % loss each), and a shirt receipt without a variant is refused.
-- [ ] Part 5 — remaining screens and prints (labels, stock lists, transfer notes, count sheets)
+- [x] **Part 5 — prints:**
+  - Rendered on the Hub with the shared layouts, in the company document language; the PC previews and prints them on the printer set for the slot.
+  - **Stock list** (as filtered on screen, per warehouse with totals), **receipt / adjustment** documents, **transfer note** (sent, received, difference) and **count sheet** (blind sheet to count with, and the result with differences). All have signature boxes.
+  - **Product labels** 50 × 30 mm with a Code 128 barcode (the product's barcode, else its code), one set per variant. New "Product labels" printer slot; the printer test prints a sample label. At most 500 labels per run.
+  - A document outside the user's warehouses is "not found". Opening, cancelling or posting a transfer or count by id now checks the user's warehouses too (before, any id could be opened).
+  - 148 tests. All prints checked as images from the live Hub.
 
 ## Module 4 — Products
 - [ ] Product kinds: stock item, service, ingredient, kit, composite dish
@@ -76,7 +81,7 @@ Decisions for the open questions:
 - [x] Kits
 - [x] **Recipes** (one model shared with Kitchen): versions, approval, yield, loss %, alternatives
 - [ ] Price levels / discounts
-- [ ] Label printing (fixed label size)
+- [x] Label printing (fixed label size)
 
 ## Module 5 — Inventory, warehouses & access
 - [ ] Warehouses per branch (kind: store / kitchen / bar / central / transit), bins

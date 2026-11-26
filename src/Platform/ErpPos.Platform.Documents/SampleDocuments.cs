@@ -23,7 +23,12 @@ public static class SampleDocuments
     public static RenderedDocument Create(PaperFormat format, DocumentBranding b)
     {
         ArgumentNullException.ThrowIfNull(b);
-        return format == PaperFormat.A4 ? Invoice(b) : Receipt(b);
+        return format switch
+        {
+            PaperFormat.A4 => Invoice(b),
+            PaperFormat.Label => Layouts.Labels([Layouts.ProductLabel("Coca-Cola 330ml", null, Layouts.Money(50, b.Language) + " " + b.Currency, "5449000000996")]),
+            _ => Receipt(b),
+        };
     }
 
     private static RenderedDocument Invoice(DocumentBranding b)

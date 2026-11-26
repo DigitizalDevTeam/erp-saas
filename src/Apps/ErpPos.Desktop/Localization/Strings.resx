@@ -742,4 +742,13 @@
   <data name="Inv_Err_resolve_cycle" xml:space="preserve"><value>A kit, option or recipe can't contain itself (directly or through other products).</value></data>
   <data name="Inv_Err_variant_attributes" xml:space="preserve"><value>Each attribute needs a unique name and at least one value.</value></data>
   <data name="Inv_Err_variant_code_taken" xml:space="preserve"><value>Two variants have the same code.</value></data>
+  <data name="Print_StockList" xml:space="preserve"><value>Print list</value></data>
+  <data name="Print_Document" xml:space="preserve"><value>Print</value></data>
+  <data name="Print_CountSheet" xml:space="preserve"><value>Print count sheet (without system quantities)</value></data>
+  <data name="Print_CountResult" xml:space="preserve"><value>Print count result</value></data>
+  <data name="Print_Labels" xml:space="preserve"><value>Print labels</value></data>
+  <data name="Print_LabelCopies" xml:space="preserve"><value>Labels per product / variant</value></data>
+  <data name="Print_NotAvailable" xml:space="preserve"><value>This document can't be printed (not found, or not in your warehouses).</value></data>
+  <data name="Print_TooManyLabels" xml:space="preserve"><value>That is more than {0} labels in one run. Lower the copies.</value></data>
+  <data name="Slot_labels" xml:space="preserve"><value>Product labels (50 × 30 mm)</value></data>
 </root>

@@ -31,4 +31,7 @@ public enum PaperFormat
 
     /// <summary>POS receipt, kitchen ticket, till slips.</summary>
     Roll80,
+
+    /// <summary>Product labels, 50 × 30 mm.</summary>
+    Label,
 }

@@ -134,6 +134,10 @@
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
                     <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary"
                                Command="{Binding SaveCommand}" IsEnabled="{Binding CanManage}" />
+                    <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Print_Labels}" Icon="{ui:SymbolIcon Tag24}" Margin="0,0,8,0"
+                               Command="{Binding PrintLabelsCommand}" IsEnabled="{Binding Composition.IsLoaded}" />
+                    <ui:NumberBox DockPanel.Dock="Right" Value="{Binding LabelCopies, UpdateSourceTrigger=PropertyChanged}" Minimum="1" Maximum="500" MaxDecimalPlaces="0"
+                                  Width="70" MinWidth="70" Margin="0,0,6,0" ToolTip="{loc:Loc Print_LabelCopies}" AutomationProperties.Name="{loc:Loc Print_LabelCopies}" />
                     <TextBlock Text="{Binding Name}" FontSize="{StaticResource Font.Title}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
 
