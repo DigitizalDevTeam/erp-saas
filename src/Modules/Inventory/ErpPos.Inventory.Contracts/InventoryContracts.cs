@@ -71,7 +71,7 @@ public sealed record SaveUserWarehousesRequest(IReadOnlyList<UserWarehouseDto> W
 
 /// <param name="Kind">0 stock item, 1 service, 2 ingredient, 3 kit, 4 composite dish.</param>
 public sealed record ProductSummary(Guid Id, string Code, string Name, int Kind, string? Category, string BaseUnit, decimal SalePrice,
-    bool PriceIncludesTax, bool TrackStock, bool ShowOnPos, bool IsActive, string? PrimaryBarcode);
+    bool PriceIncludesTax, bool TrackStock, bool ShowOnPos, bool IsActive, string? PrimaryBarcode, int Tracking = 0, Guid BaseUnitId = default);
 
 public sealed record BarcodeDto(Guid? Id, string Value, Guid UnitId, decimal QtyPerUnit);
 
@@ -149,3 +149,60 @@ public interface IProductDirectory
 {
     Task<ProductSummary?> FindByBarcodeAsync(string barcode, CancellationToken cancellationToken = default);
 }
+
+// ---- stock -----------------------------------------------------------------------------------
+
+public static class StockApi
+{
+    /// <summary>GET stock on hand (warehouseId, q, onlyWithStock).</summary>
+    public const string Stock = "/api/v1/inventory/stock";
+
+    /// <summary>GET lots with stock of one product in one warehouse (productId, warehouseId).</summary>
+    public const string Lots = "/api/v1/inventory/stock/lots";
+
+    /// <summary>GET serial numbers in stock of one product in one warehouse.</summary>
+    public const string Serials = "/api/v1/inventory/stock/serials";
+
+    /// <summary>GET the ledger of one product (productId, warehouseId?, fromDate?, toDate?).</summary>
+    public const string Movements = "/api/v1/inventory/movements";
+
+    /// <summary>GET list / POST create + post.</summary>
+    public const string Receipts = "/api/v1/inventory/receipts";
+
+    public const string Adjustments = "/api/v1/inventory/adjustments";
+
+    /// <summary>POST: void a receipt / adjustment (reverses its movements): Receipts or Adjustments + "/{id}/void".</summary>
+    public static string Void(string documents, Guid id) => $"{documents}/{id}/void";
+}
+
+public static class StockPermissions
+{
+    public const string View = "inventory.stock.view";
+
+    /// <summary>Opening stock and stock receipts.</summary>
+    public const string Receive = "inventory.stock.receive";
+
+    /// <summary>Losses, write-offs, corrections, internal use (sensitive: may need a manager approval).</summary>
+    public const string Adjust = "inventory.stock.adjust";
+}
+
+/// <param name="Lots">Number of lots with stock (lot-tracked products).</param>
+public sealed record StockRow(Guid WarehouseId, string Warehouse, Guid ProductId, string ProductCode, string Product, string Unit,
+    decimal QtyOnHand, decimal AvgCost, decimal Value, int Tracking, int Lots, DateOnly? NextExpiry);
+
+public sealed record LotStockDto(Guid LotId, string LotNo, DateOnly? ExpiryDate, decimal QtyOnHand);
+
+/// <param name="Type">MovementType number; the PC translates it.</param>
+public sealed record MovementDto(Guid Id, DateOnly Date, DateTime PostedAtUtc, string Warehouse, int Type, string SourceType, Guid SourceId,
+    string? DocumentNumber, string? LotNo, string? Serial, decimal Qty, decimal UnitCost, decimal Balance, bool IsReversal, string? User);
+
+/// <param name="Serials">One serial number per unit (serial-tracked products).</param>
+public sealed record StockDocLine(Guid ProductId, decimal Qty, Guid UnitId, decimal? UnitCost, string? LotNo, DateOnly? ExpiryDate, IReadOnlyList<string>? Serials);
+
+/// <param name="Kind">0 opening stock, 1 receipt.</param>
+public sealed record CreateReceiptRequest(Guid WarehouseId, DateOnly Date, int Kind, string? Note, IReadOnlyList<StockDocLine> Lines);
+
+/// <param name="Kind">0 loss, 1 write-off, 2 correction (+/−), 3 internal use. Quantities are positive except corrections, where − is out.</param>
+public sealed record CreateAdjustmentRequest(Guid WarehouseId, DateOnly Date, int Kind, string Reason, string? Witness, IReadOnlyList<StockDocLine> Lines);
+
+public sealed record StockDocSummary(Guid Id, string Number, DateOnly Date, string Warehouse, int Kind, int Lines, decimal Value, string? Note, bool IsVoided, string? CreatedBy);

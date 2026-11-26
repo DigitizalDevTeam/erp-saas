@@ -1,0 +1,238 @@
+<UserControl x:Class="ErpPos.Desktop.Pages.StockView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style x:Key="Field" TargetType="StackPanel">
+            <Setter Property="Width" Value="220" />
+            <Setter Property="Margin" Value="0,0,12,8" />
+        </Style>
+        <!-- A receipt / adjustment document list -->
+        <DataTemplate x:Key="DocRowTemplate">
+            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,6">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Value, StringFormat=N2}" FontFamily="Consolas" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    <StackPanel>
+                        <TextBlock FontWeight="SemiBold"><Run Text="{Binding Number, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Warehouse, Mode=OneWay}" /></TextBlock>
+                        <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis">
+                            <Run Text="{Binding Date, Mode=OneWay, StringFormat=d}" /><Run Text="  ·  " /><Run Text="{Binding Lines, Mode=OneWay}" /><Run Text=" " /><Run Text="{loc:Loc Stock_Lines}" /><Run Text="  ·  " /><Run Text="{Binding Note, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <DockPanel Margin="{StaticResource Page.Padding}">
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" Margin="0,8,0,0" TextWrapping="Wrap">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <!-- Actions -->
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <ComboBox ItemsSource="{Binding WarehouseFilter}" SelectedItem="{Binding FilterWarehouse}" DisplayMemberPath="Label" Width="220" Margin="0,0,8,4"
+                      AutomationProperties.Name="{loc:Loc Entity_Warehouse}" />
+            <ui:TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="220" Margin="0,0,8,4" PlaceholderText="{loc:Loc Products_SearchHint}"
+                        Icon="{ui:SymbolIcon Search24}" AutomationProperties.Name="{loc:Loc Audit_Search}">
+                <ui:TextBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding RefreshCommand}" />
+                </ui:TextBox.InputBindings>
+            </ui:TextBox>
+            <ui:Button Content="{loc:Loc Stock_NewReceipt}" Icon="{ui:SymbolIcon BoxArrowLeft24}" Appearance="Primary" Margin="0,0,8,4"
+                       Command="{Binding NewReceiptCommand}" Visibility="{Binding CanReceive, Converter={StaticResource BoolToVisibility}}" />
+            <ui:Button Content="{loc:Loc Stock_NewAdjustment}" Icon="{ui:SymbolIcon BoxDismiss24}" Margin="0,0,8,4"
+                       Command="{Binding NewAdjustmentCommand}" Visibility="{Binding CanAdjust, Converter={StaticResource BoolToVisibility}}" />
+        </WrapPanel>
+
+        <!-- Document form (receipt or adjustment) -->
+        <ui:Card DockPanel.Dock="Top" Margin="0,0,0,10" Padding="14,10" Visibility="{Binding HasDocForm, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <ui:Button Content="{loc:Loc Stock_Post}" Icon="{ui:SymbolIcon Checkmark24}" Appearance="Primary" Margin="0,0,8,0" Command="{Binding PostCommand}" />
+                        <ui:Button Content="{loc:Loc Common_Cancel}" Command="{Binding CancelFormCommand}" />
+                    </StackPanel>
+                    <TextBlock FontWeight="SemiBold" FontSize="{StaticResource Font.Subtitle}" VerticalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{loc:Loc Stock_NewAdjustment}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsReceiptForm}" Value="True">
+                                        <Setter Property="Text" Value="{loc:Loc Stock_NewReceipt}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </DockPanel>
+                <WrapPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <TextBlock Text="{loc:Loc Entity_Warehouse}" Margin="0,0,0,4" />
+                        <ComboBox ItemsSource="{Binding Warehouses}" SelectedItem="{Binding DocWarehouse}" DisplayMemberPath="Label" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <TextBlock Text="{loc:Loc Stock_Date}" Margin="0,0,0,4" />
+                        <DatePicker SelectedDate="{Binding DocDate}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}" Visibility="{Binding IsReceiptForm, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{loc:Loc Products_Kind}" Margin="0,0,0,4" />
+                        <ComboBox ItemsSource="{Binding ReceiptKinds}" SelectedItem="{Binding ReceiptKind}" DisplayMemberPath="Label" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}" Visibility="{Binding IsAdjustmentForm, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{loc:Loc Products_Kind}" Margin="0,0,0,4" />
+                        <ComboBox ItemsSource="{Binding AdjustmentKinds}" SelectedItem="{Binding AdjustmentKind}" DisplayMemberPath="Label" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}" Width="300">
+                        <TextBlock Margin="0,0,0,4">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{loc:Loc Stock_Reason}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsReceiptForm}" Value="True">
+                                            <Setter Property="Text" Value="{loc:Loc Hrm_Notes}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <ui:TextBox Text="{Binding DocNote}" MaxLength="300" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}" Visibility="{Binding IsAdjustmentForm, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{loc:Loc Stock_Witness}" Margin="0,0,0,4" />
+                        <ui:TextBox Text="{Binding Witness}" MaxLength="120" />
+                    </StackPanel>
+                </WrapPanel>
+
+                <ItemsControl ItemsSource="{Binding Lines}" Margin="0,4,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <WrapPanel Margin="0,2">
+                                <ComboBox ItemsSource="{Binding Products}" SelectedItem="{Binding Product}" DisplayMemberPath="Name" Width="260" Margin="0,0,8,4"
+                                          IsEditable="True" IsTextSearchEnabled="True" AutomationProperties.Name="{loc:Loc Entity_Product}" ToolTip="{loc:Loc Entity_Product}" />
+                                <ui:NumberBox Value="{Binding Qty, UpdateSourceTrigger=PropertyChanged}" MaxDecimalPlaces="3" Width="120" Margin="0,0,8,4"
+                                              AutomationProperties.Name="{loc:Loc Stock_Qty}" ToolTip="{loc:Loc Stock_Qty}" />
+                                <ComboBox ItemsSource="{Binding Units}" SelectedItem="{Binding Unit}" DisplayMemberPath="Label" Width="80" Margin="0,0,8,4"
+                                          AutomationProperties.Name="{loc:Loc Products_BaseUnit}" />
+                                <ui:NumberBox Value="{Binding Cost, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" Width="130" Margin="0,0,8,4"
+                                              AutomationProperties.Name="{loc:Loc Stock_UnitCost}" ToolTip="{loc:Loc Stock_UnitCost}"
+                                              Visibility="{Binding DataContext.IsReceiptForm, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
+                                <ui:TextBox Text="{Binding LotNo}" Width="120" Margin="0,0,8,4" PlaceholderText="{loc:Loc Stock_Lot}" MaxLength="40"
+                                            Visibility="{Binding IsLot, Converter={StaticResource BoolToVisibility}}" />
+                                <DatePicker SelectedDate="{Binding Expiry}" Width="140" Margin="0,0,8,4" ToolTip="{loc:Loc Stock_Expiry}"
+                                            Visibility="{Binding IsLot, Converter={StaticResource BoolToVisibility}}" />
+                                <ui:TextBox Text="{Binding Serials}" Width="240" Margin="0,0,8,4" PlaceholderText="{loc:Loc Stock_SerialsHint}"
+                                            Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}" />
+                                <ui:Button Icon="{ui:SymbolIcon Delete24}" Margin="0,0,0,4" AutomationProperties.Name="{loc:Loc Hrm_Remove}" ToolTip="{loc:Loc Hrm_Remove}"
+                                           Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                            </WrapPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ui:Button HorizontalAlignment="Left" Content="{loc:Loc Stock_AddLine}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddLineCommand}" Margin="0,4,0,0" />
+            </StackPanel>
+        </ui:Card>
+
+        <TabControl>
+            <!-- On hand + ledger -->
+            <TabItem Header="{loc:Loc Stock_TabOnHand}">
+                <Grid Margin="0,8,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <DataGrid Grid.Row="0" ItemsSource="{Binding Stock}" SelectedItem="{Binding SelectedStock}" AutoGenerateColumns="False" IsReadOnly="True"
+                              HeadersVisibility="Column" GridLinesVisibility="None" SelectionMode="Single" RowHeight="30" AutomationProperties.Name="{loc:Loc Stock_TabOnHand}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Products_Code}" Binding="{Binding ProductCode}" Width="100" />
+                            <DataGridTextColumn Header="{loc:Loc Products_Name}" Binding="{Binding Product}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Entity_Warehouse}" Binding="{Binding Warehouse}" Width="160" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_Qty}" Binding="{Binding QtyOnHand, StringFormat=0.###}" Width="90" />
+                            <DataGridTextColumn Header="" Binding="{Binding Unit}" Width="50" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_AvgCost}" Binding="{Binding AvgCost, StringFormat=N2}" Width="100" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_Value}" Binding="{Binding Value, StringFormat=N2}" Width="110" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_NextExpiry}" Binding="{Binding NextExpiry, StringFormat=d}" Width="110" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Grid.Row="1" Text="{loc:Loc Stock_Ledger}" FontWeight="SemiBold" Margin="0,10,0,6" />
+                    <DataGrid Grid.Row="2" ItemsSource="{Binding Ledger}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                              GridLinesVisibility="None" RowHeight="28" AutomationProperties.Name="{loc:Loc Stock_Ledger}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Stock_Date}" Binding="{Binding Date}" Width="100" />
+                            <DataGridTextColumn Header="{loc:Loc Products_Kind}" Binding="{Binding Type}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_Document}" Binding="{Binding Document}" Width="130" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_LotSerial}" Binding="{Binding Detail}" Width="120" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_Qty}" Binding="{Binding Qty, StringFormat=+0.###;-0.###}" Width="90" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_UnitCost}" Binding="{Binding UnitCost, StringFormat=N2}" Width="100" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_Balance}" Binding="{Binding Balance, StringFormat=0.###}" Width="90" />
+                            <DataGridTextColumn Header="{loc:Loc Audit_User}" Binding="{Binding User}" Width="120" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="{loc:Loc Stock_TabReceipts}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+                    <ItemsControl ItemsSource="{Binding Receipts}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Stock_Void}" Icon="{ui:SymbolIcon ArrowUndo24}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                               Command="{Binding DataContext.VoidReceiptCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                        <ui:Button.Style>
+                                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsVoided}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:Button.Style>
+                                    </ui:Button>
+                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource DocRowTemplate}" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="{loc:Loc Stock_TabAdjustments}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+                    <ItemsControl ItemsSource="{Binding Adjustments}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Stock_Void}" Icon="{ui:SymbolIcon ArrowUndo24}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                               Command="{Binding DataContext.VoidAdjustmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                        <ui:Button.Style>
+                                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsVoided}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:Button.Style>
+                                    </ui:Button>
+                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource DocRowTemplate}" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

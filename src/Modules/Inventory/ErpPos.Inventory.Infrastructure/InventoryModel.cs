@@ -98,6 +98,95 @@ public sealed class InventoryModel : IModuleModel
             e.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
         });
 
+        modelBuilder.Entity<StockMovement>(e =>
+        {
+            e.ToTable("inv_stock_movement");
+            e.Property(x => x.Qty).HasPrecision(19, 6);
+            e.Property(x => x.UnitCost).HasPrecision(19, 4);
+            e.Property(x => x.TotalCost).HasPrecision(19, 4);
+            e.Property(x => x.MovementType).HasConversion<int>();
+            e.Property(x => x.SourceType).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Note).HasMaxLength(200);
+            e.Property(x => x.PostedAtUtc).HasPrecision(6);
+            e.HasIndex(x => new { x.ProductId, x.WarehouseId, x.BusinessDate });
+            e.HasIndex(x => new { x.SourceType, x.SourceId });
+            e.HasIndex(x => x.ReversalOfId);
+        });
+
+        // One row per key; Guid.Empty means "no variant" / "no lot" so the unique index really holds.
+        modelBuilder.Entity<StockBalance>(e =>
+        {
+            e.ToTable("inv_stock_balance");
+            e.Property(x => x.QtyOnHand).HasPrecision(19, 6);
+            e.HasIndex(x => new { x.WarehouseId, x.ProductId, x.VariantId, x.LotId }).IsUnique();
+            e.HasIndex(x => x.ProductId);
+        });
+
+        modelBuilder.Entity<StockCost>(e =>
+        {
+            e.ToTable("inv_stock_cost");
+            e.Property(x => x.QtyOnHand).HasPrecision(19, 6);
+            e.Property(x => x.AvgCost).HasPrecision(19, 4);
+            e.HasIndex(x => new { x.WarehouseId, x.ProductId, x.VariantId }).IsUnique();
+        });
+
+        modelBuilder.Entity<Lot>(e =>
+        {
+            e.ToTable("inv_lot");
+            e.Property(x => x.LotNo).HasMaxLength(40).IsRequired();
+            e.HasIndex(x => new { x.ProductId, x.VariantId, x.LotNo }).IsUnique();
+        });
+
+        modelBuilder.Entity<SerialUnit>(e =>
+        {
+            e.ToTable("inv_serial");
+            e.Property(x => x.Value).HasMaxLength(60).IsRequired();
+            e.Property(x => x.Status).HasConversion<int>();
+            e.HasIndex(x => new { x.ProductId, x.Value }).IsUnique();
+            e.HasIndex(x => new { x.WarehouseId, x.Status });
+        });
+
+        modelBuilder.Entity<StockReceipt>(e =>
+        {
+            e.ToTable("inv_receipt");
+            e.Property(x => x.Number).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Kind).HasConversion<int>();
+            e.Property(x => x.Note).HasMaxLength(300);
+            e.HasIndex(x => x.Number).IsUnique();
+        });
+
+        modelBuilder.Entity<StockReceiptLine>(e =>
+        {
+            e.ToTable("inv_receipt_line");
+            e.Property(x => x.Qty).HasPrecision(19, 6);
+            e.Property(x => x.BaseQty).HasPrecision(19, 6);
+            e.Property(x => x.UnitCost).HasPrecision(19, 4);
+            e.Property(x => x.LotNo).HasMaxLength(40);
+            e.Property(x => x.Serials).HasColumnType("text");
+            e.HasIndex(x => x.ReceiptId);
+        });
+
+        modelBuilder.Entity<StockAdjustment>(e =>
+        {
+            e.ToTable("inv_adjustment");
+            e.Property(x => x.Number).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Kind).HasConversion<int>();
+            e.Property(x => x.Reason).HasMaxLength(300).IsRequired();
+            e.Property(x => x.Witness).HasMaxLength(120);
+            e.HasIndex(x => x.Number).IsUnique();
+        });
+
+        modelBuilder.Entity<StockAdjustmentLine>(e =>
+        {
+            e.ToTable("inv_adjustment_line");
+            e.Property(x => x.Qty).HasPrecision(19, 6);
+            e.Property(x => x.BaseQty).HasPrecision(19, 6);
+            e.Property(x => x.TotalCost).HasPrecision(19, 4);
+            e.Property(x => x.LotNo).HasMaxLength(40);
+            e.Property(x => x.Serials).HasColumnType("text");
+            e.HasIndex(x => x.AdjustmentId);
+        });
+
         modelBuilder.Entity<UserWarehouse>(e =>
         {
             e.ToTable("inv_user_warehouse");

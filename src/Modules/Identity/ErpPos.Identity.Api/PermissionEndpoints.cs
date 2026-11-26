@@ -31,6 +31,35 @@ public static class PermissionEndpoints
         return builder;
     }
 
+    /// <summary>
+    /// For sensitive actions (LOGIN-POS-SECURITY): allowed when the user has the permission directly,
+    /// or "with approval" and the request carries a valid, unused approval for this action in the
+    /// <see cref="ApprovalHeader"/> header (the approval is used up).
+    /// </summary>
+    public static TBuilder RequireAction<TBuilder>(this TBuilder builder, string actionCode)
+        where TBuilder : IEndpointConventionBuilder
+    {
+        builder.RequireAuthorization();
+        builder.AddEndpointFilter(async (context, next) =>
+        {
+            var http = context.HttpContext;
+            if (CurrentUserId(http) is not { } userId)
+            {
+                return Results.Unauthorized();
+            }
+
+            Guid? approval = Guid.TryParse(http.Request.Headers[ApprovalHeader].ToString(), out var a) ? a : null;
+            var permissions = http.RequestServices.GetRequiredService<PermissionService>();
+            return await permissions.AuthorizeActionAsync(userId, actionCode, approval, http.RequestAborted).ConfigureAwait(false)
+                ? await next(context).ConfigureAwait(false)
+                : Results.Json(new { error = "approval.required", action = actionCode }, statusCode: StatusCodes.Status403Forbidden);
+        });
+        return builder;
+    }
+
+    /// <summary>Header that carries a manager approval for <see cref="RequireAction"/>.</summary>
+    public const string ApprovalHeader = "X-Approval-Id";
+
     public static Guid? CurrentUserId(HttpContext http)
     {
         ArgumentNullException.ThrowIfNull(http);

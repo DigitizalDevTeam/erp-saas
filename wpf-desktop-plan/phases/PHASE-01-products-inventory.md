@@ -27,7 +27,19 @@ Decisions for the open questions:
   - Barcode scan lookup.
   - **Screens:** Products (list + tabbed form) and Inventory setup (categories, units, conversions, warehouses, access).
   - 110 tests.
-- [ ] Part 2 — stock ledger + balances (StockService), moving average cost, lots/serials, receipts, adjustments
+- [x] **Part 2 — stock ledger:**
+  - **One writer:** `StockService` is the only code that changes stock. Each change is an append-only movement (18 fixed movement types), and the balance (per warehouse / product / variant / lot), the moving-average cost per warehouse, the lots and the serials are updated in the same transaction.
+  - **Never clamped:** short stock is refused with "only X left in Y" unless the product, the warehouse or a manager approval allows negative stock; lots and serials never go negative.
+  - **Lots:** taken FEFO / FIFO / LIFO and split across lots.
+  - **Serials:** one per unit, and they can only leave the warehouse they are in.
+  - **Voids:** a void posts reversals of the exact original movements (same lots, serials and cost), and is refused when the stock has already been used.
+  - **Receipts** (opening / receipt) and **adjustments** (loss / write-off / correction ± / internal use) are numbered (ENT…, AJ…) and posted in one transaction that retries on a clash. Units are converted, so a box is entered as 24 units.
+  - **Adjustments and voids are sensitive:** a cashier needs a manager PIN (new `RequireAction` filter with the `X-Approval-Id` header).
+  - **Access:** everything is limited to the caller's warehouses.
+  - **Nightly consistency check:** ledger vs balances; admins are notified on a mismatch.
+  - **Stock screen:** on hand with value and next expiry, the selected product's ledger with a running balance, receipts, adjustments and voids.
+  - The app now formats dates and numbers as en-GB / pt-PT.
+  - 123 tests.
 - [ ] Part 3 — transfers (in transit), stock counts
 - [ ] Part 4 — variants, options, kits, recipes, ConsumptionResolver, availability API
 - [ ] Part 5 — remaining screens and prints (labels, stock lists, transfer notes, count sheets)

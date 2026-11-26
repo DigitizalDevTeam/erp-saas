@@ -312,7 +312,7 @@ public sealed partial class ProductService(ErpPosDbContext db, IDocumentNumberin
             .GroupBy(b => b.ProductId).ToDictionary(g => g.Key, g => g.OrderBy(b => b.QtyPerUnit).First().Value);
         return rows.Select(p => new ProductSummary(p.Id, p.Code, p.Name, (int)p.Kind, p.CategoryId is { } c ? categories.GetValueOrDefault(c) : null,
             units.GetValueOrDefault(p.BaseUnitId) ?? "?", p.SalePrice, p.PriceIncludesTax, p.TrackStock, p.ShowOnPos, p.IsActive,
-            barcodes.GetValueOrDefault(p.Id))).ToList();
+            barcodes.GetValueOrDefault(p.Id), (int)p.Tracking, p.BaseUnitId)).ToList();
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
@@ -334,6 +334,9 @@ public static class InventoryModule
         services.AddSingleton<IModuleModel, InventoryModel>();
         services.AddScoped<InventorySetupService>();
         services.AddScoped<ProductService>();
+        services.AddScoped<StockService>();
+        services.AddScoped<UnitConverter>();
+        services.AddScoped<StockDocumentService>();
         services.AddScoped<IProductDirectory, ProductDirectory>();
         return services;
     }

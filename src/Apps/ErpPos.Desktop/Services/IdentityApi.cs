@@ -294,9 +294,30 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config, ErpPo
     }
 
     /// <summary>Sends a request with this PC's device key and the session token. 401 "not paired" clears the pairing.</summary>
-    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string route, HttpContent? content, CancellationToken ct, bool longRunning = false)
+    /// <summary>
+    /// A sensitive action (stock adjustment, void…). Returns <c>ApprovalNeeded</c> when the server
+    /// wants a manager approval: ask for one (ApprovalPrompt) and call again with its id.
+    /// </summary>
+    public async Task<(TResult? Result, bool ApprovalNeeded)> SendActionAsync<TResult>(HttpMethod method, string route, object body, Guid? approvalId, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        using var response = await SendAsync(method, route, JsonContent.Create(body, body.GetType()), ct, approvalId: approvalId).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.Forbidden)
+        {
+            return (default, true);
+        }
+
+        return (response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<TResult>(ct).ConfigureAwait(false) : default, false);
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string route, HttpContent? content, CancellationToken ct, bool longRunning = false, Guid? approvalId = null)
     {
         using var request = new HttpRequestMessage(method, new Uri(Server, route)) { Content = content };
+        if (approvalId is { } approval)
+        {
+            request.Headers.Add("X-Approval-Id", approval.ToString());
+        }
+
         if (config.Current.DeviceId is { } deviceId && config.GetDeviceKey() is { } key)
         {
             request.Headers.Add(DeviceRoutes.DeviceIdHeader, deviceId.ToString());

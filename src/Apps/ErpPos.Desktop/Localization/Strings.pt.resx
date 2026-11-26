@@ -568,4 +568,74 @@
   <data name="Inv_Err_unit_symbol_taken" xml:space="preserve"><value>Outra unidade já usa este símbolo.</value></data>
   <data name="Inv_Err_conversion_exists" xml:space="preserve"><value>Esta conversão já existe.</value></data>
   <data name="Inv_Err_conversion_invalid" xml:space="preserve"><value>Escolha duas unidades diferentes e um fator acima de zero.</value></data>
+  <data name="Nav_Stock" xml:space="preserve"><value>Stock</value></data>
+  <data name="Perm_inventory_stock_view" xml:space="preserve"><value>Ver stock</value></data>
+  <data name="Perm_inventory_stock_receive" xml:space="preserve"><value>Receber stock e stock inicial</value></data>
+  <data name="Perm_inventory_stock_adjust" xml:space="preserve"><value>Quebras, abates e correções de stock</value></data>
+  <data name="Entity_StockReceipt" xml:space="preserve"><value>Entrada de stock</value></data>
+  <data name="Entity_StockReceiptLine" xml:space="preserve"><value>Linha de entrada de stock</value></data>
+  <data name="Entity_StockAdjustment" xml:space="preserve"><value>Ajuste de stock</value></data>
+  <data name="Entity_StockAdjustmentLine" xml:space="preserve"><value>Linha de ajuste de stock</value></data>
+  <data name="Entity_Lot" xml:space="preserve"><value>Lote</value></data>
+  <data name="Notify_stock_mismatch" xml:space="preserve"><value>A verificação noturna de stock encontrou {0} saldo(s) que não batem com os movimentos. Contacte o suporte.</value></data>
+  <data name="Stock_AllWarehouses" xml:space="preserve"><value>Todos os meus armazéns</value></data>
+  <data name="Stock_NewReceipt" xml:space="preserve"><value>Dar entrada</value></data>
+  <data name="Stock_NewAdjustment" xml:space="preserve"><value>Ajustar stock</value></data>
+  <data name="Stock_Post" xml:space="preserve"><value>Lançar</value></data>
+  <data name="Stock_Date" xml:space="preserve"><value>Data</value></data>
+  <data name="Stock_Reason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="Stock_Witness" xml:space="preserve"><value>Testemunha</value></data>
+  <data name="Stock_Qty" xml:space="preserve"><value>Quantidade</value></data>
+  <data name="Stock_UnitCost" xml:space="preserve"><value>Custo unitário</value></data>
+  <data name="Stock_Lot" xml:space="preserve"><value>Lote</value></data>
+  <data name="Stock_Expiry" xml:space="preserve"><value>Validade</value></data>
+  <data name="Stock_SerialsHint" xml:space="preserve"><value>Números de série, separados por vírgulas</value></data>
+  <data name="Stock_AddLine" xml:space="preserve"><value>Adicionar linha</value></data>
+  <data name="Stock_TabOnHand" xml:space="preserve"><value>Em stock</value></data>
+  <data name="Stock_TabReceipts" xml:space="preserve"><value>Entradas</value></data>
+  <data name="Stock_TabAdjustments" xml:space="preserve"><value>Ajustes</value></data>
+  <data name="Stock_AvgCost" xml:space="preserve"><value>Custo médio</value></data>
+  <data name="Stock_Value" xml:space="preserve"><value>Valor</value></data>
+  <data name="Stock_NextExpiry" xml:space="preserve"><value>Próxima validade</value></data>
+  <data name="Stock_Ledger" xml:space="preserve"><value>Movimentos do produto selecionado</value></data>
+  <data name="Stock_Document" xml:space="preserve"><value>Documento</value></data>
+  <data name="Stock_LotSerial" xml:space="preserve"><value>Lote / série</value></data>
+  <data name="Stock_Balance" xml:space="preserve"><value>Saldo</value></data>
+  <data name="Stock_Lines" xml:space="preserve"><value>linhas</value></data>
+  <data name="Stock_Void" xml:space="preserve"><value>Anular</value></data>
+  <data name="Stock_Voided" xml:space="preserve"><value>Anulado: os movimentos de stock foram revertidos.</value></data>
+  <data name="Stock_Posted" xml:space="preserve"><value>Lançado.</value></data>
+  <data name="Stock_Reversal" xml:space="preserve"><value>(reversão)</value></data>
+  <data name="Stock_ApproveAdjustment" xml:space="preserve"><value>Ajuste de stock</value></data>
+  <data name="Stock_ApproveVoid" xml:space="preserve"><value>Anular documento de stock {0}</value></data>
+  <data name="ReceiptKind_0" xml:space="preserve"><value>Stock inicial</value></data>
+  <data name="ReceiptKind_1" xml:space="preserve"><value>Entrada</value></data>
+  <data name="AdjustmentKind_0" xml:space="preserve"><value>Quebra (partido, roubado…)</value></data>
+  <data name="AdjustmentKind_1" xml:space="preserve"><value>Abate (fora de validade)</value></data>
+  <data name="AdjustmentKind_2" xml:space="preserve"><value>Correção (+ / −)</value></data>
+  <data name="AdjustmentKind_3" xml:space="preserve"><value>Consumo interno</value></data>
+  <data name="Movement_0" xml:space="preserve"><value>Stock inicial</value></data>
+  <data name="Movement_1" xml:space="preserve"><value>Entrada</value></data>
+  <data name="Movement_2" xml:space="preserve"><value>Receção de compra</value></data>
+  <data name="Movement_3" xml:space="preserve"><value>Devolução a fornecedor</value></data>
+  <data name="Movement_4" xml:space="preserve"><value>Venda</value></data>
+  <data name="Movement_5" xml:space="preserve"><value>Devolução de cliente</value></data>
+  <data name="Movement_6" xml:space="preserve"><value>Venda POS</value></data>
+  <data name="Movement_7" xml:space="preserve"><value>Anulação POS</value></data>
+  <data name="Movement_8" xml:space="preserve"><value>Saída por transferência</value></data>
+  <data name="Movement_9" xml:space="preserve"><value>Entrada por transferência</value></data>
+  <data name="Movement_10" xml:space="preserve"><value>Ajuste de entrada</value></data>
+  <data name="Movement_11" xml:space="preserve"><value>Ajuste de saída</value></data>
+  <data name="Movement_12" xml:space="preserve"><value>Quebra</value></data>
+  <data name="Movement_13" xml:space="preserve"><value>Consumo interno</value></data>
+  <data name="Movement_14" xml:space="preserve"><value>Diferença de contagem</value></data>
+  <data name="Movement_15" xml:space="preserve"><value>Usado na produção</value></data>
+  <data name="Movement_16" xml:space="preserve"><value>Produzido</value></data>
+  <data name="Movement_17" xml:space="preserve"><value>Quebra de cozinha</value></data>
+  <data name="Inv_Err_document_warehouse" xml:space="preserve"><value>Escolha um armazém ativo e a data.</value></data>
+  <data name="Inv_Err_document_lines" xml:space="preserve"><value>Adicione pelo menos uma linha.</value></data>
+  <data name="Inv_Err_document_qty" xml:space="preserve"><value>As quantidades têm de ser acima de zero (e os custos não negativos).</value></data>
+  <data name="Inv_Err_document_no_access" xml:space="preserve"><value>Não trabalha com este armazém.</value></data>
+  <data name="Inv_Err_adjustment_reason" xml:space="preserve"><value>Indique o motivo.</value></data>
+  <data name="Inv_Err_document_not_found" xml:space="preserve"><value>Documento não encontrado ou já anulado.</value></data>
 </root>

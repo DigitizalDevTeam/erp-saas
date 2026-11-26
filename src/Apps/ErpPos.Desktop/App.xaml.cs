@@ -72,6 +72,10 @@ public partial class App : Application
                 services.AddTransient<Pages.BackupsViewModel>();
                 services.AddTransient<Pages.ProductsViewModel>();
                 services.AddTransient<Pages.InventorySetupViewModel>();
+                services.AddTransient<Pages.StockViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Stock", Wpf.Ui.Controls.SymbolRegular.BoxMultiple24, typeof(Pages.StockViewModel),
+                    Order: 310, RequiredPermission: ErpPos.Inventory.Contracts.StockPermissions.View));
                 services.AddSingleton(new NavItem(
                     "Nav_Products", Wpf.Ui.Controls.SymbolRegular.Box24, typeof(Pages.ProductsViewModel),
                     Order: 300, RequiredPermission: ErpPos.Inventory.Contracts.InventoryPermissions.ProductsView));
