@@ -117,9 +117,7 @@ public sealed partial class StockViewModel(IdentityApi api, ApprovalPrompt appro
 
             FilterWarehouse = WarehouseFilter.FirstOrDefault(w => w.Id == keep) ?? WarehouseFilter[0];
 
-            StockProducts.Clear();
-            (await api.GetAsync<List<ProductSummary>>(InventoryApi.Products).ConfigureAwait(true) ?? [])
-                .Where(p => p.TrackStock).ToList().ForEach(StockProducts.Add);
+            StockProducts.ReplaceAll((await api.GetAsync<List<ProductSummary>>(InventoryApi.Products).ConfigureAwait(true) ?? []).Where(p => p.TrackStock));
             Units.Clear();
             (await api.GetAsync<List<UnitDto>>(InventoryApi.Units).ConfigureAwait(true) ?? [])
                 .Where(u => u.IsActive).ToList().ForEach(u => Units.Add(new OptionItem(u.Id, u.Symbol)));
@@ -139,16 +137,11 @@ public sealed partial class StockViewModel(IdentityApi api, ApprovalPrompt appro
         {
             var query = "?onlyWithStock=true" + (FilterWarehouse?.Id is { } w ? $"&warehouseId={w}" : string.Empty)
                 + (string.IsNullOrWhiteSpace(Search) ? string.Empty : "&q=" + Uri.EscapeDataString(Search.Trim()));
-            Stock.Clear();
-            (await api.GetAsync<List<StockRow>>(StockApi.Stock + query).ConfigureAwait(true) ?? []).ForEach(Stock.Add);
-            Receipts.Clear();
-            (await api.GetAsync<List<StockDocSummary>>(StockApi.Receipts).ConfigureAwait(true) ?? []).ForEach(Receipts.Add);
-            Adjustments.Clear();
-            (await api.GetAsync<List<StockDocSummary>>(StockApi.Adjustments).ConfigureAwait(true) ?? []).ForEach(Adjustments.Add);
-            Transfers.Clear();
-            (await api.GetAsync<List<TransferSummary>>(TransferApi.Transfers).ConfigureAwait(true) ?? []).ForEach(Transfers.Add);
-            Counts.Clear();
-            (await api.GetAsync<List<CountSummary>>(TransferApi.Counts).ConfigureAwait(true) ?? []).ForEach(Counts.Add);
+            Stock.ReplaceAll(await api.GetAsync<List<StockRow>>(StockApi.Stock + query).ConfigureAwait(true));
+            Receipts.ReplaceAll(await api.GetAsync<List<StockDocSummary>>(StockApi.Receipts).ConfigureAwait(true));
+            Adjustments.ReplaceAll(await api.GetAsync<List<StockDocSummary>>(StockApi.Adjustments).ConfigureAwait(true));
+            Transfers.ReplaceAll(await api.GetAsync<List<TransferSummary>>(TransferApi.Transfers).ConfigureAwait(true));
+            Counts.ReplaceAll(await api.GetAsync<List<CountSummary>>(TransferApi.Counts).ConfigureAwait(true));
         }
         catch (HttpRequestException)
         {

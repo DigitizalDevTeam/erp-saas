@@ -216,8 +216,7 @@ public sealed partial class ProductsViewModel(IdentityApi api) : ObservableObjec
         try
         {
             var keep = Selected?.Id;
-            Products.Clear();
-            (await api.GetAsync<List<ProductSummary>>(InventoryApi.Products + query).ConfigureAwait(true) ?? []).ForEach(Products.Add);
+            Products.ReplaceAll(await api.GetAsync<List<ProductSummary>>(InventoryApi.Products + query).ConfigureAwait(true));
             if (keep is { } id && Products.FirstOrDefault(p => p.Id == id) is { } again)
             {
                 Selected = again;

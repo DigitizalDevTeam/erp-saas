@@ -226,8 +226,7 @@ public sealed partial class EmployeesViewModel(IdentityApi api) : ObservableObje
         try
         {
             var keep = SelectedEmployee?.Id;
-            Employees.Clear();
-            (await api.GetAsync<List<EmployeeSummary>>(HrmApi.Employees + query).ConfigureAwait(true) ?? []).ForEach(Employees.Add);
+            Employees.ReplaceAll(await api.GetAsync<List<EmployeeSummary>>(HrmApi.Employees + query).ConfigureAwait(true));
             if (keep is { } id && Employees.FirstOrDefault(e => e.Id == id) is { } again)
             {
                 SelectedEmployee = again;
