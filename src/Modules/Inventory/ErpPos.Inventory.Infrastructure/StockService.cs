@@ -105,7 +105,8 @@ public sealed class StockService(ErpPosDbContext db, IClock clock, ICurrentActor
             foreach (var value in serials)
             {
                 var serial = await db.Set<SerialUnit>().FirstOrDefaultAsync(s => s.ProductId == product.Id && s.Value == value, ct).ConfigureAwait(false);
-                if (serial is { Status: SerialStatus.InStock or SerialStatus.Reserved })
+                // A serial on its way between warehouses (reserved) may only come in through a transfer.
+                if (serial is { Status: SerialStatus.InStock } || (serial is { Status: SerialStatus.Reserved } && posting.Type != MovementType.TransferIn))
                 {
                     return StockPostResult.Fail("stock.serial_in_stock", $"{product.Name}: serial {value} is already in stock.");
                 }
@@ -222,6 +223,7 @@ public sealed class StockService(ErpPosDbContext db, IClock clock, ICurrentActor
     {
         var originals = await db.Set<StockMovement>()
             .Where(m => m.SourceType == sourceType && m.SourceId == sourceId && m.ReversalOfId == null)
+            .OrderByDescending(m => m.PostedAtUtc).ThenByDescending(m => m.Qty) // undo newest first; within one posting, ins before outs
             .ToListAsync(ct).ConfigureAwait(false);
         var reversed = await db.Set<StockMovement>().Where(m => m.ReversalOfId != null && originals.Select(o => o.Id).Contains(m.ReversalOfId.Value))
             .Select(m => m.ReversalOfId!.Value).ToListAsync(ct).ConfigureAwait(false);
@@ -369,10 +371,17 @@ public sealed class StockService(ErpPosDbContext db, IClock clock, ICurrentActor
     /// <summary>Lots with stock here, in the order they should go out.</summary>
     private async Task<List<(Lot Lot, decimal Qty)>> LotsWithStockAsync(Guid warehouseId, Product product, Guid variantId, string? onlyLot, CancellationToken ct)
     {
-        var balances = await db.Set<StockBalance>()
-            .Where(b => b.WarehouseId == warehouseId && b.ProductId == product.Id && b.VariantId == variantId && b.LotId != Guid.Empty && b.QtyOnHand > 0)
-            .ToListAsync(ct).ConfigureAwait(false);
-        var lots = await db.Set<Lot>().Where(l => balances.Select(b => b.LotId).Contains(l.Id)).ToDictionaryAsync(l => l.Id, ct).ConfigureAwait(false);
+        // Saved balances plus ones changed earlier in this unit of work (e.g. goods just put in transit),
+        // judged on their current, unsaved quantity.
+        var balances = (await db.Set<StockBalance>()
+                .Where(b => b.WarehouseId == warehouseId && b.ProductId == product.Id && b.VariantId == variantId && b.LotId != Guid.Empty)
+                .ToListAsync(ct).ConfigureAwait(false))
+            .Concat(db.Set<StockBalance>().Local.Where(b => b.WarehouseId == warehouseId && b.ProductId == product.Id && b.VariantId == variantId && b.LotId != Guid.Empty))
+            .DistinctBy(b => b.Id).Where(b => b.QtyOnHand > 0).ToList();
+        var lotIds = balances.Select(b => b.LotId).ToList();
+        var lots = (await db.Set<Lot>().Where(l => lotIds.Contains(l.Id)).ToListAsync(ct).ConfigureAwait(false))
+            .Concat(db.Set<Lot>().Local.Where(l => lotIds.Contains(l.Id)))
+            .DistinctBy(l => l.Id).ToDictionary(l => l.Id);
         var list = balances.Where(b => lots.ContainsKey(b.LotId)).Select(b => (Lot: lots[b.LotId], Qty: b.QtyOnHand)).ToList();
         if (!string.IsNullOrWhiteSpace(onlyLot))
         {

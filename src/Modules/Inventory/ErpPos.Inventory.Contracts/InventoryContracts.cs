@@ -206,3 +206,71 @@ public sealed record CreateReceiptRequest(Guid WarehouseId, DateOnly Date, int K
 public sealed record CreateAdjustmentRequest(Guid WarehouseId, DateOnly Date, int Kind, string Reason, string? Witness, IReadOnlyList<StockDocLine> Lines);
 
 public sealed record StockDocSummary(Guid Id, string Number, DateOnly Date, string Warehouse, int Kind, int Lines, decimal Value, string? Note, bool IsVoided, string? CreatedBy);
+
+// ---- transfers & counts ----------------------------------------------------------------------
+
+public static class TransferApi
+{
+    /// <summary>GET list / POST create (draft, or sent at once).</summary>
+    public const string Transfers = "/api/v1/inventory/transfers";
+
+    public static string Transfer(Guid id) => $"{Transfers}/{id}";
+
+    public static string Send(Guid id) => $"{Transfers}/{id}/send";
+
+    public static string Receive(Guid id) => $"{Transfers}/{id}/receive";
+
+    public static string Cancel(Guid id) => $"{Transfers}/{id}/cancel";
+
+    /// <summary>GET list / POST start a count.</summary>
+    public const string Counts = "/api/v1/inventory/counts";
+
+    public static string Count(Guid id) => $"{Counts}/{id}";
+
+    /// <summary>PUT counted quantities.</summary>
+    public static string CountLines(Guid id) => $"{Counts}/{id}/lines";
+
+    public static string PostCount(Guid id) => $"{Counts}/{id}/post";
+
+    public static string CancelCount(Guid id) => $"{Counts}/{id}/cancel";
+}
+
+public static class TransferPermissions
+{
+    public const string Transfer = "inventory.stock.transfer";
+
+    /// <summary>Start counts and enter counted quantities (posting needs inventory.stock.adjust).</summary>
+    public const string Count = "inventory.stock.count";
+}
+
+/// <param name="SendNow">Send straight away (out of the source into transit).</param>
+/// <param name="ReceiveNow">Same site: send and receive in one step.</param>
+public sealed record CreateTransferRequest(Guid FromWarehouseId, Guid ToWarehouseId, DateOnly Date, string? Note, IReadOnlyList<StockDocLine> Lines, bool SendNow, bool ReceiveNow);
+
+/// <param name="Status">0 draft, 1 sent (in transit), 2 received, 3 cancelled.</param>
+public sealed record TransferSummary(Guid Id, string Number, DateOnly Date, string From, string To, int Status, int Lines, string? Note, bool CanReceive,
+    Guid FromWarehouseId = default, Guid ToWarehouseId = default);
+
+public sealed record TransferLineDto(Guid Id, Guid ProductId, string Product, string Unit, decimal SentQty, decimal? ReceivedQty, string? LotNo, IReadOnlyList<string> Serials);
+
+public sealed record TransferDto(TransferSummary Summary, IReadOnlyList<TransferLineDto> Lines);
+
+/// <summary>What arrived per line (stock unit). Lines left out arrived in full.</summary>
+/// <param name="MissingSerials">Serials that did not arrive (serial-tracked lines).</param>
+public sealed record ReceiveLine(Guid LineId, decimal ReceivedQty, IReadOnlyList<string>? MissingSerials);
+
+public sealed record ReceiveTransferRequest(IReadOnlyList<ReceiveLine> Lines);
+
+/// <param name="CategoryId">Count only this category (with its sub-categories); null = whole warehouse.</param>
+public sealed record StartCountRequest(Guid WarehouseId, DateOnly Date, Guid? CategoryId, string? Note);
+
+/// <param name="Status">0 counting, 1 posted, 2 cancelled.</param>
+public sealed record CountSummary(Guid Id, string Number, DateOnly Date, string Warehouse, int Status, int Lines, int Counted, int Differences, string? Note);
+
+public sealed record CountLineDto(Guid Id, Guid ProductId, string ProductCode, string Product, string Unit, string? LotNo, decimal SystemQty, decimal? CountedQty, int Tracking);
+
+public sealed record CountDto(CountSummary Summary, IReadOnlyList<CountLineDto> Lines);
+
+public sealed record CountedQty(Guid LineId, decimal? Qty);
+
+public sealed record SaveCountRequest(IReadOnlyList<CountedQty> Lines);

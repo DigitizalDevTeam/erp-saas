@@ -638,4 +638,51 @@
   <data name="Inv_Err_document_no_access" xml:space="preserve"><value>You don't work with this warehouse.</value></data>
   <data name="Inv_Err_adjustment_reason" xml:space="preserve"><value>Enter the reason.</value></data>
   <data name="Inv_Err_document_not_found" xml:space="preserve"><value>Document not found or already voided.</value></data>
+  <data name="Perm_inventory_stock_transfer" xml:space="preserve"><value>Transfer stock between warehouses</value></data>
+  <data name="Perm_inventory_stock_count" xml:space="preserve"><value>Count stock</value></data>
+  <data name="Entity_StockTransfer" xml:space="preserve"><value>Stock transfer</value></data>
+  <data name="Entity_StockTransferLine" xml:space="preserve"><value>Stock transfer line</value></data>
+  <data name="Entity_StockCount" xml:space="preserve"><value>Stock count</value></data>
+  <data name="Entity_StockCountLine" xml:space="preserve"><value>Stock count line</value></data>
+  <data name="Notify_transfer_sent" xml:space="preserve"><value>Goods are on the way: {0}. Receive them in Stock → Transfers.</value></data>
+  <data name="Stock_NewTransfer" xml:space="preserve"><value>Transfer stock</value></data>
+  <data name="Stock_To" xml:space="preserve"><value>To warehouse</value></data>
+  <data name="Stock_SendNow" xml:space="preserve"><value>Send now</value></data>
+  <data name="Stock_ReceiveNow" xml:space="preserve"><value>Receive now (same site)</value></data>
+  <data name="Stock_ReceiveNowHint" xml:space="preserve"><value>For warehouses in the same place: the goods leave and arrive in one step.</value></data>
+  <data name="Stock_TabTransfers" xml:space="preserve"><value>Transfers</value></data>
+  <data name="Stock_TabCounts" xml:space="preserve"><value>Counts</value></data>
+  <data name="Stock_Send" xml:space="preserve"><value>Send</value></data>
+  <data name="Stock_ReceiveAll" xml:space="preserve"><value>Receive all</value></data>
+  <data name="Stock_ReceiveDifferences" xml:space="preserve"><value>Receive with differences…</value></data>
+  <data name="Stock_CancelTransfer" xml:space="preserve"><value>Cancel transfer</value></data>
+  <data name="Stock_ConfirmReceive" xml:space="preserve"><value>Confirm receipt</value></data>
+  <data name="Stock_WhatArrived" xml:space="preserve"><value>What arrived</value></data>
+  <data name="Stock_Sent" xml:space="preserve"><value>sent</value></data>
+  <data name="Stock_Received" xml:space="preserve"><value>Quantity received</value></data>
+  <data name="Stock_MissingSerials" xml:space="preserve"><value>Serials that did not arrive</value></data>
+  <data name="Stock_TransferSent" xml:space="preserve"><value>Sent: the goods are in transit.</value></data>
+  <data name="Stock_TransferReceived" xml:space="preserve"><value>Received.</value></data>
+  <data name="Stock_TransferCancelled" xml:space="preserve"><value>Transfer cancelled.</value></data>
+  <data name="TransferStatus_0" xml:space="preserve"><value>Draft</value></data>
+  <data name="TransferStatus_1" xml:space="preserve"><value>In transit</value></data>
+  <data name="TransferStatus_2" xml:space="preserve"><value>Received</value></data>
+  <data name="TransferStatus_3" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Stock_StartCount" xml:space="preserve"><value>Start a count</value></data>
+  <data name="Stock_OpenCount" xml:space="preserve"><value>Open</value></data>
+  <data name="Stock_PostCount" xml:space="preserve"><value>Post differences</value></data>
+  <data name="Stock_CancelCount" xml:space="preserve"><value>Cancel count</value></data>
+  <data name="Stock_Counted" xml:space="preserve"><value>Counted</value></data>
+  <data name="Stock_CountedLines" xml:space="preserve"><value>counted</value></data>
+  <data name="Stock_Differences" xml:space="preserve"><value>differences</value></data>
+  <data name="Stock_CountHint" xml:space="preserve"><value>The system quantities were frozen when the count started. Enter what you count; leave a line empty if it wasn't counted (it won't change). Save as you go, then post the differences.</value></data>
+  <data name="Stock_CountStarted" xml:space="preserve"><value>Count started.</value></data>
+  <data name="Stock_CountPosted" xml:space="preserve"><value>Count posted: the differences were applied to the stock.</value></data>
+  <data name="Stock_CountCancelled" xml:space="preserve"><value>Count cancelled.</value></data>
+  <data name="Stock_ApproveCount" xml:space="preserve"><value>Post stock count {0}</value></data>
+  <data name="Inv_Err_transfer_same" xml:space="preserve"><value>Choose two different warehouses.</value></data>
+  <data name="Inv_Err_transfer_status" xml:space="preserve"><value>This transfer can't do that in its current state.</value></data>
+  <data name="Inv_Err_transfer_received_qty" xml:space="preserve"><value>The quantity received must be between 0 and what was sent.</value></data>
+  <data name="Inv_Err_count_open" xml:space="preserve"><value>This warehouse already has a count in progress. Post or cancel it first.</value></data>
+  <data name="Inv_Err_count_status" xml:space="preserve"><value>This count is closed.</value></data>
 </root>

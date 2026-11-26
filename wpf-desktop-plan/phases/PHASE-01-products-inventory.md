@@ -40,7 +40,21 @@ Decisions for the open questions:
   - **Stock screen:** on hand with value and next expiry, the selected product's ledger with a running balance, receipts, adjustments and voids.
   - The app now formats dates and numbers as en-GB / pt-PT.
   - 123 tests.
-- [ ] Part 3 — transfers (in transit), stock counts
+- [x] **Part 3 — transfers and counts:**
+  - **Transfers** (TR…): draft → sent (out of the source into the system in-transit warehouse) → received (into the destination).
+    - Lots, serials and cost travel with the goods.
+    - "Receive with differences": what doesn't arrive (quantity or listed serials) is a transit loss, and the received quantity is kept per line.
+    - Same-site one-step transfer; cancelling a sent transfer returns the goods.
+    - Sending needs "transfer" on the source and receiving needs "receive" on the destination.
+    - Receivers at the destination get a notification.
+  - **Counts** (CNT…):
+    - Starting a count snapshots the system quantities per product (per lot for lot-tracked), for the whole warehouse or a category tree; one open count per warehouse.
+    - Counted quantities can be entered over several sessions; uncounted lines change nothing.
+    - Posting writes count-difference movements and needs the adjust permission (a manager PIN for cashiers).
+    - Serial items that differ must be adjusted with their serials first.
+  - Reversals undo newest-first. Stock reads include unsaved balances, so a multi-step post stays in one transaction.
+  - Stock screen: Transfers and Counts tabs.
+  - 132 tests. Checked live on MySQL: ledger = balances.
 - [ ] Part 4 — variants, options, kits, recipes, ConsumptionResolver, availability API
 - [ ] Part 5 — remaining screens and prints (labels, stock lists, transfer notes, count sheets)
 

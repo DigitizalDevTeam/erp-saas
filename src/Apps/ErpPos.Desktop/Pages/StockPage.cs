@@ -94,6 +94,8 @@ public sealed partial class StockViewModel(IdentityApi api, ApprovalPrompt appro
     {
         OnPropertyChanged(nameof(CanReceive));
         OnPropertyChanged(nameof(CanAdjust));
+        OnPropertyChanged(nameof(CanTransfer));
+        OnPropertyChanged(nameof(CanCount));
         LoadCommand.Execute(null);
     }
 
@@ -143,6 +145,10 @@ public sealed partial class StockViewModel(IdentityApi api, ApprovalPrompt appro
             (await api.GetAsync<List<StockDocSummary>>(StockApi.Receipts).ConfigureAwait(true) ?? []).ForEach(Receipts.Add);
             Adjustments.Clear();
             (await api.GetAsync<List<StockDocSummary>>(StockApi.Adjustments).ConfigureAwait(true) ?? []).ForEach(Adjustments.Add);
+            Transfers.Clear();
+            (await api.GetAsync<List<TransferSummary>>(TransferApi.Transfers).ConfigureAwait(true) ?? []).ForEach(Transfers.Add);
+            Counts.Clear();
+            (await api.GetAsync<List<CountSummary>>(TransferApi.Counts).ConfigureAwait(true) ?? []).ForEach(Counts.Add);
         }
         catch (HttpRequestException)
         {
@@ -231,7 +237,11 @@ public sealed partial class StockViewModel(IdentityApi api, ApprovalPrompt appro
         try
         {
             InventoryResult? result;
-            if (IsReceiptForm)
+            if (IsTransferForm)
+            {
+                result = await CreateTransferAsync(warehouse, date, lines).ConfigureAwait(true);
+            }
+            else if (IsReceiptForm)
             {
                 result = await api.SendJsonAsync<InventoryResult>(HttpMethod.Post, StockApi.Receipts,
                     new CreateReceiptRequest(warehouse, date, ReceiptKind?.Value ?? 1, DocNote, lines)).ConfigureAwait(true);
@@ -315,6 +325,295 @@ public sealed partial class StockViewModel(IdentityApi api, ApprovalPrompt appro
         }
     }
 
+    // ---- transfers ------------------------------------------------------------------------------
+
+    public ObservableCollection<TransferSummary> Transfers { get; } = [];
+
+    /// <summary>Every active warehouse: a transfer may go to one the user doesn't work with.</summary>
+    public ObservableCollection<OptionItem> AllWarehouses { get; } = [];
+
+    public ObservableCollection<ReceiveRow> ReceiveLines { get; } = [];
+
+    public bool CanTransfer => api.PermissionLevel(TransferPermissions.Transfer) != PermissionMode.None;
+
+    public bool IsTransferForm => FormKind == "transfer";
+
+    [ObservableProperty]
+    public partial OptionItem? TransferTo { get; set; }
+
+    [ObservableProperty]
+    public partial bool SendNow { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool ReceiveNow { get; set; }
+
+    /// <summary>The transfer being received with differences (panel open).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsReceiving))]
+    public partial TransferSummary? Receiving { get; set; }
+
+    public bool IsReceiving => Receiving is not null;
+
+    partial void OnFormKindChanged(string? value) => OnPropertyChanged(nameof(IsTransferForm));
+
+    [RelayCommand]
+    private async Task NewTransferAsync()
+    {
+        OpenForm("transfer");
+        (SendNow, ReceiveNow) = (true, false);
+        try
+        {
+            AllWarehouses.Clear();
+            foreach (var w in (await api.GetAsync<List<WarehouseDto>>(InventoryApi.Warehouses).ConfigureAwait(true) ?? []).Where(w => w.IsActive))
+            {
+                AllWarehouses.Add(new OptionItem(w.Id, w.BranchName is null ? w.Name : $"{w.Name} · {w.BranchName}"));
+            }
+
+            TransferTo = AllWarehouses.FirstOrDefault(w => w.Id != DocWarehouse?.Id);
+        }
+        catch (HttpRequestException)
+        {
+            Show(LocalizationManager.Instance["Server_Unreachable"], error: true);
+        }
+    }
+
+    private async Task<InventoryResult?> CreateTransferAsync(Guid from, DateOnly date, List<StockDocLine> lines) =>
+        TransferTo?.Id is not { } to ? InventoryResult.Fail("transfer.same", string.Empty)
+            : await api.SendJsonAsync<InventoryResult>(HttpMethod.Post, TransferApi.Transfers,
+                new CreateTransferRequest(from, to, date, DocNote, lines, SendNow || ReceiveNow, ReceiveNow)).ConfigureAwait(true);
+
+    [RelayCommand]
+    private Task SendTransferAsync(TransferSummary? t) => t is null ? Task.CompletedTask : TransferActionAsync(TransferApi.Send(t.Id), new { }, "Stock_TransferSent");
+
+    [RelayCommand]
+    private Task CancelTransferAsync(TransferSummary? t) => t is null ? Task.CompletedTask : TransferActionAsync(TransferApi.Cancel(t.Id), new { }, "Stock_TransferCancelled");
+
+    /// <summary>Everything arrived as sent.</summary>
+    [RelayCommand]
+    private Task ReceiveAllAsync(TransferSummary? t) =>
+        t is null ? Task.CompletedTask : TransferActionAsync(TransferApi.Receive(t.Id), new ReceiveTransferRequest([]), "Stock_TransferReceived");
+
+    /// <summary>Some goods are missing: open the lines to enter what arrived.</summary>
+    [RelayCommand]
+    private async Task ReceiveWithDifferencesAsync(TransferSummary? t)
+    {
+        if (t is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var detail = await api.GetAsync<TransferDto>(TransferApi.Transfer(t.Id)).ConfigureAwait(true);
+            ReceiveLines.Clear();
+            foreach (var line in detail?.Lines ?? [])
+            {
+                ReceiveLines.Add(new ReceiveRow(line));
+            }
+
+            Receiving = t;
+        }
+        catch (HttpRequestException)
+        {
+            Show(LocalizationManager.Instance["Server_Unreachable"], error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ConfirmReceiveAsync()
+    {
+        if (Receiving is not { } t)
+        {
+            return;
+        }
+
+        var request = new ReceiveTransferRequest(ReceiveLines.Select(l => new ReceiveLine(l.LineId, (decimal)l.Received, l.MissingSerialList)).ToList());
+        await TransferActionAsync(TransferApi.Receive(t.Id), request, "Stock_TransferReceived").ConfigureAwait(true);
+        Receiving = null;
+    }
+
+    [RelayCommand]
+    private void CloseReceive() => Receiving = null;
+
+    private async Task TransferActionAsync(string route, object body, string okKey)
+    {
+        try
+        {
+            var result = await api.SendJsonAsync<InventoryResult>(HttpMethod.Post, route, body).ConfigureAwait(true);
+            if (result is { Success: true })
+            {
+                await RefreshAsync().ConfigureAwait(true);
+                Show(LocalizationManager.Instance[okKey], error: false);
+                return;
+            }
+
+            Report(result);
+        }
+        catch (HttpRequestException)
+        {
+            Show(LocalizationManager.Instance["Server_Unreachable"], error: true);
+        }
+    }
+
+    // ---- counts ---------------------------------------------------------------------------------
+
+    public ObservableCollection<CountSummary> Counts { get; } = [];
+
+    public ObservableCollection<CountRow> CountLines { get; } = [];
+
+    public bool CanCount => api.PermissionLevel(TransferPermissions.Count) != PermissionMode.None;
+
+    [ObservableProperty]
+    public partial OptionItem? CountWarehouse { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOpenCount))]
+    public partial CountSummary? OpenCount { get; set; }
+
+    public bool HasOpenCount => OpenCount is not null;
+
+    /// <summary>Only counts still being counted can be edited and posted.</summary>
+    public bool OpenCountEditable => OpenCount?.Status == 0;
+
+    partial void OnOpenCountChanged(CountSummary? value) => OnPropertyChanged(nameof(OpenCountEditable));
+
+    [RelayCommand]
+    private async Task StartCountAsync()
+    {
+        var t = LocalizationManager.Instance;
+        if ((CountWarehouse ?? Warehouses.FirstOrDefault())?.Id is not { } warehouse)
+        {
+            return;
+        }
+
+        try
+        {
+            var result = await api.SendJsonAsync<InventoryResult>(HttpMethod.Post, TransferApi.Counts,
+                new StartCountRequest(warehouse, DateOnly.FromDateTime(DateTime.Today), null, null)).ConfigureAwait(true);
+            if (result is { Success: true, Id: { } id })
+            {
+                await RefreshAsync().ConfigureAwait(true);
+                await OpenCountAsync(Counts.FirstOrDefault(c => c.Id == id)).ConfigureAwait(true);
+                Show(t["Stock_CountStarted"], error: false);
+                return;
+            }
+
+            Report(result);
+        }
+        catch (HttpRequestException)
+        {
+            Show(t["Server_Unreachable"], error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenCountAsync(CountSummary? count)
+    {
+        if (count is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var detail = await api.GetAsync<CountDto>(TransferApi.Count(count.Id)).ConfigureAwait(true);
+            CountLines.Clear();
+            foreach (var line in detail?.Lines ?? [])
+            {
+                CountLines.Add(new CountRow(line));
+            }
+
+            OpenCount = detail?.Summary ?? count;
+        }
+        catch (HttpRequestException)
+        {
+            Show(LocalizationManager.Instance["Server_Unreachable"], error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveCountAsync()
+    {
+        if (OpenCount is not { } count)
+        {
+            return;
+        }
+
+        var request = new SaveCountRequest(CountLines.Select(l => new CountedQty(l.LineId, l.Counted is { } c ? (decimal)c : null)).ToList());
+        try
+        {
+            var result = await api.SendJsonAsync<InventoryResult>(HttpMethod.Put, TransferApi.CountLines(count.Id), request).ConfigureAwait(true);
+            if (result is { Success: true })
+            {
+                await RefreshAsync().ConfigureAwait(true);
+                await OpenCountAsync(Counts.FirstOrDefault(c => c.Id == count.Id)).ConfigureAwait(true);
+                Show(LocalizationManager.Instance["Users_Saved"], error: false);
+                return;
+            }
+
+            Report(result);
+        }
+        catch (HttpRequestException)
+        {
+            Show(LocalizationManager.Instance["Server_Unreachable"], error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task PostCountAsync()
+    {
+        var t = LocalizationManager.Instance;
+        if (OpenCount is not { } count)
+        {
+            return;
+        }
+
+        await SaveCountAsync().ConfigureAwait(true);
+        try
+        {
+            var route = TransferApi.PostCount(count.Id);
+            var (result, needsApproval) = await api.SendActionAsync<InventoryResult>(HttpMethod.Post, route, new { }, null).ConfigureAwait(true);
+            if (needsApproval)
+            {
+                var approval = await approvals.RequestAsync(StockPermissions.Adjust, string.Format(t.Culture, t["Stock_ApproveCount"], count.Number), requireReason: false).ConfigureAwait(true);
+                if (approval is null)
+                {
+                    return;
+                }
+
+                (result, _) = await api.SendActionAsync<InventoryResult>(HttpMethod.Post, route, new { }, approval).ConfigureAwait(true);
+            }
+
+            if (result is { Success: true })
+            {
+                OpenCount = null;
+                CountLines.Clear();
+                await RefreshAsync().ConfigureAwait(true);
+                Show(t["Stock_CountPosted"], error: false);
+                return;
+            }
+
+            Report(result);
+        }
+        catch (HttpRequestException)
+        {
+            Show(t["Server_Unreachable"], error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task CancelCountAsync()
+    {
+        if (OpenCount is not { } count)
+        {
+            return;
+        }
+
+        await TransferActionAsync(TransferApi.CancelCount(count.Id), new { }, "Stock_CountCancelled").ConfigureAwait(true);
+        OpenCount = null;
+        CountLines.Clear();
+    }
+
     private void Report(InventoryResult? result)
     {
         var t = LocalizationManager.Instance;
@@ -376,6 +675,56 @@ public sealed partial class StockLineRow(IReadOnlyList<ProductSummary> products,
             Unit = Units.FirstOrDefault(u => u.Id == value.BaseUnitId);
         }
     }
+}
+
+/// <summary>A transfer line on the "receive with differences" panel.</summary>
+public sealed partial class ReceiveRow(TransferLineDto line) : ObservableObject
+{
+    public Guid LineId { get; } = line.Id;
+
+    public string Product { get; } = line.Product;
+
+    public string Unit { get; } = line.Unit;
+
+    public decimal Sent { get; } = line.SentQty;
+
+    public string? LotNo { get; } = line.LotNo;
+
+    public string SerialsSent { get; } = string.Join(", ", line.Serials);
+
+    public bool HasSerials { get; } = line.Serials.Count > 0;
+
+    [ObservableProperty]
+    public partial double Received { get; set; } = (double)line.SentQty;
+
+    /// <summary>Serials that did not arrive, separated by commas.</summary>
+    [ObservableProperty]
+    public partial string? MissingSerials { get; set; }
+
+    public IReadOnlyList<string>? MissingSerialList => string.IsNullOrWhiteSpace(MissingSerials) ? null
+        : MissingSerials.Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
+
+/// <summary>A count line: system quantity frozen at the start, counted quantity entered.</summary>
+public sealed partial class CountRow(CountLineDto line) : ObservableObject
+{
+    public Guid LineId { get; } = line.Id;
+
+    public string Product { get; } = $"{line.ProductCode} · {line.Product}";
+
+    public string Unit { get; } = line.Unit;
+
+    public string? LotNo { get; } = line.LotNo;
+
+    public decimal System { get; } = line.SystemQty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Difference), nameof(HasDifference))]
+    public partial double? Counted { get; set; } = (double?)line.CountedQty;
+
+    public decimal? Difference => Counted is { } c ? (decimal)c - System : null;
+
+    public bool HasDifference => Difference is { } d && d != 0;
 }
 
 /// <summary>A ledger line with its translated movement type.</summary>

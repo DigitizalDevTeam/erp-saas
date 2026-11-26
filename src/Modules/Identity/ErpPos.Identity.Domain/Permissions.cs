@@ -92,6 +92,8 @@ public static class PermissionCatalogue
         ("inventory.stock.view", "inventory", false, Yes, Yes, Yes, Yes, Yes),
         ("inventory.stock.receive", "inventory", false, Yes, No, No, No, No),
         ("inventory.stock.adjust", "inventory", true, Yes, Ask, No, No, No),
+        ("inventory.stock.transfer", "inventory", false, Yes, No, No, No, No),
+        ("inventory.stock.count", "inventory", false, Yes, Yes, No, No, No),
 
         ("pos.line.remove_unsent", "pos", false, Yes, Yes, Yes, No, No),
         ("pos.line.void", "pos", true, Yes, Ask, Ask, No, No),

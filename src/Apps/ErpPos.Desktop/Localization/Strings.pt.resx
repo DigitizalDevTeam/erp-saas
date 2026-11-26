@@ -638,4 +638,51 @@
   <data name="Inv_Err_document_no_access" xml:space="preserve"><value>Não trabalha com este armazém.</value></data>
   <data name="Inv_Err_adjustment_reason" xml:space="preserve"><value>Indique o motivo.</value></data>
   <data name="Inv_Err_document_not_found" xml:space="preserve"><value>Documento não encontrado ou já anulado.</value></data>
+  <data name="Perm_inventory_stock_transfer" xml:space="preserve"><value>Transferir stock entre armazéns</value></data>
+  <data name="Perm_inventory_stock_count" xml:space="preserve"><value>Contar stock</value></data>
+  <data name="Entity_StockTransfer" xml:space="preserve"><value>Transferência de stock</value></data>
+  <data name="Entity_StockTransferLine" xml:space="preserve"><value>Linha de transferência</value></data>
+  <data name="Entity_StockCount" xml:space="preserve"><value>Contagem de stock</value></data>
+  <data name="Entity_StockCountLine" xml:space="preserve"><value>Linha de contagem</value></data>
+  <data name="Notify_transfer_sent" xml:space="preserve"><value>Mercadoria a caminho: {0}. Receba-a em Stock → Transferências.</value></data>
+  <data name="Stock_NewTransfer" xml:space="preserve"><value>Transferir stock</value></data>
+  <data name="Stock_To" xml:space="preserve"><value>Para o armazém</value></data>
+  <data name="Stock_SendNow" xml:space="preserve"><value>Enviar já</value></data>
+  <data name="Stock_ReceiveNow" xml:space="preserve"><value>Receber já (mesmo local)</value></data>
+  <data name="Stock_ReceiveNowHint" xml:space="preserve"><value>Para armazéns no mesmo local: a mercadoria sai e entra num só passo.</value></data>
+  <data name="Stock_TabTransfers" xml:space="preserve"><value>Transferências</value></data>
+  <data name="Stock_TabCounts" xml:space="preserve"><value>Contagens</value></data>
+  <data name="Stock_Send" xml:space="preserve"><value>Enviar</value></data>
+  <data name="Stock_ReceiveAll" xml:space="preserve"><value>Receber tudo</value></data>
+  <data name="Stock_ReceiveDifferences" xml:space="preserve"><value>Receber com diferenças…</value></data>
+  <data name="Stock_CancelTransfer" xml:space="preserve"><value>Cancelar transferência</value></data>
+  <data name="Stock_ConfirmReceive" xml:space="preserve"><value>Confirmar receção</value></data>
+  <data name="Stock_WhatArrived" xml:space="preserve"><value>O que chegou</value></data>
+  <data name="Stock_Sent" xml:space="preserve"><value>enviado</value></data>
+  <data name="Stock_Received" xml:space="preserve"><value>Quantidade recebida</value></data>
+  <data name="Stock_MissingSerials" xml:space="preserve"><value>Séries que não chegaram</value></data>
+  <data name="Stock_TransferSent" xml:space="preserve"><value>Enviado: a mercadoria está em trânsito.</value></data>
+  <data name="Stock_TransferReceived" xml:space="preserve"><value>Recebido.</value></data>
+  <data name="Stock_TransferCancelled" xml:space="preserve"><value>Transferência cancelada.</value></data>
+  <data name="TransferStatus_0" xml:space="preserve"><value>Rascunho</value></data>
+  <data name="TransferStatus_1" xml:space="preserve"><value>Em trânsito</value></data>
+  <data name="TransferStatus_2" xml:space="preserve"><value>Recebida</value></data>
+  <data name="TransferStatus_3" xml:space="preserve"><value>Cancelada</value></data>
+  <data name="Stock_StartCount" xml:space="preserve"><value>Iniciar contagem</value></data>
+  <data name="Stock_OpenCount" xml:space="preserve"><value>Abrir</value></data>
+  <data name="Stock_PostCount" xml:space="preserve"><value>Lançar diferenças</value></data>
+  <data name="Stock_CancelCount" xml:space="preserve"><value>Cancelar contagem</value></data>
+  <data name="Stock_Counted" xml:space="preserve"><value>Contado</value></data>
+  <data name="Stock_CountedLines" xml:space="preserve"><value>contadas</value></data>
+  <data name="Stock_Differences" xml:space="preserve"><value>diferenças</value></data>
+  <data name="Stock_CountHint" xml:space="preserve"><value>As quantidades do sistema foram congeladas no início da contagem. Indique o que contar; deixe vazia uma linha não contada (não muda). Guarde à medida que conta e depois lance as diferenças.</value></data>
+  <data name="Stock_CountStarted" xml:space="preserve"><value>Contagem iniciada.</value></data>
+  <data name="Stock_CountPosted" xml:space="preserve"><value>Contagem lançada: as diferenças foram aplicadas ao stock.</value></data>
+  <data name="Stock_CountCancelled" xml:space="preserve"><value>Contagem cancelada.</value></data>
+  <data name="Stock_ApproveCount" xml:space="preserve"><value>Lançar a contagem de stock {0}</value></data>
+  <data name="Inv_Err_transfer_same" xml:space="preserve"><value>Escolha dois armazéns diferentes.</value></data>
+  <data name="Inv_Err_transfer_status" xml:space="preserve"><value>Esta transferência não permite isso no estado atual.</value></data>
+  <data name="Inv_Err_transfer_received_qty" xml:space="preserve"><value>A quantidade recebida tem de estar entre 0 e o que foi enviado.</value></data>
+  <data name="Inv_Err_count_open" xml:space="preserve"><value>Este armazém já tem uma contagem em curso. Lance-a ou cancele-a primeiro.</value></data>
+  <data name="Inv_Err_count_status" xml:space="preserve"><value>Esta contagem está fechada.</value></data>
 </root>

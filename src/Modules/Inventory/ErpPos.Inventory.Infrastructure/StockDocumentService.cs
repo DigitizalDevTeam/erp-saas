@@ -333,54 +333,7 @@ public sealed class StockDocumentService(ErpPosDbContext db, StockService stock,
         return new(null, result);
     }
 
-    /// <summary>
-    /// Runs the work in one database transaction (numbers, documents, movements and balances all
-    /// or nothing). Two PCs posting the same product at once: the later one retries.
-    /// </summary>
-    private async Task<InventoryResult> InTransactionAsync(Func<Task<InventoryResult>> work, CancellationToken ct)
-    {
-        for (var attempt = 1; ; attempt++)
-        {
-            var tx = db.Database.IsRelational() ? await db.Database.BeginTransactionAsync(ct).ConfigureAwait(false) : null;
-            try
-            {
-                var result = await work().ConfigureAwait(false);
-                if (!result.Success)
-                {
-                    db.ChangeTracker.Clear();
-                    if (tx is not null)
-                    {
-                        await tx.RollbackAsync(ct).ConfigureAwait(false);
-                    }
-
-                    return result;
-                }
-
-                await db.SaveChangesAsync(ct).ConfigureAwait(false);
-                if (tx is not null)
-                {
-                    await tx.CommitAsync(ct).ConfigureAwait(false);
-                }
-
-                return result;
-            }
-            catch (DbUpdateException) when (attempt < 3)
-            {
-                db.ChangeTracker.Clear();
-                if (tx is not null)
-                {
-                    await tx.RollbackAsync(ct).ConfigureAwait(false);
-                }
-            }
-            finally
-            {
-                if (tx is not null)
-                {
-                    await tx.DisposeAsync().ConfigureAwait(false);
-                }
-            }
-        }
-    }
+    private Task<InventoryResult> InTransactionAsync(Func<Task<InventoryResult>> work, CancellationToken ct) => InventoryTransaction.RunAsync(db, work, ct);
 
     private async Task<Dictionary<Guid, string>> WarehouseNamesAsync(CancellationToken ct) =>
         await db.Set<Warehouse>().AsNoTracking().ToDictionaryAsync(w => w.Id, w => w.Name, ct).ConfigureAwait(false);

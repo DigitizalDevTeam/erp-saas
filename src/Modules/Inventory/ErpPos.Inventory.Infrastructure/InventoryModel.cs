@@ -187,6 +187,45 @@ public sealed class InventoryModel : IModuleModel
             e.HasIndex(x => x.AdjustmentId);
         });
 
+        modelBuilder.Entity<StockTransfer>(e =>
+        {
+            e.ToTable("inv_transfer");
+            e.Property(x => x.Number).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Status).HasConversion<int>();
+            e.Property(x => x.Note).HasMaxLength(300);
+            e.HasIndex(x => x.Number).IsUnique();
+            e.HasIndex(x => new { x.ToWarehouseId, x.Status });
+        });
+
+        modelBuilder.Entity<StockTransferLine>(e =>
+        {
+            e.ToTable("inv_transfer_line");
+            e.Property(x => x.Qty).HasPrecision(19, 6);
+            e.Property(x => x.BaseQty).HasPrecision(19, 6);
+            e.Property(x => x.ReceivedQty).HasPrecision(19, 6);
+            e.Property(x => x.LotNo).HasMaxLength(40);
+            e.Property(x => x.Serials).HasColumnType("text");
+            e.HasIndex(x => x.TransferId);
+        });
+
+        modelBuilder.Entity<StockCount>(e =>
+        {
+            e.ToTable("inv_count");
+            e.Property(x => x.Number).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Status).HasConversion<int>();
+            e.Property(x => x.Note).HasMaxLength(300);
+            e.HasIndex(x => x.Number).IsUnique();
+            e.HasIndex(x => new { x.WarehouseId, x.Status });
+        });
+
+        modelBuilder.Entity<StockCountLine>(e =>
+        {
+            e.ToTable("inv_count_line");
+            e.Property(x => x.SystemQty).HasPrecision(19, 6);
+            e.Property(x => x.CountedQty).HasPrecision(19, 6);
+            e.HasIndex(x => x.CountId);
+        });
+
         modelBuilder.Entity<UserWarehouse>(e =>
         {
             e.ToTable("inv_user_warehouse");

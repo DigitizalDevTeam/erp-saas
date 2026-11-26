@@ -53,6 +53,8 @@
                        Command="{Binding NewReceiptCommand}" Visibility="{Binding CanReceive, Converter={StaticResource BoolToVisibility}}" />
             <ui:Button Content="{loc:Loc Stock_NewAdjustment}" Icon="{ui:SymbolIcon BoxDismiss24}" Margin="0,0,8,4"
                        Command="{Binding NewAdjustmentCommand}" Visibility="{Binding CanAdjust, Converter={StaticResource BoolToVisibility}}" />
+            <ui:Button Content="{loc:Loc Stock_NewTransfer}" Icon="{ui:SymbolIcon ArrowSwap24}" Margin="0,0,8,4"
+                       Command="{Binding NewTransferCommand}" Visibility="{Binding CanTransfer, Converter={StaticResource BoolToVisibility}}" />
         </WrapPanel>
 
         <!-- Document form (receipt or adjustment) -->
@@ -71,6 +73,9 @@
                                     <DataTrigger Binding="{Binding IsReceiptForm}" Value="True">
                                         <Setter Property="Text" Value="{loc:Loc Stock_NewReceipt}" />
                                     </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsTransferForm}" Value="True">
+                                        <Setter Property="Text" Value="{loc:Loc Stock_NewTransfer}" />
+                                    </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </TextBlock.Style>
@@ -81,9 +86,17 @@
                         <TextBlock Text="{loc:Loc Entity_Warehouse}" Margin="0,0,0,4" />
                         <ComboBox ItemsSource="{Binding Warehouses}" SelectedItem="{Binding DocWarehouse}" DisplayMemberPath="Label" />
                     </StackPanel>
+                    <StackPanel Style="{StaticResource Field}" Visibility="{Binding IsTransferForm, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{loc:Loc Stock_To}" Margin="0,0,0,4" />
+                        <ComboBox ItemsSource="{Binding AllWarehouses}" SelectedItem="{Binding TransferTo}" DisplayMemberPath="Label" />
+                    </StackPanel>
                     <StackPanel Style="{StaticResource Field}">
                         <TextBlock Text="{loc:Loc Stock_Date}" Margin="0,0,0,4" />
                         <DatePicker SelectedDate="{Binding DocDate}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}" VerticalAlignment="Bottom" Visibility="{Binding IsTransferForm, Converter={StaticResource BoolToVisibility}}">
+                        <CheckBox Content="{loc:Loc Stock_SendNow}" IsChecked="{Binding SendNow}" />
+                        <CheckBox Content="{loc:Loc Stock_ReceiveNow}" IsChecked="{Binding ReceiveNow}" ToolTip="{loc:Loc Stock_ReceiveNowHint}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource Field}" Visibility="{Binding IsReceiptForm, Converter={StaticResource BoolToVisibility}}">
                         <TextBlock Text="{loc:Loc Products_Kind}" Margin="0,0,0,4" />
@@ -206,6 +219,179 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ScrollViewer>
+            </TabItem>
+
+            <!-- Transfers -->
+            <TabItem Header="{loc:Loc Stock_TabTransfers}">
+                <DockPanel Margin="0,8,0,0">
+                    <!-- Receive with differences -->
+                    <ui:Card DockPanel.Dock="Top" Margin="0,0,0,8" Padding="12,8" Visibility="{Binding IsReceiving, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,6">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <ui:Button Content="{loc:Loc Stock_ConfirmReceive}" Icon="{ui:SymbolIcon Checkmark24}" Appearance="Primary" Margin="0,0,8,0" Command="{Binding ConfirmReceiveCommand}" />
+                                    <ui:Button Content="{loc:Loc Common_Cancel}" Command="{Binding CloseReceiveCommand}" />
+                                </StackPanel>
+                                <TextBlock FontWeight="SemiBold" VerticalAlignment="Center"><Run Text="{loc:Loc Stock_WhatArrived}" /><Run Text=" — " /><Run Text="{Binding Receiving.Number, Mode=OneWay}" /></TextBlock>
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding ReceiveLines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <WrapPanel Margin="0,2">
+                                            <TextBlock Width="260" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding Product, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{loc:Loc Stock_Sent}" /><Run Text=" " /><Run Text="{Binding Sent, Mode=OneWay, StringFormat=0.###}" /><Run Text=" " /><Run Text="{Binding Unit, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <ui:NumberBox Value="{Binding Received, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="3" Width="130" Margin="0,0,8,0"
+                                                          AutomationProperties.Name="{loc:Loc Stock_Received}" ToolTip="{loc:Loc Stock_Received}" />
+                                            <ui:TextBox Text="{Binding MissingSerials}" Width="240" PlaceholderText="{loc:Loc Stock_MissingSerials}"
+                                                        Visibility="{Binding HasSerials, Converter={StaticResource BoolToVisibility}}" ToolTip="{Binding SerialsSent}" />
+                                        </WrapPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ui:Card>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Transfers}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,6">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <ui:Button Content="{loc:Loc Stock_Send}" Icon="{ui:SymbolIcon Send24}" Margin="8,0,0,0"
+                                                           Command="{Binding DataContext.SendTransferCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                                    <ui:Button.Style>
+                                                        <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Status}" Value="0"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </ui:Button.Style>
+                                                </ui:Button>
+                                                <ui:Button Content="{loc:Loc Stock_ReceiveAll}" Icon="{ui:SymbolIcon BoxCheckmark24}" Appearance="Primary" Margin="8,0,0,0"
+                                                           Command="{Binding DataContext.ReceiveAllCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                           Visibility="{Binding CanReceive, Converter={StaticResource BoolToVisibility}}" />
+                                                <ui:Button Content="{loc:Loc Stock_ReceiveDifferences}" Margin="8,0,0,0"
+                                                           Command="{Binding DataContext.ReceiveWithDifferencesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                           Visibility="{Binding CanReceive, Converter={StaticResource BoolToVisibility}}" />
+                                                <ui:Button Icon="{ui:SymbolIcon Dismiss24}" Margin="8,0,0,0" ToolTip="{loc:Loc Stock_CancelTransfer}" AutomationProperties.Name="{loc:Loc Stock_CancelTransfer}"
+                                                           Command="{Binding DataContext.CancelTransferCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                                    <ui:Button.Style>
+                                                        <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Status}" Value="0"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Status}" Value="1"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </ui:Button.Style>
+                                                </ui:Button>
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock FontWeight="SemiBold"><Run Text="{Binding Number, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding From, Mode=OneWay}" /><Run Text="  →  " /><Run Text="{Binding To, Mode=OneWay}" /></TextBlock>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,8,0">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Text" Value="{loc:Loc TransferStatus_0}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Status}" Value="1"><Setter Property="Text" Value="{loc:Loc TransferStatus_1}" /></DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Status}" Value="2"><Setter Property="Text" Value="{loc:Loc TransferStatus_2}" /></DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Status}" Value="3"><Setter Property="Text" Value="{loc:Loc TransferStatus_3}" /></DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                        <Run Text="{Binding Date, Mode=OneWay, StringFormat=d}" /><Run Text="  ·  " /><Run Text="{Binding Lines, Mode=OneWay}" /><Run Text=" " /><Run Text="{loc:Loc Stock_Lines}" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Counts -->
+            <TabItem Header="{loc:Loc Stock_TabCounts}">
+                <DockPanel Margin="0,8,0,0">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="{Binding CanCount, Converter={StaticResource BoolToVisibility}}">
+                        <ComboBox ItemsSource="{Binding Warehouses}" SelectedItem="{Binding CountWarehouse}" DisplayMemberPath="Label" Width="220" Margin="0,0,8,0"
+                                  AutomationProperties.Name="{loc:Loc Entity_Warehouse}" />
+                        <ui:Button Content="{loc:Loc Stock_StartCount}" Icon="{ui:SymbolIcon ClipboardTaskListLtr24}" Command="{Binding StartCountCommand}" />
+                    </WrapPanel>
+
+                    <!-- The open count -->
+                    <ui:Card DockPanel.Dock="Top" Margin="0,0,0,8" Padding="12,8" Visibility="{Binding HasOpenCount, Converter={StaticResource BoolToVisibility}}">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsEnabled="{Binding OpenCountEditable}">
+                                    <ui:Button Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Margin="0,0,8,0" Command="{Binding SaveCountCommand}" />
+                                    <ui:Button Content="{loc:Loc Stock_PostCount}" Icon="{ui:SymbolIcon Checkmark24}" Appearance="Primary" Margin="0,0,8,0" Command="{Binding PostCountCommand}" />
+                                    <ui:Button Content="{loc:Loc Stock_CancelCount}" Command="{Binding CancelCountCommand}" />
+                                </StackPanel>
+                                <TextBlock FontWeight="SemiBold" VerticalAlignment="Center"><Run Text="{Binding OpenCount.Number, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding OpenCount.Warehouse, Mode=OneWay}" /></TextBlock>
+                            </DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Stock_CountHint}" TextWrapping="Wrap" Margin="0,0,0,6" FontSize="{StaticResource Font.Caption}"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding CountLines}" IsEnabled="{Binding DataContext.OpenCountEditable, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock DockPanel.Dock="Right" Width="90" TextAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas"
+                                                           Text="{Binding Difference, StringFormat=+0.###;-0.###;0}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding HasDifference}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <ui:NumberBox DockPanel.Dock="Right" Value="{Binding Counted, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="3" Width="130"
+                                                              Margin="8,0,0,0" PlaceholderText="—" AutomationProperties.Name="{loc:Loc Stock_Counted}" ToolTip="{loc:Loc Stock_Counted}" />
+                                                <TextBlock DockPanel.Dock="Right" Width="110" TextAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas">
+                                                    <Run Text="{Binding System, Mode=OneWay, StringFormat=0.###}" /><Run Text=" " /><Run Text="{Binding Unit, Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis"><Run Text="{Binding Product, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding LotNo, Mode=OneWay}" /></TextBlock>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </ui:Card>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Counts}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,6">
+                                        <DockPanel>
+                                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Stock_OpenCount}" VerticalAlignment="Center"
+                                                       Command="{Binding DataContext.OpenCountCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <StackPanel>
+                                                <TextBlock FontWeight="SemiBold"><Run Text="{Binding Number, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Warehouse, Mode=OneWay}" /></TextBlock>
+                                                <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                    <Run Text="{Binding Date, Mode=OneWay, StringFormat=d}" /><Run Text="  ·  " /><Run Text="{Binding Counted, Mode=OneWay}" /><Run Text=" / " /><Run Text="{Binding Lines, Mode=OneWay}" /><Run Text=" " /><Run Text="{loc:Loc Stock_CountedLines}" /><Run Text="  ·  " /><Run Text="{Binding Differences, Mode=OneWay}" /><Run Text=" " /><Run Text="{loc:Loc Stock_Differences}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
             </TabItem>
 
             <TabItem Header="{loc:Loc Stock_TabAdjustments}">
