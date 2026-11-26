@@ -55,17 +55,26 @@ Decisions for the open questions:
   - Reversals undo newest-first. Stock reads include unsaved balances, so a multi-step post stays in one transaction.
   - Stock screen: Transfers and Counts tabs.
   - 132 tests. Checked live on MySQL: ledger = balances.
-- [ ] Part 4 — variants, options, kits, recipes, ConsumptionResolver, availability API
+- [x] **Part 4 — variants, options, kits, recipes, ConsumptionResolver, availability API:**
+  - **Variants:** attributes (e.g. Size, Colour) generate every combination, up to 200. Each variant has its own code and an optional price and cost. Removed combinations are switched off, not deleted. Stock is kept per variant; receipts, adjustments, transfers and counts need the variant (a picker appears on the line).
+  - **Options:** groups with required / min / max. Each choice takes its own product from stock and can add an extra price.
+  - **Kits:** selling the kit takes the components, not the kit itself.
+  - **Recipes:** draft → approved, with yield, loss % and alternative ingredients. Changing an approved recipe starts a new version; approving retires the old one.
+  - **ConsumptionResolver** (`POST /inventory/resolve`), in this order: options, then kit, then recipe, then the item itself. Nested parts are allowed; a product that contains itself is refused (max depth 8).
+  - **Availability** (`POST /inventory/availability`): sellable quantity per warehouse the user may sell from, and the ingredient that runs out first.
+  - Product form: Variants / Options / Kit / Recipe tabs, shown for the kinds that use them. Stock on hand shows the variant.
+  - Number fields no longer show the clear and spin buttons, which hid the value. Lists no longer show rows twice when two loads overlap.
+  - 142 tests. Checked live on MySQL: a burger menu takes 0.315 kg of beef for two menus (150 g + 5 % loss each), and a shirt receipt without a variant is refused.
 - [ ] Part 5 — remaining screens and prints (labels, stock lists, transfer notes, count sheets)
 
 ## Module 4 — Products
 - [ ] Product kinds: stock item, service, ingredient, kit, composite dish
 - [ ] Product form (compact, tabbed, responsive): general, sales & tax (**tax group**), purchase, **units + conversions**, stock (track, negative, lot/serial, FEFO/FIFO/LIFO, expiry alert, warranty), barcodes (several), restaurant (zone, prep time), accounting accounts, dimensions
 - [ ] Categories (tree, POS visibility, production zone, default tax and accounts); no accounting types mixed in
-- [ ] **Variants with any attributes**, generated combinations
-- [ ] **Options (modifier groups)** with required / min / max
-- [ ] Kits
-- [ ] **Recipes** (one model shared with Kitchen): versions, approval, yield, loss %, alternatives
+- [x] **Variants with any attributes**, generated combinations
+- [x] **Options (modifier groups)** with required / min / max
+- [x] Kits
+- [x] **Recipes** (one model shared with Kitchen): versions, approval, yield, loss %, alternatives
 - [ ] Price levels / discounts
 - [ ] Label printing (fixed label size)
 
@@ -73,7 +82,7 @@ Decisions for the open questions:
 - [ ] Warehouses per branch (kind: store / kitchen / bar / central / transit), bins
 - [ ] User ↔ warehouse access with defaults (`iam_user_warehouse`); zone source warehouses per branch
 - [ ] **Stock ledger + balances** (`StockService`, the only writer); movement types enum
-- [ ] **ConsumptionResolver** (options, kit, recipe, variant, substitutions), used later by POS, invoices and kitchen
+- [x] **ConsumptionResolver** (options, kit, recipe, variant, substitutions), used later by POS, invoices and kitchen
 - [ ] Lots and serials (allocation, reversal returns the same lots and serials)
 - [ ] Stock receipt / opening stock (with lots and serials)
 - [ ] **Transfers:** draft → sent (in transit) → received, with variants, lots, serials and differences
@@ -81,7 +90,7 @@ Decisions for the open questions:
 - [ ] Stock count: snapshot → count by bin → review → post
 - [ ] Stock rules (min / max / reorder, decimal) and alerts by event
 - [ ] Nightly consistency check (ledger = balances)
-- [ ] Availability API (for the POS warehouse picker, PRODUCTS-INVENTORY §3.7)
+- [x] Availability API (for the POS warehouse picker, PRODUCTS-INVENTORY §3.7)
 
 ## Improvements over erp-saas
 One source of truth instead of 3 drifting quantities; no silent clamp to 0; transfers with in-transit and lots; multiple taxes and barcodes; any variant attributes; decimal thresholds; one recipe model.

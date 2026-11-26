@@ -117,6 +117,7 @@ public sealed partial class StockViewModel(IdentityApi api, ApprovalPrompt appro
 
             FilterWarehouse = WarehouseFilter.FirstOrDefault(w => w.Id == keep) ?? WarehouseFilter[0];
 
+            _variants.Clear();
             StockProducts.ReplaceAll((await api.GetAsync<List<ProductSummary>>(InventoryApi.Products).ConfigureAwait(true) ?? []).Where(p => p.TrackStock));
             Units.Clear();
             (await api.GetAsync<List<UnitDto>>(InventoryApi.Units).ConfigureAwait(true) ?? [])
@@ -201,7 +202,30 @@ public sealed partial class StockViewModel(IdentityApi api, ApprovalPrompt appro
     }
 
     [RelayCommand]
-    private void AddLine() => Lines.Add(new StockLineRow(StockProducts, Units));
+    private void AddLine() => Lines.Add(new StockLineRow(StockProducts, Units, VariantsOfAsync));
+
+    private readonly Dictionary<Guid, IReadOnlyList<OptionItem>> _variants = [];
+
+    /// <summary>Active variants of a product, asked once per product while the page is open.</summary>
+    private async Task<IReadOnlyList<OptionItem>> VariantsOfAsync(Guid productId)
+    {
+        if (_variants.TryGetValue(productId, out var known))
+        {
+            return known;
+        }
+
+        try
+        {
+            var c = await api.GetAsync<CompositionDto>(CompositionApi.Composition(productId)).ConfigureAwait(true);
+            var list = (c?.Variants ?? []).Where(v => v.IsActive).Select(v => new OptionItem(v.Id, $"{v.Label} ({v.Code})")).ToList();
+            _variants[productId] = list;
+            return list;
+        }
+        catch (HttpRequestException)
+        {
+            return [];
+        }
+    }
 
     [RelayCommand]
     private void RemoveLine(StockLineRow? row)
@@ -224,7 +248,7 @@ public sealed partial class StockViewModel(IdentityApi api, ApprovalPrompt appro
 
         var lines = Lines.Where(l => l.Product is not null && l.Qty != 0)
             .Select(l => new StockDocLine(l.Product!.Id, (decimal)l.Qty, l.Unit?.Id ?? l.Product.BaseUnitId, IsReceiptForm ? (decimal?)l.Cost : null,
-                string.IsNullOrWhiteSpace(l.LotNo) ? null : l.LotNo, l.Expiry is { } e ? DateOnly.FromDateTime(e) : null, l.SerialList))
+                string.IsNullOrWhiteSpace(l.LotNo) ? null : l.LotNo, l.Expiry is { } e ? DateOnly.FromDateTime(e) : null, l.SerialList, l.Variant?.Id))
             .ToList();
         var date = DateOnly.FromDateTime(DocDate.Value);
         try
@@ -624,12 +648,23 @@ public sealed partial class StockViewModel(IdentityApi api, ApprovalPrompt appro
     }
 }
 
-/// <summary>One line of a receipt / adjustment form.</summary>
-public sealed partial class StockLineRow(IReadOnlyList<ProductSummary> products, IReadOnlyList<OptionItem> units) : ObservableObject
+/// <summary>One line of a receipt / adjustment / transfer form.</summary>
+/// <param name="variantsOf">Active variants of a product (empty for a product without variants).</param>
+public sealed partial class StockLineRow(IReadOnlyList<ProductSummary> products, IReadOnlyList<OptionItem> units,
+    Func<Guid, Task<IReadOnlyList<OptionItem>>> variantsOf) : ObservableObject
 {
     public IReadOnlyList<ProductSummary> Products { get; } = products;
 
     public IReadOnlyList<OptionItem> Units { get; } = units;
+
+    /// <summary>The product's variants; a product with variants is stocked per variant, so one must be chosen.</summary>
+    public ObservableCollection<OptionItem> Variants { get; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? Variant { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasVariants { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsLot), nameof(IsSerial))]
@@ -663,9 +698,23 @@ public sealed partial class StockLineRow(IReadOnlyList<ProductSummary> products,
 
     partial void OnProductChanged(ProductSummary? value)
     {
+        Variant = null;
+        Variants.Clear();
+        HasVariants = false;
         if (value is not null)
         {
             Unit = Units.FirstOrDefault(u => u.Id == value.BaseUnitId);
+            _ = LoadVariantsAsync(value.Id);
+        }
+    }
+
+    private async Task LoadVariantsAsync(Guid productId)
+    {
+        var list = await variantsOf(productId).ConfigureAwait(true);
+        if (Product?.Id == productId)
+        {
+            Variants.ReplaceAll(list);
+            HasVariants = Variants.Count > 0;
         }
     }
 }
@@ -703,7 +752,7 @@ public sealed partial class CountRow(CountLineDto line) : ObservableObject
 {
     public Guid LineId { get; } = line.Id;
 
-    public string Product { get; } = $"{line.ProductCode} · {line.Product}";
+    public string Product { get; } = line.Variant is null ? $"{line.ProductCode} · {line.Product}" : $"{line.ProductCode} · {line.Product} · {line.Variant}";
 
     public string Unit { get; } = line.Unit;
 

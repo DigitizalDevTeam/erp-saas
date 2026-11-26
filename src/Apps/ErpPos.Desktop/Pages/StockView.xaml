@@ -133,6 +133,9 @@
                             <WrapPanel Margin="0,2">
                                 <ComboBox ItemsSource="{Binding Products}" SelectedItem="{Binding Product}" DisplayMemberPath="Name" Width="260" Margin="0,0,8,4"
                                           IsEditable="True" IsTextSearchEnabled="True" AutomationProperties.Name="{loc:Loc Entity_Product}" ToolTip="{loc:Loc Entity_Product}" />
+                                <ComboBox ItemsSource="{Binding Variants}" SelectedItem="{Binding Variant}" DisplayMemberPath="Label" Width="180" Margin="0,0,8,4"
+                                          Visibility="{Binding HasVariants, Converter={StaticResource BoolToVisibility}}"
+                                          AutomationProperties.Name="{loc:Loc Comp_Variant}" ToolTip="{loc:Loc Comp_Variant}" />
                                 <ui:NumberBox Value="{Binding Qty, UpdateSourceTrigger=PropertyChanged}" MaxDecimalPlaces="3" Width="120" Margin="0,0,8,4"
                                               AutomationProperties.Name="{loc:Loc Stock_Qty}" ToolTip="{loc:Loc Stock_Qty}" />
                                 <ComboBox ItemsSource="{Binding Units}" SelectedItem="{Binding Unit}" DisplayMemberPath="Label" Width="80" Margin="0,0,8,4"
@@ -170,6 +173,7 @@
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="{loc:Loc Products_Code}" Binding="{Binding ProductCode}" Width="100" />
                             <DataGridTextColumn Header="{loc:Loc Products_Name}" Binding="{Binding Product}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Comp_Variant}" Binding="{Binding Variant}" Width="140" />
                             <DataGridTextColumn Header="{loc:Loc Entity_Warehouse}" Binding="{Binding Warehouse}" Width="160" />
                             <DataGridTextColumn Header="{loc:Loc Stock_Qty}" Binding="{Binding QtyOnHand, StringFormat=0.###}" Width="90" />
                             <DataGridTextColumn Header="" Binding="{Binding Unit}" Width="50" />

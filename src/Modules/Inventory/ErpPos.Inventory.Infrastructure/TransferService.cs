@@ -273,6 +273,8 @@ public sealed class TransferService(
         var products = await db.Set<Product>().AsNoTracking().Where(p => productIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id, ct).ConfigureAwait(false);
         var symbols = await db.Set<Unit>().AsNoTracking().ToDictionaryAsync(u => u.Id, u => u.Symbol, ct).ConfigureAwait(false);
         var names = await db.Set<Warehouse>().AsNoTracking().ToDictionaryAsync(w => w.Id, w => w.Name, ct).ConfigureAwait(false);
+        var variantIds = lines.Select(l => l.VariantId).Where(v => v != Guid.Empty).ToList();
+        var variantLabels = await db.Set<Variant>().AsNoTracking().Where(v => variantIds.Contains(v.Id)).ToDictionaryAsync(v => v.Id, v => v.Label, ct).ConfigureAwait(false);
 
         // Serials and lots actually sent (from the movements), so the receiver sees what to expect.
         var sentMovements = await db.Set<StockMovement>().AsNoTracking()
@@ -285,7 +287,13 @@ public sealed class TransferService(
             var p = products.GetValueOrDefault(l.ProductId);
             var moved = sentMovements.Where(m => m.SourceLineId == l.Id).ToList();
             var lotText = string.Join(", ", moved.Where(m => m.LotId != Guid.Empty).Select(m => lots.GetValueOrDefault(m.LotId)).Distinct());
-            return new TransferLineDto(l.Id, l.ProductId, p?.Name ?? "?", p is null ? "?" : symbols.GetValueOrDefault(p.BaseUnitId) ?? "?", l.BaseQty, l.ReceivedQty,
+            var name = p?.Name ?? "?";
+            if (variantLabels.TryGetValue(l.VariantId, out var label))
+            {
+                name += " · " + label;
+            }
+
+            return new TransferLineDto(l.Id, l.ProductId, name, p is null ? "?" : symbols.GetValueOrDefault(p.BaseUnitId) ?? "?", l.BaseQty, l.ReceivedQty,
                 lotText.Length > 0 ? lotText : l.LotNo, moved.Where(m => m.SerialId is not null).Select(m => serials[m.SerialId!.Value]).ToList());
         }).ToList());
     }
