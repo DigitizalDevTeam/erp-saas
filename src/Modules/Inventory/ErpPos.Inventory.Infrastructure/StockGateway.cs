@@ -12,6 +12,10 @@ namespace ErpPos.Inventory.Infrastructure;
 /// </summary>
 public sealed class StockGateway(ErpPosDbContext db, StockService stock, ConsumptionResolver resolver) : IStockGateway
 {
+    public async Task<IReadOnlyList<Guid>> SellingWarehousesAsync(Guid branchId, CancellationToken cancellationToken = default) =>
+        await db.Set<Warehouse>().AsNoTracking().Where(w => w.BranchId == branchId && w.IsActive && w.AllowSales && !w.IsDeleted)
+            .OrderBy(w => w.Sort).ThenBy(w => w.Name).Select(w => w.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
+
     public async Task<ProductPricing?> PricingAsync(Guid productId, Guid? variantId, IReadOnlyList<ChosenOption>? options, Guid warehouseId, CancellationToken cancellationToken = default)
     {
         var p = await db.Set<Product>().AsNoTracking().FirstOrDefaultAsync(x => x.Id == productId && !x.IsDeleted, cancellationToken).ConfigureAwait(false);

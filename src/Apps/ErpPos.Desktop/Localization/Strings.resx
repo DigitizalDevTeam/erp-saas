@@ -901,4 +901,16 @@
   <data name="Pos_RestaurantSoon" xml:space="preserve"><value>Restaurant POS (tables, kitchen) comes in Phase 5; sell as retail meanwhile.</value></data>
   <data name="Pos_OpensInWindow" xml:space="preserve"><value>The point of sale opens in its own window, full screen. The back office stays open behind it.</value></data>
   <data name="Pos_Open" xml:space="preserve"><value>Open the POS</value></data>
+  <data name="Pos_WhAvailable" xml:space="preserve"><value>{0}</value></data>
+  <data name="Pos_WhAvailableHead" xml:space="preserve"><value>Can sell</value></data>
+  <data name="Pos_WhEnough" xml:space="preserve"><value>✓ Enough</value></data>
+  <data name="Pos_WhNoLimit" xml:space="preserve"><value>no limit</value></data>
+  <data name="Pos_WhNoneEnough" xml:space="preserve"><value>No warehouse has enough. You can still sell; a manager approves the negative stock when the sale is paid.</value></data>
+  <data name="Pos_WhSellFrom" xml:space="preserve"><value>Sell from this warehouse</value></data>
+  <data name="Pos_WhShort" xml:space="preserve"><value>⚠ Short</value></data>
+  <data name="Pos_WhShortOf" xml:space="preserve"><value>⚠ {0}: {1} of {2} {3}</value></data>
+  <data name="Pos_WhStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="Pos_WhTitle" xml:space="preserve"><value>Not enough stock in this till's warehouse</value></data>
+  <data name="Pos_WhUseForOrder" xml:space="preserve"><value>Use this warehouse for the rest of this order</value></data>
+  <data name="Pos_WhWarehouse" xml:space="preserve"><value>Warehouse</value></data>
 </root>

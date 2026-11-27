@@ -31,6 +31,33 @@ public static class PermissionEndpoints
         return builder;
     }
 
+    /// <summary>Requires the "direct" level of at least one of the permissions (e.g. stock viewers or cashiers).</summary>
+    public static TBuilder RequireAnyPermission<TBuilder>(this TBuilder builder, params string[] permissionCodes)
+        where TBuilder : IEndpointConventionBuilder
+    {
+        builder.RequireAuthorization();
+        builder.AddEndpointFilter(async (context, next) =>
+        {
+            var http = context.HttpContext;
+            if (CurrentUserId(http) is not { } userId)
+            {
+                return Results.Unauthorized();
+            }
+
+            var permissions = http.RequestServices.GetRequiredService<PermissionService>();
+            foreach (var code in permissionCodes)
+            {
+                if (await permissions.GetModeAsync(userId, code, http.RequestAborted).ConfigureAwait(false) == PermissionMode.Direct)
+                {
+                    return await next(context).ConfigureAwait(false);
+                }
+            }
+
+            return Results.Forbid();
+        });
+        return builder;
+    }
+
     /// <summary>
     /// For sensitive actions (LOGIN-POS-SECURITY): allowed when the user has the permission directly,
     /// or "with approval" and the request carries a valid, unused approval for this action in the

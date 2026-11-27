@@ -46,7 +46,7 @@ public sealed class PosSaleTests : IDisposable
         var stock = new StockService(_db, new SystemClock(), actor);
         _docs = new StockDocumentService(_db, stock, new UnitConverter(_db), numbering, actor);
         var gateway = new StockGateway(_db, stock, new ConsumptionResolver(_db, new UnitConverter(_db)));
-        _setup = new SalesSetupService(_db, numbering, new OneBranch(_branch), actor);
+        _setup = new SalesSetupService(_db, numbering, new OneBranch(_branch), actor, gateway);
         _customers = new CustomerService(_db, numbering, new SystemClock());
         _sales = new PosSaleService(_db, gateway, numbering, new Vat16(_vat), _setup, _customers, new SystemClock(), actor);
 
@@ -93,6 +93,40 @@ public sealed class PosSaleTests : IDisposable
         // 3 × 9.99 incl. 16 %: the total stays what the customer saw.
         Assert.Equal(29.97m, SaleMath.Line(3, 9.99m, 0, true, rate).Total);
         Assert.Equal(10m, SaleMath.Spread(10, [1, 1, 1]).Sum());
+    }
+
+    [Fact]
+    public async Task ANewTillSellsFromItsBranchAndOnlyFromItsBranchWarehouses()
+    {
+        // Registered on first use with the branch's first selling warehouse.
+        var till = await _db.Set<Till>().AsNoTracking().SingleAsync();
+        Assert.Equal((_branch, (Guid?)_store.Id), (till.BranchId, till.WarehouseId));
+
+        var other = new Warehouse("B02-A", "Other branch", Guid.NewGuid(), WarehouseKind.Store);
+        _db.Add(other);
+        await _db.SaveChangesAsync();
+        var refused = await _setup.SaveTillAsync(till.Id, new SaveTillRequest(_branch, "Caixa 1", other.Id, true));
+        Assert.Equal("till.warehouse", refused.ErrorCode);
+        Assert.True((await _setup.SaveTillAsync(till.Id, new SaveTillRequest(_branch, "Caixa 1", _store.Id, true))).Success);
+    }
+
+    [Fact]
+    public async Task ALineCanBeSoldFromAnotherWarehouseOfTheBranch()
+    {
+        var central = new Warehouse("B01-C", "Central", _branch, WarehouseKind.Store);
+        _db.Add(central);
+        await _db.SaveChangesAsync();
+        var water = NewProduct("Water", 40);
+        Assert.True((await _docs.CreateReceiptAsync(new CreateReceiptRequest(central.Id, Today, 1, null, [new StockDocLine(water.Id, 24, _un.Id, 22, null, null, null)]))).Success);
+
+        // The till's store has none; the picker chose the central warehouse for this line.
+        var r = await Sell([new PosLineRequest(water.Id, null, 2, WarehouseId: central.Id)], [new PosPaymentRequest(await Method("CASH"), 80)]);
+
+        Assert.True(r.Success, r.ErrorMessage);
+        var balances = await _db.Set<StockBalance>().AsNoTracking().Where(b => b.ProductId == water.Id).ToListAsync();
+        Assert.Equal(22, balances.Where(b => b.WarehouseId == central.Id).Sum(b => b.QtyOnHand));
+        Assert.Equal(0, balances.Where(b => b.WarehouseId == _store.Id).Sum(b => b.QtyOnHand));
+        Assert.Equal(central.Id, (await _db.Set<PosSaleLine>().AsNoTracking().SingleAsync()).WarehouseId);
     }
 
     [Fact]

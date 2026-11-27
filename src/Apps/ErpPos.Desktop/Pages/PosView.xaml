@@ -218,7 +218,7 @@
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
                                                 <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis">
-                                                    <Run Text="{Binding PriceText, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding OptionsText, Mode=OneWay}" />
+                                                    <Run Text="{Binding PriceText, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding OptionsText, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding WarehouseName, Mode=OneWay}" Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" FontWeight="SemiBold" />
                                                 </TextBlock>
                                             </StackPanel>
                                         </DockPanel>
@@ -469,6 +469,55 @@
                     <UniformGrid Columns="2" Margin="0,12,0,0">
                         <ui:Button Content="{loc:Loc Common_Cancel}" Margin="0,0,4,0" HorizontalAlignment="Stretch" Command="{Binding CancelCustomerCommand}" />
                         <ui:Button Content="{loc:Loc Common_Save}" Appearance="Primary" Margin="4,0,0,0" HorizontalAlignment="Stretch" Command="{Binding SaveCustomerCommand}" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <!-- ===== Warehouse picker: the till's warehouse is short (PRODUCTS-INVENTORY §3.7) ===== -->
+        <Grid Style="{StaticResource Overlay}" Visibility="{Binding IsPickingWarehouse, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource OverlayCard}" Width="560">
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc Pos_WhTitle}" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding WarehousePickTitle}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,10" />
+                    <Border Style="{StaticResource TableHeader}">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="120" /><ColumnDefinition Width="190" /></Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Th}" Text="{loc:Loc Pos_WhWarehouse}" />
+                            <TextBlock Style="{StaticResource Th}" Grid.Column="1" Text="{loc:Loc Pos_WhAvailableHead}" TextAlignment="Right" />
+                            <TextBlock Style="{StaticResource Th}" Grid.Column="2" Text="{loc:Loc Pos_WhStatus}" Margin="12,0,0,0" />
+                        </Grid>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding WarehouseChoices}" AutomationProperties.Name="{loc:Loc Pos_WhTitle}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource TableRow}" Padding="0,4">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="120" /><ColumnDefinition Width="190" /></Grid.ColumnDefinitions>
+                                        <RadioButton GroupName="PickWarehouse" IsChecked="{Binding IsSelected}" Content="{Binding Availability.Warehouse}" AutomationProperties.Name="{Binding Availability.Warehouse}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding AvailableText}" TextAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas" />
+                                        <TextBlock Grid.Column="2" Text="{Binding StatusText}" Margin="12,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Sufficient}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{loc:Loc Pos_WhNoneEnough}" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                               Visibility="{Binding NoWarehouseEnough, Converter={StaticResource BoolToVisibility}}" />
+                    <CheckBox Content="{loc:Loc Pos_WhUseForOrder}" IsChecked="{Binding UseForOrder}" Margin="0,10,0,0" />
+                    <UniformGrid Columns="2" Margin="0,12,0,0">
+                        <ui:Button Content="{loc:Loc Common_Cancel}" Margin="0,0,4,0" HorizontalAlignment="Stretch" Command="{Binding CancelWarehouseCommand}" />
+                        <ui:Button Content="{loc:Loc Pos_WhSellFrom}" Appearance="Primary" Margin="4,0,0,0" HorizontalAlignment="Stretch" Command="{Binding ConfirmWarehouseCommand}" />
                     </UniformGrid>
                 </StackPanel>
             </Border>

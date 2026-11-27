@@ -359,7 +359,8 @@ public sealed record ResolveResult(bool Success, string? ErrorCode, string? Erro
 
 /// <param name="WarehouseIds">Null = every warehouse of the user that allows sales.</param>
 /// <param name="BranchId">Orders the warehouses as the POS tries them: the zone source of the product, the user's default, then the others.</param>
-public sealed record AvailabilityRequest(SaleLineRequest Line, IReadOnlyList<Guid>? WarehouseIds, Guid? BranchId = null);
+/// <param name="PreferredWarehouseId">The till's warehouse: tried right after the zone source (before the user's default).</param>
+public sealed record AvailabilityRequest(SaleLineRequest Line, IReadOnlyList<Guid>? WarehouseIds, Guid? BranchId = null, Guid? PreferredWarehouseId = null);
 
 /// <param name="SellableQty">How many of the line could be sold here (null = no stock limit).</param>
 /// <param name="LimitingProduct">The component that runs out first, e.g. "Mozzarella".</param>
@@ -451,6 +452,9 @@ public sealed record SaleStockResult(bool Success, string? ErrorCode, string? Er
 public interface IStockGateway
 {
     Task<ProductPricing?> PricingAsync(Guid productId, Guid? variantId, IReadOnlyList<ChosenOption>? options, Guid warehouseId, CancellationToken cancellationToken = default);
+
+    /// <summary>The branch's active warehouses that allow sales, in their sort order (the first is the default for a new till).</summary>
+    Task<IReadOnlyList<Guid>> SellingWarehousesAsync(Guid branchId, CancellationToken cancellationToken = default);
 
     /// <summary>Takes the lines from stock (options, kits, recipes resolved); cost per line comes back.</summary>
     Task<SaleStockResult> IssueAsync(SaleStockRequest request, CancellationToken cancellationToken = default);

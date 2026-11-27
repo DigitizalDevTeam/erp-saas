@@ -901,4 +901,16 @@
   <data name="Pos_RestaurantSoon" xml:space="preserve"><value>O POS de restaurante (mesas, cozinha) vem na Fase 5; entretanto venda como retalho.</value></data>
   <data name="Pos_OpensInWindow" xml:space="preserve"><value>O ponto de venda abre na sua própria janela, em ecrã inteiro. A retaguarda continua aberta por trás.</value></data>
   <data name="Pos_Open" xml:space="preserve"><value>Abrir o POS</value></data>
+  <data name="Pos_WhAvailable" xml:space="preserve"><value>{0}</value></data>
+  <data name="Pos_WhAvailableHead" xml:space="preserve"><value>Pode vender</value></data>
+  <data name="Pos_WhEnough" xml:space="preserve"><value>✓ Suficiente</value></data>
+  <data name="Pos_WhNoLimit" xml:space="preserve"><value>sem limite</value></data>
+  <data name="Pos_WhNoneEnough" xml:space="preserve"><value>Nenhum armazém tem o suficiente. Pode vender na mesma; um gerente autoriza o stock negativo no pagamento.</value></data>
+  <data name="Pos_WhSellFrom" xml:space="preserve"><value>Vender deste armazém</value></data>
+  <data name="Pos_WhShort" xml:space="preserve"><value>⚠ Em falta</value></data>
+  <data name="Pos_WhShortOf" xml:space="preserve"><value>⚠ {0}: {1} de {2} {3}</value></data>
+  <data name="Pos_WhStatus" xml:space="preserve"><value>Estado</value></data>
+  <data name="Pos_WhTitle" xml:space="preserve"><value>Stock insuficiente no armazém desta caixa</value></data>
+  <data name="Pos_WhUseForOrder" xml:space="preserve"><value>Usar este armazém no resto deste pedido</value></data>
+  <data name="Pos_WhWarehouse" xml:space="preserve"><value>Armazém</value></data>
 </root>

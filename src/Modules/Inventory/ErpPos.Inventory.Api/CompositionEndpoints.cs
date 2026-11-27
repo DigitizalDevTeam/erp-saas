@@ -40,7 +40,7 @@ public static class CompositionEndpoints
             }
 
             var isAdmin = http.User.HasClaim(ClaimTypes.Role, "admin");
-            var warehouses = (await setup.ListWarehousesAsync(ct: ct).ConfigureAwait(false)).Where(w => w.IsActive && w.AllowSales).Select(w => w.Id).ToHashSet();
+            var warehouses = (await setup.ListWarehousesAsync(ct: ct).ConfigureAwait(false)).Where(w => w.IsActive && w.AllowSales && (r.BranchId == null || w.BranchId == r.BranchId)).Select(w => w.Id).ToHashSet();
             var mine = (await setup.WarehousesForUserAsync(user, isAdmin, ct).ConfigureAwait(false)).Where(w => isAdmin || w.CanSell).Select(w => w.WarehouseId)
                 .Where(warehouses.Contains).ToList();
             var asked = r.WarehouseIds is { Count: > 0 } ids ? mine.Where(ids.Contains).ToList() : mine;
@@ -53,13 +53,13 @@ public static class CompositionEndpoints
             // With a branch, the POS order: zone source, the user's default, then the rest.
             if (r.BranchId is { } branch)
             {
-                var order = await rules.OrderCandidatesAsync(r.Line.ProductId, branch, asked,
-                    await RuleEndpoints.UserDefaultAsync(http, setup, branch, ct).ConfigureAwait(false), ct).ConfigureAwait(false);
-                list = list.OrderBy(w => order.ToList().IndexOf(w.WarehouseId)).ToList();
+                var preferred = r.PreferredWarehouseId is { } p && asked.Contains(p) ? p : await RuleEndpoints.UserDefaultAsync(http, setup, branch, ct).ConfigureAwait(false);
+                var order = (await rules.OrderCandidatesAsync(r.Line.ProductId, branch, asked, preferred, ct).ConfigureAwait(false)).ToList();
+                list = list.OrderBy(w => order.IndexOf(w.WarehouseId)).ToList();
             }
 
             return Results.Ok(list);
-        }).RequirePermission(StockPermissions.View);
+        }).RequireAnyPermission(StockPermissions.View, "pos.sell"); // cashiers check before adding a line (§3.7)
 
         return app;
     }

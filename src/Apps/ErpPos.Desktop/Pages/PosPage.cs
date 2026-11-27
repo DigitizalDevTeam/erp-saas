@@ -24,6 +24,9 @@ namespace ErpPos.Desktop.Pages;
 public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approvals, DocumentPrinter printer) : ObservableObject, IPageActivated
 {
     private PosCatalogDto _catalog = new([], []);
+    private TillDto? _till;
+    private Guid? _orderWarehouse;
+    private TaskCompletionSource<WarehouseAvailability?>? _warehousePick;
     private readonly Dictionary<string, (PosProductDto Product, PosVariantDto? Variant, decimal Qty)> _barcodes = new(StringComparer.Ordinal);
 
     public ObservableCollection<OptionItem> Categories { get; } = [];
@@ -167,6 +170,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         try
         {
             var till = await api.GetAsync<TillDto>(SalesApi.MyTill).ConfigureAwait(true);
+            _till = till;
             TillName = till is null ? string.Empty : $"{LocalizationManager.Instance["Pos_Till"]} {till.Code} · {till.Name}";
             await LoadModesAsync(till).ConfigureAwait(true);
             if (till is { WarehouseId: null })
@@ -306,7 +310,16 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     private async Task AddAsync(PosProductDto product, PosVariantDto? variant, decimal qty, IReadOnlyList<ChosenOption>? options, string? optionsText = null)
     {
         Message = null;
-        var same = options is null ? Cart.FirstOrDefault(l => l.ProductId == product.Id && l.VariantId == variant?.Id && l.Options is null) : null;
+        var source = await SourceWarehouseAsync(product, variant, qty, options).ConfigureAwait(true);
+        if (source is null)
+        {
+            return; // cancelled in the warehouse picker
+        }
+
+        var (warehouseId, warehouseName) = source.Value;
+        var same = options is null
+            ? Cart.FirstOrDefault(l => l.ProductId == product.Id && l.VariantId == variant?.Id && l.Options is null && l.WarehouseId == warehouseId)
+            : null;
         if (same is not null)
         {
             same.Qty += qty;
@@ -315,7 +328,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         }
 
         var line = new CartLine(product.Id, variant?.Id, variant is null ? product.Name : $"{product.Name} · {variant.Label}", options, optionsText,
-            TotalsChanged) { Qty = qty, UnitPrice = variant?.Price ?? product.Price, PriceIncludesTax = product.PriceIncludesTax };
+            TotalsChanged) { Qty = qty, UnitPrice = variant?.Price ?? product.Price, PriceIncludesTax = product.PriceIncludesTax, WarehouseId = warehouseId, WarehouseName = warehouseName };
         Cart.Add(line);
         await RequoteAsync([line]).ConfigureAwait(true);
         TotalsChanged();
@@ -414,6 +427,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     private void ClearCart()
     {
         Cart.Clear();
+        _orderWarehouse = null;
         CartDiscount = 0;
         Customer = Customers.FirstOrDefault(c => c.IsWalkIn);
         DocumentType = DocumentTypes[0];
@@ -421,10 +435,113 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         TotalsChanged();
     }
 
+    // ---- warehouse a line is sold from (PRODUCTS-INVENTORY §3.7) -------------------------------
+
+    /// <summary>
+    /// Which warehouse the line is sold from. The Hub checks every candidate with the same resolver as the
+    /// real deduction (options, kits, recipes). If the first candidate or the order's warehouse has enough,
+    /// the line goes straight in; otherwise the picker opens. Returns null when the cashier cancels;
+    /// a null warehouse id means "the till's warehouse".
+    /// </summary>
+    private async Task<(Guid? Id, string? Name)?> SourceWarehouseAsync(PosProductDto product, PosVariantDto? variant, decimal qty, IReadOnlyList<ChosenOption>? options)
+    {
+        (Guid? Id, string? Name) fallback = (_orderWarehouse, _orderWarehouse is null ? null : Cart.FirstOrDefault(l => l.WarehouseId == _orderWarehouse)?.WarehouseName);
+        if (product.Kind == 1 || _till is null)
+        {
+            return (null, null); // services have no stock
+        }
+
+        List<WarehouseAvailability>? list;
+        try
+        {
+            var inCart = Cart.Where(l => l.ProductId == product.Id && l.VariantId == variant?.Id && l.Options is null).Sum(l => l.Qty);
+            list = await api.SendJsonAsync<List<WarehouseAvailability>>(HttpMethod.Post, CompositionApi.Availability,
+                new AvailabilityRequest(new SaleLineRequest(product.Id, variant?.Id, inCart + qty, options), null, _till.BranchId,
+                    _orderWarehouse ?? _till.WarehouseId)).ConfigureAwait(true);
+        }
+        catch (Exception e) when (e is HttpRequestException or System.Text.Json.JsonException)
+        {
+            return fallback; // no answer: sell from the default; the server checks again when the sale is sent
+        }
+
+        if (list is not { Count: > 0 })
+        {
+            return fallback;
+        }
+
+        var preferredRow = list.FirstOrDefault(w => w.WarehouseId == (_orderWarehouse ?? _till.WarehouseId));
+        var pick = list[0].Sufficient ? list[0] : preferredRow is { Sufficient: true } ? preferredRow : await PickWarehouseAsync(product, list).ConfigureAwait(true);
+        if (pick is null)
+        {
+            return null;
+        }
+
+        return pick.WarehouseId == _till.WarehouseId ? (null, null) : (pick.WarehouseId, pick.Warehouse);
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NoPanel))]
+    public partial bool IsPickingWarehouse { get; set; }
+
+    [ObservableProperty]
+    public partial string? WarehousePickTitle { get; set; }
+
+    [ObservableProperty]
+    public partial bool NoWarehouseEnough { get; set; }
+
+    [ObservableProperty]
+    public partial bool UseForOrder { get; set; }
+
+    public ObservableCollection<PickWarehouse> WarehouseChoices { get; } = [];
+
+    private Task<WarehouseAvailability?> PickWarehouseAsync(PosProductDto product, IReadOnlyList<WarehouseAvailability> list)
+    {
+        var t = LocalizationManager.Instance;
+        WarehouseChoices.ReplaceAll(list.Select(w => new PickWarehouse(w,
+            w.SellableQty is { } q ? string.Format(t.Culture, t["Pos_WhAvailable"], q.ToString("0.###", t.Culture)) : t["Pos_WhNoLimit"],
+            w.Sufficient ? t["Pos_WhEnough"]
+                : w.LimitingProduct is { } lp ? string.Format(t.Culture, t["Pos_WhShortOf"], lp, (w.LimitingHave ?? 0).ToString("0.###", t.Culture),
+                    (w.LimitingNeed ?? 0).ToString("0.###", t.Culture), w.LimitingUnit) : t["Pos_WhShort"])));
+        NoWarehouseEnough = !list.Any(w => w.Sufficient);
+        var best = WarehouseChoices.FirstOrDefault(w => w.Availability.Sufficient)
+            ?? WarehouseChoices.FirstOrDefault(w => w.Availability.WarehouseId == (_orderWarehouse ?? _till?.WarehouseId)) ?? WarehouseChoices[0];
+        best.IsSelected = true;
+        WarehousePickTitle = product.Name;
+        UseForOrder = false;
+        _warehousePick = new TaskCompletionSource<WarehouseAvailability?>();
+        IsPickingWarehouse = true;
+        return _warehousePick.Task;
+    }
+
+    [RelayCommand]
+    private void ConfirmWarehouse()
+    {
+        var chosen = WarehouseChoices.FirstOrDefault(w => w.IsSelected)?.Availability;
+        if (chosen is null)
+        {
+            return;
+        }
+
+        if (UseForOrder)
+        {
+            _orderWarehouse = chosen.WarehouseId == _till?.WarehouseId ? null : chosen.WarehouseId;
+        }
+
+        IsPickingWarehouse = false;
+        _warehousePick?.TrySetResult(chosen);
+    }
+
+    [RelayCommand]
+    private void CancelWarehouse()
+    {
+        IsPickingWarehouse = false;
+        _warehousePick?.TrySetResult(null);
+    }
+
     // ---- variants and options picker ----------------------------------------------------------
 
     /// <summary>True when no panel (payment, options, sales...) is open: the screen behind takes input.</summary>
-    public bool NoPanel => !(IsPicking || IsRecalling || IsPaying || IsShowingSales || IsReturning || IsAddingCustomer);
+    public bool NoPanel => !(IsPickingWarehouse || IsPicking || IsRecalling || IsPaying || IsShowingSales || IsReturning || IsAddingCustomer);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(NoPanel))]
@@ -718,7 +835,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
             for (var attempt = 0; attempt < 5; attempt++)
             {
                 var request = new CreatePosSaleRequest(clientId, DocumentType?.Value ?? 0, Customer?.Id, null,
-                    Cart.Select(l => new PosLineRequest(l.ProductId, l.VariantId, l.Qty, l.Options, null, null, 0)).ToList(),
+                    Cart.Select(l => new PosLineRequest(l.ProductId, l.VariantId, l.Qty, l.Options, null, null, 0, l.WarehouseId)).ToList(),
                     (decimal)CartDiscount, IsCashSale ? (decimal)Tip : 0,
                     IsCashSale ? Payments.Select(p => new PosPaymentRequest(p.Method.Id, p.Amount, p.Reference)).ToList() : [], null, approvalsGiven);
                 var result = await api.SendJsonAsync<PosSaleResult>(HttpMethod.Post, SalesApi.Sales, request).ConfigureAwait(true);
@@ -1002,6 +1119,12 @@ public sealed partial class CartLine(Guid productId, Guid? variantId, string nam
 
     public string? OptionsText { get; } = optionsText;
 
+    /// <summary>Sold from this warehouse instead of the till's (null = the till's).</summary>
+    public Guid? WarehouseId { get; init; }
+
+    /// <summary>Small tag on the line when it isn't the till's warehouse.</summary>
+    public string? WarehouseName { get; init; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Amount), nameof(AmountText), nameof(QtyText))]
     public partial decimal Qty { get; set; }
@@ -1040,6 +1163,20 @@ public sealed record PaymentRow(PaymentMethodDto Method, decimal Amount, string?
 public sealed record ParkedCart(DateTime At, CustomerDto? Customer, IReadOnlyList<CartLine> Lines, double CartDiscount, decimal Total)
 {
     public string Label => $"{At:HH:mm}  ·  {Customer?.Name}  ·  {Lines.Count}  ·  {PosViewModel.Money(Total)}";
+}
+
+public sealed partial class PickWarehouse(WarehouseAvailability availability, string availableText, string statusText) : ObservableObject
+{
+    public WarehouseAvailability Availability { get; } = availability;
+
+    public string AvailableText { get; } = availableText;
+
+    public string StatusText { get; } = statusText;
+
+    public bool Sufficient => Availability.Sufficient;
+
+    [ObservableProperty]
+    public partial bool IsSelected { get; set; }
 }
 
 public sealed partial class PickVariant(PosVariantDto variant, string priceText) : ObservableObject

@@ -16,7 +16,16 @@
   - Customers (NUIT, credit limit and days, price level), customer account ledger with outstanding / overdue; seeded payment methods (cash, card, M-Pesa, e-Mola, transfer, credit) and the walk-in customer.
   - A sale sent twice (same client order id) is saved once (retries, offline upload).
   - 13 tests (173 in total). Checked live on MySQL: #PDV1-00001, #CRD1-00001/2, #INT1-00001 (voided), #DEV1-00001; stock and ledger match.
-- [ ] **Part 2 — POS screen:** product grid + search + barcode (incl. weighed EAN-13 "2x"), cart, park / recall, payment modal (mixed payments, change, credit), warehouse picker on shortage, approval dialog, 80 mm receipt + marked re-print.
+- [x] **Part 2 — POS screen:**
+  - **Own full-screen window** (as erp-saas): no sidebar; top bar with till, clock, user, Back office (keeps the POS open) and Exit POS. One window per PC; it closes on logout. Branch type decides the mode: retail, restaurant or both (switch shown; restaurant screens come in Phase 5).
+  - Product tiles by POS category, search, barcode scan (incl. box barcodes and weighed EAN-13 "2" labels: 6-digit code + grams).
+  - Variants and options picker; cart with qty, line and cart discount; park / recall; walk-in or named customer (quick new customer); balance shown for credit customers.
+  - Payment panel: cash / credit / internal, mixed payments, quick amounts, tip, change; the server asks for a manager (discount, price, credit, negative stock) and the till sends the approval and retries.
+  - **Warehouse picker (PRODUCTS-INVENTORY §3.7):** before a line goes in, the Hub checks every selling warehouse of the till's branch with the same resolver as the deduction (options, kits, recipes). Zone source or the till's warehouse has enough → straight in; else the picker shows each warehouse with "can sell" and the limiting component, pre-selects the best one, applies to this line only (or "rest of this order"); none enough → sell anyway, the manager approves negative stock at payment. Lines from another warehouse show a tag and keep their own warehouse.
+  - Tills: a new till goes to the main branch with its first selling warehouse; a till's warehouse must belong to its branch (found a till with mixed branch/warehouse in the dev data).
+  - 80 mm receipt per document type (printed straight away or previewed, per the PC's receipt slot), re-print marked "2ª VIA"; today's sales with re-print, void and return.
+  - Panels are solid cards and lock the screen behind them. EN/PT strings. 15 Sales tests.
+  - Later: "Request transfer" from the picker, live low/out badges on tiles (SignalR), narrow layout.
 - [ ] **Part 3 — shifts and cash:** one shift per till (= treasury cash session), join, cash in / drop / expense, X and Z, day close per branch; treasury core (bank & cash accounts, receipts, payments, transfers); slips #25–27.
 - [ ] **Part 4 — accounting core:** seeded PGC-NIRF chart, posting engine with dimensions (branch, cost centre), account mapping screen + check, payment methods ↔ accounts, tax codes ↔ VAT accounts, journals from POS, stock and treasury; trial balance.
 - [ ] **Part 5 — offline till:** local cache (products, prices, users + PIN hashes, managers, costs), sale queue with the till's own series, upload, offline sales review (shortages).
@@ -28,7 +37,7 @@
 - [ ] **Own prefix + series per document type and till** (#PDV, #CRD, #INT)
 - [ ] Shifts (open / close, X/Z), cash in / drop / cash-out expense, day close per branch
 - [ ] Returns / refunds, voids, discounts, negative stock with **approval dialog**; permission matrix (LOGIN-POS-SECURITY §3.5)
-- [ ] Warehouse picker for shortages (PRODUCTS-INVENTORY §3.7)
+- [x] Warehouse picker for shortages (PRODUCTS-INVENTORY §3.7)
 - [ ] **Offline:** cache (products, prices, users + PIN hashes, managers, cost prices for internal use), sale queue, own series, upload, **offline sales review** (D13)
 - [ ] POS → invoice
 - [ ] POS audit (through `iam_audit`)

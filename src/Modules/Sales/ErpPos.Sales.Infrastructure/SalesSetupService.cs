@@ -1,3 +1,4 @@
+using ErpPos.Inventory.Contracts;
 using ErpPos.Platform.Data;
 using ErpPos.Sales.Contracts;
 using ErpPos.Sales.Domain;
@@ -16,7 +17,7 @@ public sealed record SalesResult(bool Success, string? ErrorCode, string? ErrorM
 }
 
 /// <summary>Payment methods, price levels, branch prices, tills and POS settings; seeds the defaults.</summary>
-public sealed class SalesSetupService(ErpPosDbContext db, IDocumentNumbering numbering, IBranchDirectory branches, ICurrentActor actor)
+public sealed class SalesSetupService(ErpPosDbContext db, IDocumentNumbering numbering, IBranchDirectory branches, ICurrentActor actor, IStockGateway stock)
 {
     /// <summary>erp-saas methods: cash, card, M-Pesa, bank transfer, credit; plus the walk-in customer.</summary>
     public async Task EnsureDefaultsAsync(CancellationToken ct = default)
@@ -199,8 +200,9 @@ public sealed class SalesSetupService(ErpPosDbContext db, IDocumentNumbering num
             return till;
         }
 
+        // A new till goes to the main branch (lowest code) and sells from its first selling warehouse; both can be changed in POS setup.
         var active = await branches.ListActiveAsync(ct).ConfigureAwait(false);
-        var branch = active.Count > 0 ? active[0] : null;
+        var branch = active.OrderBy(b => b.Code, StringComparer.OrdinalIgnoreCase).FirstOrDefault();
         if (branch is null)
         {
             return null;
@@ -208,7 +210,10 @@ public sealed class SalesSetupService(ErpPosDbContext db, IDocumentNumbering num
 
         var codes = await db.Set<Till>().Select(t => t.Code).ToListAsync(ct).ConfigureAwait(false);
         var next = codes.Select(c => int.TryParse(c, out var n) ? n : 0).DefaultIfEmpty(0).Max() + 1;
-        till = new Till(device, branch.Id, next.ToString(System.Globalization.CultureInfo.InvariantCulture), $"Caixa {next}");
+        till = new Till(device, branch.Id, next.ToString(System.Globalization.CultureInfo.InvariantCulture), $"Caixa {next}")
+        {
+            WarehouseId = (await stock.SellingWarehousesAsync(branch.Id, ct).ConfigureAwait(false)).Cast<Guid?>().FirstOrDefault(),
+        };
         db.Add(till);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return till;
@@ -228,6 +233,12 @@ public sealed class SalesSetupService(ErpPosDbContext db, IDocumentNumbering num
         if (string.IsNullOrWhiteSpace(r.Name) || !(await branches.ListActiveAsync(ct).ConfigureAwait(false)).Any(b => b.Id == r.BranchId))
         {
             return SalesResult.Fail("till.invalid", "Enter a name and an active branch.");
+        }
+
+        // The till sells from a warehouse of its own branch (other warehouses only line by line, through the picker).
+        if (r.WarehouseId is { } w && !(await stock.SellingWarehousesAsync(r.BranchId, ct).ConfigureAwait(false)).Contains(w))
+        {
+            return SalesResult.Fail("till.warehouse", "The warehouse must belong to the till's branch and allow sales.");
         }
 
         (till.BranchId, till.Name, till.WarehouseId, till.IsActive) = (r.BranchId, r.Name.Trim(), r.WarehouseId, r.IsActive);
