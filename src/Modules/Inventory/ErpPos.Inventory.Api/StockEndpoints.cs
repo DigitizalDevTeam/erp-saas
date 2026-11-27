@@ -16,6 +16,10 @@ public static class StockEndpoints
 {
     public static IEndpointRouteBuilder MapStockEndpoints(this IEndpointRouteBuilder app)
     {
+        // Ledger vs balances, on demand (the same check runs every night). Empty list = consistent.
+        app.MapGet(StockApi.Check, async (StockService stock, CancellationToken ct) =>
+            Results.Ok(await stock.FindDifferencesAsync(ct).ConfigureAwait(false))).RequirePermission(InventoryPermissions.Setup);
+
         app.MapGet(StockApi.Stock, async (Guid? warehouseId, string? q, bool? onlyWithStock, HttpContext http, InventorySetupService setup, StockDocumentService docs, CancellationToken ct) =>
         {
             var allowed = await AllowedAsync(http, setup, warehouseId, needReceive: false, ct).ConfigureAwait(false);

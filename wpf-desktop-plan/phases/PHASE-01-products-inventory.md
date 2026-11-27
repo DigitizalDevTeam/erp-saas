@@ -114,3 +114,4 @@ One source of truth instead of 3 drifting quantities; no silent clamp to 0; tran
 
 ## Exit test
 Create one product of each kind with variants, options, a kit and a recipe. Receive stock with lots into two warehouses in two branches. Transfer with in-transit. Count with differences. The ledger and balances match. A user of branch A can't see branch B's warehouses.
+**Result 2026-11-27: passed (9/9)** with `tools/exit-tests/phase1.mjs` against the live Hub on MySQL: branches Maputo Centro and Beira; yogurt lots received in both; transfer TR (5 units, lot IOG-A1) left Maputo, stayed in transit, arrived in Beira; count in Beira found 1 missing and posted; the stock check (`GET /inventory/stock-check`) found no differences; Joao, limited to the Maputo store, sees no Beira stock and gets "not found" for a Beira receipt print.

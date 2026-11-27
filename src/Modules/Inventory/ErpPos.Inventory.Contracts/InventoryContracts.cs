@@ -169,6 +169,9 @@ public static class StockApi
     /// <summary>GET list / POST create + post.</summary>
     public const string Receipts = "/api/v1/inventory/receipts";
 
+    /// <summary>GET: differences between the ledger and the balances (empty = consistent).</summary>
+    public const string Check = "/api/v1/inventory/stock-check";
+
     public const string Adjustments = "/api/v1/inventory/adjustments";
 
     /// <summary>POST: void a receipt / adjustment (reverses its movements): Receipts or Adjustments + "/{id}/void".</summary>
