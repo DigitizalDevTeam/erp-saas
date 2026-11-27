@@ -4,6 +4,14 @@
 **Specs:** PLAN §3.3 (offline), §3.4 (document types and series), [ACCOUNTING](../specs/ACCOUNTING.md), [LOGIN-POS-SECURITY](../specs/LOGIN-POS-SECURITY.md), [PRODUCTS-INVENTORY](../specs/PRODUCTS-INVENTORY.md) §3.5/3.7. **Size:** XL · 14–18 person-weeks.
 **Before starting:** **Mozambique fiscal rules** (D1), POS series format (decision 3), **account mapping defaults** (decision 14), VAT tax codes, shift per till or per cashier.
 
+## Progress (build order)
+- [ ] **Part 1 — sales core (server):** new Sales module: customers (basic, credit limit, credit ledger), payment methods as data, price per branch (decision 15), POS documents (cash / credit / internal) with locked series per document type + till + year, tax per line, stock out through the ConsumptionResolver + StockService (COGS at average cost), voids and returns that reverse the exact movements.
+- [ ] **Part 2 — POS screen:** product grid + search + barcode (incl. weighed EAN-13 "2x"), cart, park / recall, payment modal (mixed payments, change, credit), warehouse picker on shortage, approval dialog, 80 mm receipt + marked re-print.
+- [ ] **Part 3 — shifts and cash:** one shift per till (= treasury cash session), join, cash in / drop / expense, X and Z, day close per branch; treasury core (bank & cash accounts, receipts, payments, transfers); slips #25–27.
+- [ ] **Part 4 — accounting core:** seeded PGC-NIRF chart, posting engine with dimensions (branch, cost centre), account mapping screen + check, payment methods ↔ accounts, tax codes ↔ VAT accounts, journals from POS, stock and treasury; trial balance.
+- [ ] **Part 5 — offline till:** local cache (products, prices, users + PIN hashes, managers, costs), sale queue with the till's own series, upload, offline sales review (shortages).
+- [ ] **Part 6 — invoices and VAT:** invoice entity from POS / credit sales, POS → invoice, VAT Modelo A + tax summary from ledger tax lines, POS audit; exit test.
+
 ## Module 10 — Retail POS
 - [ ] POS screen: landscape and narrow layouts, touch + barcode, quick product grid, search, park/recall cart
 - [ ] **Payment modal:** document type (cash sale / credit sale / internal consumption) + payment methods (configurable; mixed payments), tip, cash received/change, credit terms. Rules: internal = cost price + no payment, credit = customer + limit.
