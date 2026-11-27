@@ -45,6 +45,9 @@ public sealed partial class StockViewModel(IdentityApi api, ApprovalPrompt appro
 
     public bool CanAdjust => api.PermissionLevel(StockPermissions.Adjust) != PermissionMode.None;
 
+    /// <summary>Products below their minimum, with the suggested reorder quantity.</summary>
+    public ObservableCollection<LowStockRow> LowStock { get; } = [];
+
     [ObservableProperty]
     public partial OptionItem? FilterWarehouse { get; set; }
 
@@ -144,6 +147,7 @@ public sealed partial class StockViewModel(IdentityApi api, ApprovalPrompt appro
             Adjustments.ReplaceAll(await api.GetAsync<List<StockDocSummary>>(StockApi.Adjustments).ConfigureAwait(true));
             Transfers.ReplaceAll(await api.GetAsync<List<TransferSummary>>(TransferApi.Transfers).ConfigureAwait(true));
             Counts.ReplaceAll(await api.GetAsync<List<CountSummary>>(TransferApi.Counts).ConfigureAwait(true));
+            LowStock.ReplaceAll(await api.GetAsync<List<LowStockRow>>(StockRuleApi.LowStock + (FilterWarehouse?.Id is { } lw ? $"?warehouseId={lw}" : string.Empty)).ConfigureAwait(true));
         }
         catch (HttpRequestException)
         {

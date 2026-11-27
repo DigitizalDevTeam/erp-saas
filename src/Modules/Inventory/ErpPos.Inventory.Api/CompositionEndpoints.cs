@@ -32,7 +32,7 @@ public static class CompositionEndpoints
             Results.Ok(await resolver.ResolveAsync(line, ct).ConfigureAwait(false))).RequirePermission(InventoryPermissions.ProductsView);
 
         // The warehouses checked: the ones asked for (that the user may sell from), or all the user may sell from.
-        app.MapPost(CompositionApi.Availability, async (AvailabilityRequest r, HttpContext http, InventorySetupService setup, ConsumptionResolver resolver, CancellationToken ct) =>
+        app.MapPost(CompositionApi.Availability, async (AvailabilityRequest r, HttpContext http, InventorySetupService setup, ConsumptionResolver resolver, StockRuleService rules, CancellationToken ct) =>
         {
             if (PermissionEndpoints.CurrentUserId(http) is not { } user)
             {
@@ -45,7 +45,20 @@ public static class CompositionEndpoints
                 .Where(warehouses.Contains).ToList();
             var asked = r.WarehouseIds is { Count: > 0 } ids ? mine.Where(ids.Contains).ToList() : mine;
             var (resolved, list) = await resolver.AvailabilityAsync(r.Line, asked, ct).ConfigureAwait(false);
-            return resolved.Success ? Results.Ok(list) : Results.Ok(resolved);
+            if (!resolved.Success)
+            {
+                return Results.Ok(resolved);
+            }
+
+            // With a branch, the POS order: zone source, the user's default, then the rest.
+            if (r.BranchId is { } branch)
+            {
+                var order = await rules.OrderCandidatesAsync(r.Line.ProductId, branch, asked,
+                    await RuleEndpoints.UserDefaultAsync(http, setup, branch, ct).ConfigureAwait(false), ct).ConfigureAwait(false);
+                list = list.OrderBy(w => order.ToList().IndexOf(w.WarehouseId)).ToList();
+            }
+
+            return Results.Ok(list);
         }).RequirePermission(StockPermissions.View);
 
         return app;

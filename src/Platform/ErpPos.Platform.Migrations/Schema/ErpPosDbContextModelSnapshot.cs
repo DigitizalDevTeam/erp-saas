@@ -2859,6 +2859,83 @@ namespace ErpPos.Platform.Migrations.Schema
                     b.ToTable("inv_receipt_line", (string)null);
                 });
 
+            modelBuilder.Entity("ErpPos.Inventory.Domain.StockRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("DeviceId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("device_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<decimal?>("MaxQty")
+                        .HasPrecision(19, 6)
+                        .HasColumnType("decimal(19,6)")
+                        .HasColumnName("max_qty");
+
+                    b.Property<decimal>("MinQty")
+                        .HasPrecision(19, 6)
+                        .HasColumnType("decimal(19,6)")
+                        .HasColumnName("min_qty");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("product_id");
+
+                    b.Property<decimal?>("ReorderQty")
+                        .HasPrecision(19, 6)
+                        .HasColumnType("decimal(19,6)")
+                        .HasColumnName("reorder_qty");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("VariantId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("variant_id");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("warehouse_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_inv_stock_rule");
+
+                    b.HasIndex("ProductId", "VariantId", "WarehouseId")
+                        .HasDatabaseName("ix_inv_stock_rule_product_id_variant_id_warehouse_id");
+
+                    b.ToTable("inv_stock_rule", (string)null);
+                });
+
             modelBuilder.Entity("ErpPos.Inventory.Domain.StockTransfer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3525,6 +3602,71 @@ namespace ErpPos.Platform.Migrations.Schema
                         .HasDatabaseName("ix_inv_warehouse_code");
 
                     b.ToTable("inv_warehouse", (string)null);
+                });
+
+            modelBuilder.Entity("ErpPos.Inventory.Domain.ZoneSource", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("branch_id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("DeviceId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("device_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("warehouse_id");
+
+                    b.Property<int>("Zone")
+                        .HasColumnType("int")
+                        .HasColumnName("zone");
+
+                    b.HasKey("Id")
+                        .HasName("pk_inv_branch_zone_source");
+
+                    b.HasIndex("WarehouseId")
+                        .HasDatabaseName("ix_inv_branch_zone_source_warehouse_id");
+
+                    b.HasIndex("BranchId", "Zone")
+                        .HasDatabaseName("ix_inv_branch_zone_source_branch_id_zone");
+
+                    b.ToTable("inv_branch_zone_source", (string)null);
                 });
 
             modelBuilder.Entity("ErpPos.Platform.Data.Platform.AuditEntry", b =>
@@ -4422,6 +4564,16 @@ namespace ErpPos.Platform.Migrations.Schema
                         .HasConstraintName("fk_inv_recipe_line_inv_recipe_recipe_id");
                 });
 
+            modelBuilder.Entity("ErpPos.Inventory.Domain.StockRule", b =>
+                {
+                    b.HasOne("ErpPos.Inventory.Domain.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inv_stock_rule_inv_product_product_id");
+                });
+
             modelBuilder.Entity("ErpPos.Inventory.Domain.UnitConversion", b =>
                 {
                     b.HasOne("ErpPos.Inventory.Domain.Unit", null)
@@ -4457,6 +4609,16 @@ namespace ErpPos.Platform.Migrations.Schema
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_inv_variant_inv_product_product_id");
+                });
+
+            modelBuilder.Entity("ErpPos.Inventory.Domain.ZoneSource", b =>
+                {
+                    b.HasOne("ErpPos.Inventory.Domain.Warehouse", null)
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inv_branch_zone_source_inv_warehouse_warehouse_id");
                 });
 
             modelBuilder.Entity("ErpPos.Settings.Domain.Branch", b =>

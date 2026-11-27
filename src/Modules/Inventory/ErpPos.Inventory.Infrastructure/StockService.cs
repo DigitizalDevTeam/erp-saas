@@ -37,7 +37,7 @@ public sealed record StockPostResult(bool Success, string? ErrorCode, string? Er
 /// stock is refused with a clear message unless negative stock is allowed (fixes P3).
 /// Callers save (inside their transaction) after a successful post.
 /// </summary>
-public sealed class StockService(ErpPosDbContext db, IClock clock, ICurrentActor actor)
+public sealed class StockService(ErpPosDbContext db, IClock clock, ICurrentActor actor, LowStockMonitor? monitor = null)
 {
     public async Task<StockPostResult> PostAsync(StockPosting posting, CancellationToken ct = default)
     {
@@ -317,6 +317,11 @@ public sealed class StockService(ErpPosDbContext db, IClock clock, ICurrentActor
             Note = posting.Note,
         };
         db.Add(movement);
+        if (monitor is not null)
+        {
+            await monitor.TouchAsync(line.WarehouseId, productId, line.VariantId, ct).ConfigureAwait(false);
+        }
+
         var balance = await BalanceAsync(line.WarehouseId, productId, line.VariantId, lotId, ct).ConfigureAwait(false);
         balance.QtyOnHand += qty;
         balance.LastMovementId = movement.Id;

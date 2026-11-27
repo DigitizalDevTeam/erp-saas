@@ -352,7 +352,8 @@ public sealed record ConsumptionDto(Guid ProductId, Guid? VariantId, string Prod
 public sealed record ResolveResult(bool Success, string? ErrorCode, string? ErrorMessage, IReadOnlyList<ConsumptionDto> Consumptions);
 
 /// <param name="WarehouseIds">Null = every warehouse of the user that allows sales.</param>
-public sealed record AvailabilityRequest(SaleLineRequest Line, IReadOnlyList<Guid>? WarehouseIds);
+/// <param name="BranchId">Orders the warehouses as the POS tries them: the zone source of the product, the user's default, then the others.</param>
+public sealed record AvailabilityRequest(SaleLineRequest Line, IReadOnlyList<Guid>? WarehouseIds, Guid? BranchId = null);
 
 /// <param name="SellableQty">How many of the line could be sold here (null = no stock limit).</param>
 /// <param name="LimitingProduct">The component that runs out first, e.g. "Mozzarella".</param>
@@ -384,3 +385,30 @@ public static class InventoryPrintApi
 public sealed record LabelLine(Guid ProductId, Guid? VariantId, int Copies);
 
 public sealed record PrintLabelsRequest(IReadOnlyList<LabelLine> Lines);
+
+// ---- stock rules, low stock, zone sources ------------------------------------------------------
+
+public static class StockRuleApi
+{
+    /// <summary>GET / PUT the min / max / reorder rules of a product.</summary>
+    public static string Rules(Guid productId) => $"/api/v1/inventory/products/{productId}/stock-rules";
+
+    /// <summary>GET ?warehouseId= — products below their minimum, with a suggested reorder quantity.</summary>
+    public const string LowStock = "/api/v1/inventory/low-stock";
+
+    /// <summary>GET all / PUT one branch's kitchen and bar source warehouses.</summary>
+    public const string ZoneSources = "/api/v1/inventory/zone-sources";
+}
+
+/// <param name="VariantId">Null = every variant.</param>
+/// <param name="WarehouseId">Null = every warehouse.</param>
+public sealed record StockRuleDto(Guid? VariantId, Guid? WarehouseId, decimal MinQty, decimal? MaxQty, decimal? ReorderQty);
+
+public sealed record SaveStockRulesRequest(IReadOnlyList<StockRuleDto> Rules);
+
+/// <param name="SuggestedQty">Reorder quantity, else up to max, else up to min.</param>
+public sealed record LowStockRow(Guid WarehouseId, string Warehouse, Guid ProductId, string ProductCode, string Product, Guid? VariantId, string? Variant,
+    string Unit, decimal QtyOnHand, decimal MinQty, decimal? MaxQty, decimal SuggestedQty);
+
+/// <summary>A branch's source warehouses per production zone (null = not set: the default warehouse is used).</summary>
+public sealed record ZoneSourcesDto(Guid BranchId, Guid? KitchenWarehouseId, Guid? BarWarehouseId);

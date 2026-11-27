@@ -751,4 +751,31 @@
   <data name="Print_NotAvailable" xml:space="preserve"><value>Este documento não pode ser impresso (não encontrado, ou fora dos seus armazéns).</value></data>
   <data name="Print_TooManyLabels" xml:space="preserve"><value>São mais de {0} etiquetas de uma vez. Reduza as cópias.</value></data>
   <data name="Slot_labels" xml:space="preserve"><value>Etiquetas de produtos (50 × 30 mm)</value></data>
+  <data name="NavGroup_hrm" xml:space="preserve"><value>Recursos humanos</value></data>
+  <data name="NavGroup_accounting" xml:space="preserve"><value>Contabilidade</value></data>
+  <data name="NavGroup_crm" xml:space="preserve"><value>CRM</value></data>
+  <data name="NavGroup_projects" xml:space="preserve"><value>Projectos</value></data>
+  <data name="NavGroup_users" xml:space="preserve"><value>Gestão de utilizadores</value></data>
+  <data name="NavGroup_products" xml:space="preserve"><value>Produtos e stock</value></data>
+  <data name="NavGroup_pos" xml:space="preserve"><value>POS</value></data>
+  <data name="NavGroup_expenses" xml:space="preserve"><value>Despesas</value></data>
+  <data name="NavGroup_support" xml:space="preserve"><value>Suporte</value></data>
+  <data name="NavGroup_settings" xml:space="preserve"><value>Configurações</value></data>
+  <data name="Rules_Title" xml:space="preserve"><value>Regras de stock (mínimo / máximo)</value></data>
+  <data name="Rules_Hint" xml:space="preserve"><value>Ficar abaixo do mínimo avisa quem recebe stock nesse armazém. Uma regra para um armazém prevalece sobre a regra para todos.</value></data>
+  <data name="Rules_Add" xml:space="preserve"><value>Adicionar regra</value></data>
+  <data name="Rules_Save" xml:space="preserve"><value>Guardar regras</value></data>
+  <data name="Rules_AllWarehouses" xml:space="preserve"><value>Todos os armazéns</value></data>
+  <data name="Rules_AllVariants" xml:space="preserve"><value>Todas as variantes</value></data>
+  <data name="Rules_Min" xml:space="preserve"><value>Mín.</value></data>
+  <data name="Rules_Max" xml:space="preserve"><value>Máx.</value></data>
+  <data name="Rules_Reorder" xml:space="preserve"><value>Qtd. a encomendar</value></data>
+  <data name="Stock_TabLowStock" xml:space="preserve"><value>Stock baixo</value></data>
+  <data name="Stock_LowStockHint" xml:space="preserve"><value>Produtos abaixo do mínimo das suas regras de stock. Sugerido = a quantidade a encomendar, ou o que falta até ao máximo.</value></data>
+  <data name="Stock_Suggested" xml:space="preserve"><value>Sugerido</value></data>
+  <data name="Notify_stock_low" xml:space="preserve"><value>Stock baixo: {0}.</value></data>
+  <data name="Inv_Err_rule_qty" xml:space="preserve"><value>As quantidades não podem ser negativas e o máximo não pode ser inferior ao mínimo.</value></data>
+  <data name="Inv_Err_rule_duplicate" xml:space="preserve"><value>Há duas regras para o mesmo armazém e variante.</value></data>
+  <data name="Inv_Err_rule_variant" xml:space="preserve"><value>Uma variante não pertence a este produto.</value></data>
+  <data name="Inv_Err_zone_warehouse" xml:space="preserve"><value>Escolha um armazém activo desta filial que permita vendas.</value></data>
 </root>

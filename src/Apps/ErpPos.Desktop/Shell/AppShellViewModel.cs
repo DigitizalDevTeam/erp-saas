@@ -28,10 +28,15 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
         _api = api;
         _shell = shell;
         _live = live;
-        _allItems = items.OrderBy(i => i.Order).ToList();
+        _allItems = items.OrderBy(i => NavGroups.OrderOf(i.Group)).ThenBy(i => i.Order).ToList();
+        MenuView = System.Windows.Data.CollectionViewSource.GetDefaultView(MainItems);
+        MenuView.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(NavItem.GroupKey)));
     }
 
     public ObservableCollection<NavItem> MainItems { get; } = [];
+
+    /// <summary>The menu grouped by <see cref="NavItem.GroupKey"/>, groups in erp-saas order (the items are sorted that way).</summary>
+    public System.ComponentModel.ICollectionView MenuView { get; }
 
     public ObservableCollection<NavItem> FooterItems { get; } = [];
 
@@ -86,7 +91,7 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
                      (i.RequiredRole is null || _api.HasRole(i.RequiredRole))
                      && (i.RequiredPermission is null || _api.PermissionLevel(i.RequiredPermission) != ErpPos.Identity.Contracts.PermissionMode.None)))
         {
-            (item.InFooter ? FooterItems : MainItems).Add(item);
+            MainItems.Add(item);
         }
 
         SelectedMainItem = MainItems.FirstOrDefault();
@@ -208,20 +213,14 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
             "users" => typeof(Pages.UsersViewModel),
             "server" => typeof(Pages.ServerSettingsViewModel),
             "backups" => typeof(Pages.BackupsViewModel),
+            "stock" => typeof(Pages.StockViewModel),
             _ => null,
         };
         var item = target is null ? null : FooterItems.Concat(MainItems).FirstOrDefault(i => i.PageType == target);
         if (item is not null)
         {
             IsNotificationsOpen = false;
-            if (item.InFooter)
-            {
-                SelectedFooterItem = item;
-            }
-            else
-            {
-                SelectedMainItem = item;
-            }
+            SelectedMainItem = item;
         }
     }
 

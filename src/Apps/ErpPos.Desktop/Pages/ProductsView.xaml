@@ -302,6 +302,56 @@
                                         <ui:NumberBox Value="{Binding WarrantyDays, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" />
                                     </StackPanel>
                                 </WrapPanel>
+                                <!-- Stock rules: min / max / reorder per warehouse and variant -->
+                                <StackPanel DataContext="{Binding Composition}" Margin="0,14,0,0">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsLoaded}" Value="True" />
+                                                        <Condition Binding="{Binding HasOwnStock}" Value="True" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <DockPanel Margin="0,0,0,4">
+                                        <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Rules_Save}" Icon="{ui:SymbolIcon Save24}" Command="{Binding SaveRulesCommand}" Margin="8,0,0,0" />
+                                        <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Rules_Add}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddRuleCommand}" />
+                                        <StackPanel>
+                                            <TextBlock Text="{loc:Loc Rules_Title}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{loc:Loc Rules_Hint}" Style="{StaticResource Hint}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <ItemsControl ItemsSource="{Binding Rules}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <WrapPanel Margin="0,2">
+                                                    <ComboBox ItemsSource="{Binding Warehouses}" SelectedItem="{Binding Warehouse}" DisplayMemberPath="Label" Width="200" Margin="0,0,8,0"
+                                                              AutomationProperties.Name="{loc:Loc Entity_Warehouse}" ToolTip="{loc:Loc Entity_Warehouse}" />
+                                                    <ComboBox ItemsSource="{Binding Variants}" SelectedItem="{Binding Variant}" DisplayMemberPath="Label" Width="150" Margin="0,0,8,0"
+                                                              AutomationProperties.Name="{loc:Loc Comp_Variant}" ToolTip="{loc:Loc Comp_Variant}"
+                                                              Visibility="{Binding DataContext.Composition.RuleHasVariants, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
+                                                    <TextBlock Text="{loc:Loc Rules_Min}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                                    <ui:NumberBox Value="{Binding Min, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="3" Width="80" Margin="0,0,10,0"
+                                                                  AutomationProperties.Name="{loc:Loc Rules_Min}" />
+                                                    <TextBlock Text="{loc:Loc Rules_Max}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                                    <ui:NumberBox Value="{Binding Max, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="3" Width="80" Margin="0,0,10,0"
+                                                                  AutomationProperties.Name="{loc:Loc Rules_Max}" />
+                                                    <TextBlock Text="{loc:Loc Rules_Reorder}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                                    <ui:NumberBox Value="{Binding Reorder, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="3" Width="80" Margin="0,0,8,0"
+                                                                  AutomationProperties.Name="{loc:Loc Rules_Reorder}" />
+                                                    <ui:Button Icon="{ui:SymbolIcon Delete24}" AutomationProperties.Name="{loc:Loc Hrm_Remove}" ToolTip="{loc:Loc Hrm_Remove}"
+                                                               Command="{Binding DataContext.Composition.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                               CommandParameter="{Binding}" />
+                                                </WrapPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
                             </StackPanel>
                         </ScrollViewer>
                     </TabItem>

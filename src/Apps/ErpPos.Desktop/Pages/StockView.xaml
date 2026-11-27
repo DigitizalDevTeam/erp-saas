@@ -434,6 +434,28 @@
                     </ItemsControl>
                 </ScrollViewer>
             </TabItem>
+
+            <!-- Low stock: below the minimum of the stock rules -->
+            <TabItem Header="{loc:Loc Stock_TabLowStock}">
+                <DockPanel Margin="0,8,0,0">
+                    <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Stock_LowStockHint}" Margin="0,0,0,6" TextWrapping="Wrap"
+                               FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <DataGrid ItemsSource="{Binding LowStock}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                              AutomationProperties.Name="{loc:Loc Stock_TabLowStock}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Products_Code}" Binding="{Binding ProductCode}" Width="100" />
+                            <DataGridTextColumn Header="{loc:Loc Products_Name}" Binding="{Binding Product}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Comp_Variant}" Binding="{Binding Variant}" Width="130" />
+                            <DataGridTextColumn Header="{loc:Loc Entity_Warehouse}" Binding="{Binding Warehouse}" Width="160" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_Qty}" Binding="{Binding QtyOnHand, StringFormat=0.###}" Width="80" />
+                            <DataGridTextColumn Header="{loc:Loc Rules_Min}" Binding="{Binding MinQty, StringFormat=0.###}" Width="70" />
+                            <DataGridTextColumn Header="{loc:Loc Rules_Max}" Binding="{Binding MaxQty, StringFormat=0.###}" Width="70" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_Suggested}" Binding="{Binding SuggestedQty, StringFormat=0.###}" Width="100" />
+                            <DataGridTextColumn Binding="{Binding Unit}" Width="50" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </UserControl>

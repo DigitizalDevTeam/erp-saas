@@ -299,6 +299,24 @@ public sealed class InventoryModel : IModuleModel
             e.HasOne<Product>().WithMany().HasForeignKey(x => x.AlternativeProductId).OnDelete(DeleteBehavior.Restrict);
         });
 
+        modelBuilder.Entity<StockRule>(e =>
+        {
+            e.ToTable("inv_stock_rule");
+            e.Property(x => x.MinQty).HasPrecision(19, 6);
+            e.Property(x => x.MaxQty).HasPrecision(19, 6);
+            e.Property(x => x.ReorderQty).HasPrecision(19, 6);
+            e.HasIndex(x => new { x.ProductId, x.VariantId, x.WarehouseId });
+            e.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ZoneSource>(e =>
+        {
+            e.ToTable("inv_branch_zone_source");
+            e.Property(x => x.Zone).HasConversion<int>();
+            e.HasIndex(x => new { x.BranchId, x.Zone });
+            e.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
+        });
+
         modelBuilder.Entity<UserWarehouse>(e =>
         {
             e.ToTable("inv_user_warehouse");

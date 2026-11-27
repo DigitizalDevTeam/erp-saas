@@ -117,6 +117,7 @@ app.UseMiddleware<ErpPos.Platform.Hub.Backups.MaintenanceGate>();
 app.UseMiddleware<DeviceGate>();
 app.UseAuthentication();
 app.UseAuthorization();
+ErpPos.Inventory.Api.RuleEndpoints.UseLowStockAlerts(app);
 
 app.MapGet(ApiRoutes.Health, () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 app.MapGet(ApiRoutes.ServerInfo, (ServerInfoProvider info) => Results.Ok(info.Current())).AllowAnonymous();
@@ -134,6 +135,7 @@ ErpPos.Inventory.Api.StockEndpoints.MapStockEndpoints(app);
 ErpPos.Inventory.Api.TransferEndpoints.MapTransferEndpoints(app);
 ErpPos.Inventory.Api.CompositionEndpoints.MapCompositionEndpoints(app);
 ErpPos.Inventory.Api.PrintEndpoints.MapInventoryPrintEndpoints(app);
+ErpPos.Inventory.Api.RuleEndpoints.MapStockRuleEndpoints(app);
 ErpPos.Settings.Api.SettingsEndpoints.MapSettingsEndpoints(app);
 app.MapGet(ErpPos.Settings.Contracts.SettingsRoutes.Branches, async (ErpPos.Settings.Contracts.IBranchDirectory branches, CancellationToken ct) =>
     Results.Ok(await branches.ListActiveAsync(ct).ConfigureAwait(false)));

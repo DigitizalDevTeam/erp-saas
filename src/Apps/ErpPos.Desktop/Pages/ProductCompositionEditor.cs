@@ -42,10 +42,13 @@ public sealed partial class ProductCompositionEditor(IdentityApi api, Action<Inv
     public partial bool IsLoaded { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanHaveVariants), nameof(CanHaveOptions), nameof(IsKit), nameof(IsComposite))]
+    [NotifyPropertyChangedFor(nameof(CanHaveVariants), nameof(HasOwnStock), nameof(CanHaveOptions), nameof(IsKit), nameof(IsComposite))]
     public partial int Kind { get; set; }
 
     public bool CanHaveVariants => Kind is 0;
+
+    /// <summary>Stock items and ingredients keep stock, so they have min / max rules.</summary>
+    public bool HasOwnStock => Kind is 0 or 2;
 
     public bool CanHaveOptions => Kind is 0 or 3 or 4;
 
@@ -72,6 +75,16 @@ public sealed partial class ProductCompositionEditor(IdentityApi api, Action<Inv
 
     public bool CanApprove => DraftRecipeId is not null;
 
+    /// <summary>Min / max / reorder per warehouse (first entry: all warehouses) and variant (first: all variants).</summary>
+    public ObservableCollection<StockRuleRow> Rules { get; } = [];
+
+    public ObservableCollection<OptionItem> RuleWarehouses { get; } = [];
+
+    public ObservableCollection<OptionItem> RuleVariants { get; } = [];
+
+    [ObservableProperty]
+    public partial bool RuleHasVariants { get; set; }
+
     public void Clear()
     {
         _productId = Guid.Empty;
@@ -82,6 +95,7 @@ public sealed partial class ProductCompositionEditor(IdentityApi api, Action<Inv
         KitComponents.Clear();
         RecipeLines.Clear();
         RecipeHistory.Clear();
+        Rules.Clear();
         (RecipeStatus, DraftRecipeId, RecipeNote, RecipeYield) = (null, null, null, 1);
     }
 
@@ -157,6 +171,8 @@ public sealed partial class ProductCompositionEditor(IdentityApi api, Action<Inv
             RecipeYieldUnit = Units.FirstOrDefault(u => u.Id == baseUnitId);
         }
 
+
+        await LoadRulesAsync(c.Variants).ConfigureAwait(true);
         IsLoaded = true;
     }
 
@@ -164,6 +180,43 @@ public sealed partial class ProductCompositionEditor(IdentityApi api, Action<Inv
         new(Units) { Id = id, Product = Parts.FirstOrDefault(p => p.Id == productId), Qty = (double)qty, Unit = Units.FirstOrDefault(u => u.Id == unitId), Price = (double?)price };
 
     private PartRow NewRow() => new(Units) { Qty = 1 };
+
+    // ---- stock rules --------------------------------------------------------------------------
+
+    private async Task LoadRulesAsync(IReadOnlyList<VariantDto> variants)
+    {
+        RuleWarehouses.ReplaceAll([new OptionItem(null, "Rules_AllWarehouses"), .. (await api.GetAsync<List<WarehouseDto>>(InventoryApi.Warehouses).ConfigureAwait(true) ?? [])
+            .Where(w => w.IsActive && w.Kind != 4).Select(w => new OptionItem(w.Id, w.Name))]);
+        RuleVariants.ReplaceAll([new OptionItem(null, "Rules_AllVariants"), .. variants.Where(v => v.IsActive).Select(v => new OptionItem(v.Id, v.Label))]);
+        RuleHasVariants = RuleVariants.Count > 1;
+        foreach (var r in await api.GetAsync<List<StockRuleDto>>(StockRuleApi.Rules(_productId)).ConfigureAwait(true) ?? [])
+        {
+            Rules.Add(new StockRuleRow(RuleWarehouses, RuleVariants)
+            {
+                Warehouse = RuleWarehouses.FirstOrDefault(w => w.Id == r.WarehouseId) ?? RuleWarehouses[0],
+                Variant = RuleVariants.FirstOrDefault(v => v.Id == r.VariantId) ?? RuleVariants[0],
+                Min = (double)r.MinQty,
+                Max = (double?)r.MaxQty,
+                Reorder = (double?)r.ReorderQty,
+            });
+        }
+    }
+
+    [RelayCommand]
+    private void AddRule() => Rules.Add(new StockRuleRow(RuleWarehouses, RuleVariants) { Warehouse = RuleWarehouses.FirstOrDefault(), Variant = RuleVariants.FirstOrDefault() });
+
+    [RelayCommand]
+    private void RemoveRule(StockRuleRow? row)
+    {
+        if (row is not null)
+        {
+            Rules.Remove(row);
+        }
+    }
+
+    [RelayCommand]
+    private Task SaveRulesAsync() => SaveAsync(HttpMethod.Put, StockRuleApi.Rules(_productId), new SaveStockRulesRequest(
+        Rules.Select(r => new StockRuleDto(r.Variant?.Id, r.Warehouse?.Id, (decimal)r.Min, (decimal?)r.Max, r.Reorder is > 0 ? (decimal?)r.Reorder : null)).ToList()));
 
     // ---- variants -----------------------------------------------------------------------------
 
@@ -388,4 +441,27 @@ public sealed partial class PartRow(IReadOnlyList<OptionItem> units) : Observabl
             Unit = Units.FirstOrDefault(u => u.Id == value.BaseUnitId) ?? Unit;
         }
     }
+}
+
+/// <summary>A stock rule row: where, which variant, min / max / reorder (empty max and reorder = not used).</summary>
+public sealed partial class StockRuleRow(IReadOnlyList<OptionItem> warehouses, IReadOnlyList<OptionItem> variants) : ObservableObject
+{
+    public IReadOnlyList<OptionItem> Warehouses { get; } = warehouses;
+
+    public IReadOnlyList<OptionItem> Variants { get; } = variants;
+
+    [ObservableProperty]
+    public partial OptionItem? Warehouse { get; set; }
+
+    [ObservableProperty]
+    public partial OptionItem? Variant { get; set; }
+
+    [ObservableProperty]
+    public partial double Min { get; set; }
+
+    [ObservableProperty]
+    public partial double? Max { get; set; }
+
+    [ObservableProperty]
+    public partial double? Reorder { get; set; }
 }

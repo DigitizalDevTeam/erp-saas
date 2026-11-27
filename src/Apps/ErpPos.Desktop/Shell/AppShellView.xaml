@@ -78,9 +78,33 @@
                 </Style>
             </Border.Style>
             <DockPanel Margin="4,8">
-                <ListBox DockPanel.Dock="Bottom" Style="{StaticResource NavList}" ItemsSource="{Binding FooterItems}"
-                         SelectedItem="{Binding SelectedFooterItem}" />
-                <ListBox Style="{StaticResource NavList}" ItemsSource="{Binding MainItems}" SelectedItem="{Binding SelectedMainItem}" />
+                <!-- One list in erp-saas order; a small label above each group (a line when the menu is narrow). -->
+                <ListBox Style="{StaticResource NavList}" ItemsSource="{Binding MenuView}" SelectedItem="{Binding SelectedMainItem}"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="10,12,4,2">
+                                        <Grid.Style>
+                                            <Style TargetType="Grid">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Name}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Grid.Style>
+                                        <TextBlock Text="{loc:LocKey Name}" FontSize="{StaticResource Font.Caption}" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis"
+                                                   Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolToVisibility}}" />
+                                        <Separator Margin="2,0" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListBox.GroupStyle>
+                </ListBox>
             </DockPanel>
         </Border>
 

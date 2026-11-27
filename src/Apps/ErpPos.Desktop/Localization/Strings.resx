@@ -751,4 +751,31 @@
   <data name="Print_NotAvailable" xml:space="preserve"><value>This document can't be printed (not found, or not in your warehouses).</value></data>
   <data name="Print_TooManyLabels" xml:space="preserve"><value>That is more than {0} labels in one run. Lower the copies.</value></data>
   <data name="Slot_labels" xml:space="preserve"><value>Product labels (50 × 30 mm)</value></data>
+  <data name="NavGroup_hrm" xml:space="preserve"><value>HRM</value></data>
+  <data name="NavGroup_accounting" xml:space="preserve"><value>Accounting</value></data>
+  <data name="NavGroup_crm" xml:space="preserve"><value>CRM</value></data>
+  <data name="NavGroup_projects" xml:space="preserve"><value>Projects</value></data>
+  <data name="NavGroup_users" xml:space="preserve"><value>User management</value></data>
+  <data name="NavGroup_products" xml:space="preserve"><value>Products &amp; stock</value></data>
+  <data name="NavGroup_pos" xml:space="preserve"><value>POS</value></data>
+  <data name="NavGroup_expenses" xml:space="preserve"><value>Expenses</value></data>
+  <data name="NavGroup_support" xml:space="preserve"><value>Support</value></data>
+  <data name="NavGroup_settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Rules_Title" xml:space="preserve"><value>Stock rules (minimum / maximum)</value></data>
+  <data name="Rules_Hint" xml:space="preserve"><value>Going below the minimum notifies the people who receive stock at that warehouse. A rule for one warehouse beats the rule for all warehouses.</value></data>
+  <data name="Rules_Add" xml:space="preserve"><value>Add rule</value></data>
+  <data name="Rules_Save" xml:space="preserve"><value>Save rules</value></data>
+  <data name="Rules_AllWarehouses" xml:space="preserve"><value>All warehouses</value></data>
+  <data name="Rules_AllVariants" xml:space="preserve"><value>All variants</value></data>
+  <data name="Rules_Min" xml:space="preserve"><value>Min</value></data>
+  <data name="Rules_Max" xml:space="preserve"><value>Max</value></data>
+  <data name="Rules_Reorder" xml:space="preserve"><value>Reorder qty</value></data>
+  <data name="Stock_TabLowStock" xml:space="preserve"><value>Low stock</value></data>
+  <data name="Stock_LowStockHint" xml:space="preserve"><value>Products below the minimum of their stock rules. Suggested = the reorder quantity, otherwise what fills up to the maximum.</value></data>
+  <data name="Stock_Suggested" xml:space="preserve"><value>Suggested</value></data>
+  <data name="Notify_stock_low" xml:space="preserve"><value>Low stock: {0}.</value></data>
+  <data name="Inv_Err_rule_qty" xml:space="preserve"><value>Quantities can't be negative, and the maximum can't be below the minimum.</value></data>
+  <data name="Inv_Err_rule_duplicate" xml:space="preserve"><value>There are two rules for the same warehouse and variant.</value></data>
+  <data name="Inv_Err_rule_variant" xml:space="preserve"><value>A variant doesn't belong to this product.</value></data>
+  <data name="Inv_Err_zone_warehouse" xml:space="preserve"><value>Choose an active warehouse of this branch that allows sales.</value></data>
 </root>
