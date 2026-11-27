@@ -42,10 +42,14 @@ public sealed class StockGateway(ErpPosDbContext db, StockService stock, Consump
         var avg = await db.Set<StockCost>().AsNoTracking()
             .Where(c => c.WarehouseId == warehouseId && c.ProductId == productId && c.VariantId == (variantId ?? Guid.Empty))
             .Select(c => (decimal?)c.AvgCost).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        // Kitchen / bar: the product's own zone, else its category's (PRODUCTS-INVENTORY §3.5).
+        var zone = p.ProductionZone != ProductionZone.None || p.CategoryId is null ? p.ProductionZone
+            : await db.Set<Category>().AsNoTracking().Where(c => c.Id == p.CategoryId).Select(c => c.ProductionZone).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         var taxes = await db.Set<ProductTax>().AsNoTracking().Where(t => t.ProductId == productId && !t.IsDeleted)
             .Select(t => t.TaxCodeId).ToListAsync(cancellationToken).ConfigureAwait(false);
         return new ProductPricing(p.Id, v?.Id, v?.Code ?? p.Code, v is null ? p.Name : $"{p.Name} · {v.Label}", (int)p.Kind, price, p.PriceIncludesTax,
-            taxes, p.SaleUnitId ?? p.BaseUnitId, avg is > 0 ? avg.Value : v?.CostPrice ?? p.CostPrice, p.TrackStock, p.IsActive && (v?.IsActive ?? true), optionsPrice);
+            taxes, p.SaleUnitId ?? p.BaseUnitId, avg is > 0 ? avg.Value : v?.CostPrice ?? p.CostPrice, p.TrackStock, p.IsActive && (v?.IsActive ?? true), optionsPrice,
+            (int)zone, p.PrepMinutes);
     }
 
     public async Task<SaleStockResult> IssueAsync(SaleStockRequest request, CancellationToken cancellationToken = default)

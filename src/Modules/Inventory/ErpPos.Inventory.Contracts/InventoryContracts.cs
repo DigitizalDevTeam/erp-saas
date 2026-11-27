@@ -427,7 +427,7 @@ public sealed record ZoneSourcesDto(Guid BranchId, Guid? KitchenWarehouseId, Gui
 /// <param name="CostPrice">Average cost in the warehouse (falls back to the product cost price).</param>
 /// <param name="OptionsPrice">The part of <see cref="UnitPrice"/> that comes from the chosen options.</param>
 public sealed record ProductPricing(Guid ProductId, Guid? VariantId, string Code, string Name, int Kind, decimal UnitPrice, bool PriceIncludesTax,
-    IReadOnlyList<Guid> TaxCodeIds, Guid UnitId, decimal CostPrice, bool TrackStock, bool IsActive, decimal OptionsPrice = 0);
+    IReadOnlyList<Guid> TaxCodeIds, Guid UnitId, decimal CostPrice, bool TrackStock, bool IsActive, decimal OptionsPrice = 0, int Zone = 0, int? PrepMinutes = null);
 
 /// <summary>One sale line to take from stock (the resolver expands options, kits and recipes).</summary>
 public sealed record SaleStockLine(Guid SourceLineId, Guid WarehouseId, SaleLineRequest Line);

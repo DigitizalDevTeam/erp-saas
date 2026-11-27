@@ -286,6 +286,11 @@ public sealed class PosSale : Entity
     /// <summary>The till shift (treasury cash session) it was sold in.</summary>
     public Guid? ShiftId { get; set; }
 
+    /// <summary>When stock already left with another document (restaurant order sent to the kitchen): that document. Null = this sale.</summary>
+    public string? StockSourceType { get; set; }
+
+    public Guid? StockSourceId { get; set; }
+
     /// <summary>Σ line net (without tax, after discounts).</summary>
     public decimal NetTotal { get; set; }
 
@@ -337,6 +342,10 @@ public sealed class PosSaleLine : Entity, INotAudited
     private PosSaleLine()
     {
     }
+
+    /// <summary>A line that keeps the id of the restaurant order line it bills (its stock movements carry that id).</summary>
+    public PosSaleLine(Guid id, Guid saleId, int lineNo, Guid productId, Guid? variantId, string code, string description, decimal qty, Guid unitId, Guid warehouseId)
+        : this(saleId, lineNo, productId, variantId, code, description, qty, unitId, warehouseId) => Id = id;
 
     public PosSaleLine(Guid saleId, int lineNo, Guid productId, Guid? variantId, string code, string description, decimal qty, Guid unitId, Guid warehouseId)
     {

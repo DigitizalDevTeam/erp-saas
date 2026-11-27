@@ -4131,6 +4131,153 @@ namespace ErpPos.Platform.Migrations.Schema
                     b.ToTable("sal_customer_entry", (string)null);
                 });
 
+            modelBuilder.Entity("ErpPos.Sales.Domain.DiningArea", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("branch_id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("DeviceId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("device_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("varchar(60)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("Sort")
+                        .HasColumnType("int")
+                        .HasColumnName("sort");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pos_area");
+
+                    b.HasIndex("BranchId")
+                        .HasDatabaseName("ix_pos_area_branch_id");
+
+                    b.ToTable("pos_area", (string)null);
+                });
+
+            modelBuilder.Entity("ErpPos.Sales.Domain.DiningTable", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AreaId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("area_id");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("branch_id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("DeviceId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("device_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("Seats")
+                        .HasColumnType("int")
+                        .HasColumnName("seats");
+
+                    b.Property<int>("Sort")
+                        .HasColumnType("int")
+                        .HasColumnName("sort");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pos_table");
+
+                    b.HasIndex("AreaId")
+                        .HasDatabaseName("ix_pos_table_area_id");
+
+                    b.HasIndex("BranchId", "AreaId")
+                        .HasDatabaseName("ix_pos_table_branch_id_area_id");
+
+                    b.ToTable("pos_table", (string)null);
+                });
+
             modelBuilder.Entity("ErpPos.Sales.Domain.PaymentMethod", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4403,6 +4550,15 @@ namespace ErpPos.Platform.Migrations.Schema
                     b.Property<int>("Status")
                         .HasColumnType("int")
                         .HasColumnName("status");
+
+                    b.Property<Guid?>("StockSourceId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("stock_source_id");
+
+                    b.Property<string>("StockSourceType")
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("stock_source_type");
 
                     b.Property<decimal>("TaxTotal")
                         .HasPrecision(19, 4)
@@ -4832,6 +4988,320 @@ namespace ErpPos.Platform.Migrations.Schema
                         .HasName("pk_sal_price_level");
 
                     b.ToTable("sal_price_level", (string)null);
+                });
+
+            modelBuilder.Entity("ErpPos.Sales.Domain.TableOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("branch_id");
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("cancel_reason");
+
+                    b.Property<DateTime?>("ClosedAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("closed_at_utc");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("CustomerName")
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)")
+                        .HasColumnName("customer_name");
+
+                    b.Property<string>("CustomerPhone")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)")
+                        .HasColumnName("customer_phone");
+
+                    b.Property<Guid?>("DeviceId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("device_id");
+
+                    b.Property<int>("Guests")
+                        .HasColumnType("int")
+                        .HasColumnName("guests");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("number");
+
+                    b.Property<DateTime>("OpenedAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("opened_at_utc");
+
+                    b.Property<int>("Rounds")
+                        .HasColumnType("int")
+                        .HasColumnName("rounds");
+
+                    b.Property<Guid?>("SaleId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("sale_id");
+
+                    b.Property<Guid?>("ShiftId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("shift_id");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int")
+                        .HasColumnName("status");
+
+                    b.Property<Guid?>("TableId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("table_id");
+
+                    b.Property<Guid>("TillId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("till_id");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int")
+                        .HasColumnName("type");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.Property<Guid?>("WaiterId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("waiter_id");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("warehouse_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pos_order");
+
+                    b.HasIndex("BranchId", "Status")
+                        .HasDatabaseName("ix_pos_order_branch_id_status");
+
+                    b.HasIndex("TableId", "Status")
+                        .HasDatabaseName("ix_pos_order_table_id_status");
+
+                    b.ToTable("pos_order", (string)null);
+                });
+
+            modelBuilder.Entity("ErpPos.Sales.Domain.TableOrderLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("company_id");
+
+                    b.Property<decimal>("CostAmount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("cost_amount");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("varchar(250)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid?>("DeviceId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("device_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<Guid?>("NegativeApprovalId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("negative_approval_id");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(250)
+                        .HasColumnType("varchar(250)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("OptionsJson")
+                        .HasMaxLength(4000)
+                        .HasColumnType("varchar(4000)")
+                        .HasColumnName("options_json");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("order_id");
+
+                    b.Property<int>("PrepMinutes")
+                        .HasColumnType("int")
+                        .HasColumnName("prep_minutes");
+
+                    b.Property<bool>("PriceIncludesTax")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("price_includes_tax");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("product_id");
+
+                    b.Property<decimal>("Qty")
+                        .HasPrecision(19, 6)
+                        .HasColumnType("decimal(19,6)")
+                        .HasColumnName("qty");
+
+                    b.Property<DateTime?>("ReadyAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("ready_at_utc");
+
+                    b.Property<int>("Round")
+                        .HasColumnType("int")
+                        .HasColumnName("round");
+
+                    b.Property<DateTime>("SentAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("sent_at_utc");
+
+                    b.Property<Guid?>("SentBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("sent_by");
+
+                    b.Property<DateTime?>("ServedAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("served_at_utc");
+
+                    b.Property<DateTime?>("StartedAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("started_at_utc");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("StockLineId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("stock_line_id");
+
+                    b.Property<bool>("StockReturned")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("stock_returned");
+
+                    b.Property<decimal>("StockShare")
+                        .HasPrecision(19, 8)
+                        .HasColumnType("decimal(19,8)")
+                        .HasColumnName("stock_share");
+
+                    b.Property<decimal>("TaxRate")
+                        .HasPrecision(9, 4)
+                        .HasColumnType("decimal(9,4)")
+                        .HasColumnName("tax_rate");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("unit_price");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid?>("VariantId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("variant_id");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.Property<Guid?>("VoidApprovalId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("void_approval_id");
+
+                    b.Property<string>("VoidReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("void_reason");
+
+                    b.Property<DateTime?>("VoidedAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("voided_at_utc");
+
+                    b.Property<Guid?>("VoidedBy")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("voided_by");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("warehouse_id");
+
+                    b.Property<int>("Zone")
+                        .HasColumnType("int")
+                        .HasColumnName("zone");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pos_order_line");
+
+                    b.HasIndex("OrderId")
+                        .HasDatabaseName("ix_pos_order_line_order_id");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_pos_order_line_status");
+
+                    b.ToTable("pos_order_line", (string)null);
                 });
 
             modelBuilder.Entity("ErpPos.Sales.Domain.Till", b =>
@@ -6171,6 +6641,16 @@ namespace ErpPos.Platform.Migrations.Schema
                         .HasConstraintName("fk_sal_customer_entry_sal_customer_customer_id");
                 });
 
+            modelBuilder.Entity("ErpPos.Sales.Domain.DiningTable", b =>
+                {
+                    b.HasOne("ErpPos.Sales.Domain.DiningArea", null)
+                        .WithMany()
+                        .HasForeignKey("AreaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pos_table_pos_area_area_id");
+                });
+
             modelBuilder.Entity("ErpPos.Sales.Domain.PosPayment", b =>
                 {
                     b.HasOne("ErpPos.Sales.Domain.PaymentMethod", null)
@@ -6222,6 +6702,16 @@ namespace ErpPos.Platform.Migrations.Schema
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_pos_sale_tax_pos_sale_sale_id");
+                });
+
+            modelBuilder.Entity("ErpPos.Sales.Domain.TableOrderLine", b =>
+                {
+                    b.HasOne("ErpPos.Sales.Domain.TableOrder", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pos_order_line_pos_order_order_id");
                 });
 
             modelBuilder.Entity("ErpPos.Settings.Domain.Branch", b =>

@@ -25,6 +25,7 @@ public sealed class PosSaleTests : IDisposable
     private readonly StockDocumentService _docs;
     private readonly CashDesk _desk;
     private readonly ShiftService _shifts;
+    private readonly RestaurantService _rest;
     private readonly Warehouse _store;
     private readonly Unit _un;
     private readonly Guid _vat = Guid.NewGuid();
@@ -56,6 +57,7 @@ public sealed class PosSaleTests : IDisposable
         _desk = new CashDesk(_db, numbering, new SystemClock(), actor);
         _sales = new PosSaleService(_db, gateway, numbering, new Vat16(_vat), _setup, _customers, new SystemClock(), actor, _desk);
         _shifts = new ShiftService(_db, _setup, _desk, new OneBranch(_branch), new SystemClock());
+        _rest = new RestaurantService(_db, _setup, _sales, gateway, _desk, new SystemClock(), actor);
 
         // The till sells from the store.
         var till = _setup.CurrentTillAsync().GetAwaiter().GetResult()!;
@@ -109,6 +111,113 @@ public sealed class PosSaleTests : IDisposable
         // 3 × 9.99 incl. 16 %: the total stays what the customer saw.
         Assert.Equal(29.97m, SaleMath.Line(3, 9.99m, 0, true, rate).Total);
         Assert.Equal(10m, SaleMath.Spread(10, [1, 1, 1]).Sum());
+    }
+
+    // ---- restaurant --------------------------------------------------------------------------
+
+    private async Task<Guid> Table(string name)
+    {
+        var areas = await _rest.AreasAsync(_branch);
+        var area = areas.Count > 0 ? areas[0].Id : (await _rest.SaveAreaAsync(null, new SaveDiningAreaRequest(_branch, "Sala", 1, true))).Id!.Value;
+        return (await _rest.SaveTableAsync(null, new SaveDiningTableRequest(area, name, 4, 1, true))).Id!.Value;
+    }
+
+    private Product Dish(string name, decimal price)
+    {
+        var p = NewProduct(name, price);
+        p.ProductionZone = ProductionZone.Kitchen;
+        _db.SaveChanges();
+        return p;
+    }
+
+    private Task<RestaurantResult> Send(Guid table, params (Product P, decimal Qty)[] lines) =>
+        _rest.SendAsync(new SendOrderRequest(null, table, 0, 2, null, null, lines.Select(l => new SendLine(l.P.Id, null, l.Qty)).ToList()), Authorize);
+
+    private async Task<FloorTableDto> FloorTable(Guid table) => (await _rest.FloorAsync(null, NoNames))!.Tables.Single(t => t.Id == table);
+
+    [Fact]
+    public async Task SendingToTheKitchenTakesStockOnceAndPayingFreesTheTable()
+    {
+        var burger = Dish("Burger", 250);
+        var cola = NewProduct("Cola", 116);
+        await Receive(burger, 10, 100);
+        await Receive(cola, 10, 50);
+        var t1 = await Table("1");
+
+        var sent = await Send(t1, (burger, 2), (cola, 1));
+        Assert.True(sent.Success, sent.ErrorMessage);
+        Assert.Equal((1, 1), (sent.Round, Assert.Single(sent.Zones!)));
+        Assert.Equal((8m, 9m), (OnHand(burger), OnHand(cola)));
+
+        // Only the dish goes to production; the bottled drink is served by the waiter.
+        var floor = await FloorTable(t1);
+        Assert.Equal((616m, 1), (floor.Orders.Single().Total, floor.Orders.Single().PendingCount));
+        var line = (await _rest.ProductionAsync(1, NoNames)).Single();
+        Assert.True((await _rest.SetLineStatusAsync(line.LineId, new LineStatusRequest(1))).Success);
+        Assert.True((await _rest.SetLineStatusAsync(line.LineId, new LineStatusRequest(2))).Success);
+        Assert.Equal(1, (await FloorTable(t1)).Orders.Single().ReadyCount);
+
+        var paid = await _rest.PayAsync(sent.OrderId!.Value, new PayOrderRequest(Guid.NewGuid(), 0, null, 0, 0, [new PosPaymentRequest(await Method("CASH"), 700)]), Authorize);
+        Assert.True(paid.Success, paid.ErrorMessage);
+        Assert.Equal((616m, 84m), (paid.Total, paid.Change));
+        Assert.Equal((8m, 9m), (OnHand(burger), OnHand(cola))); // not taken twice
+        Assert.Empty((await FloorTable(t1)).Orders);
+        var sale = await _db.Set<PosSaleLine>().AsNoTracking().Where(l => l.SaleId == paid.Id).ToListAsync();
+        Assert.Contains(sale, l => l.Id == line.LineId && l.CostAmount == 200);
+    }
+
+    [Fact]
+    public async Task AVoidBeforePreparationReturnsStockAfterwardsItIsALoss()
+    {
+        var burger = Dish("Burger", 250);
+        await Receive(burger, 10, 100);
+        var t1 = await Table("1");
+        var first = await Send(t1, (burger, 1));
+        var a = (await _rest.OrderAsync(first.OrderId!.Value, NoNames))!.Lines.Single().Id;
+        await _rest.SetLineStatusAsync(a, new LineStatusRequest(1));
+        await Send(t1, (burger, 1));
+        var b = (await _rest.OrderAsync(first.OrderId!.Value, NoNames))!.Lines.Single(l => l.Round == 2).Id;
+        Assert.Equal(8, OnHand(burger));
+
+        Assert.True((await _rest.VoidLineAsync(b, new VoidLineRequest("Guest changed mind"), null)).Success);
+        Assert.Equal(9, OnHand(burger));
+        Assert.True((await _rest.VoidLineAsync(a, new VoidLineRequest("Burnt"), null)).Success);
+        Assert.Equal(9, OnHand(burger)); // already being cooked: kitchen loss
+        Assert.Equal("rest.empty", (await _rest.PayAsync(first.OrderId!.Value, new PayOrderRequest(Guid.NewGuid(), 0, null, 0, 0, []), Authorize)).ErrorCode);
+    }
+
+    [Fact]
+    public async Task TablesMoveJoinAndSplitAndASplitLineKeepsItsShareOfStock()
+    {
+        var burger = Dish("Burger", 250);
+        var cola = NewProduct("Cola", 116);
+        await Receive(burger, 10, 100);
+        await Receive(cola, 10, 50);
+        var (t1, t2, t3) = (await Table("1"), await Table("2"), await Table("3"));
+        var one = await Send(t1, (burger, 2), (cola, 2));
+        var two = await Send(t2, (cola, 1));
+
+        Assert.True((await _rest.MoveAsync(two.OrderId!.Value, new MoveOrderRequest(t3))).Success);
+        Assert.Empty((await FloorTable(t2)).Orders);
+        Assert.True((await _rest.MergeAsync(one.OrderId!.Value, new MergeOrderRequest(t3, null))).Success);
+        Assert.Empty((await FloorTable(t3)).Orders);
+        var check = (await _rest.OrderAsync(one.OrderId!.Value, NoNames))!;
+        Assert.Equal((3, 4), (check.Lines.Count, check.Summary.Guests));
+
+        // One of the two burgers and the joined cola go to a second check on the same table.
+        var burgerLine = check.Lines.Single(l => l.ProductId == burger.Id);
+        var colaLine = check.Lines.Single(l => l.ProductId == cola.Id && l.Qty == 1);
+        var split = await _rest.SplitAsync(one.OrderId!.Value, new SplitOrderRequest([new SplitLine(burgerLine.Id, 1), new SplitLine(colaLine.Id, 1)], null, null));
+        Assert.True(split.Success, split.ErrorMessage);
+        Assert.Equal(2, (await FloorTable(t1)).Orders.Count);
+
+        var paid = await _rest.PayAsync(split.OrderId!.Value, new PayOrderRequest(Guid.NewGuid(), 0, null, 0, 0, [new PosPaymentRequest(await Method("CASH"), 366)]), Authorize);
+        Assert.True(paid.Success, paid.ErrorMessage);
+        Assert.Equal(366, paid.Total);
+
+        // Voiding that sale brings back exactly its part: 1 burger (half of the line that left) and 1 cola.
+        Assert.True((await _sales.VoidAsync(paid.Id!.Value, new VoidSaleRequest("Wrong check"), null)).Success);
+        Assert.Equal((9m, 8m), (OnHand(burger), OnHand(cola)));
     }
 
     [Fact]

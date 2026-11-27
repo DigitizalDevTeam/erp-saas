@@ -132,21 +132,22 @@ public static class SalesEndpoints
                 ? Results.Ok(Rendered($"EOD-{d.BusinessDate:yyyyMMdd}.pdf", await prints.DayAsync(d, ct).ConfigureAwait(false)))
                 : Results.NotFound()).RequireAnyPermission(SalesPermissions.ShiftClose, SalesPermissions.DayClose);
 
+        app.MapRestaurantEndpoints();
         return app;
     }
 
-    private static ErpPos.Settings.Contracts.RenderedDocumentDto Rendered(string fileName, ErpPos.Platform.Documents.RenderedDocument doc) =>
+    internal static ErpPos.Settings.Contracts.RenderedDocumentDto Rendered(string fileName, ErpPos.Platform.Documents.RenderedDocument doc) =>
         new(fileName, Convert.ToBase64String(doc.Pdf), doc.Pages.Select(Convert.ToBase64String).ToList(), doc.RasterDpi);
 
     /// <summary>User display names for shift reports (Identity users).</summary>
-    private static UserNames Names(ErpPos.Platform.Data.ErpPosDbContext db) => async (ids, ct) =>
+    internal static UserNames Names(ErpPos.Platform.Data.ErpPosDbContext db) => async (ids, ct) =>
         await db.Set<ErpPos.Identity.Domain.User>().AsNoTracking().Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct).ConfigureAwait(false);
 
-    private static Guid? ApprovalOf(HttpContext http) =>
+    internal static Guid? ApprovalOf(HttpContext http) =>
         Guid.TryParse(http.Request.Headers[PermissionEndpoints.ApprovalHeader].ToString(), out var a) ? a : null;
 
     /// <summary>Checks a sensitive action for the logged-in user (Yes, or With approval + a valid approval).</summary>
-    private static AuthorizeAction Authorizer(HttpContext http) => async (action, approvalId, ct) =>
+    internal static AuthorizeAction Authorizer(HttpContext http) => async (action, approvalId, ct) =>
         PermissionEndpoints.CurrentUserId(http) is { } user
         && await http.RequestServices.GetRequiredService<PermissionService>().AuthorizeActionAsync(user, action, approvalId, ct).ConfigureAwait(false);
 }
