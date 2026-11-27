@@ -1,0 +1,292 @@
+using ErpPos.Accounting.Contracts;
+using ErpPos.Accounting.Domain;
+using ErpPos.Accounting.Infrastructure;
+using ErpPos.Inventory.Contracts;
+using ErpPos.Inventory.Domain;
+using ErpPos.Inventory.Infrastructure;
+using ErpPos.Platform.Data;
+using ErpPos.Sales.Contracts;
+using ErpPos.Sales.Domain;
+using ErpPos.Sales.Infrastructure;
+using ErpPos.SharedKernel;
+using ErpPos.Treasury.Contracts;
+using ErpPos.Treasury.Domain;
+using ErpPos.Treasury.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+
+namespace ErpPos.Sales.Tests;
+
+/// <summary>Posting engine (PHASE-02 part 4): POS, stock and money post balanced journals through the account mapping.</summary>
+public sealed class AccountingPostingTests : IDisposable
+{
+    private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.UtcNow);
+    private readonly ErpPosDbContext _db;
+    private readonly PosSaleService _sales;
+    private readonly SalesSetupService _setup;
+    private readonly CustomerService _customers;
+    private readonly StockDocumentService _docs;
+    private readonly ShiftService _shifts;
+    private readonly AccountingService _acc;
+    private readonly Warehouse _store;
+    private readonly Unit _un;
+    private readonly Guid _vat = Guid.NewGuid();
+    private readonly Guid _branch = Guid.NewGuid();
+
+    public AccountingPostingTests()
+    {
+        var clock = new SystemClock();
+        var actor = new TillActor(Guid.NewGuid());
+        var options = new DbContextOptionsBuilder<ErpPosDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .AddInterceptors(new SaveHookInterceptor([new PostingHook(clock, actor)]), new AuditInterceptor(clock, actor))
+            .Options;
+        _db = new ErpPosDbContext(options, [new InventoryModel(), new SalesModel(), new TreasuryModel(), new AccountingModel()]);
+        _acc = new AccountingService(_db, clock, actor);
+        _acc.EnsureDefaultsAsync().GetAwaiter().GetResult();
+
+        _un = new Unit("Unit", "un", UnitKind.Count, 0);
+        _store = new Warehouse("B01-A", "Store", _branch, WarehouseKind.Store);
+        _db.AddRange(_un, _store);
+        _db.SaveChanges();
+
+        var numbering = new FakeNumbering();
+        var stock = new StockService(_db, clock, actor);
+        _docs = new StockDocumentService(_db, stock, new UnitConverter(_db), numbering, actor);
+        var gateway = new StockGateway(_db, stock, new ConsumptionResolver(_db, new UnitConverter(_db)));
+        _setup = new SalesSetupService(_db, numbering, new OneBranch(_branch), actor, gateway);
+        _customers = new CustomerService(_db, numbering, clock);
+        var desk = new CashDesk(_db, numbering, clock, actor);
+        _sales = new PosSaleService(_db, gateway, numbering, new Vat16(_vat), _setup, _customers, clock, actor, desk);
+        _shifts = new ShiftService(_db, _setup, desk, new OneBranch(_branch), clock);
+
+        var till = _setup.CurrentTillAsync().GetAwaiter().GetResult()!;
+        till.WarehouseId = _store.Id;
+        _db.SaveChanges();
+        Assert.True(_shifts.OpenAsync(new OpenShiftRequest(0)).GetAwaiter().GetResult().Success);
+    }
+
+    public void Dispose() => _db.Dispose();
+
+    private static AuthorizeAction Authorize => (_, _, _) => Task.FromResult(true);
+
+    private Product NewProduct(string name, decimal price)
+    {
+        var p = new Product(ProductKind.StockItem, name.ToUpperInvariant().Replace(' ', '-'), name, _un.Id) { SalePrice = price, PriceIncludesTax = true, TrackStock = true };
+        _db.AddRange(p, new ProductTax(p.Id, _vat));
+        _db.SaveChanges();
+        return p;
+    }
+
+    private async Task Receive(Product p, decimal qty, decimal cost) =>
+        Assert.True((await _docs.CreateReceiptAsync(new CreateReceiptRequest(_store.Id, Today, 1, null, [new StockDocLine(p.Id, qty, _un.Id, cost, null, null, null)]))).Success);
+
+    private async Task<Guid> Method(string code) => (await _setup.PaymentMethodsAsync(false)).Single(m => m.Code == code).Id;
+
+    private Task<PosSaleResult> Sell(Product p, decimal qty, PosPaymentRequest[] payments, int type = 0, Guid? customer = null) =>
+        _sales.CreateAsync(new CreatePosSaleRequest(Guid.NewGuid(), type, customer, null, [new PosLineRequest(p.Id, null, qty)], 0, 0, payments, null, null), Authorize);
+
+    /// <summary>Balance (debit − credit) of the account with this code, over all journals.</summary>
+    private decimal Bal(string code)
+    {
+        var id = _db.Set<LedgerAccount>().AsNoTracking().Single(a => a.Code == code).Id;
+        return _db.Set<JournalLine>().AsNoTracking().Where(l => l.AccountId == id).AsEnumerable().Sum(l => l.Debit - l.Credit);
+    }
+
+    private async Task AssertBooksBalance()
+    {
+        var tb = await _acc.TrialBalanceAsync(Today.AddYears(-1), Today.AddDays(1), null, "en");
+        Assert.True(tb.Balanced);
+        Assert.Equal(0, Bal("459")); // POS clearing comes back to zero
+        foreach (var j in _db.Set<Journal>().AsNoTracking().ToList())
+        {
+            var lines = _db.Set<JournalLine>().AsNoTracking().Where(l => l.JournalId == j.Id).ToList();
+            Assert.Equal(lines.Sum(l => l.Debit), lines.Sum(l => l.Credit));
+            Assert.All(lines, l => Assert.True(l.Debit == 0 || l.Credit == 0));
+        }
+    }
+
+    [Fact]
+    public async Task TheSeededChartAndMappingAreComplete()
+    {
+        var check = await _acc.CheckAsync("en");
+        Assert.Empty(check.MissingKeys);
+        var accounts = await _acc.AccountsAsync("en");
+        Assert.Contains(accounts, a => a.Code == "711" && a.Name == "Sales of goods" && a.IsPostable);
+        Assert.False(accounts.Single(a => a.Code == "71").IsPostable);
+        Assert.True(accounts.Single(a => a.Code == "411").IsControl);
+
+        // Running the seed again adds nothing.
+        var count = accounts.Count;
+        await _acc.EnsureDefaultsAsync();
+        Assert.Equal(count, (await _acc.AccountsAsync("en")).Count);
+    }
+
+    [Fact]
+    public async Task ACashSalePostsCashRevenueVatAndCostOfGoods()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        Assert.Equal((500m, -500m), (Bal("261"), Bal("428")));
+
+        var sale = await Sell(cola, 2, [new PosPaymentRequest(await Method("CASH"), 232)]);
+        Assert.True(sale.Success);
+
+        Assert.Equal(232m, Bal("112"));
+        Assert.Equal(-200m, Bal("711"));
+        Assert.Equal(-32m, Bal("4433"));
+        Assert.Equal(100m, Bal("611"));
+        Assert.Equal(400m, Bal("261"));
+
+        // One journal for the sale (money, revenue, VAT and cost together), numbered POS…
+        var journal = await _db.Set<Journal>().AsNoTracking().SingleAsync(j => j.SourceType == "pos_sale");
+        Assert.StartsWith("POS", journal.Number);
+        Assert.Equal(sale.Number, journal.Reference);
+        var vat = await _db.Set<JournalLine>().AsNoTracking().SingleAsync(l => l.JournalId == journal.Id && l.TaxCodeId == _vat);
+        Assert.Equal((32m, -200m), (vat.Credit, vat.TaxBase!.Value));
+        await AssertBooksBalance();
+    }
+
+    [Fact]
+    public async Task ACreditSaleGoesToTheCustomersReceivable()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        var customer = (await _customers.SaveAsync(null, new SaveCustomerRequest(null, "Restaurante Sol", "400111222", null, null, null, 0, 30, null, true, null))).Id!.Value;
+
+        Assert.True((await Sell(cola, 1, [], type: 1, customer: customer)).Success);
+        var receivable = await _db.Set<JournalLine>().AsNoTracking().SingleAsync(l => l.PartyType == PartyType.Customer);
+        Assert.Equal((116m, customer), (receivable.Debit, receivable.PartyId!.Value));
+        Assert.Equal(116m, Bal("411"));
+        await AssertBooksBalance();
+    }
+
+    [Fact]
+    public async Task AVoidAndAReturnTakeTheirShareBackOut()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        var cash = await Method("CASH");
+        var voided = await Sell(cola, 1, [new PosPaymentRequest(cash, 116)]);
+        var kept = await Sell(cola, 2, [new PosPaymentRequest(cash, 232)]);
+
+        Assert.True((await _sales.VoidAsync(voided.Id!.Value, new VoidSaleRequest("Wrong"), null)).Success);
+        Assert.Equal((232m, -200m, 100m), (Bal("112"), Bal("711"), Bal("611")));
+
+        var line = await _db.Set<PosSaleLine>().AsNoTracking().SingleAsync(l => l.SaleId == kept.Id);
+        Assert.True((await _sales.ReturnAsync(new CreateReturnRequest(Guid.NewGuid(), kept.Id!.Value, [new ReturnLineRequest(line.Id, 1)], [], "Broken"))).Success);
+        Assert.Equal((116m, -100m, -16m, 50m, 450m), (Bal("112"), Bal("711"), Bal("4433"), Bal("611"), Bal("261")));
+        await AssertBooksBalance();
+    }
+
+    [Fact]
+    public async Task InternalConsumptionIsAnExpenseAtCostWithoutRevenue()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        Assert.True((await Sell(cola, 3, [], type: 2)).Success);
+        Assert.Equal((150m, 0m, 0m, 350m), (Bal("622"), Bal("711"), Bal("611"), Bal("261")));
+        await AssertBooksBalance();
+    }
+
+    [Fact]
+    public async Task ACardPaymentGoesToItsBankOrWaitsInPaymentClearing()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        var card = await Method("CARD");
+        Assert.True((await Sell(cola, 1, [new PosPaymentRequest(card, 116, "1")])).Success);
+        Assert.Equal(116m, Bal("133")); // no money account on the method yet
+
+        var bank = new MoneyAccount("BCI", "BCI", MoneyAccountKind.Bank);
+        _db.Add(bank);
+        (await _db.Set<PaymentMethod>().SingleAsync(m => m.Id == card)).AccountId = bank.Id;
+        await _db.SaveChangesAsync();
+        var sale = await Sell(cola, 1, [new PosPaymentRequest(card, 116, "2")]);
+        Assert.Equal((116m, 116m), (Bal("121"), Bal("133")));
+
+        Assert.True((await _sales.VoidAsync(sale.Id!.Value, new VoidSaleRequest("Wrong"), null)).Success);
+        Assert.Equal((0m, 116m), (Bal("121"), Bal("133")));
+        await AssertBooksBalance();
+    }
+
+    [Fact]
+    public async Task ShiftMovesAndAShortCountPostToTheirAccounts()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        var safe = new MoneyAccount("COFRE", "Cofre", MoneyAccountKind.Cash);
+        _db.Add(safe);
+        await _db.SaveChangesAsync();
+
+        Assert.True((await _shifts.CashAsync(new CashMoveRequest(4, 500, null, null, "Change"))).Success); // from outside
+        Assert.True((await Sell(cola, 2, [new PosPaymentRequest(await Method("CASH"), 232)])).Success);
+        Assert.True((await _shifts.CashAsync(new CashMoveRequest(5, 200, safe.Id, null, "To the safe"))).Success); // paired: no counter
+        Assert.True((await _shifts.CashAsync(new CashMoveRequest(6, 50, null, "Fuel", null))).Success);
+        Assert.Equal((482m, 200m, -500m, 50m), (Bal("112"), Bal("111"), Bal("132"), Bal("621")));
+
+        var shift = (await _db.Set<CashSession>().AsNoTracking().SingleAsync(s => s.Status == CashSessionStatus.Open)).Id;
+        Assert.True((await _shifts.CloseAsync(shift, new CloseShiftRequest(480, "Coins missing"))).Success);
+        Assert.Equal((480m, 2m), (Bal("112"), Bal("682")));
+        await AssertBooksBalance();
+    }
+
+    [Fact]
+    public async Task StockLossesAndCountsUseTheirOwnAccounts()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        var loss = await _docs.CreateAdjustmentAsync(new CreateAdjustmentRequest(_store.Id, Today, 0, "Broken", null,
+            [new StockDocLine(cola.Id, 2, _un.Id, null, null, null, null)]), null);
+        Assert.True(loss.Success, loss.ErrorMessage);
+        Assert.Equal((100m, 400m), (Bal("681"), Bal("261")));
+        await AssertBooksBalance();
+    }
+
+    [Fact]
+    public async Task AManualJournalMustBalanceAndKeepOffControlAccounts()
+    {
+        var accounts = (await _acc.AccountsAsync("pt")).ToDictionary(a => a.Code, a => a.Id);
+        var unbalanced = await _acc.CreateJournalAsync(new CreateJournalRequest(Today, "Capital", null, null,
+            [new ManualJournalLine(accounts["121"], 1000, 0, null, null), new ManualJournalLine(accounts["51"], 0, 900, null, null)]));
+        Assert.Equal("journal.unbalanced", unbalanced.ErrorCode);
+
+        var control = await _acc.CreateJournalAsync(new CreateJournalRequest(Today, "Fix", null, null,
+            [new ManualJournalLine(accounts["411"], 10, 0, null, null), new ManualJournalLine(accounts["788"], 0, 10, null, null)]));
+        Assert.Equal("journal.account", control.ErrorCode);
+
+        var ok = await _acc.CreateJournalAsync(new CreateJournalRequest(Today, "Capital", "ACTA 1", null,
+            [new ManualJournalLine(accounts["121"], 1000, 0, null, null), new ManualJournalLine(accounts["51"], 0, 1000, null, null)]));
+        Assert.True(ok.Success, ok.ErrorMessage);
+        Assert.StartsWith("GEN", ok.Number);
+        Assert.Equal(1000m, Bal("121"));
+
+        var reversed = await _acc.ReverseAsync(ok.Id!.Value, new ReverseJournalRequest(null, "Typed twice"));
+        Assert.True(reversed.Success);
+        Assert.Equal(0m, Bal("121"));
+        Assert.Equal("journal.reversed", (await _acc.ReverseAsync(ok.Id!.Value, new ReverseJournalRequest(null, "Again"))).ErrorCode);
+
+        var ledger = (await _acc.LedgerAsync(accounts["121"], Today.AddDays(-1), Today, null, "en"))!;
+        Assert.Equal((2, 0m), (ledger.Rows.Count, ledger.Closing));
+        await AssertBooksBalance();
+    }
+
+    [Fact]
+    public async Task AMappingOverrideSendsACategorysSalesToItsOwnAccount()
+    {
+        var food = new Category("Restaurante", null);
+        _db.Add(food);
+        await _db.SaveChangesAsync();
+        var prato = NewProduct("Prato do dia", 116);
+        prato.CategoryId = food.Id;
+        await _db.SaveChangesAsync();
+        await Receive(prato, 5, 40);
+        var accounts = (await _acc.AccountsAsync("pt")).ToDictionary(a => a.Code, a => a.Id);
+        Assert.Equal("mapping.account", (await _acc.SaveMappingAsync(new SaveMappingRequest(MappingKeys.SalesRevenue, MappingScopes.Category, food.Id, accounts["71"]))).ErrorCode);
+        Assert.True((await _acc.SaveMappingAsync(new SaveMappingRequest(MappingKeys.SalesRevenue, MappingScopes.Category, food.Id, accounts["712"]))).Success);
+        Assert.Equal("mapping.required", (await _acc.SaveMappingAsync(new SaveMappingRequest(MappingKeys.SalesRevenue, null, null, null))).ErrorCode);
+
+        Assert.True((await Sell(prato, 1, [new PosPaymentRequest(await Method("CASH"), 116)])).Success);
+        Assert.Equal((-100m, 0m), (Bal("712"), Bal("711")));
+        await AssertBooksBalance();
+    }
+}

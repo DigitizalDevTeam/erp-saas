@@ -1,0 +1,727 @@
+using System.Collections.ObjectModel;
+using System.Net.Http;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ErpPos.Accounting.Contracts;
+using ErpPos.Desktop.Localization;
+using ErpPos.Desktop.Services;
+using ErpPos.Desktop.Shell;
+using ErpPos.Identity.Contracts;
+
+namespace ErpPos.Desktop.Pages;
+
+/// <summary>
+/// Accounting core (Phase 2 part 4): trial balance, account ledger, journals (from documents and
+/// manual), the chart of accounts and the account mapping with its check.
+/// </summary>
+public sealed partial class AccountingViewModel(IdentityApi api) : ObservableObject, IPageActivated
+{
+    private static LocalizationManager T => LocalizationManager.Instance;
+
+    private List<LedgerAccountDto> _accounts = [];
+
+    public ObservableCollection<OptionItem> BranchOptions { get; } = [];
+
+    /// <summary>Accounts that take postings, for pickers.</summary>
+    public ObservableCollection<OptionItem> PostableAccounts { get; } = [];
+
+    /// <summary>Header accounts and all others, for the parent picker.</summary>
+    public ObservableCollection<OptionItem> ParentOptions { get; } = [];
+
+    public IReadOnlyList<OptionItem> Classes { get; } =
+        [new(null, "AccClass_0", 0), new(null, "AccClass_1", 1), new(null, "AccClass_2", 2), new(null, "AccClass_3", 3), new(null, "AccClass_4", 4)];
+
+    public bool CanManage => api.PermissionLevel(AccountingPermissions.Manage) != PermissionMode.None;
+
+    public bool CanJournal => api.PermissionLevel(AccountingPermissions.Journal) != PermissionMode.None;
+
+    [ObservableProperty]
+    public partial string? Message { get; set; }
+
+    [ObservableProperty]
+    public partial bool MessageIsError { get; set; }
+
+    [ObservableProperty]
+    public partial int SelectedTab { get; set; }
+
+    public void OnActivated()
+    {
+        OnPropertyChanged(nameof(CanManage));
+        OnPropertyChanged(nameof(CanJournal));
+        LoadCommand.Execute(null);
+    }
+
+    [RelayCommand]
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var branches = await api.ListBranchesAsync().ConfigureAwait(true);
+            BranchOptions.ReplaceAll([new OptionItem(null, "Trs_AllBranches"), .. branches.Select(b => new OptionItem(b.Id, b.Name))]);
+            TbBranch ??= BranchOptions.FirstOrDefault();
+            JeBranch ??= BranchOptions.FirstOrDefault();
+            await LoadAccountsAsync().ConfigureAwait(true);
+            await LoadTrialBalanceAsync().ConfigureAwait(true);
+            await LoadJournalsAsync().ConfigureAwait(true);
+            if (CanManage)
+            {
+                await LoadMappingAsync().ConfigureAwait(true);
+            }
+
+            if (JeLines.Count == 0)
+            {
+                NewJournal();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
+    private async Task LoadAccountsAsync()
+    {
+        _accounts = await api.GetAsync<List<LedgerAccountDto>>(AccountingApi.Accounts).ConfigureAwait(true) ?? [];
+        var keepLedger = LedgerAccount?.Id;
+        PostableAccounts.ReplaceAll(_accounts.Where(a => a.IsPostable && a.IsActive).Select(a => new OptionItem(a.Id, $"{a.Code} · {a.Name}")));
+        ParentOptions.ReplaceAll([OptionItem.None(), .. _accounts.Select(a => new OptionItem(a.Id, $"{a.Code} · {a.Name}"))]);
+        LedgerAccount = PostableAccounts.FirstOrDefault(a => a.Id == keepLedger) ?? PostableAccounts.FirstOrDefault();
+        ChartRows.ReplaceAll(_accounts.Select(a => new ChartRow(a, Classes, ParentOptions)));
+        foreach (var line in JeLines)
+        {
+            line.Accounts = PostableAccounts;
+        }
+    }
+
+    // ---- trial balance -------------------------------------------------------------------------
+
+    public ObservableCollection<TrialRow> TrialRows { get; } = [];
+
+    [ObservableProperty]
+    public partial DateTime TbFrom { get; set; } = new(DateTime.Today.Year, 1, 1);
+
+    [ObservableProperty]
+    public partial DateTime TbTo { get; set; } = DateTime.Today;
+
+    [ObservableProperty]
+    public partial OptionItem? TbBranch { get; set; }
+
+    [ObservableProperty]
+    public partial string? TbSummary { get; set; }
+
+    [ObservableProperty]
+    public partial bool TbBalanced { get; set; } = true;
+
+    [RelayCommand]
+    private async Task LoadTrialBalanceAsync()
+    {
+        try
+        {
+            var tb = await api.GetAsync<TrialBalanceDto>(AccountingApi.TrialBalanceQuery(DateOnly.FromDateTime(TbFrom), DateOnly.FromDateTime(TbTo), TbBranch?.Id))
+                .ConfigureAwait(true);
+            if (tb is null)
+            {
+                return;
+            }
+
+            TrialRows.ReplaceAll(tb.Rows.Select(r => new TrialRow(r.AccountId, r.Code, r.Name, T["AccClass_" + r.Class], M(r.OpeningDebit), M(r.OpeningCredit),
+                M(r.Debit), M(r.Credit), M(r.ClosingDebit), M(r.ClosingCredit))));
+            TbBalanced = tb.Balanced;
+            TbSummary = string.Format(T.Culture, T[tb.Balanced ? "Acc_TbBalanced" : "Acc_TbNotBalanced"], PosViewModel.Money(tb.TotalDebit),
+                PosViewModel.Money(tb.TotalCredit));
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
+    /// <summary>Opens the ledger of the account clicked in the trial balance.</summary>
+    [RelayCommand]
+    private async Task OpenLedgerAsync(TrialRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        LedgerAccount = PostableAccounts.FirstOrDefault(a => a.Id == row.AccountId) ?? LedgerAccount;
+        (LedgerFrom, LedgerTo) = (TbFrom, TbTo);
+        SelectedTab = 1;
+        await LoadLedgerAsync().ConfigureAwait(true);
+    }
+
+    private static string M(decimal v) => v == 0 ? string.Empty : PosViewModel.Money(v);
+
+    // ---- ledger --------------------------------------------------------------------------------
+
+    public ObservableCollection<LedgerRow> LedgerRows { get; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? LedgerAccount { get; set; }
+
+    [ObservableProperty]
+    public partial DateTime LedgerFrom { get; set; } = new(DateTime.Today.Year, 1, 1);
+
+    [ObservableProperty]
+    public partial DateTime LedgerTo { get; set; } = DateTime.Today;
+
+    [ObservableProperty]
+    public partial string? LedgerSummary { get; set; }
+
+    [RelayCommand]
+    private async Task LoadLedgerAsync()
+    {
+        if (LedgerAccount?.Id is not { } id)
+        {
+            return;
+        }
+
+        try
+        {
+            var l = await api.GetAsync<AccountLedgerDto>(AccountingApi.LedgerQuery(id, DateOnly.FromDateTime(LedgerFrom), DateOnly.FromDateTime(LedgerTo), TbBranch?.Id))
+                .ConfigureAwait(true);
+            if (l is null)
+            {
+                return;
+            }
+
+            LedgerRows.ReplaceAll(l.Rows.Select(r => new LedgerRow(r.JournalId, r.Date.ToString("d", T.Culture), r.Number, r.Reference ?? string.Empty, r.Description,
+                M(r.Debit), M(r.Credit), PosViewModel.Money(r.Balance))));
+            LedgerSummary = string.Format(T.Culture, T["Acc_LedgerSummary"], PosViewModel.Money(l.Opening), PosViewModel.Money(l.Debit), PosViewModel.Money(l.Credit),
+                PosViewModel.Money(l.Closing));
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenJournalFromLedgerAsync(LedgerRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        SelectedTab = 2;
+        await ShowJournalAsync(row.JournalId).ConfigureAwait(true);
+    }
+
+    // ---- journals ------------------------------------------------------------------------------
+
+    public ObservableCollection<JournalSummaryDto> Journals { get; } = [];
+
+    public ObservableCollection<JournalLineRow> JournalLines { get; } = [];
+
+    public IReadOnlyList<OptionItem> SourceFilters { get; } =
+        [new(null, "Acc_SourceAll", 0), new(null, "Acc_SourcePos", 1), new(null, "Acc_SourceStock", 2), new(null, "Acc_SourceCash", 3), new(null, "Acc_SourceManual", 4)];
+
+    [ObservableProperty]
+    public partial DateTime JFrom { get; set; } = DateTime.Today.AddDays(-7);
+
+    [ObservableProperty]
+    public partial DateTime JTo { get; set; } = DateTime.Today;
+
+    [ObservableProperty]
+    public partial OptionItem? JSource { get; set; }
+
+    [ObservableProperty]
+    public partial string? JSearch { get; set; }
+
+    [ObservableProperty]
+    public partial JournalSummaryDto? SelectedJournal { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanReverse))]
+    public partial JournalDto? JournalDetail { get; set; }
+
+    [ObservableProperty]
+    public partial string? ReverseReason { get; set; }
+
+    public bool CanReverse => CanJournal && JournalDetail is { Summary.SourceType: "manual", Summary.Status: 0, ReversalOfId: null };
+
+    private List<JournalSummaryDto> _journals = [];
+
+    [RelayCommand]
+    private async Task LoadJournalsAsync()
+    {
+        try
+        {
+            _journals = await api.GetAsync<List<JournalSummaryDto>>(AccountingApi.JournalsQuery(DateOnly.FromDateTime(JFrom), DateOnly.FromDateTime(JTo)))
+                .ConfigureAwait(true) ?? [];
+            FilterJournals();
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
+    partial void OnJSourceChanged(OptionItem? value) => FilterJournals();
+
+    partial void OnJSearchChanged(string? value) => FilterJournals();
+
+    private void FilterJournals()
+    {
+        var q = JSearch?.Trim();
+        Journals.ReplaceAll(_journals.Where(j => (JSource?.Value ?? 0) switch
+        {
+            1 => j.Kind == 1,
+            2 => j.Kind == 2,
+            3 => j.Kind == 3,
+            4 => j.SourceType == "manual",
+            _ => true,
+        } && (string.IsNullOrEmpty(q) || j.Number.Contains(q, StringComparison.OrdinalIgnoreCase) || (j.Reference ?? "").Contains(q, StringComparison.OrdinalIgnoreCase)
+              || j.Description.Contains(q, StringComparison.OrdinalIgnoreCase))));
+    }
+
+    partial void OnSelectedJournalChanged(JournalSummaryDto? value)
+    {
+        if (value is not null)
+        {
+            _ = ShowJournalAsync(value.Id);
+        }
+    }
+
+    private async Task ShowJournalAsync(Guid id)
+    {
+        try
+        {
+            JournalDetail = await api.GetAsync<JournalDto>(AccountingApi.Journal(id)).ConfigureAwait(true);
+            JournalLines.ReplaceAll(JournalDetail?.Lines.Select(l => new JournalLineRow($"{l.AccountCode} · {l.AccountName}", l.Description ?? string.Empty,
+                M(l.Debit), M(l.Credit), l.TaxBase is { } b ? PosViewModel.Money(b) : string.Empty)) ?? []);
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ReverseAsync()
+    {
+        if (JournalDetail is not { } j || string.IsNullOrWhiteSpace(ReverseReason))
+        {
+            Show(T["AccErr_journal_reason"], error: true);
+            return;
+        }
+
+        if (await SendAsync(HttpMethod.Post, AccountingApi.Reverse(j.Summary.Id), new ReverseJournalRequest(null, ReverseReason.Trim())).ConfigureAwait(true))
+        {
+            ReverseReason = null;
+            await LoadJournalsAsync().ConfigureAwait(true);
+            await ShowJournalAsync(j.Summary.Id).ConfigureAwait(true);
+        }
+    }
+
+    // ---- manual journal ------------------------------------------------------------------------
+
+    public ObservableCollection<JournalEntryLine> JeLines { get; } = [];
+
+    [ObservableProperty]
+    public partial DateTime JeDate { get; set; } = DateTime.Today;
+
+    [ObservableProperty]
+    public partial string? JeDescription { get; set; }
+
+    [ObservableProperty]
+    public partial string? JeReference { get; set; }
+
+    [ObservableProperty]
+    public partial OptionItem? JeBranch { get; set; }
+
+    [ObservableProperty]
+    public partial bool JeOpening { get; set; }
+
+    [ObservableProperty]
+    public partial string? JeTotals { get; set; }
+
+    [ObservableProperty]
+    public partial bool JeBalanced { get; set; }
+
+    [RelayCommand]
+    private void NewJournal()
+    {
+        JeLines.Clear();
+        AddLine();
+        AddLine();
+        (JeDescription, JeReference, JeOpening) = (null, null, false);
+        UpdateTotals();
+    }
+
+    [RelayCommand]
+    private void AddLine()
+    {
+        var line = new JournalEntryLine(PostableAccounts);
+        line.PropertyChanged += (_, _) => UpdateTotals();
+        JeLines.Add(line);
+    }
+
+    [RelayCommand]
+    private void RemoveLine(JournalEntryLine? line)
+    {
+        if (line is not null && JeLines.Count > 2)
+        {
+            JeLines.Remove(line);
+            UpdateTotals();
+        }
+    }
+
+    private void UpdateTotals()
+    {
+        var d = JeLines.Sum(l => (decimal)l.Debit);
+        var c = JeLines.Sum(l => (decimal)l.Credit);
+        JeBalanced = d == c && d > 0;
+        JeTotals = string.Format(T.Culture, T["Acc_JeTotals"], PosViewModel.Money(d), PosViewModel.Money(c), PosViewModel.Money(d - c));
+    }
+
+    [RelayCommand]
+    private async Task SaveJournalAsync()
+    {
+        var lines = JeLines.Where(l => l.Account?.Id is not null && (l.Debit > 0 || l.Credit > 0))
+            .Select(l => new ManualJournalLine(l.Account!.Id!.Value, (decimal)l.Debit, (decimal)l.Credit, l.Description, null)).ToList();
+        var body = new CreateJournalRequest(DateOnly.FromDateTime(JeDate), JeDescription ?? string.Empty, JeReference, JeBranch?.Id, lines, JeOpening);
+        if (await SendAsync(HttpMethod.Post, AccountingApi.Journals, body).ConfigureAwait(true))
+        {
+            NewJournal();
+            await LoadJournalsAsync().ConfigureAwait(true);
+            await LoadTrialBalanceAsync().ConfigureAwait(true);
+        }
+    }
+
+    // ---- chart ---------------------------------------------------------------------------------
+
+    public ObservableCollection<ChartRow> ChartRows { get; } = [];
+
+    [RelayCommand]
+    private void AddAccount() =>
+        ChartRows.Insert(0, new ChartRow(new LedgerAccountDto(Guid.Empty, string.Empty, string.Empty, 4, null, 0, true, true, false, true), Classes, ParentOptions));
+
+    [RelayCommand]
+    private async Task SaveAccountAsync(ChartRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        var body = new SaveLedgerAccountRequest(row.Code ?? string.Empty, row.Name ?? string.Empty, row.Class?.Value ?? 4, row.Parent?.Id, row.AllowManual, row.IsControl,
+            row.IsActive);
+        if (await SendAsync(row.Id == Guid.Empty ? HttpMethod.Post : HttpMethod.Put, row.Id == Guid.Empty ? AccountingApi.Accounts : $"{AccountingApi.Accounts}/{row.Id}",
+                body).ConfigureAwait(true))
+        {
+            await LoadAccountsAsync().ConfigureAwait(true);
+        }
+    }
+
+    // ---- mapping -------------------------------------------------------------------------------
+
+    public ObservableCollection<MappingRow> MappingRows { get; } = [];
+
+    public ObservableCollection<string> MappingProblems { get; } = [];
+
+    [ObservableProperty]
+    public partial bool MappingOk { get; set; }
+
+    private readonly Dictionary<string, List<OptionItem>> _scopeChoices = [];
+
+    [RelayCommand]
+    private async Task LoadMappingAsync()
+    {
+        try
+        {
+            await LoadScopeChoicesAsync().ConfigureAwait(true);
+            var keys = await api.GetAsync<List<MappingKeyDto>>(AccountingApi.Mapping).ConfigureAwait(true) ?? [];
+            var rows = new List<MappingRow>();
+            foreach (var k in keys)
+            {
+                rows.Add(new MappingRow(k.Key, k.Module, null, null, k.Default?.AccountId, PostableAccounts, [], k.MustBeZero));
+                rows.AddRange(k.Overrides.Select(o => new MappingRow(k.Key, k.Module, o.ScopeType, o.ScopeId, o.AccountId, PostableAccounts,
+                    _scopeChoices.GetValueOrDefault(o.ScopeType!) ?? [], false) { ScopeName = o.ScopeName }));
+            }
+
+            MappingRows.ReplaceAll(rows);
+            var check = await api.GetAsync<MappingCheckDto>(AccountingApi.MappingCheck).ConfigureAwait(true);
+            MappingProblems.ReplaceAll([
+                .. check?.MissingKeys.Select(k => string.Format(T.Culture, T["Acc_MissingKey"], MappingRow.KeyLabel(k))) ?? [],
+                .. check?.Clearing.Select(c => string.Format(T.Culture, T["Acc_ClearingNotZero"], c.AccountCode, c.AccountName, PosViewModel.Money(c.Balance))) ?? []]);
+            MappingOk = check?.Ok ?? false;
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
+    private async Task LoadScopeChoicesAsync()
+    {
+        static List<OptionItem> Opts(IEnumerable<IdName>? items) =>
+            items?.Select(x => new OptionItem(x.Id, string.IsNullOrWhiteSpace(x.Code) ? x.Name : $"{x.Code} · {x.Name}")).OrderBy(o => o.Text).ToList() ?? [];
+
+        _scopeChoices[MappingScopes.Product] = Opts(await api.GetAsync<List<IdName>>(ErpPos.Inventory.Contracts.InventoryApi.Products + "?includeInactive=false").ConfigureAwait(true));
+        _scopeChoices[MappingScopes.Category] = Opts(await api.GetAsync<List<IdName>>(ErpPos.Inventory.Contracts.InventoryApi.Categories).ConfigureAwait(true));
+        _scopeChoices[MappingScopes.Warehouse] = Opts(await api.GetAsync<List<IdName>>(ErpPos.Inventory.Contracts.InventoryApi.Warehouses).ConfigureAwait(true));
+        _scopeChoices[MappingScopes.Branch] = BranchOptions.Where(b => b.Id is not null).ToList();
+        _scopeChoices[MappingScopes.PaymentMethod] = Opts(await api.GetAsync<List<IdName>>(ErpPos.Sales.Contracts.SalesApi.PaymentMethods).ConfigureAwait(true));
+        _scopeChoices[MappingScopes.TaxCode] = Opts(await api.GetAsync<List<IdName>>(ErpPos.Settings.Contracts.SettingsApi.Taxes).ConfigureAwait(true));
+        _scopeChoices[MappingScopes.MoneyAccount] = Opts(await api.GetAsync<List<IdName>>(ErpPos.Treasury.Contracts.TreasuryApi.Accounts).ConfigureAwait(true));
+    }
+
+    /// <summary>Adds an override row under the key (choose the record and the account, then save).</summary>
+    [RelayCommand]
+    private void AddOverride(MappingRow? keyRow)
+    {
+        if (keyRow is null || keyRow.ScopeType is not null)
+        {
+            return;
+        }
+
+        var scopes = MappingKeys.Find(keyRow.Key)?.Scopes ?? [];
+        if (scopes.Count == 0)
+        {
+            Show(T["Acc_NoOverrides"], error: true);
+            return;
+        }
+
+        var row = new MappingRow(keyRow.Key, keyRow.Module, scopes[0], null, null, PostableAccounts, _scopeChoices.GetValueOrDefault(scopes[0]) ?? [], false)
+        {
+            ScopeTypes = scopes.Select(s => new OptionItem(null, "AccScope_" + s)).ToList(),
+            IsNew = true,
+        };
+        row.ScopeTypeChanged += s => row.Records = _scopeChoices.GetValueOrDefault(s) ?? [];
+        MappingRows.Insert(MappingRows.IndexOf(keyRow) + 1, row);
+    }
+
+    [RelayCommand]
+    private async Task SaveMappingAsync(MappingRow? row)
+    {
+        if (row?.Account?.Id is not { } account)
+        {
+            return;
+        }
+
+        if (row.ScopeType is not null && row.Record?.Id is null)
+        {
+            Show(T["AccErr_mapping_scope"], error: true);
+            return;
+        }
+
+        if (await SendAsync(HttpMethod.Put, AccountingApi.Mapping, new SaveMappingRequest(row.Key, row.ScopeType, row.Record?.Id, account)).ConfigureAwait(true))
+        {
+            await LoadMappingAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task RemoveMappingAsync(MappingRow? row)
+    {
+        if (row is null || row.ScopeType is null)
+        {
+            return;
+        }
+
+        if (row.IsNew)
+        {
+            MappingRows.Remove(row);
+            return;
+        }
+
+        if (await SendAsync(HttpMethod.Put, AccountingApi.Mapping, new SaveMappingRequest(row.Key, row.ScopeType, row.Record?.Id, null)).ConfigureAwait(true))
+        {
+            await LoadMappingAsync().ConfigureAwait(true);
+        }
+    }
+
+    // ---- shared --------------------------------------------------------------------------------
+
+    private async Task<bool> SendAsync(HttpMethod method, string route, object body)
+    {
+        try
+        {
+            var r = await api.SendJsonAsync<AccountingResult>(method, route, body).ConfigureAwait(true);
+            if (r is not { Success: true })
+            {
+                var key = T["AccErr_" + (r?.ErrorCode ?? "failed").Replace('.', '_')];
+                Show(key.StartsWith('[') ? r?.ErrorMessage ?? T["Common_Error"] : key, error: true);
+                return false;
+            }
+
+            Show(r.Number is { } n ? string.Format(T.Culture, T["Trs_SavedNumber"], n) : T["Users_Saved"], error: false);
+            return true;
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+            return false;
+        }
+    }
+
+    private void Show(string text, bool error) => (Message, MessageIsError) = (text, error);
+}
+
+/// <summary>Any list item with an id, an optional code and a name (products, categories, warehouses, taxes …).</summary>
+public sealed record IdName(Guid Id, string? Code, string Name);
+
+public sealed record TrialRow(Guid AccountId, string Code, string Name, string Class, string OpeningDebit, string OpeningCredit, string Debit, string Credit,
+    string ClosingDebit, string ClosingCredit);
+
+public sealed record LedgerRow(Guid JournalId, string Date, string Number, string Reference, string Description, string Debit, string Credit, string Balance);
+
+public sealed record JournalLineRow(string Account, string Description, string Debit, string Credit, string TaxBase);
+
+public sealed partial class JournalEntryLine(ObservableCollection<OptionItem> accounts) : ObservableObject
+{
+    [ObservableProperty]
+    public partial ObservableCollection<OptionItem> Accounts { get; set; } = accounts;
+
+    [ObservableProperty]
+    public partial OptionItem? Account { get; set; }
+
+    [ObservableProperty]
+    public partial double Debit { get; set; }
+
+    [ObservableProperty]
+    public partial double Credit { get; set; }
+
+    [ObservableProperty]
+    public partial string? Description { get; set; }
+
+    partial void OnDebitChanged(double value)
+    {
+        if (value > 0)
+        {
+            Credit = 0;
+        }
+    }
+
+    partial void OnCreditChanged(double value)
+    {
+        if (value > 0)
+        {
+            Debit = 0;
+        }
+    }
+}
+
+public sealed partial class ChartRow : ObservableObject
+{
+    public ChartRow(LedgerAccountDto a, IReadOnlyList<OptionItem> classes, ObservableCollection<OptionItem> parents)
+    {
+        (Id, Classes, Parents, Level, IsPostable) = (a.Id, classes, parents, a.Level, a.IsPostable);
+        (Code, Name, AllowManual, IsControl, IsActive) = (a.Code, a.Name, a.AllowManual, a.IsControl, a.IsActive);
+        Class = classes.FirstOrDefault(c => c.Value == a.Class);
+        Parent = parents.FirstOrDefault(p => p.Id == a.ParentId) ?? parents.FirstOrDefault();
+    }
+
+    public Guid Id { get; }
+
+    public int Level { get; }
+
+    public bool IsPostable { get; }
+
+    /// <summary>Indent by level, so the chart reads as a tree.</summary>
+    public System.Windows.Thickness Indent => new(Math.Max(0, Level - 1) * 14, 1, 8, 1);
+
+    public IReadOnlyList<OptionItem> Classes { get; }
+
+    public ObservableCollection<OptionItem> Parents { get; }
+
+    [ObservableProperty]
+    public partial string? Code { get; set; }
+
+    [ObservableProperty]
+    public partial string? Name { get; set; }
+
+    [ObservableProperty]
+    public partial OptionItem? Class { get; set; }
+
+    [ObservableProperty]
+    public partial OptionItem? Parent { get; set; }
+
+    [ObservableProperty]
+    public partial bool AllowManual { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsControl { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsActive { get; set; }
+}
+
+/// <summary>A mapping key's company account (ScopeType null) or one override under it.</summary>
+public sealed partial class MappingRow : ObservableObject
+{
+    public MappingRow(string key, string module, string? scopeType, Guid? scopeId, Guid? accountId, ObservableCollection<OptionItem> accounts,
+        List<OptionItem> records, bool mustBeZero)
+    {
+        (Key, Module, ScopeType, Accounts, MustBeZero) = (key, module, scopeType, accounts, mustBeZero);
+        Account = accounts.FirstOrDefault(a => a.Id == accountId);
+        Records = records;
+        Record = records.FirstOrDefault(r => r.Id == scopeId) ?? (scopeId is { } id ? new OptionItem(id, "?") : null);
+    }
+
+    public event Action<string>? ScopeTypeChanged;
+
+    public string Key { get; }
+
+    public string Module { get; }
+
+    public bool MustBeZero { get; }
+
+    public bool IsDefault => ScopeType is null;
+
+    public bool IsNew { get; init; }
+
+    public string ModuleLabel => LocalizationManager.Instance["AccModule_" + Module];
+
+    public string Label => IsDefault ? KeyLabel(Key) : LocalizationManager.Instance["AccScope_" + ScopeType];
+
+    public string? ScopeName { get; init; }
+
+    public static string KeyLabel(string key)
+    {
+        var t = LocalizationManager.Instance["AccKey_" + key.Replace('.', '_')];
+        return t.StartsWith('[') ? key : t;
+    }
+
+    public ObservableCollection<OptionItem> Accounts { get; }
+
+    public IReadOnlyList<OptionItem> ScopeTypes { get; init; } = [];
+
+    [ObservableProperty]
+    public partial string? ScopeType { get; set; }
+
+    /// <summary>For a new override: the chosen kind of record.</summary>
+    public OptionItem? ScopeTypeOption
+    {
+        get => ScopeTypes.FirstOrDefault(s => s.Text == "AccScope_" + ScopeType);
+        set
+        {
+            if (value is null)
+            {
+                return;
+            }
+
+            ScopeType = value.Text["AccScope_".Length..];
+            Record = null;
+            ScopeTypeChanged?.Invoke(ScopeType);
+            OnPropertyChanged(nameof(Label));
+        }
+    }
+
+    [ObservableProperty]
+    public partial List<OptionItem> Records { get; set; }
+
+    [ObservableProperty]
+    public partial OptionItem? Record { get; set; }
+
+    [ObservableProperty]
+    public partial OptionItem? Account { get; set; }
+}
+
+public partial class AccountingView
+{
+    public AccountingView() => InitializeComponent();
+}

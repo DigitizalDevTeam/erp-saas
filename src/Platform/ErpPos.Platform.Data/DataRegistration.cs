@@ -21,6 +21,7 @@ public static class DataRegistration
         services.TryAddSingleton<IClock, SystemClock>();
         services.TryAddScoped<ICurrentActor, SystemActor>();
         services.AddScoped<AuditInterceptor>();
+        services.AddScoped<SaveHookInterceptor>();
         services.AddSingleton<IModuleModel, Platform.PlatformModel>();
         services.AddScoped<Platform.IAuditLog, Platform.AuditLog>();
         services.AddScoped<Platform.INotifier, Platform.Notifier>();
@@ -30,7 +31,8 @@ public static class DataRegistration
         services.AddDbContext<ErpPosDbContext>((sp, options) =>
         {
             ConfigureDb(options, connectionString, migrationsAssembly);
-            options.AddInterceptors(sp.GetRequiredService<AuditInterceptor>());
+            // Hooks first, so the records they add (journals) are stamped and saved with the change.
+            options.AddInterceptors(sp.GetRequiredService<SaveHookInterceptor>(), sp.GetRequiredService<AuditInterceptor>());
         });
         return services;
     }

@@ -1,0 +1,187 @@
+namespace ErpPos.Accounting.Contracts;
+
+public static class AccountingApi
+{
+    public const string Accounts = "/api/v1/accounting/accounts";
+
+    /// <summary>GET the mapping keys with their company account and overrides; PUT one row.</summary>
+    public const string Mapping = "/api/v1/accounting/mapping";
+
+    /// <summary>GET missing required keys and accounts that should be zero (POS clearing).</summary>
+    public const string MappingCheck = "/api/v1/accounting/mapping/check";
+
+    /// <summary>GET ?from=&amp;to=&amp;sourceType=&amp;accountId= ; POST a manual journal.</summary>
+    public const string Journals = "/api/v1/accounting/journals";
+
+    public static string Journal(Guid id) => $"/api/v1/accounting/journals/{id}";
+
+    public static string Reverse(Guid id) => $"/api/v1/accounting/journals/{id}/reverse";
+
+    /// <summary>GET ?from=&amp;to=&amp;branchId=</summary>
+    public const string TrialBalance = "/api/v1/accounting/trial-balance";
+
+    /// <summary>GET ?accountId=&amp;from=&amp;to=&amp;branchId= — account ledger with running balance.</summary>
+    public const string Ledger = "/api/v1/accounting/ledger";
+
+    public static string JournalsQuery(DateOnly from, DateOnly to, string? sourceType = null) =>
+        $"{Journals}?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}" + (sourceType is null ? "" : $"&sourceType={Uri.EscapeDataString(sourceType)}");
+
+    public static string TrialBalanceQuery(DateOnly from, DateOnly to, Guid? branchId) =>
+        $"{TrialBalance}?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}" + (branchId is null ? "" : $"&branchId={branchId}");
+
+    public static string LedgerQuery(Guid accountId, DateOnly from, DateOnly to, Guid? branchId) =>
+        $"{Ledger}?accountId={accountId}&from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}" + (branchId is null ? "" : $"&branchId={branchId}");
+}
+
+public static class AccountingPermissions
+{
+    /// <summary>Chart, journals, trial balance, ledger.</summary>
+    public const string View = "accounting.view";
+
+    /// <summary>Edit the chart of accounts and the account mapping.</summary>
+    public const string Manage = "accounting.manage";
+
+    /// <summary>Post and reverse manual journals.</summary>
+    public const string Journal = "accounting.journal";
+}
+
+/// <summary>What a mapping override can be scoped to.</summary>
+public static class MappingScopes
+{
+    public const string Product = "product";
+    public const string Category = "category";
+    public const string Warehouse = "warehouse";
+    public const string Branch = "branch";
+    public const string PaymentMethod = "payment_method";
+    public const string TaxCode = "tax_code";
+    public const string MoneyAccount = "money_account";
+}
+
+/// <summary>A business role that needs an account (ACCOUNTING §3.3), with its seeded default.</summary>
+/// <param name="Module">Group on the mapping screen.</param>
+/// <param name="DefaultCode">Seeded PGC-NIRF account code.</param>
+/// <param name="Scopes">Overrides allowed, most specific first.</param>
+/// <param name="MustBeZero">A clearing account: its balance should come back to zero (shown on the check).</param>
+public sealed record MappingKeyInfo(string Code, string Module, string DefaultCode, IReadOnlyList<string> Scopes, bool MustBeZero = false);
+
+public static class MappingKeys
+{
+    public const string SalesRevenue = "sales.revenue";
+    public const string SalesVatOutput = "sales.vat_output";
+    public const string SalesReceivable = "sales.receivable";
+    public const string PosClearing = "pos.sales_clearing";
+    public const string PosTips = "pos.tips_payable";
+    public const string PosPaymentClearing = "pos.payment_clearing";
+    public const string PosCashOver = "pos.cash_over";
+    public const string PosCashShort = "pos.cash_short";
+    public const string TreasuryDrawer = "treasury.drawer";
+    public const string TreasuryCash = "treasury.cash";
+    public const string TreasuryBank = "treasury.bank";
+    public const string TreasuryMobile = "treasury.mobile";
+    public const string TreasuryInTransit = "treasury.in_transit";
+    public const string TreasuryDrawerExpense = "treasury.drawer_expense";
+    public const string TreasuryOtherReceipts = "treasury.other_receipts";
+    public const string TreasuryOtherPayments = "treasury.other_payments";
+    public const string TreasuryOpening = "treasury.opening";
+    public const string InventoryAsset = "inventory.asset";
+    public const string InventoryInTransit = "inventory.in_transit";
+    public const string InventoryCogs = "inventory.cogs";
+    public const string InventoryInternalUse = "inventory.internal_use";
+    public const string InventoryLoss = "inventory.loss";
+    public const string InventoryCountGain = "inventory.count_gain";
+    public const string InventoryCountLoss = "inventory.count_loss";
+    public const string InventoryOpening = "inventory.opening";
+    public const string InventoryReceiptClearing = "inventory.receipt_clearing";
+    public const string InventoryProduction = "inventory.production";
+
+    private static readonly string[] ProductScopes = [MappingScopes.Product, MappingScopes.Category, MappingScopes.Branch];
+    private static readonly string[] StockScopes = [MappingScopes.Product, MappingScopes.Category, MappingScopes.Warehouse, MappingScopes.Branch];
+    private static readonly string[] BranchOnly = [MappingScopes.Branch];
+
+    public static readonly IReadOnlyList<MappingKeyInfo> All =
+    [
+        new(SalesRevenue, "sales", "711", ProductScopes),
+        new(SalesVatOutput, "sales", "4433", [MappingScopes.TaxCode]),
+        new(SalesReceivable, "sales", "411", BranchOnly),
+        new(PosClearing, "pos", "459", BranchOnly, MustBeZero: true),
+        new(PosTips, "pos", "451", BranchOnly),
+        new(PosPaymentClearing, "pos", "133", [MappingScopes.PaymentMethod]),
+        new(PosCashOver, "pos", "782", BranchOnly),
+        new(PosCashShort, "pos", "682", BranchOnly),
+        new(TreasuryDrawer, "treasury", "112", [MappingScopes.MoneyAccount, MappingScopes.Branch]),
+        new(TreasuryCash, "treasury", "111", [MappingScopes.MoneyAccount, MappingScopes.Branch]),
+        new(TreasuryBank, "treasury", "121", [MappingScopes.MoneyAccount]),
+        new(TreasuryMobile, "treasury", "131", [MappingScopes.MoneyAccount]),
+        new(TreasuryInTransit, "treasury", "132", BranchOnly),
+        new(TreasuryDrawerExpense, "treasury", "621", BranchOnly),
+        new(TreasuryOtherReceipts, "treasury", "788", BranchOnly),
+        new(TreasuryOtherPayments, "treasury", "688", BranchOnly),
+        new(TreasuryOpening, "treasury", "591", []),
+        new(InventoryAsset, "inventory", "261", StockScopes),
+        new(InventoryInTransit, "inventory", "262", BranchOnly, MustBeZero: false),
+        new(InventoryCogs, "inventory", "611", StockScopes),
+        new(InventoryInternalUse, "inventory", "622", StockScopes),
+        new(InventoryLoss, "inventory", "681", StockScopes),
+        new(InventoryCountGain, "inventory", "781", StockScopes),
+        new(InventoryCountLoss, "inventory", "683", StockScopes),
+        new(InventoryOpening, "inventory", "591", []),
+        new(InventoryReceiptClearing, "inventory", "428", BranchOnly),
+        new(InventoryProduction, "inventory", "611", StockScopes),
+    ];
+
+    public static MappingKeyInfo? Find(string code) => All.FirstOrDefault(k => k.Code == code);
+}
+
+/// <param name="Class">0 asset, 1 liability, 2 equity, 3 income, 4 expense.</param>
+public sealed record LedgerAccountDto(Guid Id, string Code, string Name, int Class, Guid? ParentId, int Level, bool IsPostable, bool AllowManual,
+    bool IsControl, bool IsActive);
+
+public sealed record SaveLedgerAccountRequest(string Code, string Name, int Class, Guid? ParentId, bool AllowManual, bool IsControl, bool IsActive);
+
+public sealed record MappingRowDto(Guid? Id, string Key, string? ScopeType, Guid? ScopeId, string? ScopeName, Guid AccountId, string AccountCode, string AccountName);
+
+public sealed record MappingKeyDto(string Key, string Module, IReadOnlyList<string> Scopes, bool MustBeZero, MappingRowDto? Default,
+    IReadOnlyList<MappingRowDto> Overrides);
+
+/// <summary>Set (AccountId given) or remove (AccountId null, only for overrides) one mapping row.</summary>
+public sealed record SaveMappingRequest(string Key, string? ScopeType, Guid? ScopeId, Guid? AccountId);
+
+public sealed record MappingCheckDto(IReadOnlyList<string> MissingKeys, IReadOnlyList<ClearingBalanceDto> Clearing, bool Ok);
+
+public sealed record ClearingBalanceDto(string Key, string AccountCode, string AccountName, decimal Balance);
+
+/// <param name="Kind">0 general, 1 POS, 2 stock, 3 treasury, 4 opening.</param>
+/// <param name="Status">0 posted, 1 reversed.</param>
+public sealed record JournalSummaryDto(Guid Id, string Number, int Kind, DateOnly Date, Guid? BranchId, string Description, string SourceType, Guid SourceId,
+    string? Reference, int Status, decimal Total, DateTime PostedAtUtc);
+
+public sealed record JournalLineDto(int LineNo, Guid AccountId, string AccountCode, string AccountName, decimal Debit, decimal Credit, Guid? BranchId,
+    int? PartyType, Guid? PartyId, Guid? TaxCodeId, decimal? TaxBase, string? Description);
+
+public sealed record JournalDto(JournalSummaryDto Summary, Guid? ReversalOfId, Guid? ReversedById, IReadOnlyList<JournalLineDto> Lines);
+
+public sealed record ManualJournalLine(Guid AccountId, decimal Debit, decimal Credit, string? Description, Guid? BranchId);
+
+public sealed record CreateJournalRequest(DateOnly Date, string Description, string? Reference, Guid? BranchId, IReadOnlyList<ManualJournalLine> Lines,
+    bool Opening = false);
+
+public sealed record ReverseJournalRequest(DateOnly? Date, string Reason);
+
+public sealed record AccountingResult(bool Success, string? ErrorCode, string? ErrorMessage, Guid? Id = null, string? Number = null)
+{
+    public static AccountingResult Ok(Guid id, string? number = null) => new(true, null, null, id, number);
+
+    public static AccountingResult Fail(string code, string message) => new(false, code, message);
+}
+
+public sealed record TrialBalanceRowDto(Guid AccountId, string Code, string Name, int Class, decimal OpeningDebit, decimal OpeningCredit,
+    decimal Debit, decimal Credit, decimal ClosingDebit, decimal ClosingCredit);
+
+public sealed record TrialBalanceDto(DateOnly From, DateOnly To, Guid? BranchId, IReadOnlyList<TrialBalanceRowDto> Rows, decimal TotalDebit,
+    decimal TotalCredit, bool Balanced);
+
+public sealed record LedgerRowDto(Guid JournalId, string Number, DateOnly Date, string Description, string? Reference, decimal Debit, decimal Credit,
+    decimal Balance);
+
+public sealed record AccountLedgerDto(LedgerAccountDto Account, DateOnly From, DateOnly To, decimal Opening, decimal Debit, decimal Credit, decimal Closing,
+    IReadOnlyList<LedgerRowDto> Rows);

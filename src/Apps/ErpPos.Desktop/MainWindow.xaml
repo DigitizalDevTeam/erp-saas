@@ -35,6 +35,7 @@
         <DataTemplate DataType="{x:Type pages:PosSetupViewModel}"><pages:PosSetupView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:KitchenLauncherViewModel}"><pages:KitchenLauncherView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:TreasuryViewModel}"><pages:TreasuryView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:AccountingViewModel}"><pages:AccountingView /></DataTemplate>
         <DataTemplate DataType="{x:Type login:ChangePinViewModel}"><login:ChangePinView /></DataTemplate>
         <DataTemplate DataType="{x:Type login:RecoverPinViewModel}"><login:RecoverPinView /></DataTemplate>
         <DataTemplate DataType="{x:Type pairing:PairingViewModel}"><pairing:PairingView /></DataTemplate>

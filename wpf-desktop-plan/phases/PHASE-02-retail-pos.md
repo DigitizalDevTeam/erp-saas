@@ -35,7 +35,16 @@
   - POS screen: open-shift panel (blocks selling), shift panel (cash in / drop / expense, X print, close Z with count and live difference), end of day. Back-office **POS setup** page: payment methods with their money account, tills (branch, warehouse), discount limit and walk-in customer.
   - Permissions `pos.day.close`, `treasury.view`, `treasury.manage`. 18 Sales tests (178 in total). Checked live: #TUR00001 (float 1 000, sale, drop 300, expense 25 → expected 725, counted 725), #TUR00002 opened with the suggested 725; RT00001 / TT00001 / PT00001, overdraw of the safe refused.
   - Later: cash slip print per move, denominations count, blind count option, shift handover between cashiers.
-- [ ] **Part 4 — accounting core:** seeded PGC-NIRF chart, posting engine with dimensions (branch, cost centre), account mapping screen + check, payment methods ↔ accounts, tax codes ↔ VAT accounts, journals from POS, stock and treasury; trial balance.
+- [x] **Part 4 — accounting core:**
+  - New Accounting module (`acc_`): chart of accounts (seeded condensed PGC-NIRF, classes 1–8, names per language in their own table), journals + lines (one ledger: debit or credit per line, branch / cost centre / party / tax code + tax base / product on each line), account mapping, journal counter.
+  - **Posting engine as a save hook:** every save that adds POS documents, stock movements, money movements or customer entries gets balanced journals in the same transaction; no module picks an account. Each record posts against its own counter account, so journals balance by construction; a POS document's money side and revenue side meet in the POS clearing account (459), netted inside the journal. A journal that doesn't balance or hits a header / inactive account is refused (the save fails), never plugged.
+  - Rules: POS sale (cash / card / mobile into their money accounts; card without a money account → 133 payment clearing; credit → 411 with the customer as party; revenue per line, VAT per tax code with tax base, tips 451), return and void (reverse their share), internal consumption (expense at cost, no revenue), stock (receipt → 261 / 428, loss 681, count ± 781 / 683, transfer via 262, cost of goods sold 611 on every sale movement — perpetual, decision 11), treasury (cash in / drop paired or via 132, till expense 621, receipts 788, payments 688, over / short 782 / 682).
+  - **Account mapping:** 27 keys grouped by area with a company account each (seeded), overrides per product / category / warehouse / branch / payment method / tax code / money account (most specific wins). Mapping check: missing keys and clearing accounts not at zero.
+  - Manual journals (balanced, no control accounts, opening-balance flag) and their reversal; journals from documents are reversed only by voiding the document.
+  - Reports: trial balance (opening / period / closing, per branch), account ledger with running balance. Journal numbers POS / INV / TRS / GEN / OPN + 6 digits from one atomic counter.
+  - Desktop **Accounting** page: trial balance (double-click → ledger), ledger (double-click → journal), journals with lines and reversal, manual journal entry, chart of accounts, account mapping with overrides and the check. EN / PT. Permissions `accounting.view`, `accounting.manage`, `accounting.journal`.
+  - 11 tests (10 in-memory + 1 on real MySQL, opt-in with `ERPPOS_TEST_DB`); 192 in total. Checked on MySQL: INV000001, POS000002 (sale), POS000003 (void), trial balance balanced, clearing at zero.
+  - Later: cost centres (Phase 6), period lock / fiscal years (Phase 4), report layouts (balance sheet, P&amp;L, DRE — Phase 4/8), restaurant kitchen loss as its own account (now inside cost of goods sold), posting of sales made before the module existed.
 - [ ] **Part 5 — offline till:** local cache (products, prices, users + PIN hashes, managers, costs), sale queue with the till's own series, upload, offline sales review (shortages).
 - [ ] **Part 6 — invoices and VAT:** invoice entity from POS / credit sales, POS → invoice, VAT Modelo A + tax summary from ledger tax lines, POS audit; exit test.
 
@@ -53,10 +62,10 @@
 ## Go-live core (moved into Phase 2, AUDIT D4/D5/D9)
 - [ ] **Customers (basic):** name, NUIT, contacts, price level, **credit limit**, customer credit ledger
 - [ ] **Invoice entity** (created from POS and credit sales; full sales screens come in Phase 3)
-- [ ] **Chart of accounts (seeded PGC)** + **posting engine** + **Account Mapping screen** + mapping check
-- [ ] Payment methods ↔ accounts, tax codes ↔ VAT accounts
-- [ ] Journal dimensions (branch, cost centre columns) from day one
-- [ ] Perpetual stock posting (COGS) if decision 11 says so
+- [x] **Chart of accounts (seeded PGC)** + **posting engine** + **Account Mapping screen** + mapping check
+- [x] Payment methods ↔ accounts, tax codes ↔ VAT accounts
+- [x] Journal dimensions (branch, cost centre columns) from day one
+- [x] Perpetual stock posting (COGS) if decision 11 says so
 - [ ] **VAT Modelo A** + tax summary (#58, #49) from ledger tax lines
 
 ## Improvements over erp-saas

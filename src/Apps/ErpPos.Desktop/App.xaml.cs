@@ -92,6 +92,10 @@ public partial class App : Application
                 services.AddSingleton(new NavItem(
                     "Nav_Treasury", Wpf.Ui.Controls.SymbolRegular.BuildingBank24, typeof(Pages.TreasuryViewModel),
                     Order: 10, RequiredPermission: ErpPos.Treasury.Contracts.TreasuryPermissions.View, Group: NavGroups.Accounting));
+                services.AddTransient<Pages.AccountingViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Accounting", Wpf.Ui.Controls.SymbolRegular.BookNumber24, typeof(Pages.AccountingViewModel),
+                    Order: 5, RequiredPermission: ErpPos.Accounting.Contracts.AccountingPermissions.View, Group: NavGroups.Accounting));
                 services.AddTransient<Pages.InventorySetupViewModel>();
                 services.AddTransient<Pages.StockViewModel>();
                 services.AddSingleton(new NavItem(

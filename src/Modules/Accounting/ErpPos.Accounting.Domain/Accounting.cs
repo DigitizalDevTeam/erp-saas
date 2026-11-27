@@ -1,0 +1,261 @@
+using ErpPos.SharedKernel;
+
+namespace ErpPos.Accounting.Domain;
+
+/// <summary>The five account classes (ACCOUNTING §3.2). The class gives the normal balance side.</summary>
+public enum AccountClass
+{
+    Asset = 0,
+    Liability = 1,
+    Equity = 2,
+    Income = 3,
+    Expense = 4,
+}
+
+/// <summary>
+/// One account of the chart (Mozambique PGC-NIRF seeded, editable). Only leaf accounts take postings.
+/// Names in other languages live in <see cref="AccountName"/> (no per-language columns, fixes A11).
+/// </summary>
+public sealed class LedgerAccount : Entity
+{
+    private LedgerAccount()
+    {
+    }
+
+    public LedgerAccount(string code, string name, AccountClass accountClass, Guid? parentId, int level)
+    {
+        Code = code;
+        Name = name;
+        Class = accountClass;
+        ParentId = parentId;
+        Level = level;
+        IsPostable = true;
+        AllowManual = true;
+        IsActive = true;
+    }
+
+    public string Code { get; set; } = string.Empty;
+
+    /// <summary>Name in the company's main language (Portuguese for the seeded chart).</summary>
+    public string Name { get; set; } = string.Empty;
+
+    public AccountClass Class { get; set; }
+
+    public Guid? ParentId { get; set; }
+
+    public int Level { get; set; }
+
+    /// <summary>Leaf accounts only; a header account can't take journal lines.</summary>
+    public bool IsPostable { get; set; }
+
+    /// <summary>Manual journals may use it.</summary>
+    public bool AllowManual { get; set; }
+
+    /// <summary>Receivable / payable / inventory: only documents post here, never a manual journal.</summary>
+    public bool IsControl { get; set; }
+
+    public bool IsActive { get; set; }
+
+    public bool DebitNormal => Class is AccountClass.Asset or AccountClass.Expense;
+}
+
+/// <summary>An account's name in another language.</summary>
+public sealed class AccountName : Entity, INotAudited
+{
+    private AccountName()
+    {
+    }
+
+    public AccountName(Guid accountId, string language, string name)
+    {
+        AccountId = accountId;
+        Language = language;
+        Name = name;
+    }
+
+    public Guid AccountId { get; private set; }
+
+    /// <summary>Two-letter language code: "en", "pt".</summary>
+    public string Language { get; private set; } = string.Empty;
+
+    public string Name { get; set; } = string.Empty;
+}
+
+/// <summary>Which book a journal belongs to; its number prefix.</summary>
+public enum JournalKind
+{
+    General = 0,
+    Pos = 1,
+    Stock = 2,
+    Treasury = 3,
+    Opening = 4,
+}
+
+public enum JournalStatus
+{
+    Posted = 0,
+
+    /// <summary>A later journal undoes it (<see cref="Journal.ReversedById"/>).</summary>
+    Reversed = 1,
+}
+
+/// <summary>
+/// A balanced journal (header + lines): the one ledger (fixes A1/A2). Never edited after posting;
+/// a correction is a reversal journal pointing at the original.
+/// </summary>
+public sealed class Journal : Entity, INotAudited
+{
+    private Journal()
+    {
+    }
+
+    public Journal(JournalKind kind, DateOnly date, string description, string sourceType, Guid sourceId, DateTime postedAtUtc, Guid? postedBy)
+    {
+        Kind = kind;
+        Date = date;
+        Description = description;
+        SourceType = sourceType;
+        SourceId = sourceId;
+        PostedAtUtc = postedAtUtc;
+        PostedBy = postedBy;
+    }
+
+    /// <summary>Running number from the database (no gaps from failed saves matter: the ledger is the record).</summary>
+    public long Seq { get; private set; }
+
+    public JournalKind Kind { get; private set; }
+
+    public DateOnly Date { get; private set; }
+
+    public Guid? BranchId { get; set; }
+
+    public string Description { get; set; } = string.Empty;
+
+    /// <summary>The document that caused it (pos_sale, stock_receipt, cash_session, manual …).</summary>
+    public string SourceType { get; private set; } = string.Empty;
+
+    public Guid SourceId { get; private set; }
+
+    /// <summary>Document number shown with it (#PDV1-00001, RT00001 …).</summary>
+    public string? Reference { get; set; }
+
+    public JournalStatus Status { get; set; }
+
+    public Guid? ReversalOfId { get; set; }
+
+    public Guid? ReversedById { get; set; }
+
+    public DateTime PostedAtUtc { get; private set; }
+
+    public Guid? PostedBy { get; private set; }
+
+    public decimal Total { get; set; }
+
+    public static string Prefix(JournalKind kind) => kind switch
+    {
+        JournalKind.Pos => "POS",
+        JournalKind.Stock => "INV",
+        JournalKind.Treasury => "TRS",
+        JournalKind.Opening => "OPN",
+        _ => "GEN",
+    };
+
+    public string Number => $"{Prefix(Kind)}{Seq:D6}";
+
+    /// <summary>Set once by the ledger writer from the journal counter.</summary>
+    public void AssignSeq(long seq)
+    {
+        if (Seq != 0)
+        {
+            throw new InvalidOperationException("The journal already has its number.");
+        }
+
+        Seq = seq;
+    }
+}
+
+/// <summary>Who a line is about (sub-ledgers come from these, ACCOUNTING §3.5).</summary>
+public enum PartyType
+{
+    Customer = 1,
+    Vendor = 2,
+    Employee = 3,
+}
+
+/// <summary>One side of a journal: debit or credit, never both (checked when posting).</summary>
+public sealed class JournalLine : Entity, INotAudited
+{
+    private JournalLine()
+    {
+    }
+
+    public JournalLine(Guid journalId, int lineNo, Guid accountId, decimal debit, decimal credit)
+    {
+        JournalId = journalId;
+        LineNo = lineNo;
+        AccountId = accountId;
+        Debit = debit;
+        Credit = credit;
+    }
+
+    public Guid JournalId { get; private set; }
+
+    public int LineNo { get; private set; }
+
+    public Guid AccountId { get; private set; }
+
+    public decimal Debit { get; private set; }
+
+    public decimal Credit { get; private set; }
+
+    /// <summary>Date copied from the journal, so balances by period need no join.</summary>
+    public DateOnly Date { get; set; }
+
+    public Guid? BranchId { get; set; }
+
+    public Guid? CostCentreId { get; set; }
+
+    public PartyType? PartyType { get; set; }
+
+    public Guid? PartyId { get; set; }
+
+    public Guid? TaxCodeId { get; set; }
+
+    /// <summary>For VAT lines: the taxable amount (VAT Modelo A reads it).</summary>
+    public decimal? TaxBase { get; set; }
+
+    public Guid? ProductId { get; set; }
+
+    public string? Description { get; set; }
+
+    /// <summary>The movement / line record it came from.</summary>
+    public Guid? SourceLineId { get; set; }
+}
+
+/// <summary>
+/// Business mapping (ACCOUNTING §3.3): which account a business role uses. Scope null = company
+/// default; a scoped row (product, category, payment method, tax code, money account, warehouse,
+/// branch) overrides it. Most specific wins.
+/// </summary>
+public sealed class AccountMapping : Entity
+{
+    private AccountMapping()
+    {
+    }
+
+    public AccountMapping(string key, string? scopeType, Guid? scopeId, Guid accountId)
+    {
+        Key = key;
+        ScopeType = scopeType;
+        ScopeId = scopeId;
+        AccountId = accountId;
+    }
+
+    public string Key { get; private set; } = string.Empty;
+
+    public string? ScopeType { get; private set; }
+
+    public Guid? ScopeId { get; private set; }
+
+    public Guid AccountId { get; set; }
+}

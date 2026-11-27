@@ -49,6 +49,7 @@ ErpPos.Hrm.Infrastructure.HrmModule.AddHrmModule(builder.Services);
 ErpPos.Inventory.Infrastructure.InventoryModule.AddInventoryModule(builder.Services);
 ErpPos.Sales.Infrastructure.SalesModule.AddSalesModule(builder.Services);
 ErpPos.Treasury.Infrastructure.TreasuryModule.AddTreasuryModule(builder.Services);
+ErpPos.Accounting.Infrastructure.AccountingModule.AddAccountingModule(builder.Services);
 builder.Services.AddHostedService<ErpPos.Platform.Hub.StockCheckScheduler>();
 builder.Services.AddSingleton<ErpPos.Settings.Contracts.IServerPrinterDriver, ErpPos.Platform.Hub.Printing.WindowsPrinterDriver>();
 builder.Services.AddSingleton(new ErpPos.Platform.Data.FileStore(Path.Combine(hubOptions.ResolvedDataDirectory, "files")));
@@ -113,6 +114,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     await scope.ServiceProvider.GetRequiredService<PermissionService>().EnsureDefaultsAsync().ConfigureAwait(false);
     await scope.ServiceProvider.GetRequiredService<SettingsService>().EnsureDefaultsAsync().ConfigureAwait(false);
     await scope.ServiceProvider.GetRequiredService<ErpPos.Inventory.Infrastructure.InventorySetupService>().EnsureDefaultsAsync().ConfigureAwait(false);
+    await scope.ServiceProvider.GetRequiredService<ErpPos.Accounting.Infrastructure.AccountingService>().EnsureDefaultsAsync().ConfigureAwait(false);
 }
 
 app.UseMiddleware<ErpPos.Platform.Hub.Backups.MaintenanceGate>();
@@ -147,6 +149,7 @@ ErpPos.Inventory.Api.PrintEndpoints.MapInventoryPrintEndpoints(app);
 ErpPos.Inventory.Api.RuleEndpoints.MapStockRuleEndpoints(app);
 ErpPos.Sales.Api.SalesEndpoints.MapSalesEndpoints(app);
 ErpPos.Treasury.Api.TreasuryEndpoints.MapTreasuryEndpoints(app);
+ErpPos.Accounting.Api.AccountingEndpoints.MapAccountingEndpoints(app);
 ErpPos.Settings.Api.SettingsEndpoints.MapSettingsEndpoints(app);
 app.MapGet(ErpPos.Settings.Contracts.SettingsRoutes.Branches, async (ErpPos.Settings.Contracts.IBranchDirectory branches, CancellationToken ct) =>
     Results.Ok(await branches.ListActiveAsync(ct).ConfigureAwait(false)));

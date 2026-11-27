@@ -1122,4 +1122,120 @@
   <data name="Rest_VoidHint" xml:space="preserve"><value>Not started in the kitchen: the stock comes back. Already prepared: it counts as a loss.</value></data>
   <data name="Rest_VoidLine" xml:space="preserve"><value>Cancel line</value></data>
   <data name="Rest_Waiter" xml:space="preserve"><value>Waiter</value></data>
+  <data name="Nav_Accounting" xml:space="preserve"><value>Accounting</value></data>
+  <data name="PermModule_accounting" xml:space="preserve"><value>Accounting</value></data>
+  <data name="Perm_accounting_view" xml:space="preserve"><value>See the chart, journals, trial balance and ledgers</value></data>
+  <data name="Perm_accounting_manage" xml:space="preserve"><value>Edit the chart of accounts and the account mapping</value></data>
+  <data name="Perm_accounting_journal" xml:space="preserve"><value>Post and reverse manual journals</value></data>
+  <data name="AccClass_0" xml:space="preserve"><value>Asset</value></data>
+  <data name="AccClass_1" xml:space="preserve"><value>Liability</value></data>
+  <data name="AccClass_2" xml:space="preserve"><value>Equity</value></data>
+  <data name="AccClass_3" xml:space="preserve"><value>Income</value></data>
+  <data name="AccClass_4" xml:space="preserve"><value>Expense</value></data>
+  <data name="Acc_TabTrial" xml:space="preserve"><value>Trial balance</value></data>
+  <data name="Acc_TabLedger" xml:space="preserve"><value>Account ledger</value></data>
+  <data name="Acc_TabJournals" xml:space="preserve"><value>Journals</value></data>
+  <data name="Acc_TabNewJournal" xml:space="preserve"><value>Manual journal</value></data>
+  <data name="Acc_TabChart" xml:space="preserve"><value>Chart of accounts</value></data>
+  <data name="Acc_TabMapping" xml:space="preserve"><value>Account mapping</value></data>
+  <data name="Acc_TbBalanced" xml:space="preserve"><value>Balanced: debit balances {0} = credit balances {1}</value></data>
+  <data name="Acc_TbNotBalanced" xml:space="preserve"><value>NOT balanced: debit balances {0}, credit balances {1}</value></data>
+  <data name="Acc_TbHint" xml:space="preserve"><value>Double-click an account to open its ledger.</value></data>
+  <data name="Acc_LedgerSummary" xml:space="preserve"><value>Opening {0} · debit {1} · credit {2} · closing {3}</value></data>
+  <data name="Acc_Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Acc_OpeningDebit" xml:space="preserve"><value>Opening Dr</value></data>
+  <data name="Acc_OpeningCredit" xml:space="preserve"><value>Opening Cr</value></data>
+  <data name="Acc_Debit" xml:space="preserve"><value>Debit</value></data>
+  <data name="Acc_Credit" xml:space="preserve"><value>Credit</value></data>
+  <data name="Acc_ClosingDebit" xml:space="preserve"><value>Closing Dr</value></data>
+  <data name="Acc_ClosingCredit" xml:space="preserve"><value>Closing Cr</value></data>
+  <data name="Acc_Journal" xml:space="preserve"><value>Journal</value></data>
+  <data name="Acc_Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Acc_SourceAll" xml:space="preserve"><value>All sources</value></data>
+  <data name="Acc_SourcePos" xml:space="preserve"><value>POS</value></data>
+  <data name="Acc_SourceStock" xml:space="preserve"><value>Stock</value></data>
+  <data name="Acc_SourceCash" xml:space="preserve"><value>Treasury</value></data>
+  <data name="Acc_SourceManual" xml:space="preserve"><value>Manual</value></data>
+  <data name="Acc_SearchJournal" xml:space="preserve"><value>Number, reference or text</value></data>
+  <data name="Acc_Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Acc_Lines" xml:space="preserve"><value>Journal lines</value></data>
+  <data name="Acc_TaxBase" xml:space="preserve"><value>Tax base</value></data>
+  <data name="Acc_ReverseReason" xml:space="preserve"><value>Why is it reversed?</value></data>
+  <data name="Acc_Reverse" xml:space="preserve"><value>Reverse</value></data>
+  <data name="Acc_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Acc_Opening" xml:space="preserve"><value>Opening balances journal</value></data>
+  <data name="Acc_AddLine" xml:space="preserve"><value>Add line</value></data>
+  <data name="Acc_RemoveLine" xml:space="preserve"><value>Remove line</value></data>
+  <data name="Acc_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Acc_Post" xml:space="preserve"><value>Post</value></data>
+  <data name="Acc_JeTotals" xml:space="preserve"><value>Debit {0} · credit {1} · difference {2}</value></data>
+  <data name="Acc_Class" xml:space="preserve"><value>Class</value></data>
+  <data name="Acc_Parent" xml:space="preserve"><value>Parent</value></data>
+  <data name="Acc_Manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="Acc_Control" xml:space="preserve"><value>Control</value></data>
+  <data name="Acc_MappingOk" xml:space="preserve"><value>Every use has an account and the clearing accounts are at zero.</value></data>
+  <data name="Acc_MappingHint" xml:space="preserve"><value>Each business use has a company account. Add an override to send one product, category, payment method, tax, money account, warehouse or branch to another account.</value></data>
+  <data name="Acc_MissingKey" xml:space="preserve"><value>No account for: {0}</value></data>
+  <data name="Acc_ClearingNotZero" xml:space="preserve"><value>Clearing account {0} {1} should be zero but is {2}</value></data>
+  <data name="Acc_NoOverrides" xml:space="preserve"><value>This use has one company account only.</value></data>
+  <data name="Acc_Module" xml:space="preserve"><value>Area</value></data>
+  <data name="Acc_Use" xml:space="preserve"><value>Use</value></data>
+  <data name="Acc_AppliesTo" xml:space="preserve"><value>Applies to</value></data>
+  <data name="Acc_Company" xml:space="preserve"><value>Whole company</value></data>
+  <data name="Acc_AddOverride" xml:space="preserve"><value>Add an override</value></data>
+  <data name="Acc_RemoveOverride" xml:space="preserve"><value>Remove the override</value></data>
+  <data name="AccModule_sales" xml:space="preserve"><value>Sales</value></data>
+  <data name="AccModule_pos" xml:space="preserve"><value>POS</value></data>
+  <data name="AccModule_treasury" xml:space="preserve"><value>Treasury</value></data>
+  <data name="AccModule_inventory" xml:space="preserve"><value>Inventory</value></data>
+  <data name="AccScope_product" xml:space="preserve"><value>Product</value></data>
+  <data name="AccScope_category" xml:space="preserve"><value>Category</value></data>
+  <data name="AccScope_warehouse" xml:space="preserve"><value>Warehouse</value></data>
+  <data name="AccScope_branch" xml:space="preserve"><value>Branch</value></data>
+  <data name="AccScope_payment_method" xml:space="preserve"><value>Payment method</value></data>
+  <data name="AccScope_tax_code" xml:space="preserve"><value>Tax</value></data>
+  <data name="AccScope_money_account" xml:space="preserve"><value>Money account</value></data>
+  <data name="AccKey_sales_revenue" xml:space="preserve"><value>Sales revenue</value></data>
+  <data name="AccKey_sales_vat_output" xml:space="preserve"><value>VAT charged on sales</value></data>
+  <data name="AccKey_sales_receivable" xml:space="preserve"><value>Customers (receivable)</value></data>
+  <data name="AccKey_pos_sales_clearing" xml:space="preserve"><value>POS sales clearing</value></data>
+  <data name="AccKey_pos_tips_payable" xml:space="preserve"><value>Tips owed to staff</value></data>
+  <data name="AccKey_pos_payment_clearing" xml:space="preserve"><value>Card / mobile payments to receive</value></data>
+  <data name="AccKey_pos_cash_over" xml:space="preserve"><value>Cash over at shift close</value></data>
+  <data name="AccKey_pos_cash_short" xml:space="preserve"><value>Cash short at shift close</value></data>
+  <data name="AccKey_treasury_drawer" xml:space="preserve"><value>Till drawers</value></data>
+  <data name="AccKey_treasury_cash" xml:space="preserve"><value>Cash (safe)</value></data>
+  <data name="AccKey_treasury_bank" xml:space="preserve"><value>Bank accounts</value></data>
+  <data name="AccKey_treasury_mobile" xml:space="preserve"><value>Mobile money wallets</value></data>
+  <data name="AccKey_treasury_in_transit" xml:space="preserve"><value>Cash in transit</value></data>
+  <data name="AccKey_treasury_drawer_expense" xml:space="preserve"><value>Expenses paid from the till</value></data>
+  <data name="AccKey_treasury_other_receipts" xml:space="preserve"><value>Other receipts</value></data>
+  <data name="AccKey_treasury_other_payments" xml:space="preserve"><value>Other payments</value></data>
+  <data name="AccKey_treasury_opening" xml:space="preserve"><value>Opening cash balances</value></data>
+  <data name="AccKey_inventory_asset" xml:space="preserve"><value>Stock value</value></data>
+  <data name="AccKey_inventory_in_transit" xml:space="preserve"><value>Stock in transit</value></data>
+  <data name="AccKey_inventory_cogs" xml:space="preserve"><value>Cost of goods sold</value></data>
+  <data name="AccKey_inventory_internal_use" xml:space="preserve"><value>Internal consumption</value></data>
+  <data name="AccKey_inventory_loss" xml:space="preserve"><value>Stock losses</value></data>
+  <data name="AccKey_inventory_count_gain" xml:space="preserve"><value>Stock count surplus</value></data>
+  <data name="AccKey_inventory_count_loss" xml:space="preserve"><value>Stock count shortage</value></data>
+  <data name="AccKey_inventory_opening" xml:space="preserve"><value>Opening stock</value></data>
+  <data name="AccKey_inventory_receipt_clearing" xml:space="preserve"><value>Goods received not invoiced</value></data>
+  <data name="AccKey_inventory_production" xml:space="preserve"><value>Kitchen production</value></data>
+  <data name="AccErr_account_invalid" xml:space="preserve"><value>Enter a code, a name and the class.</value></data>
+  <data name="AccErr_account_code" xml:space="preserve"><value>Another account has this code.</value></data>
+  <data name="AccErr_account_parent" xml:space="preserve"><value>A sub-account code starts with its parent code.</value></data>
+  <data name="AccErr_account_not_found" xml:space="preserve"><value>Account not found.</value></data>
+  <data name="AccErr_account_parent_used" xml:space="preserve"><value>The parent already has postings, so it cannot get sub-accounts.</value></data>
+  <data name="AccErr_account_used" xml:space="preserve"><value>The account has postings: its code and class cannot change.</value></data>
+  <data name="AccErr_account_mapped" xml:space="preserve"><value>The account is used in the account mapping; change the mapping first.</value></data>
+  <data name="AccErr_mapping_scope" xml:space="preserve"><value>Choose what the override applies to.</value></data>
+  <data name="AccErr_mapping_required" xml:space="preserve"><value>The company account of a use can be changed but not removed.</value></data>
+  <data name="AccErr_mapping_account" xml:space="preserve"><value>Choose an active account that takes postings (not a header account).</value></data>
+  <data name="AccErr_journal_invalid" xml:space="preserve"><value>Enter a description and at least two lines.</value></data>
+  <data name="AccErr_journal_line" xml:space="preserve"><value>Each line has a debit or a credit above zero, not both.</value></data>
+  <data name="AccErr_journal_reason" xml:space="preserve"><value>Enter why the journal is reversed.</value></data>
+  <data name="AccErr_journal_not_found" xml:space="preserve"><value>Journal not found.</value></data>
+  <data name="AccErr_journal_document" xml:space="preserve"><value>This journal comes from a document; cancel the document instead.</value></data>
+  <data name="AccErr_journal_reversed" xml:space="preserve"><value>This journal is already reversed (or is a reversal).</value></data>
 </root>

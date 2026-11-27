@@ -538,43 +538,4 @@ public sealed class PosSaleTests : IDisposable
         Assert.Equal(60m, walkIn[0].UnitPrice);
         Assert.Equal(54m, reseller[0].UnitPrice);
     }
-
-    private sealed class TillActor(Guid device) : ICurrentActor
-    {
-        public Guid? UserId { get; } = Guid.NewGuid();
-
-        public Guid? DeviceId { get; } = device;
-    }
-
-    private sealed class OneBranch(Guid id) : IBranchDirectory
-    {
-        public Task<IReadOnlyList<BranchSummary>> ListActiveAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<BranchSummary>>([new BranchSummary(id, "B01", "Maputo", true, false)]);
-    }
-
-    private sealed class Vat16(Guid id) : ITaxDirectory
-    {
-        public Task<IReadOnlyList<TaxDto>> ListActiveAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<TaxDto>>([new TaxDto(id, "IVA16", "IVA 16%", 16, 0, true)]);
-    }
-
-    private sealed class FakeNumbering : IDocumentNumbering
-    {
-        private readonly Dictionary<string, int> _next = [];
-
-        public Task<string> NextAsync(string documentType, DateOnly businessDate, Guid? tillId = null, CancellationToken cancellationToken = default) =>
-            Task.FromResult($"{documentType}-{Take(documentType)}");
-
-        public Task<string> NextForTillAsync(string documentType, DateOnly businessDate, Guid tillId, string tillCode, CancellationToken cancellationToken = default)
-        {
-            var prefix = documentType switch { "pos_credit_sale" => "#CRD", "pos_internal" => "#INT", "pos_return" => "#DEV", _ => "#PDV" };
-            return Task.FromResult($"{prefix}{tillCode}-{Take(documentType + tillId):00000}");
-        }
-
-        private int Take(string key)
-        {
-            _next[key] = _next.GetValueOrDefault(key) + 1;
-            return _next[key];
-        }
-    }
 }

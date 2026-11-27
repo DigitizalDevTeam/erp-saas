@@ -1,0 +1,364 @@
+<UserControl x:Class="ErpPos.Desktop.Pages.AccountingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:shell="clr-namespace:ErpPos.Desktop.Shell"
+             xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <shell:InverseBoolConverter x:Key="InverseBool" />
+        <shell:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
+        <Style x:Key="TableScroll" TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+        </Style>
+        <Style x:Key="Status" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel Margin="{StaticResource Page.Padding}">
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" Margin="0,8,0,0" TextWrapping="Wrap">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <TabControl SelectedIndex="{Binding SelectedTab}">
+            <!-- 0. Trial balance -->
+            <TabItem Header="{loc:Loc Acc_TabTrial}">
+                <DockPanel Margin="0,12,0,0">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <DatePicker SelectedDate="{Binding TbFrom}" Width="140" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Trs_From}" />
+                        <DatePicker SelectedDate="{Binding TbTo}" Width="140" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Trs_To}" />
+                        <ComboBox ItemsSource="{Binding BranchOptions}" SelectedItem="{Binding TbBranch}" DisplayMemberPath="Label" Width="200" Margin="0,0,8,0"
+                                  AutomationProperties.Name="{loc:Loc Hrm_Branch}" />
+                        <ui:Button Content="{loc:Loc Trs_Show}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadTrialBalanceCommand}" />
+                    </WrapPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding TbSummary}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Status}">
+                                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding TbBalanced}" Value="False">
+                                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock DockPanel.Dock="Bottom" Text="{loc:Loc Acc_TbHint}" Opacity="0.7" Margin="0,6,0,0" />
+                    <DataGrid x:Name="TrialGrid" ItemsSource="{Binding TrialRows}" IsReadOnly="True" AutomationProperties.Name="{loc:Loc Acc_TabTrial}">
+                        <DataGrid.InputBindings>
+                            <MouseBinding Gesture="LeftDoubleClick" Command="{Binding OpenLedgerCommand}" CommandParameter="{Binding SelectedItem, ElementName=TrialGrid}" />
+                        </DataGrid.InputBindings>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc InvSetup_Code}" Binding="{Binding Code}" Width="70" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_Account}" Binding="{Binding Name}" Width="3*" MinWidth="160" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_OpeningDebit}" Binding="{Binding OpeningDebit}" Width="*" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_OpeningCredit}" Binding="{Binding OpeningCredit}" Width="*" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_Debit}" Binding="{Binding Debit}" Width="*" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_Credit}" Binding="{Binding Credit}" Width="*" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_ClosingDebit}" Binding="{Binding ClosingDebit}" Width="*" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_ClosingCredit}" Binding="{Binding ClosingCredit}" Width="*" ElementStyle="{StaticResource NumCell}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <!-- 1. Account ledger -->
+            <TabItem Header="{loc:Loc Acc_TabLedger}">
+                <DockPanel Margin="0,12,0,0">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <ComboBox ItemsSource="{Binding PostableAccounts}" SelectedItem="{Binding LedgerAccount}" DisplayMemberPath="Label" Width="320" Margin="0,0,8,0"
+                                  IsTextSearchEnabled="True" AutomationProperties.Name="{loc:Loc Acc_Account}" />
+                        <DatePicker SelectedDate="{Binding LedgerFrom}" Width="140" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Trs_From}" />
+                        <DatePicker SelectedDate="{Binding LedgerTo}" Width="140" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Trs_To}" />
+                        <ui:Button Content="{loc:Loc Trs_Show}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadLedgerCommand}" />
+                    </WrapPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding LedgerSummary}" Style="{StaticResource Status}" />
+                    <DataGrid x:Name="LedgerGrid" ItemsSource="{Binding LedgerRows}" IsReadOnly="True" AutomationProperties.Name="{loc:Loc Acc_TabLedger}">
+                        <DataGrid.InputBindings>
+                            <MouseBinding Gesture="LeftDoubleClick" Command="{Binding OpenJournalFromLedgerCommand}" CommandParameter="{Binding SelectedItem, ElementName=LedgerGrid}" />
+                        </DataGrid.InputBindings>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Trs_Date}" Binding="{Binding Date}" Width="96" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_Journal}" Binding="{Binding Number}" Width="100" />
+                            <DataGridTextColumn Header="{loc:Loc Trs_Reference}" Binding="{Binding Reference}" Width="120" />
+                            <DataGridTextColumn Header="{loc:Loc Trs_Details}" Binding="{Binding Description}" Width="3*" MinWidth="160" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_Debit}" Binding="{Binding Debit}" Width="110" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_Credit}" Binding="{Binding Credit}" Width="110" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Trs_Balance}" Binding="{Binding Balance}" Width="120" ElementStyle="{StaticResource NumCell}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <!-- 2. Journals -->
+            <TabItem Header="{loc:Loc Acc_TabJournals}">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <WrapPanel Margin="0,0,0,8">
+                        <DatePicker SelectedDate="{Binding JFrom}" Width="140" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Trs_From}" />
+                        <DatePicker SelectedDate="{Binding JTo}" Width="140" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Trs_To}" />
+                        <ui:Button Content="{loc:Loc Trs_Show}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadJournalsCommand}" Margin="0,0,16,0" />
+                        <ComboBox ItemsSource="{Binding SourceFilters}" SelectedItem="{Binding JSource}" DisplayMemberPath="Label" Width="170" Margin="0,0,8,0"
+                                  AutomationProperties.Name="{loc:Loc Acc_Source}" />
+                        <ui:TextBox Text="{Binding JSearch, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Acc_SearchJournal}" Width="220"
+                                    AutomationProperties.Name="{loc:Loc Acc_SearchJournal}" />
+                    </WrapPanel>
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Journals}" SelectedItem="{Binding SelectedJournal}" IsReadOnly="True" AutomationProperties.Name="{loc:Loc Acc_TabJournals}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Trs_Date}" Binding="{Binding Date, StringFormat=d}" Width="96" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_Journal}" Binding="{Binding Number}" Width="100" />
+                            <DataGridTextColumn Header="{loc:Loc Trs_Reference}" Binding="{Binding Reference}" Width="130" />
+                            <DataGridTextColumn Header="{loc:Loc Trs_Details}" Binding="{Binding Description}" Width="3*" MinWidth="160" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_Total}" Binding="{Binding Total, StringFormat=N2}" Width="120" ElementStyle="{StaticResource NumCell}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <WrapPanel Grid.Row="2" Margin="0,10,0,6" Visibility="{Binding CanReverse, Converter={StaticResource BoolToVisibility}}">
+                        <ui:TextBox Text="{Binding ReverseReason, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Acc_ReverseReason}" Width="320" Margin="0,0,8,0"
+                                    AutomationProperties.Name="{loc:Loc Acc_ReverseReason}" />
+                        <ui:Button Content="{loc:Loc Acc_Reverse}" Icon="{ui:SymbolIcon ArrowUndo24}" Command="{Binding ReverseCommand}" />
+                    </WrapPanel>
+                    <DataGrid Grid.Row="3" ItemsSource="{Binding JournalLines}" IsReadOnly="True" Margin="0,4,0,0" AutomationProperties.Name="{loc:Loc Acc_Lines}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Acc_Account}" Binding="{Binding Account}" Width="2*" MinWidth="160" />
+                            <DataGridTextColumn Header="{loc:Loc Trs_Details}" Binding="{Binding Description}" Width="2*" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_Debit}" Binding="{Binding Debit}" Width="110" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_Credit}" Binding="{Binding Credit}" Width="110" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_TaxBase}" Binding="{Binding TaxBase}" Width="110" ElementStyle="{StaticResource NumCell}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- 3. Manual journal -->
+            <TabItem Header="{loc:Loc Acc_TabNewJournal}" IsEnabled="{Binding CanJournal}">
+                <DockPanel Margin="0,12,0,0">
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" /><ColumnDefinition Width="12" /><ColumnDefinition Width="3*" /><ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Trs_Date}" Margin="0,0,0,4" />
+                            <DatePicker SelectedDate="{Binding JeDate}" AutomationProperties.Name="{loc:Loc Trs_Date}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{loc:Loc Acc_Description}" Margin="0,0,0,4" />
+                            <ui:TextBox Text="{Binding JeDescription, UpdateSourceTrigger=PropertyChanged}" MaxLength="300" AutomationProperties.Name="{loc:Loc Acc_Description}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="{loc:Loc Trs_Reference}" Margin="0,0,0,4" />
+                            <ui:TextBox Text="{Binding JeReference, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" AutomationProperties.Name="{loc:Loc Trs_Reference}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="6">
+                            <TextBlock Text="{loc:Loc Hrm_Branch}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding BranchOptions}" SelectedItem="{Binding JeBranch}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Hrm_Branch}" />
+                        </StackPanel>
+                    </Grid>
+                    <CheckBox DockPanel.Dock="Top" Content="{loc:Loc Acc_Opening}" IsChecked="{Binding JeOpening}" Margin="0,0,0,8" />
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+                        <ui:Button Content="{loc:Loc Acc_AddLine}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddLineCommand}" Margin="0,0,8,0" />
+                        <ui:Button Content="{loc:Loc Acc_Clear}" Icon="{ui:SymbolIcon Dismiss24}" Command="{Binding NewJournalCommand}" Margin="0,0,16,0" />
+                        <TextBlock Text="{Binding JeTotals}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,16,0" />
+                        <ui:Button Content="{loc:Loc Acc_Post}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Command="{Binding SaveJournalCommand}"
+                                   IsEnabled="{Binding JeBalanced}" />
+                    </StackPanel>
+                    <ScrollViewer Style="{StaticResource TableScroll}">
+                        <StackPanel>
+                            <Border Style="{StaticResource TableHeader}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="3*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="44" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{loc:Loc Acc_Account}" Style="{StaticResource Th}" />
+                                    <TextBlock Grid.Column="1" Text="{loc:Loc Trs_Details}" Style="{StaticResource Th}" />
+                                    <TextBlock Grid.Column="2" Text="{loc:Loc Acc_Debit}" Style="{StaticResource Th}" TextAlignment="Right" />
+                                    <TextBlock Grid.Column="3" Text="{loc:Loc Acc_Credit}" Style="{StaticResource Th}" TextAlignment="Right" />
+                                </Grid>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding JeLines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource TableRow}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="3*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="44" />
+                                                </Grid.ColumnDefinitions>
+                                                <ComboBox Grid.Column="0" ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" DisplayMemberPath="Label" IsTextSearchEnabled="True"
+                                                          Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Acc_Account}" />
+                                                <ui:TextBox Grid.Column="1" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" Margin="0,1,8,1"
+                                                            AutomationProperties.Name="{loc:Loc Trs_Details}" />
+                                                <ui:NumberBox Grid.Column="2" Value="{Binding Debit, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" SpinButtonPlacementMode="Hidden"
+                                                              ClearButtonEnabled="False" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Acc_Debit}" />
+                                                <ui:NumberBox Grid.Column="3" Value="{Binding Credit, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" SpinButtonPlacementMode="Hidden"
+                                                              ClearButtonEnabled="False" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Acc_Credit}" />
+                                                <ui:Button Grid.Column="4" Icon="{ui:SymbolIcon Delete24}" ToolTip="{loc:Loc Acc_RemoveLine}" AutomationProperties.Name="{loc:Loc Acc_RemoveLine}"
+                                                           Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+
+            <!-- 4. Chart of accounts -->
+            <TabItem Header="{loc:Loc Acc_TabChart}">
+                <DockPanel Margin="0,12,0,0">
+                    <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8" Command="{Binding AddAccountCommand}"
+                               Visibility="{Binding CanManage, Converter={StaticResource BoolToVisibility}}" />
+                    <ScrollViewer Style="{StaticResource TableScroll}">
+                        <StackPanel>
+                            <Border Style="{StaticResource TableHeader}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="3*" /><ColumnDefinition Width="1.3*" /><ColumnDefinition Width="2*" />
+                                        <ColumnDefinition Width="70" /><ColumnDefinition Width="70" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{loc:Loc InvSetup_Code}" Style="{StaticResource Th}" />
+                                    <TextBlock Grid.Column="1" Text="{loc:Loc Hrm_Name}" Style="{StaticResource Th}" />
+                                    <TextBlock Grid.Column="2" Text="{loc:Loc Acc_Class}" Style="{StaticResource Th}" />
+                                    <TextBlock Grid.Column="3" Text="{loc:Loc Acc_Parent}" Style="{StaticResource Th}" />
+                                    <TextBlock Grid.Column="4" Text="{loc:Loc Acc_Manual}" Style="{StaticResource Th}" />
+                                    <TextBlock Grid.Column="5" Text="{loc:Loc Acc_Control}" Style="{StaticResource Th}" />
+                                    <TextBlock Grid.Column="6" Text="{loc:Loc Common_Active}" Style="{StaticResource Th}" />
+                                </Grid>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding ChartRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource TableRow}">
+                                            <Grid IsEnabled="{Binding DataContext.CanManage, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="3*" /><ColumnDefinition Width="1.3*" /><ColumnDefinition Width="2*" />
+                                                    <ColumnDefinition Width="70" /><ColumnDefinition Width="70" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" />
+                                                </Grid.ColumnDefinitions>
+                                                <ui:TextBox Grid.Column="0" Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" MaxLength="20" Margin="{Binding Indent}"
+                                                            AutomationProperties.Name="{loc:Loc InvSetup_Code}" />
+                                                <ui:TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="150" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
+                                                <ComboBox Grid.Column="2" ItemsSource="{Binding Classes}" SelectedItem="{Binding Class}" DisplayMemberPath="Label" Margin="0,1,8,1"
+                                                          AutomationProperties.Name="{loc:Loc Acc_Class}" />
+                                                <ComboBox Grid.Column="3" ItemsSource="{Binding Parents}" SelectedItem="{Binding Parent}" DisplayMemberPath="Label" IsTextSearchEnabled="True"
+                                                          Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Acc_Parent}" />
+                                                <CheckBox Grid.Column="4" IsChecked="{Binding AllowManual}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Acc_Manual}" />
+                                                <CheckBox Grid.Column="5" IsChecked="{Binding IsControl}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Acc_Control}" />
+                                                <CheckBox Grid.Column="6" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                                <ui:Button Grid.Column="7" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
+                                                           Command="{Binding DataContext.SaveAccountCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+
+            <!-- 5. Account mapping -->
+            <TabItem Header="{loc:Loc Acc_TabMapping}" IsEnabled="{Binding CanManage}">
+                <DockPanel Margin="0,12,0,0">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <TextBlock Text="{loc:Loc Acc_MappingOk}" Foreground="{DynamicResource SystemFillColorSuccessBrush}" Style="{StaticResource Status}"
+                                   Visibility="{Binding MappingOk, Converter={StaticResource BoolToVisibility}}" />
+                        <ItemsControl ItemsSource="{Binding MappingProblems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" Margin="0,0,0,2" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{loc:Loc Acc_MappingHint}" Opacity="0.7" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ScrollViewer Style="{StaticResource TableScroll}">
+                        <StackPanel>
+                            <Border Style="{StaticResource TableHeader}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" /><ColumnDefinition Width="2.5*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="2.5*" />
+                                        <ColumnDefinition Width="44" /><ColumnDefinition Width="44" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{loc:Loc Acc_Module}" Style="{StaticResource Th}" />
+                                    <TextBlock Grid.Column="1" Text="{loc:Loc Acc_Use}" Style="{StaticResource Th}" />
+                                    <TextBlock Grid.Column="2" Text="{loc:Loc Acc_AppliesTo}" Style="{StaticResource Th}" />
+                                    <TextBlock Grid.Column="3" Text="{loc:Loc Acc_Account}" Style="{StaticResource Th}" />
+                                </Grid>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding MappingRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource TableRow}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="110" /><ColumnDefinition Width="2.5*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="2.5*" />
+                                                    <ColumnDefinition Width="44" /><ColumnDefinition Width="44" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding ModuleLabel}" VerticalAlignment="Center" Opacity="0.7"
+                                                           Visibility="{Binding IsDefault, Converter={StaticResource BoolToVisibility}}" />
+                                                <!-- key name, or the kind of record for an override -->
+                                                <TextBlock Grid.Column="1" Text="{Binding Label}" VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,8,0"
+                                                           Visibility="{Binding IsDefault, Converter={StaticResource BoolToVisibility}}" />
+                                                <ComboBox Grid.Column="1" ItemsSource="{Binding ScopeTypes}" SelectedItem="{Binding ScopeTypeOption}" DisplayMemberPath="Label" Margin="16,1,8,1"
+                                                          Visibility="{Binding IsNew, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="{loc:Loc Acc_AppliesTo}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Label}" VerticalAlignment="Center" Margin="16,0,8,0" Opacity="0.85">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <MultiDataTrigger>
+                                                                    <MultiDataTrigger.Conditions>
+                                                                        <Condition Binding="{Binding IsDefault}" Value="False" />
+                                                                        <Condition Binding="{Binding IsNew}" Value="False" />
+                                                                    </MultiDataTrigger.Conditions>
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </MultiDataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock Grid.Column="2" Text="{loc:Loc Acc_Company}" VerticalAlignment="Center" Opacity="0.7"
+                                                           Visibility="{Binding IsDefault, Converter={StaticResource BoolToVisibility}}" />
+                                                <ComboBox Grid.Column="2" ItemsSource="{Binding Records}" SelectedItem="{Binding Record}" DisplayMemberPath="Label" IsTextSearchEnabled="True"
+                                                          Margin="0,1,8,1" IsEnabled="{Binding IsNew}" AutomationProperties.Name="{loc:Loc Acc_AppliesTo}"
+                                                          Visibility="{Binding IsDefault, Converter={StaticResource InverseBoolToVisibility}}" />
+                                                <ComboBox Grid.Column="3" ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" DisplayMemberPath="Label" IsTextSearchEnabled="True"
+                                                          Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Acc_Account}" />
+                                                <ui:Button Grid.Column="4" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
+                                                           Command="{Binding DataContext.SaveMappingCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                <ui:Button Grid.Column="5" Icon="{ui:SymbolIcon Add24}" ToolTip="{loc:Loc Acc_AddOverride}" AutomationProperties.Name="{loc:Loc Acc_AddOverride}"
+                                                           Command="{Binding DataContext.AddOverrideCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                           Visibility="{Binding IsDefault, Converter={StaticResource BoolToVisibility}}" />
+                                                <ui:Button Grid.Column="5" Icon="{ui:SymbolIcon Delete24}" ToolTip="{loc:Loc Acc_RemoveOverride}" AutomationProperties.Name="{loc:Loc Acc_RemoveOverride}"
+                                                           Command="{Binding DataContext.RemoveMappingCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                           Visibility="{Binding IsDefault, Converter={StaticResource InverseBoolToVisibility}}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>
