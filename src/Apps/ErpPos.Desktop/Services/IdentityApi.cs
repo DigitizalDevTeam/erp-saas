@@ -313,6 +313,10 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config, ErpPo
     private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string route, HttpContent? content, CancellationToken ct, bool longRunning = false, Guid? approvalId = null)
     {
         using var request = new HttpRequestMessage(method, new Uri(Server, route)) { Content = content };
+
+        // The language selected on this PC: the Hub prints documents in it.
+        request.Headers.AcceptLanguage.Add(new System.Net.Http.Headers.StringWithQualityHeaderValue(
+            Localization.LocalizationManager.Instance.Culture.TwoLetterISOLanguageName));
         if (approvalId is { } approval)
         {
             request.Headers.Add("X-Approval-Id", approval.ToString());

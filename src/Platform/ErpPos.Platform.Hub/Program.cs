@@ -117,6 +117,13 @@ app.UseMiddleware<ErpPos.Platform.Hub.Backups.MaintenanceGate>();
 app.UseMiddleware<DeviceGate>();
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Documents print in the language selected on the PC that asks (Accept-Language).
+app.Use(async (context, next) =>
+{
+    context.RequestServices.GetService<ErpPos.Platform.Documents.DocumentLanguage>()?.SetFromHeader(context.Request.Headers.AcceptLanguage.ToString());
+    await next(context).ConfigureAwait(false);
+});
 ErpPos.Inventory.Api.RuleEndpoints.UseLowStockAlerts(app);
 
 app.MapGet(ApiRoutes.Health, () => Results.Ok(new { status = "ok" })).AllowAnonymous();

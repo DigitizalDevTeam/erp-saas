@@ -50,6 +50,7 @@ public static class SettingsModule
         services.AddScoped<DevicePrinterService>();
         services.AddScoped<IDocumentNumbering, DocumentNumbering>();
         services.AddScoped<ErpPos.Platform.Documents.IDocumentBrandingSource, BrandingSource>();
+        services.AddScoped<ErpPos.Platform.Documents.DocumentLanguage>();
         return services;
     }
 }

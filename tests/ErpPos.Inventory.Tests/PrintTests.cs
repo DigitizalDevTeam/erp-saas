@@ -102,6 +102,20 @@ public sealed class PrintTests : IDisposable
         Assert.StartsWith("<svg", Code128.Svg("P00001"), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("en", "en")]
+    [InlineData("pt-PT,pt;q=0.9", "pt")]
+    [InlineData("EN-gb", "en")]
+    [InlineData("fr", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void DocumentsUseTheLanguageSelectedOnThePc(string? header, string? expected)
+    {
+        var language = new DocumentLanguage();
+        language.SetFromHeader(header);
+        Assert.Equal(expected, language.Requested);
+    }
+
     [Fact]
     public async Task StockListPrintsTheWarehousesAsked()
     {
