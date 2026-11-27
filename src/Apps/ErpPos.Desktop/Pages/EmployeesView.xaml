@@ -20,16 +20,7 @@
         </Style>
         <!-- One editable row on the setup tabs -->
         <DataTemplate x:Key="SetupRowTemplate">
-            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,4">
-                <WrapPanel>
-                    <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="240" MaxLength="80" Margin="0,2,8,2"
-                                PlaceholderText="{loc:Loc Hrm_Name}" />
-                    <CheckBox Content="{loc:Loc Common_Active}" IsChecked="{Binding IsActive}" Margin="0,2,12,2" />
-                    <ui:Button Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}" Margin="0,2"
-                               Command="{Binding DataContext.SaveSetupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                               CommandParameter="{Binding}" />
-                </WrapPanel>
-            </Border>
+            <Border Style="{StaticResource TableRow}" Width="720" HorizontalAlignment="Left"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="80" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions><ui:TextBox Grid.Column="0" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Name}" /><CheckBox Grid.Column="1" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" /><ui:Button Grid.Column="2" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}" Command="{Binding DataContext.SaveSetupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" /></Grid></Border>
         </DataTemplate>
     </UserControl.Resources>
 
@@ -252,32 +243,26 @@
                         <ui:Button Content="{loc:Loc Hrm_Upload}" Icon="{ui:SymbolIcon ArrowUpload24}" Appearance="Primary"
                                    Command="{Binding UploadCommand}" VerticalAlignment="Bottom" Margin="0,0,0,10" />
                     </WrapPanel>
-                    <ItemsControl ItemsSource="{Binding Documents}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,6">
-                                    <DockPanel>
-                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                            <ui:Button Content="{loc:Loc Hrm_Open}" Icon="{ui:SymbolIcon Open24}" Margin="0,0,8,0"
-                                                       Command="{Binding DataContext.OpenDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                       CommandParameter="{Binding}" />
-                                            <ui:Button Icon="{ui:SymbolIcon Delete24}" AutomationProperties.Name="{loc:Loc Hrm_Remove}" ToolTip="{loc:Loc Hrm_Remove}"
-                                                       Command="{Binding DataContext.RemoveDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                       CommandParameter="{Binding}"
+                    <DataGrid ItemsSource="{Binding Documents}" IsReadOnly="True" AutomationProperties.Name="{loc:Loc Hrm_TabDocuments}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Col_DocumentType}" Binding="{Binding DocumentType}" Width="*" MinWidth="140" />
+                            <DataGridTextColumn Header="{loc:Loc Col_File}" Binding="{Binding FileName}" Width="1.5*" MinWidth="160" />
+                            <DataGridTextColumn Header="{loc:Loc Hrm_ExpiresOn}" Binding="{Binding ExpiresOn, StringFormat=d, TargetNullValue='—'}" Width="120" />
+                            <DataGridTemplateColumn Width="90">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ui:Button Icon="{ui:SymbolIcon Open24}" Margin="0,0,4,0" Padding="6,2" ToolTip="{loc:Loc Hrm_Open}" AutomationProperties.Name="{loc:Loc Hrm_Open}"
+                                                       Command="{Binding DataContext.OpenDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <ui:Button Icon="{ui:SymbolIcon Delete24}" Padding="6,2" ToolTip="{loc:Loc Hrm_Remove}" AutomationProperties.Name="{loc:Loc Hrm_Remove}"
+                                                       Command="{Binding DataContext.RemoveDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                                                        Visibility="{Binding DataContext.CanManage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
                                         </StackPanel>
-                                        <ui:SymbolIcon Symbol="Document24" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                        <StackPanel>
-                                            <TextBlock FontWeight="SemiBold"><Run Text="{Binding DocumentType, Mode=OneWay}" /><Run Text=" — " /><Run Text="{Binding FileName, Mode=OneWay}" /></TextBlock>
-                                            <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
-                                                <Run Text="{loc:Loc Hrm_ExpiresOn}" /><Run Text=": " /><Run Text="{Binding ExpiresOn, Mode=OneWay, StringFormat=d, TargetNullValue='—'}" />
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </DockPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </DockPanel>
             </TabItem>
 
@@ -286,6 +271,7 @@
                 <DockPanel Margin="0,12,0,0">
                     <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8"
                                Command="{Binding AddDepartmentCommand}" />
+                    <Border DockPanel.Dock="Top" Style="{StaticResource TableHeader}" Width="720" HorizontalAlignment="Left"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="80" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{loc:Loc Hrm_Name}" Style="{StaticResource Th}" /><TextBlock Grid.Column="1" Text="{loc:Loc Common_Active}" Style="{StaticResource Th}" /></Grid></Border>
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding DepartmentRows}" ItemTemplate="{StaticResource SetupRowTemplate}" />
                     </ScrollViewer>
@@ -296,22 +282,12 @@
                 <DockPanel Margin="0,12,0,0">
                     <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8"
                                Command="{Binding AddDesignationCommand}" />
+                    <Border DockPanel.Dock="Top" Style="{StaticResource TableHeader}" Width="720" HorizontalAlignment="Left"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="80" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{loc:Loc Hrm_Name}" Style="{StaticResource Th}" /><TextBlock Grid.Column="1" Text="{loc:Loc Hrm_Department}" Style="{StaticResource Th}" /><TextBlock Grid.Column="2" Text="{loc:Loc Common_Active}" Style="{StaticResource Th}" /></Grid></Border>
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding DesignationRows}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,4">
-                                        <WrapPanel>
-                                            <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="240" MaxLength="80" Margin="0,2,8,2"
-                                                        PlaceholderText="{loc:Loc Hrm_Name}" />
-                                            <ComboBox ItemsSource="{Binding DepartmentChoices}" SelectedItem="{Binding Department}" DisplayMemberPath="Label"
-                                                      Width="200" Margin="0,2,8,2" AutomationProperties.Name="{loc:Loc Hrm_Department}" />
-                                            <CheckBox Content="{loc:Loc Common_Active}" IsChecked="{Binding IsActive}" Margin="0,2,12,2" />
-                                            <ui:Button Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}" Margin="0,2"
-                                                       Command="{Binding DataContext.SaveSetupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                       CommandParameter="{Binding}" />
-                                        </WrapPanel>
-                                    </Border>
+                                    <Border Style="{StaticResource TableRow}" Width="720" HorizontalAlignment="Left"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="80" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions><ui:TextBox Grid.Column="0" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Name}" /><ComboBox Grid.Column="1" ItemsSource="{Binding DepartmentChoices}" SelectedItem="{Binding Department}" DisplayMemberPath="Label" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Department}" /><CheckBox Grid.Column="2" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" /><ui:Button Grid.Column="3" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}" Command="{Binding DataContext.SaveSetupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" /></Grid></Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -323,21 +299,12 @@
                 <DockPanel Margin="0,12,0,0">
                     <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8"
                                Command="{Binding AddDocumentTypeCommand}" />
+                    <Border DockPanel.Dock="Top" Style="{StaticResource TableHeader}" Width="720" HorizontalAlignment="Left"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="110" /><ColumnDefinition Width="80" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{loc:Loc Hrm_Name}" Style="{StaticResource Th}" /><TextBlock Grid.Column="1" Text="{loc:Loc Col_Required}" Style="{StaticResource Th}" /><TextBlock Grid.Column="2" Text="{loc:Loc Common_Active}" Style="{StaticResource Th}" /></Grid></Border>
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding DocumentTypeRows}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,4">
-                                        <WrapPanel>
-                                            <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="240" MaxLength="80" Margin="0,2,8,2"
-                                                        PlaceholderText="{loc:Loc Hrm_Name}" />
-                                            <CheckBox Content="{loc:Loc Hrm_Required}" IsChecked="{Binding IsRequired}" Margin="0,2,12,2" />
-                                            <CheckBox Content="{loc:Loc Common_Active}" IsChecked="{Binding IsActive}" Margin="0,2,12,2" />
-                                            <ui:Button Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}" Margin="0,2"
-                                                       Command="{Binding DataContext.SaveSetupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                       CommandParameter="{Binding}" />
-                                        </WrapPanel>
-                                    </Border>
+                                    <Border Style="{StaticResource TableRow}" Width="720" HorizontalAlignment="Left"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="110" /><ColumnDefinition Width="80" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions><ui:TextBox Grid.Column="0" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Name}" /><CheckBox Grid.Column="1" IsChecked="{Binding IsRequired}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Hrm_Required}" /><CheckBox Grid.Column="2" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" /><ui:Button Grid.Column="3" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}" Command="{Binding DataContext.SaveSetupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" /></Grid></Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

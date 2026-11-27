@@ -59,6 +59,13 @@
                 </StackPanel>
             </DockPanel>
 
+            <!-- Column titles: the action, then what this role may do -->
+            <Border DockPanel.Dock="Top" Style="{StaticResource TableHeader}" Margin="0,0,12,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Col_Allowed}" Style="{StaticResource Th}" Width="190" Margin="0" />
+                    <TextBlock Text="{loc:Loc Col_Action}" Style="{StaticResource Th}" Margin="0" />
+                </DockPanel>
+            </Border>
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <ItemsControl ItemsSource="{Binding Source={StaticResource RowsView}}" Margin="0,0,12,0">
                 <ItemsControl.GroupStyle>

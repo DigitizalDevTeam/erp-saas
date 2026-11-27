@@ -810,4 +810,10 @@
   <data name="Col_File" xml:space="preserve"><value>Ficheiro</value></data>
   <data name="Col_Computer" xml:space="preserve"><value>Computador</value></data>
   <data name="Col_LastSeen" xml:space="preserve"><value>Última ligação</value></data>
+  <data name="Col_DocumentType" xml:space="preserve"><value>Tipo de documento</value></data>
+  <data name="Col_Required" xml:space="preserve"><value>Obrigatório</value></data>
+  <data name="PermModule_hrm" xml:space="preserve"><value>Recursos humanos</value></data>
+  <data name="PermModule_inventory" xml:space="preserve"><value>Produtos e stock</value></data>
+  <data name="Col_Action" xml:space="preserve"><value>Acção</value></data>
+  <data name="Col_Allowed" xml:space="preserve"><value>Permitido</value></data>
 </root>
