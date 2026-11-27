@@ -782,4 +782,24 @@
   <data name="InvSetup_ZonesHint" xml:space="preserve"><value>Para cada filial, o armazém de onde a cozinha e o bar tiram o stock. O POS vende os artigos de cozinha a partir da fonte da cozinha e as bebidas a partir da fonte do bar; depois tenta o armazém predefinido do utilizador. "Armazém predefinido" = não definido.</value></data>
   <data name="InvSetup_DefaultWarehouse" xml:space="preserve"><value>Armazém predefinido</value></data>
   <data name="InvSetup_ColProducts" xml:space="preserve"><value>Produtos</value></data>
+  <data name="Settings_ColDocument" xml:space="preserve"><value>Documento</value></data>
+  <data name="Settings_ColPrefix" xml:space="preserve"><value>Prefixo</value></data>
+  <data name="Settings_ColDigits" xml:space="preserve"><value>Dígitos</value></data>
+  <data name="Settings_ColExample" xml:space="preserve"><value>Próximo número</value></data>
+  <data name="Printers_ColDocuments" xml:space="preserve"><value>Documentos</value></data>
+  <data name="Stock_ColLotSerials" xml:space="preserve"><value>Lote / n.º série</value></data>
+  <data name="Col_Number" xml:space="preserve"><value>N.º</value></data>
+  <data name="Col_Status" xml:space="preserve"><value>Estado</value></data>
+  <data name="Col_Posted" xml:space="preserve"><value>Lançado</value></data>
+  <data name="Col_Voided" xml:space="preserve"><value>Anulado</value></data>
+  <data name="Col_Lines" xml:space="preserve"><value>Linhas</value></data>
+  <data name="Col_Note" xml:space="preserve"><value>Observações</value></data>
+  <data name="Col_Reason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="Col_From" xml:space="preserve"><value>Origem</value></data>
+  <data name="Col_To" xml:space="preserve"><value>Destino</value></data>
+  <data name="Col_Counted" xml:space="preserve"><value>Contadas</value></data>
+  <data name="Col_Differences" xml:space="preserve"><value>Diferenças</value></data>
+  <data name="CountStatus_0" xml:space="preserve"><value>Em contagem</value></data>
+  <data name="CountStatus_1" xml:space="preserve"><value>Lançada</value></data>
+  <data name="CountStatus_2" xml:space="preserve"><value>Cancelada</value></data>
 </root>

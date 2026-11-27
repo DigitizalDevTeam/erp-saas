@@ -4,6 +4,7 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
     <UserControl.Resources>
+        <loc:LocPrefixConverter x:Key="LocPrefix" />
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <Style x:Key="Field" TargetType="StackPanel">
             <Setter Property="Width" Value="220" />
@@ -128,34 +129,61 @@
                     </StackPanel>
                 </WrapPanel>
 
-                <ItemsControl ItemsSource="{Binding Lines}" Margin="0,4,0,0">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <WrapPanel Margin="0,2">
-                                <ComboBox ItemsSource="{Binding Products}" SelectedItem="{Binding Product}" DisplayMemberPath="Name" Width="260" Margin="0,0,8,4"
-                                          IsEditable="True" IsTextSearchEnabled="True" AutomationProperties.Name="{loc:Loc Entity_Product}" ToolTip="{loc:Loc Entity_Product}" />
-                                <ComboBox ItemsSource="{Binding Variants}" SelectedItem="{Binding Variant}" DisplayMemberPath="Label" Width="180" Margin="0,0,8,4"
-                                          Visibility="{Binding HasVariants, Converter={StaticResource BoolToVisibility}}"
-                                          AutomationProperties.Name="{loc:Loc Comp_Variant}" ToolTip="{loc:Loc Comp_Variant}" />
-                                <ui:NumberBox Value="{Binding Qty, UpdateSourceTrigger=PropertyChanged}" MaxDecimalPlaces="3" Width="120" Margin="0,0,8,4"
-                                              AutomationProperties.Name="{loc:Loc Stock_Qty}" ToolTip="{loc:Loc Stock_Qty}" />
-                                <ComboBox ItemsSource="{Binding Units}" SelectedItem="{Binding Unit}" DisplayMemberPath="Label" Width="80" Margin="0,0,8,4"
-                                          AutomationProperties.Name="{loc:Loc Products_BaseUnit}" />
-                                <ui:NumberBox Value="{Binding Cost, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" Width="130" Margin="0,0,8,4"
-                                              AutomationProperties.Name="{loc:Loc Stock_UnitCost}" ToolTip="{loc:Loc Stock_UnitCost}"
-                                              Visibility="{Binding DataContext.IsReceiptForm, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
-                                <ui:TextBox Text="{Binding LotNo}" Width="120" Margin="0,0,8,4" PlaceholderText="{loc:Loc Stock_Lot}" MaxLength="40"
-                                            Visibility="{Binding IsLot, Converter={StaticResource BoolToVisibility}}" />
-                                <DatePicker SelectedDate="{Binding Expiry}" Width="140" Margin="0,0,8,4" ToolTip="{loc:Loc Stock_Expiry}"
-                                            Visibility="{Binding IsLot, Converter={StaticResource BoolToVisibility}}" />
-                                <ui:TextBox Text="{Binding Serials}" Width="240" Margin="0,0,8,4" PlaceholderText="{loc:Loc Stock_SerialsHint}"
-                                            Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}" />
-                                <ui:Button Icon="{ui:SymbolIcon Delete24}" Margin="0,0,0,4" AutomationProperties.Name="{loc:Loc Hrm_Remove}" ToolTip="{loc:Loc Hrm_Remove}"
-                                           Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                            </WrapPanel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <!-- Lines as a table: columns share their width across rows (a column nobody uses shrinks to its title). -->
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Grid.IsSharedSizeScope="True" Margin="0,8,0,0" HorizontalAlignment="Left">
+                    <Border Style="{StaticResource TableHeader}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition SharedSizeGroup="LnProduct" /><ColumnDefinition SharedSizeGroup="LnVariant" /><ColumnDefinition SharedSizeGroup="LnQty" />
+                                <ColumnDefinition SharedSizeGroup="LnUnit" /><ColumnDefinition SharedSizeGroup="LnCost" /><ColumnDefinition SharedSizeGroup="LnLot" /><ColumnDefinition SharedSizeGroup="LnDel" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{loc:Loc Entity_Product}" Style="{StaticResource Th}" />
+                            <TextBlock Grid.Column="1" Text="{loc:Loc Comp_Variant}" Style="{StaticResource Th}" />
+                            <TextBlock Grid.Column="2" Text="{loc:Loc Stock_Qty}" Style="{StaticResource Th}" />
+                            <TextBlock Grid.Column="3" Text="{loc:Loc Comp_Unit}" Style="{StaticResource Th}" />
+                            <TextBlock Grid.Column="4" Text="{loc:Loc Stock_UnitCost}" Style="{StaticResource Th}"
+                                       Visibility="{Binding IsReceiptForm, Converter={StaticResource BoolToVisibility}}" />
+                            <TextBlock Grid.Column="5" Text="{loc:Loc Stock_ColLotSerials}" Style="{StaticResource Th}" />
+                        </Grid>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Lines}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource TableRow}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition SharedSizeGroup="LnProduct" /><ColumnDefinition SharedSizeGroup="LnVariant" /><ColumnDefinition SharedSizeGroup="LnQty" />
+                                            <ColumnDefinition SharedSizeGroup="LnUnit" /><ColumnDefinition SharedSizeGroup="LnCost" /><ColumnDefinition SharedSizeGroup="LnLot" /><ColumnDefinition SharedSizeGroup="LnDel" />
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox Grid.Column="0" ItemsSource="{Binding Products}" SelectedItem="{Binding Product}" DisplayMemberPath="Name" Width="210" Margin="0,1,8,1"
+                                                  IsEditable="True" IsTextSearchEnabled="True" AutomationProperties.Name="{loc:Loc Entity_Product}" />
+                                        <ComboBox Grid.Column="1" ItemsSource="{Binding Variants}" SelectedItem="{Binding Variant}" DisplayMemberPath="Label" Width="150" Margin="0,1,8,1"
+                                                  Visibility="{Binding HasVariants, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="{loc:Loc Comp_Variant}" />
+                                        <ui:NumberBox Grid.Column="2" Value="{Binding Qty, UpdateSourceTrigger=PropertyChanged}" MaxDecimalPlaces="3" Width="90" MinWidth="0" Margin="0,1,8,1"
+                                                      AutomationProperties.Name="{loc:Loc Stock_Qty}" />
+                                        <ComboBox Grid.Column="3" ItemsSource="{Binding Units}" SelectedItem="{Binding Unit}" DisplayMemberPath="Label" Width="80" Margin="0,1,8,1"
+                                                  AutomationProperties.Name="{loc:Loc Comp_Unit}" />
+                                        <ui:NumberBox Grid.Column="4" Value="{Binding Cost, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" Width="100" MinWidth="0" Margin="0,1,8,1"
+                                                      AutomationProperties.Name="{loc:Loc Stock_UnitCost}"
+                                                      Visibility="{Binding DataContext.IsReceiptForm, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
+                                        <StackPanel Grid.Column="5" Orientation="Horizontal">
+                                            <ui:TextBox Text="{Binding LotNo}" Width="120" Margin="0,1,8,1" PlaceholderText="{loc:Loc Stock_Lot}" MaxLength="40"
+                                                        AutomationProperties.Name="{loc:Loc Stock_Lot}" Visibility="{Binding IsLot, Converter={StaticResource BoolToVisibility}}" />
+                                            <DatePicker SelectedDate="{Binding Expiry}" Width="140" Margin="0,1,8,1" ToolTip="{loc:Loc Stock_Expiry}"
+                                                        AutomationProperties.Name="{loc:Loc Stock_Expiry}" Visibility="{Binding IsLot, Converter={StaticResource BoolToVisibility}}" />
+                                            <ui:TextBox Text="{Binding Serials}" Width="240" Margin="0,1,8,1" PlaceholderText="{loc:Loc Stock_SerialsHint}"
+                                                        AutomationProperties.Name="{loc:Loc Stock_SerialsHint}" Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}" />
+                                        </StackPanel>
+                                        <ui:Button Grid.Column="6" Icon="{ui:SymbolIcon Delete24}" AutomationProperties.Name="{loc:Loc Hrm_Remove}" ToolTip="{loc:Loc Hrm_Remove}"
+                                                   Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                </ScrollViewer>
                 <ui:Button HorizontalAlignment="Left" Content="{loc:Loc Stock_AddLine}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddLineCommand}" Margin="0,4,0,0" />
             </StackPanel>
         </ui:Card>
@@ -169,31 +197,34 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <DataGrid Grid.Row="0" ItemsSource="{Binding Stock}" SelectedItem="{Binding SelectedStock}" AutoGenerateColumns="False" IsReadOnly="True"
-                              HeadersVisibility="Column" GridLinesVisibility="None" SelectionMode="Single" RowHeight="30" AutomationProperties.Name="{loc:Loc Stock_TabOnHand}">
+                    <DataGrid Grid.Row="0" ItemsSource="{Binding Stock}" SelectedItem="{Binding SelectedStock}" IsReadOnly="True" AutomationProperties.Name="{loc:Loc Stock_TabOnHand}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="{loc:Loc Products_Code}" Binding="{Binding ProductCode}" Width="100" />
-                            <DataGridTextColumn Header="{loc:Loc Products_Name}" Binding="{Binding Product}" Width="*" />
-                            <DataGridTextColumn Header="{loc:Loc Comp_Variant}" Binding="{Binding Variant}" Width="140" />
-                            <DataGridTextColumn Header="{loc:Loc Entity_Warehouse}" Binding="{Binding Warehouse}" Width="160" />
-                            <DataGridTextColumn Header="{loc:Loc Stock_Qty}" Binding="{Binding QtyOnHand, StringFormat=0.###}" Width="90" />
-                            <DataGridTextColumn Header="" Binding="{Binding Unit}" Width="50" />
-                            <DataGridTextColumn Header="{loc:Loc Stock_AvgCost}" Binding="{Binding AvgCost, StringFormat=N2}" Width="100" />
-                            <DataGridTextColumn Header="{loc:Loc Stock_Value}" Binding="{Binding Value, StringFormat=N2}" Width="110" />
-                            <DataGridTextColumn Header="{loc:Loc Stock_NextExpiry}" Binding="{Binding NextExpiry, StringFormat=d}" Width="110" />
+                            <DataGridTextColumn Header="{loc:Loc Products_Code}" Binding="{Binding ProductCode}" Width="90" MinWidth="80" />
+                            <DataGridTextColumn Header="{loc:Loc Products_Name}" Binding="{Binding Product}" Width="2*" MinWidth="160" />
+                            <DataGridTextColumn Header="{loc:Loc Comp_Variant}" Binding="{Binding Variant}" Width="*" MinWidth="90" />
+                            <DataGridTextColumn Header="{loc:Loc Entity_Warehouse}" Binding="{Binding Warehouse}" Width="1.4*" MinWidth="120" />
+                            <DataGridTemplateColumn Header="{loc:Loc Stock_Qty}" Width="100" MinWidth="90">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Style="{StaticResource NumCell}"><Run Text="{Binding QtyOnHand, Mode=OneWay, StringFormat=0.###}" /><Run Text=" " /><Run Text="{Binding Unit, Mode=OneWay}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" /></TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{loc:Loc Stock_AvgCost}" Binding="{Binding AvgCost, StringFormat=N2}" Width="100" MinWidth="90" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_Value}" Binding="{Binding Value, StringFormat=N2}" Width="110" MinWidth="90" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_NextExpiry}" Binding="{Binding NextExpiry, StringFormat=d}" Width="115" MinWidth="90" />
                         </DataGrid.Columns>
                     </DataGrid>
                     <TextBlock Grid.Row="1" Text="{loc:Loc Stock_Ledger}" FontWeight="SemiBold" Margin="0,10,0,6" />
-                    <DataGrid Grid.Row="2" ItemsSource="{Binding Ledger}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-                              GridLinesVisibility="None" RowHeight="28" AutomationProperties.Name="{loc:Loc Stock_Ledger}">
+                    <DataGrid Grid.Row="2" ItemsSource="{Binding Ledger}" IsReadOnly="True" AutomationProperties.Name="{loc:Loc Stock_Ledger}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="{loc:Loc Stock_Date}" Binding="{Binding Date}" Width="100" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_Date}" Binding="{Binding Date}" Width="115" />
                             <DataGridTextColumn Header="{loc:Loc Products_Kind}" Binding="{Binding Type}" Width="*" />
                             <DataGridTextColumn Header="{loc:Loc Stock_Document}" Binding="{Binding Document}" Width="130" />
                             <DataGridTextColumn Header="{loc:Loc Stock_LotSerial}" Binding="{Binding Detail}" Width="120" />
-                            <DataGridTextColumn Header="{loc:Loc Stock_Qty}" Binding="{Binding Qty, StringFormat=+0.###;-0.###}" Width="90" />
-                            <DataGridTextColumn Header="{loc:Loc Stock_UnitCost}" Binding="{Binding UnitCost, StringFormat=N2}" Width="100" />
-                            <DataGridTextColumn Header="{loc:Loc Stock_Balance}" Binding="{Binding Balance, StringFormat=0.###}" Width="90" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_Qty}" Binding="{Binding Qty, StringFormat=+0.###;-0.###}" Width="90" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_UnitCost}" Binding="{Binding UnitCost, StringFormat=N2}" Width="100" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_Balance}" Binding="{Binding Balance, StringFormat=0.###}" Width="90" ElementStyle="{StaticResource NumCell}" />
                             <DataGridTextColumn Header="{loc:Loc Audit_User}" Binding="{Binding User}" Width="120" />
                         </DataGrid.Columns>
                     </DataGrid>
@@ -201,31 +232,54 @@
             </TabItem>
 
             <TabItem Header="{loc:Loc Stock_TabReceipts}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
-                    <ItemsControl ItemsSource="{Binding Receipts}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <DockPanel>
-                                    <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Print24}" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{loc:Loc Print_Document}" AutomationProperties.Name="{loc:Loc Print_Document}"
-                                               Command="{Binding DataContext.PrintReceiptCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                    <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Stock_Void}" Icon="{ui:SymbolIcon ArrowUndo24}" Margin="12,0,0,0" VerticalAlignment="Center"
-                                               Command="{Binding DataContext.VoidReceiptCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
-                                        <ui:Button.Style>
-                                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                <DataGrid ItemsSource="{Binding Receipts}" IsReadOnly="True" Margin="0,8,0,0" AutomationProperties.Name="{loc:Loc Stock_TabReceipts}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{loc:Loc Col_Number}" Binding="{Binding Number}" Width="110" />
+                        <DataGridTextColumn Header="{loc:Loc Stock_Date}" Binding="{Binding Date, StringFormat=d}" Width="115" />
+                        <DataGridTextColumn Header="{loc:Loc Entity_Warehouse}" Binding="{Binding Warehouse}" Width="1.3*" MinWidth="120" />
+                        <DataGridTextColumn Header="{loc:Loc Products_Kind}" Binding="{Binding Kind, Converter={StaticResource LocPrefix}, ConverterParameter=ReceiptKind_}" Width="1.2*" MinWidth="110" />
+                        <DataGridTextColumn Header="{loc:Loc Col_Lines}" Binding="{Binding Lines}" Width="70" ElementStyle="{StaticResource NumCell}" />
+                        <DataGridTextColumn Header="{loc:Loc Stock_Value}" Binding="{Binding Value, StringFormat=N2}" Width="110" ElementStyle="{StaticResource NumCell}" />
+                        <DataGridTextColumn Header="{loc:Loc Col_Note}" Binding="{Binding Note}" Width="1.5*" MinWidth="120" />
+                        <DataGridTemplateColumn Header="{loc:Loc Col_Status}" Width="90">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="{loc:Loc Col_Posted}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsVoided}" Value="True">
-                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Setter Property="Text" Value="{loc:Loc Col_Voided}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </ui:Button.Style>
-                                    </ui:Button>
-                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource DocRowTemplate}" />
-                                </DockPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="96">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ui:Button Icon="{ui:SymbolIcon Print24}" Margin="0,0,4,0" Padding="6,2" ToolTip="{loc:Loc Print_Document}" AutomationProperties.Name="{loc:Loc Print_Document}" Command="{Binding DataContext.PrintReceiptCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        <ui:Button Icon="{ui:SymbolIcon ArrowUndo24}" Margin="0,0,4,0" Padding="6,2" ToolTip="{loc:Loc Stock_Void}" AutomationProperties.Name="{loc:Loc Stock_Void}" Command="{Binding DataContext.VoidReceiptCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                            <ui:Button.Style>
+                                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsVoided}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:Button.Style>
+                                        </ui:Button>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
             </TabItem>
 
             <!-- Transfers -->
@@ -258,16 +312,22 @@
                             </ItemsControl>
                         </StackPanel>
                     </ui:Card>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding Transfers}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,6">
-                                        <DockPanel>
-                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <ui:Button  Icon="{ui:SymbolIcon Print24}" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{loc:Loc Print_Document}" AutomationProperties.Name="{loc:Loc Print_Document}"
+                    <DataGrid ItemsSource="{Binding Transfers}" IsReadOnly="True" AutomationProperties.Name="{loc:Loc Stock_TabTransfers}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Col_Number}" Binding="{Binding Number}" Width="100" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_Date}" Binding="{Binding Date, StringFormat=d}" Width="115" />
+                            <DataGridTextColumn Header="{loc:Loc Col_From}" Binding="{Binding From}" Width="*" MinWidth="110" />
+                            <DataGridTextColumn Header="{loc:Loc Col_To}" Binding="{Binding To}" Width="*" MinWidth="110" />
+                            <DataGridTextColumn Header="{loc:Loc Col_Status}" Binding="{Binding Status, Converter={StaticResource LocPrefix}, ConverterParameter=TransferStatus_}" Width="100" />
+                            <DataGridTextColumn Header="{loc:Loc Col_Lines}" Binding="{Binding Lines}" Width="70" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Col_Note}" Binding="{Binding Note}" Width="*" MinWidth="100" />
+                            <DataGridTemplateColumn Width="Auto" MinWidth="96">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+<ui:Button  Icon="{ui:SymbolIcon Print24}" Margin="0,0,4,0" VerticalAlignment="Center" ToolTip="{loc:Loc Print_Document}" AutomationProperties.Name="{loc:Loc Print_Document}"
                                                Command="{Binding DataContext.PrintTransferCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                                <ui:Button Content="{loc:Loc Stock_Send}" Icon="{ui:SymbolIcon Send24}" Margin="8,0,0,0"
+                                                <ui:Button Content="{loc:Loc Stock_Send}" Icon="{ui:SymbolIcon Send24}" Margin="0,0,4,0"
                                                            Command="{Binding DataContext.SendTransferCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                                     <ui:Button.Style>
                                                         <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
@@ -278,13 +338,13 @@
                                                         </Style>
                                                     </ui:Button.Style>
                                                 </ui:Button>
-                                                <ui:Button Content="{loc:Loc Stock_ReceiveAll}" Icon="{ui:SymbolIcon BoxCheckmark24}" Appearance="Primary" Margin="8,0,0,0"
+                                                <ui:Button Content="{loc:Loc Stock_ReceiveAll}" Icon="{ui:SymbolIcon BoxCheckmark24}" Appearance="Primary" Margin="0,0,4,0"
                                                            Command="{Binding DataContext.ReceiveAllCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                                                            Visibility="{Binding CanReceive, Converter={StaticResource BoolToVisibility}}" />
-                                                <ui:Button Content="{loc:Loc Stock_ReceiveDifferences}" Margin="8,0,0,0"
+                                                <ui:Button Content="{loc:Loc Stock_ReceiveDifferences}" Margin="0,0,4,0"
                                                            Command="{Binding DataContext.ReceiveWithDifferencesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                                                            Visibility="{Binding CanReceive, Converter={StaticResource BoolToVisibility}}" />
-                                                <ui:Button Icon="{ui:SymbolIcon Dismiss24}" Margin="8,0,0,0" ToolTip="{loc:Loc Stock_CancelTransfer}" AutomationProperties.Name="{loc:Loc Stock_CancelTransfer}"
+                                                <ui:Button Icon="{ui:SymbolIcon Dismiss24}" Margin="0,0,4,0" ToolTip="{loc:Loc Stock_CancelTransfer}" AutomationProperties.Name="{loc:Loc Stock_CancelTransfer}"
                                                            Command="{Binding DataContext.CancelTransferCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                                     <ui:Button.Style>
                                                         <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
@@ -297,32 +357,11 @@
                                                     </ui:Button.Style>
                                                 </ui:Button>
                                             </StackPanel>
-                                            <StackPanel>
-                                                <TextBlock FontWeight="SemiBold"><Run Text="{Binding Number, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding From, Mode=OneWay}" /><Run Text="  →  " /><Run Text="{Binding To, Mode=OneWay}" /></TextBlock>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,8,0">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="Text" Value="{loc:Loc TransferStatus_0}" />
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding Status}" Value="1"><Setter Property="Text" Value="{loc:Loc TransferStatus_1}" /></DataTrigger>
-                                                                    <DataTrigger Binding="{Binding Status}" Value="2"><Setter Property="Text" Value="{loc:Loc TransferStatus_2}" /></DataTrigger>
-                                                                    <DataTrigger Binding="{Binding Status}" Value="3"><Setter Property="Text" Value="{loc:Loc TransferStatus_3}" /></DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
-                                                    <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
-                                                        <Run Text="{Binding Date, Mode=OneWay, StringFormat=d}" /><Run Text="  ·  " /><Run Text="{Binding Lines, Mode=OneWay}" /><Run Text=" " /><Run Text="{loc:Loc Stock_Lines}" />
-                                                    </TextBlock>
-                                                </StackPanel>
-                                            </StackPanel>
-                                        </DockPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </DockPanel>
             </TabItem>
 
@@ -380,59 +419,80 @@
                         </DockPanel>
                     </ui:Card>
 
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding Counts}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,6">
-                                        <DockPanel>
-                                            <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon DocumentCheckmark24}" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{loc:Loc Print_CountResult}" AutomationProperties.Name="{loc:Loc Print_CountResult}"
-                                               Command="{Binding DataContext.PrintCountResultCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                            <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Print24}" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{loc:Loc Print_CountSheet}" AutomationProperties.Name="{loc:Loc Print_CountSheet}"
-                                               Command="{Binding DataContext.PrintCountSheetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Stock_OpenCount}" VerticalAlignment="Center"
-                                                       Command="{Binding DataContext.OpenCountCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                            <StackPanel>
-                                                <TextBlock FontWeight="SemiBold"><Run Text="{Binding Number, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Warehouse, Mode=OneWay}" /></TextBlock>
-                                                <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
-                                                    <Run Text="{Binding Date, Mode=OneWay, StringFormat=d}" /><Run Text="  ·  " /><Run Text="{Binding Counted, Mode=OneWay}" /><Run Text=" / " /><Run Text="{Binding Lines, Mode=OneWay}" /><Run Text=" " /><Run Text="{loc:Loc Stock_CountedLines}" /><Run Text="  ·  " /><Run Text="{Binding Differences, Mode=OneWay}" /><Run Text=" " /><Run Text="{loc:Loc Stock_Differences}" />
-                                                </TextBlock>
-                                            </StackPanel>
-                                        </DockPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
+                    <DataGrid ItemsSource="{Binding Counts}" IsReadOnly="True" AutomationProperties.Name="{loc:Loc Stock_TabCounts}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Col_Number}" Binding="{Binding Number}" Width="110" />
+                            <DataGridTextColumn Header="{loc:Loc Stock_Date}" Binding="{Binding Date, StringFormat=d}" Width="115" />
+                            <DataGridTextColumn Header="{loc:Loc Entity_Warehouse}" Binding="{Binding Warehouse}" Width="*" MinWidth="130" />
+                            <DataGridTextColumn Header="{loc:Loc Col_Status}" Binding="{Binding Status, Converter={StaticResource LocPrefix}, ConverterParameter=CountStatus_}" Width="100" />
+                            <DataGridTextColumn Header="{loc:Loc Col_Lines}" Binding="{Binding Lines}" Width="70" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Col_Counted}" Binding="{Binding Counted}" Width="80" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Col_Differences}" Binding="{Binding Differences}" Width="90" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTemplateColumn Width="Auto" MinWidth="150">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ui:Button Content="{loc:Loc Stock_OpenCount}" Margin="0,0,4,0" Padding="8,2" Command="{Binding DataContext.OpenCountCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <ui:Button Icon="{ui:SymbolIcon Print24}" Margin="0,0,4,0" Padding="6,2" ToolTip="{loc:Loc Print_CountSheet}" AutomationProperties.Name="{loc:Loc Print_CountSheet}" Command="{Binding DataContext.PrintCountSheetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <ui:Button Icon="{ui:SymbolIcon DocumentCheckmark24}" Margin="0,0,4,0" Padding="6,2" ToolTip="{loc:Loc Print_CountResult}" AutomationProperties.Name="{loc:Loc Print_CountResult}" Command="{Binding DataContext.PrintCountResultCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </DockPanel>
             </TabItem>
 
             <TabItem Header="{loc:Loc Stock_TabAdjustments}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
-                    <ItemsControl ItemsSource="{Binding Adjustments}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <DockPanel>
-                                    <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Print24}" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{loc:Loc Print_Document}" AutomationProperties.Name="{loc:Loc Print_Document}"
-                                               Command="{Binding DataContext.PrintAdjustmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                    <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Stock_Void}" Icon="{ui:SymbolIcon ArrowUndo24}" Margin="12,0,0,0" VerticalAlignment="Center"
-                                               Command="{Binding DataContext.VoidAdjustmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
-                                        <ui:Button.Style>
-                                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                <DataGrid ItemsSource="{Binding Adjustments}" IsReadOnly="True" Margin="0,8,0,0" AutomationProperties.Name="{loc:Loc Stock_TabAdjustments}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{loc:Loc Col_Number}" Binding="{Binding Number}" Width="110" />
+                        <DataGridTextColumn Header="{loc:Loc Stock_Date}" Binding="{Binding Date, StringFormat=d}" Width="115" />
+                        <DataGridTextColumn Header="{loc:Loc Entity_Warehouse}" Binding="{Binding Warehouse}" Width="1.3*" MinWidth="120" />
+                        <DataGridTextColumn Header="{loc:Loc Products_Kind}" Binding="{Binding Kind, Converter={StaticResource LocPrefix}, ConverterParameter=AdjustmentKind_}" Width="1.2*" MinWidth="110" />
+                        <DataGridTextColumn Header="{loc:Loc Col_Lines}" Binding="{Binding Lines}" Width="70" ElementStyle="{StaticResource NumCell}" />
+                        <DataGridTextColumn Header="{loc:Loc Stock_Value}" Binding="{Binding Value, StringFormat=N2}" Width="110" ElementStyle="{StaticResource NumCell}" />
+                        <DataGridTextColumn Header="{loc:Loc Col_Reason}" Binding="{Binding Note}" Width="1.5*" MinWidth="120" />
+                        <DataGridTemplateColumn Header="{loc:Loc Col_Status}" Width="90">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="{loc:Loc Col_Posted}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsVoided}" Value="True">
-                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Setter Property="Text" Value="{loc:Loc Col_Voided}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </ui:Button.Style>
-                                    </ui:Button>
-                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource DocRowTemplate}" />
-                                </DockPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="96">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ui:Button Icon="{ui:SymbolIcon Print24}" Margin="0,0,4,0" Padding="6,2" ToolTip="{loc:Loc Print_Document}" AutomationProperties.Name="{loc:Loc Print_Document}" Command="{Binding DataContext.PrintAdjustmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        <ui:Button Icon="{ui:SymbolIcon ArrowUndo24}" Margin="0,0,4,0" Padding="6,2" ToolTip="{loc:Loc Stock_Void}" AutomationProperties.Name="{loc:Loc Stock_Void}" Command="{Binding DataContext.VoidAdjustmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                            <ui:Button.Style>
+                                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsVoided}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:Button.Style>
+                                        </ui:Button>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
             </TabItem>
 
             <!-- Low stock: below the minimum of the stock rules -->
@@ -444,7 +504,7 @@
                               AutomationProperties.Name="{loc:Loc Stock_TabLowStock}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="{loc:Loc Products_Code}" Binding="{Binding ProductCode}" Width="100" />
-                            <DataGridTextColumn Header="{loc:Loc Products_Name}" Binding="{Binding Product}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Products_Name}" Binding="{Binding Product}" Width="*" MinWidth="180" />
                             <DataGridTextColumn Header="{loc:Loc Comp_Variant}" Binding="{Binding Variant}" Width="130" />
                             <DataGridTextColumn Header="{loc:Loc Entity_Warehouse}" Binding="{Binding Warehouse}" Width="160" />
                             <DataGridTextColumn Header="{loc:Loc Stock_Qty}" Binding="{Binding QtyOnHand, StringFormat=0.###}" Width="80" />

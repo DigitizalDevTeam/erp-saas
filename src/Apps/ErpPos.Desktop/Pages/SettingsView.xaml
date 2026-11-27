@@ -127,18 +127,17 @@
                     <DockPanel>
                         <ui:Button DockPanel.Dock="Top" Content="{loc:Loc Settings_NewBranch}" Icon="{ui:SymbolIcon Add24}"
                                    HorizontalAlignment="Left" Margin="0,0,0,8" Command="{Binding AddBranchCommand}" />
-                        <ListBox ItemsSource="{Binding Branches}" SelectedItem="{Binding SelectedBranch}"
-                                 ItemContainerStyle="{StaticResource SoftListItem}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Margin="0,4">
-                                        <TextBlock FontWeight="SemiBold"><Run Text="{Binding Code, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Name, Mode=OneWay}" /></TextBlock>
-                                        <TextBlock Text="{Binding Address}" FontSize="{StaticResource Font.Caption}"
-                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
+                        <DataGrid ItemsSource="{Binding Branches}" SelectedItem="{Binding SelectedBranch}" Style="{StaticResource ListTable}"
+                                  AutomationProperties.Name="{loc:Loc Settings_TabBranches}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Loc Settings_Code}" Binding="{Binding Code}" Width="90" />
+                                <DataGridTextColumn Header="{loc:Loc Users_Name}" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc Settings_Address}" Binding="{Binding Address}" Width="1.4*" />
+                                <DataGridCheckBoxColumn Header="{loc:Loc Settings_Retail}" Binding="{Binding IsRetail, Mode=OneWay}" Width="110" />
+                                <DataGridCheckBoxColumn Header="{loc:Loc Settings_Restaurant}" Binding="{Binding IsRestaurant, Mode=OneWay}" Width="100" />
+                                <DataGridCheckBoxColumn Header="{loc:Loc Users_Active}" Binding="{Binding IsActive, Mode=OneWay}" Width="70" />
+                            </DataGrid.Columns>
+                        </DataGrid>
                     </DockPanel>
                     <ui:Card Grid.Column="1" Width="340" Margin="16,0,0,0" VerticalAlignment="Top"
                              Visibility="{Binding IsBranchFormOpen, Converter={StaticResource BoolToVisibility}}">
@@ -171,17 +170,15 @@
                     <DockPanel>
                         <ui:Button DockPanel.Dock="Top" Content="{loc:Loc Settings_NewTax}" Icon="{ui:SymbolIcon Add24}"
                                    HorizontalAlignment="Left" Margin="0,0,0,8" Command="{Binding AddTaxCommand}" />
-                        <ListBox ItemsSource="{Binding Taxes}" SelectedItem="{Binding SelectedTax}" ItemContainerStyle="{StaticResource SoftListItem}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel Margin="0,4">
-                                        <TextBlock DockPanel.Dock="Right" FontFamily="Consolas" FontWeight="SemiBold"
-                                                   Text="{Binding RatePercent, StringFormat='{}{0:0.##} %'}" />
-                                        <TextBlock FontWeight="SemiBold"><Run Text="{Binding Code, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Name, Mode=OneWay}" /></TextBlock>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
+                        <DataGrid ItemsSource="{Binding Taxes}" SelectedItem="{Binding SelectedTax}" Style="{StaticResource ListTable}"
+                                  AutomationProperties.Name="{loc:Loc Settings_TabTaxes}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Loc Settings_Code}" Binding="{Binding Code}" Width="110" />
+                                <DataGridTextColumn Header="{loc:Loc Users_Name}" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc Settings_Rate}" Binding="{Binding RatePercent, StringFormat=0.##}" Width="90" />
+                                <DataGridCheckBoxColumn Header="{loc:Loc Users_Active}" Binding="{Binding IsActive, Mode=OneWay}" Width="70" />
+                            </DataGrid.Columns>
+                        </DataGrid>
                     </DockPanel>
                     <ui:Card Grid.Column="1" Width="340" Margin="16,0,0,0" VerticalAlignment="Top"
                              Visibility="{Binding IsTaxFormOpen, Converter={StaticResource BoolToVisibility}}">
@@ -212,6 +209,16 @@
                 <DockPanel Margin="0,12,0,0">
                     <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Settings_NumberingHint}" TextWrapping="Wrap" Margin="0,0,0,8"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <!-- Column titles; same right-docked widths as the rows below -->
+                    <Border DockPanel.Dock="Top" Style="{StaticResource TableHeader}" Margin="0,0,12,0">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Width="48" />
+                            <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Settings_ColExample}" Style="{StaticResource Th}" Width="140" Margin="8,0,0,0" />
+                            <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Settings_ColDigits}" Style="{StaticResource Th}" Width="110" Margin="8,0,0,0" />
+                            <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Settings_ColPrefix}" Style="{StaticResource Th}" Width="120" Margin="0" />
+                            <TextBlock Text="{loc:Loc Settings_ColDocument}" Style="{StaticResource Th}" />
+                        </DockPanel>
+                    </Border>
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <ItemsControl ItemsSource="{Binding Source={StaticResource NumberingView}}" Margin="0,0,12,0">
                             <ItemsControl.GroupStyle>
@@ -256,12 +263,29 @@
                             <TextBlock Text="{loc:Loc Printers_ThisPcTitle}" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" />
                         </DockPanel>
                         <TextBlock Text="{loc:Loc Printers_ThisPcHint}" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <Border Style="{StaticResource TableHeader}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.6*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="88" />
+                                    <ColumnDefinition Width="140" /><ColumnDefinition Width="130" /><ColumnDefinition Width="44" /><ColumnDefinition Width="100" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{loc:Loc Printers_ColDocuments}" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="1" Text="{loc:Loc Print_Printer}" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="2" Text="{loc:Loc Print_Copies}" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="3" Text="{loc:Loc Printers_Silent}" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="4" Text="{loc:Loc Printers_AutoPrint}" Style="{StaticResource Th}" />
+                            </Grid>
+                        </Border>
                         <ItemsControl ItemsSource="{Binding Slots}" Margin="0,0,0,16">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,4">
-                                        <WrapPanel Orientation="Horizontal">
-                                            <TextBlock Text="{loc:LocKey LabelKey}" Width="250" Margin="0,0,12,0" VerticalAlignment="Center" TextWrapping="Wrap">
+                                    <Border Style="{StaticResource TableRow}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="1.6*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="88" />
+                                                <ColumnDefinition Width="140" /><ColumnDefinition Width="130" /><ColumnDefinition Width="44" /><ColumnDefinition Width="100" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{loc:LocKey LabelKey}" Margin="2,0,8,0" VerticalAlignment="Center" TextWrapping="Wrap">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Style.Triggers>
@@ -272,24 +296,21 @@
                                                     </Style>
                                                 </TextBlock.Style>
                                             </TextBlock>
-                                            <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" DisplayMemberPath="Label"
-                                                      Width="260" Margin="0,2,8,2" AutomationProperties.Name="{loc:Loc Print_Printer}" />
-                                            <StackPanel Orientation="Horizontal">
-                                                <ui:NumberBox Value="{Binding Copies, UpdateSourceTrigger=PropertyChanged}" Minimum="1" Maximum="10" MaxDecimalPlaces="0"
-                                                              Width="110" Margin="0,2,8,2" ToolTip="{loc:Loc Print_Copies}" AutomationProperties.Name="{loc:Loc Print_Copies}"
-                                                              IsEnabled="{Binding HasPrinter}" />
-                                                <CheckBox Content="{loc:Loc Printers_Silent}" IsChecked="{Binding Silent}" IsEnabled="{Binding HasPrinter}" Margin="0,2,12,2" />
-                                                <CheckBox Content="{loc:Loc Printers_AutoPrint}" IsChecked="{Binding AutoPrint}" Margin="0,2,12,2" />
-                                            </StackPanel>
-                                            <StackPanel Orientation="Horizontal">
-                                                <ui:Button Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}" Margin="0,2,8,2"
-                                                           Command="{Binding DataContext.SaveSlotCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                           CommandParameter="{Binding}" />
-                                                <ui:Button Content="{loc:Loc Printers_Test}" Icon="{ui:SymbolIcon Print24}" Margin="0,2,0,2"
-                                                           Command="{Binding DataContext.TestSlotCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                           CommandParameter="{Binding}" />
-                                            </StackPanel>
-                                        </WrapPanel>
+                                            <ComboBox Grid.Column="1" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" DisplayMemberPath="Label"
+                                                      Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Print_Printer}" />
+                                            <ui:NumberBox Grid.Column="2" Value="{Binding Copies, UpdateSourceTrigger=PropertyChanged}" Minimum="1" Maximum="10" MaxDecimalPlaces="0"
+                                                          MinWidth="0" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Print_Copies}" IsEnabled="{Binding HasPrinter}" />
+                                            <CheckBox Grid.Column="3" IsChecked="{Binding Silent}" IsEnabled="{Binding HasPrinter}" Style="{StaticResource TableCheck}"
+                                                      AutomationProperties.Name="{loc:Loc Printers_Silent}" />
+                                            <CheckBox Grid.Column="4" IsChecked="{Binding AutoPrint}" Style="{StaticResource TableCheck}"
+                                                      AutomationProperties.Name="{loc:Loc Printers_AutoPrint}" />
+                                            <ui:Button Grid.Column="5" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
+                                                       Command="{Binding DataContext.SaveSlotCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}" />
+                                            <ui:Button Grid.Column="6" Content="{loc:Loc Printers_Test}" Icon="{ui:SymbolIcon Print24}"
+                                                       Command="{Binding DataContext.TestSlotCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}" />
+                                        </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

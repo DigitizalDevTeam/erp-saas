@@ -5,30 +5,6 @@
              xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
     <UserControl.Resources>
         <!-- Editable tables: a header row with column titles, then one row per record with the same column widths. -->
-        <Style x:Key="Row" TargetType="Border">
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
-            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
-            <Setter Property="Padding" Value="0,3" />
-        </Style>
-        <Style x:Key="HeaderRow" TargetType="Border">
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
-            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorSecondaryBrush}" />
-            <Setter Property="Padding" Value="0,0,0,6" />
-        </Style>
-        <Style x:Key="Th" TargetType="TextBlock">
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="FontSize" Value="{StaticResource Font.Caption}" />
-            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-            <Setter Property="Margin" Value="2,0,8,0" />
-            <Setter Property="VerticalAlignment" Value="Bottom" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
-        </Style>
-        <Style x:Key="CellCheck" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
-            <Setter Property="Margin" Value="2,1,8,1" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="MinWidth" Value="0" />
-        </Style>
         <Style x:Key="TableScroll" TargetType="ScrollViewer">
             <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
             <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
@@ -56,7 +32,7 @@
                     <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8" Command="{Binding AddCategoryCommand}" />
                     <ScrollViewer Style="{StaticResource TableScroll}">
                         <StackPanel>
-                            <Border Style="{StaticResource HeaderRow}">
+                            <Border Style="{StaticResource TableHeader}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="2*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="1.4*" />
@@ -73,7 +49,7 @@
                             <ItemsControl ItemsSource="{Binding Categories}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Style="{StaticResource Row}">
+                                        <Border Style="{StaticResource TableRow}">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="2*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="1.4*" />
@@ -85,8 +61,8 @@
                                                           AutomationProperties.Name="{loc:Loc InvSetup_Parent}" />
                                                 <ComboBox Grid.Column="2" ItemsSource="{Binding Zones}" SelectedItem="{Binding Zone}" DisplayMemberPath="Label" Margin="0,1,8,1"
                                                           AutomationProperties.Name="{loc:Loc Products_Zone}" />
-                                                <CheckBox Grid.Column="3" IsChecked="{Binding ShowOnPos}" Style="{StaticResource CellCheck}" AutomationProperties.Name="{loc:Loc Products_ShowOnPos}" />
-                                                <CheckBox Grid.Column="4" IsChecked="{Binding IsActive}" Style="{StaticResource CellCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                                <CheckBox Grid.Column="3" IsChecked="{Binding ShowOnPos}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Products_ShowOnPos}" />
+                                                <CheckBox Grid.Column="4" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
                                                 <TextBlock Grid.Column="5" Text="{Binding Products}" VerticalAlignment="Center" Margin="2,0,8,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                                 <ui:Button Grid.Column="6" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
                                                            Command="{Binding DataContext.SaveCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
@@ -105,7 +81,7 @@
                 <ScrollViewer Margin="0,12,0,0" Style="{StaticResource TableScroll}">
                     <StackPanel>
                         <ui:Button HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8" Command="{Binding AddUnitCommand}" />
-                        <Border Style="{StaticResource HeaderRow}">
+                        <Border Style="{StaticResource TableHeader}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.5*" />
@@ -121,7 +97,7 @@
                         <ItemsControl ItemsSource="{Binding Units}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Style="{StaticResource Row}">
+                                    <Border Style="{StaticResource TableRow}">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.5*" />
@@ -135,7 +111,7 @@
                                                       AutomationProperties.Name="{loc:Loc InvSetup_UnitKind}" />
                                             <ui:NumberBox Grid.Column="3" Value="{Binding Decimals, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="6" MaxDecimalPlaces="0" MinWidth="0" Margin="0,1,8,1"
                                                           AutomationProperties.Name="{loc:Loc InvSetup_Decimals}" />
-                                            <CheckBox Grid.Column="4" IsChecked="{Binding IsActive}" Style="{StaticResource CellCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                            <CheckBox Grid.Column="4" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
                                             <ui:Button Grid.Column="5" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
                                                        Command="{Binding DataContext.SaveUnitCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                         </Grid>
@@ -149,7 +125,7 @@
                             <TextBlock Text="{loc:Loc InvSetup_Conversions}" FontWeight="SemiBold" VerticalAlignment="Center" />
                         </DockPanel>
                         <!-- 1 [from] = [factor] [to] -->
-                        <Border Style="{StaticResource HeaderRow}">
+                        <Border Style="{StaticResource TableHeader}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="24" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="24" />
@@ -163,7 +139,7 @@
                         <ItemsControl ItemsSource="{Binding Conversions}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Style="{StaticResource Row}">
+                                    <Border Style="{StaticResource TableRow}">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="24" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="24" />
@@ -194,7 +170,7 @@
                     <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8" Command="{Binding AddWarehouseCommand}" />
                     <ScrollViewer Style="{StaticResource TableScroll}">
                         <StackPanel>
-                            <Border Style="{StaticResource HeaderRow}">
+                            <Border Style="{StaticResource TableHeader}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="1.6*" />
@@ -211,7 +187,7 @@
                             <ItemsControl ItemsSource="{Binding Warehouses}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Style="{StaticResource Row}">
+                                        <Border Style="{StaticResource TableRow}">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="1.6*" />
@@ -225,8 +201,8 @@
                                                           AutomationProperties.Name="{loc:Loc Hrm_Branch}" />
                                                 <ComboBox Grid.Column="3" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" DisplayMemberPath="Label" Margin="0,1,8,1"
                                                           AutomationProperties.Name="{loc:Loc InvSetup_WarehouseKind}" />
-                                                <CheckBox Grid.Column="4" IsChecked="{Binding AllowSales}" Style="{StaticResource CellCheck}" AutomationProperties.Name="{loc:Loc InvSetup_AllowSales}" />
-                                                <CheckBox Grid.Column="5" IsChecked="{Binding IsActive}" Style="{StaticResource CellCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                                <CheckBox Grid.Column="4" IsChecked="{Binding AllowSales}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc InvSetup_AllowSales}" />
+                                                <CheckBox Grid.Column="5" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
                                                 <ui:Button Grid.Column="6" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
                                                            Command="{Binding DataContext.SaveWarehouseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                             </Grid>
@@ -246,7 +222,7 @@
                                FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     <ScrollViewer Style="{StaticResource TableScroll}">
                         <StackPanel>
-                            <Border Style="{StaticResource HeaderRow}">
+                            <Border Style="{StaticResource TableHeader}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="44" />
@@ -259,7 +235,7 @@
                             <ItemsControl ItemsSource="{Binding ZoneSources}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Style="{StaticResource Row}">
+                                        <Border Style="{StaticResource TableRow}">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="44" />
@@ -292,7 +268,7 @@
                     </DockPanel>
                     <ScrollViewer Style="{StaticResource TableScroll}">
                         <StackPanel>
-                            <Border Style="{StaticResource HeaderRow}">
+                            <Border Style="{StaticResource TableHeader}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" /><ColumnDefinition Width="100" /><ColumnDefinition Width="100" />
@@ -308,21 +284,21 @@
                             <ItemsControl ItemsSource="{Binding Access}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Style="{StaticResource Row}">
+                                        <Border Style="{StaticResource TableRow}">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" /><ColumnDefinition Width="100" /><ColumnDefinition Width="100" />
                                                     <ColumnDefinition Width="100" /><ColumnDefinition Width="100" />
                                                 </Grid.ColumnDefinitions>
                                                 <!-- Ticking the warehouse gives access; the other columns say what the user may do there. -->
-                                                <CheckBox Grid.Column="0" Content="{Binding Label}" IsChecked="{Binding IsAssigned}" Style="{StaticResource CellCheck}" />
-                                                <CheckBox Grid.Column="1" IsChecked="{Binding IsDefault}" IsEnabled="{Binding IsAssigned}" Style="{StaticResource CellCheck}"
+                                                <CheckBox Grid.Column="0" Content="{Binding Label}" IsChecked="{Binding IsAssigned}" Style="{StaticResource TableCheck}" />
+                                                <CheckBox Grid.Column="1" IsChecked="{Binding IsDefault}" IsEnabled="{Binding IsAssigned}" Style="{StaticResource TableCheck}"
                                                           AutomationProperties.Name="{loc:Loc InvSetup_Default}" />
-                                                <CheckBox Grid.Column="2" IsChecked="{Binding CanSell}" IsEnabled="{Binding IsAssigned}" Style="{StaticResource CellCheck}"
+                                                <CheckBox Grid.Column="2" IsChecked="{Binding CanSell}" IsEnabled="{Binding IsAssigned}" Style="{StaticResource TableCheck}"
                                                           AutomationProperties.Name="{loc:Loc InvSetup_CanSell}" />
-                                                <CheckBox Grid.Column="3" IsChecked="{Binding CanReceive}" IsEnabled="{Binding IsAssigned}" Style="{StaticResource CellCheck}"
+                                                <CheckBox Grid.Column="3" IsChecked="{Binding CanReceive}" IsEnabled="{Binding IsAssigned}" Style="{StaticResource TableCheck}"
                                                           AutomationProperties.Name="{loc:Loc InvSetup_CanReceive}" />
-                                                <CheckBox Grid.Column="4" IsChecked="{Binding CanTransfer}" IsEnabled="{Binding IsAssigned}" Style="{StaticResource CellCheck}"
+                                                <CheckBox Grid.Column="4" IsChecked="{Binding CanTransfer}" IsEnabled="{Binding IsAssigned}" Style="{StaticResource TableCheck}"
                                                           AutomationProperties.Name="{loc:Loc InvSetup_CanTransfer}" />
                                             </Grid>
                                         </Border>

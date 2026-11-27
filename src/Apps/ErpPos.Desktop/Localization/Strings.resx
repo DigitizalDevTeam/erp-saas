@@ -782,4 +782,24 @@
   <data name="InvSetup_ZonesHint" xml:space="preserve"><value>For each branch, the warehouse the kitchen and the bar take stock from. The POS sells kitchen items from the kitchen source and drinks from the bar source, then tries the user's default warehouse. "Default warehouse" = not set.</value></data>
   <data name="InvSetup_DefaultWarehouse" xml:space="preserve"><value>Default warehouse</value></data>
   <data name="InvSetup_ColProducts" xml:space="preserve"><value>Products</value></data>
+  <data name="Settings_ColDocument" xml:space="preserve"><value>Document</value></data>
+  <data name="Settings_ColPrefix" xml:space="preserve"><value>Prefix</value></data>
+  <data name="Settings_ColDigits" xml:space="preserve"><value>Digits</value></data>
+  <data name="Settings_ColExample" xml:space="preserve"><value>Next number</value></data>
+  <data name="Printers_ColDocuments" xml:space="preserve"><value>Documents</value></data>
+  <data name="Stock_ColLotSerials" xml:space="preserve"><value>Lot / serials</value></data>
+  <data name="Col_Number" xml:space="preserve"><value>No.</value></data>
+  <data name="Col_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Col_Posted" xml:space="preserve"><value>Posted</value></data>
+  <data name="Col_Voided" xml:space="preserve"><value>Voided</value></data>
+  <data name="Col_Lines" xml:space="preserve"><value>Lines</value></data>
+  <data name="Col_Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Col_Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="Col_From" xml:space="preserve"><value>From</value></data>
+  <data name="Col_To" xml:space="preserve"><value>To</value></data>
+  <data name="Col_Counted" xml:space="preserve"><value>Counted</value></data>
+  <data name="Col_Differences" xml:space="preserve"><value>Differences</value></data>
+  <data name="CountStatus_0" xml:space="preserve"><value>Counting</value></data>
+  <data name="CountStatus_1" xml:space="preserve"><value>Posted</value></data>
+  <data name="CountStatus_2" xml:space="preserve"><value>Cancelled</value></data>
 </root>
