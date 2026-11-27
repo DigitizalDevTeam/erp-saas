@@ -11,6 +11,8 @@ public static class SalesModule
         services.AddScoped<SalesSetupService>();
         services.AddScoped<CustomerService>();
         services.AddScoped<PosSaleService>();
+        services.AddScoped<PosPrints>();
+        services.AddScoped<PosCatalogService>();
         return services;
     }
 }

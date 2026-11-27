@@ -30,6 +30,24 @@ public static class DocText
         ["receipt"] = ("Receipt", "Recibo"),
         ["thanks"] = ("Thank you!", "Obrigado pela preferência!"),
 
+        // POS
+        ["pos_0"] = ("Cash sale", "Venda a dinheiro"),
+        ["pos_1"] = ("Credit sale", "Venda a crédito"),
+        ["pos_2"] = ("Internal consumption", "Consumo interno"),
+        ["pos_3"] = ("Return", "Devolução"),
+        ["copy"] = ("COPY", "2ª VIA"),
+        ["till"] = ("Till", "Caixa"),
+        ["discount"] = ("Discount", "Desconto"),
+        ["tip"] = ("Tip", "Gorjeta"),
+        ["vatAt"] = ("VAT", "IVA"),
+        ["base"] = ("Base", "Incidência"),
+        ["dueDate"] = ("Due date", "Vencimento"),
+        ["refund"] = ("Refunded", "Devolvido"),
+        ["originalDoc"] = ("Original document", "Documento de origem"),
+        ["voidedDoc"] = ("CANCELLED", "ANULADO"),
+        ["computerProcessed"] = ("Processed by computer", "Processado por computador"),
+        ["walkIn"] = ("Final consumer", "Consumidor final"),
+
         // inventory
         ["stockList"] = ("Stock list", "Lista de stock"),
         ["warehouse"] = ("Warehouse", "Armazém"),

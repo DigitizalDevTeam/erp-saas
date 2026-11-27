@@ -821,4 +821,84 @@
   <data name="Perm_customers_manage" xml:space="preserve"><value>Adicionar e editar clientes</value></data>
   <data name="Perm_sales_setup_manage" xml:space="preserve"><value>Configuração do POS (meios de pagamento, caixas, preços)</value></data>
   <data name="PermModule_sales" xml:space="preserve"><value>Vendas e clientes</value></data>
+  <data name="Nav_Pos" xml:space="preserve"><value>Ponto de venda</value></data>
+  <data name="Pos_Till" xml:space="preserve"><value>Caixa</value></data>
+  <data name="Pos_NoWarehouse" xml:space="preserve"><value>Esta caixa ainda não tem armazém: defina-o na configuração do POS (Caixas).</value></data>
+  <data name="Pos_AllProducts" xml:space="preserve"><value>Todos</value></data>
+  <data name="Pos_NotFound" xml:space="preserve"><value>Nada encontrado para "{0}".</value></data>
+  <data name="Pos_CustomerBalance" xml:space="preserve"><value>Deve {0} · limite {1}</value></data>
+  <data name="Pos_Overdue" xml:space="preserve"><value>vencido {0}</value></data>
+  <data name="Pos_ChooseOptions" xml:space="preserve"><value>Escolha as opções de "{0}".</value></data>
+  <data name="Pos_ChooseVariant" xml:space="preserve"><value>Escolha a variante.</value></data>
+  <data name="Pos_Parked" xml:space="preserve"><value>Carrinho em espera. Recupere-o quando o cliente voltar.</value></data>
+  <data name="Pos_Pay" xml:space="preserve"><value>Pagar</value></data>
+  <data name="Pos_Finish" xml:space="preserve"><value>Concluir</value></data>
+  <data name="Pos_Remaining" xml:space="preserve"><value>Falta</value></data>
+  <data name="Pos_Change" xml:space="preserve"><value>Troco</value></data>
+  <data name="Pos_EmptyCart" xml:space="preserve"><value>O carrinho está vazio.</value></data>
+  <data name="Pos_NeedReference" xml:space="preserve"><value>Indique a referência deste pagamento (talão do cartão, código M-Pesa…).</value></data>
+  <data name="Pos_NeedsManager" xml:space="preserve"><value>Isto precisa de um gerente.</value></data>
+  <data name="Pos_DoneChange" xml:space="preserve"><value>{0} · total {1} · troco {2}</value></data>
+  <data name="Pos_Done" xml:space="preserve"><value>{0} · total {1}</value></data>
+  <data name="Pos_Receipt" xml:space="preserve"><value>Talão</value></data>
+  <data name="Pos_VoidReason" xml:space="preserve"><value>Anulado na caixa</value></data>
+  <data name="Pos_ApproveVoid" xml:space="preserve"><value>Anular a venda {0}</value></data>
+  <data name="Pos_Voided" xml:space="preserve"><value>Venda {0} anulada; o stock voltou.</value></data>
+  <data name="Pos_ReturnHint" xml:space="preserve"><value>Indique o que volta e porquê.</value></data>
+  <data name="Pos_ApproveReturn" xml:space="preserve"><value>Devolução de artigos da venda {0}</value></data>
+  <data name="Pos_Returned" xml:space="preserve"><value>Devolução {0} · devolvido {1}</value></data>
+  <data name="PosDoc_0" xml:space="preserve"><value>Venda a dinheiro</value></data>
+  <data name="PosDoc_1" xml:space="preserve"><value>Venda a crédito</value></data>
+  <data name="PosDoc_2" xml:space="preserve"><value>Consumo interno</value></data>
+  <data name="PosDoc_3" xml:space="preserve"><value>Devolução</value></data>
+  <data name="PosStatus_0" xml:space="preserve"><value>Concluída</value></data>
+  <data name="PosStatus_1" xml:space="preserve"><value>Anulada</value></data>
+  <data name="Pos_SearchHint" xml:space="preserve"><value>Leia o código de barras ou escreva um produto…</value></data>
+  <data name="Pos_TodaySales" xml:space="preserve"><value>Vendas de hoje</value></data>
+  <data name="Pos_DocType" xml:space="preserve"><value>Tipo de documento</value></data>
+  <data name="Pos_NewCustomer" xml:space="preserve"><value>Novo cliente</value></data>
+  <data name="Pos_Customer" xml:space="preserve"><value>Cliente</value></data>
+  <data name="Pos_CartDiscount" xml:space="preserve"><value>Desconto no carrinho</value></data>
+  <data name="Pos_Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Pos_Park" xml:space="preserve"><value>Em espera</value></data>
+  <data name="Pos_Recall" xml:space="preserve"><value>Recuperar</value></data>
+  <data name="Pos_Clear" xml:space="preserve"><value>Limpar</value></data>
+  <data name="Pos_Cart" xml:space="preserve"><value>Carrinho</value></data>
+  <data name="Pos_Less" xml:space="preserve"><value>Menos</value></data>
+  <data name="Pos_More" xml:space="preserve"><value>Mais</value></data>
+  <data name="Pos_Payment" xml:space="preserve"><value>Pagamento</value></data>
+  <data name="Pos_Due" xml:space="preserve"><value>A pagar</value></data>
+  <data name="Pos_Tip" xml:space="preserve"><value>Gorjeta</value></data>
+  <data name="Pos_AddPayment" xml:space="preserve"><value>Adicionar</value></data>
+  <data name="Pos_Amount" xml:space="preserve"><value>Valor</value></data>
+  <data name="Pos_Reference" xml:space="preserve"><value>Referência (talão do cartão, código M-Pesa…)</value></data>
+  <data name="Pos_Confirm" xml:space="preserve"><value>Confirmar e imprimir</value></data>
+  <data name="Pos_AddToCart" xml:space="preserve"><value>Adicionar ao carrinho</value></data>
+  <data name="Col_Time" xml:space="preserve"><value>Hora</value></data>
+  <data name="Pos_Reprint" xml:space="preserve"><value>Reimprimir (2ª via)</value></data>
+  <data name="Pos_Return" xml:space="preserve"><value>Devolução</value></data>
+  <data name="Pos_Void" xml:space="preserve"><value>Anular venda</value></data>
+  <data name="Pos_Sold" xml:space="preserve"><value>Pode devolver</value></data>
+  <data name="Pos_ReturnQty" xml:space="preserve"><value>A devolver</value></data>
+  <data name="Pos_ReturnReason" xml:space="preserve"><value>Porquê (partido, artigo errado…)</value></data>
+  <data name="Pos_ConfirmReturn" xml:space="preserve"><value>Devolver e reembolsar</value></data>
+  <data name="Pos_Phone" xml:space="preserve"><value>Telefone</value></data>
+  <data name="PosErr_pos_till" xml:space="preserve"><value>Este PC não é uma caixa activa.</value></data>
+  <data name="PosErr_pos_warehouse" xml:space="preserve"><value>Escolha o armazém de onde esta caixa vende (configuração do POS).</value></data>
+  <data name="PosErr_pos_credit_customer" xml:space="preserve"><value>Uma venda a crédito precisa de um cliente identificado.</value></data>
+  <data name="PosErr_pos_product" xml:space="preserve"><value>Um produto não está disponível para venda.</value></data>
+  <data name="PosErr_pos_discount" xml:space="preserve"><value>O desconto é maior do que o valor.</value></data>
+  <data name="PosErr_pos_payment_reference" xml:space="preserve"><value>Indique a referência do pagamento por cartão / móvel.</value></data>
+  <data name="PosErr_pos_payment_over" xml:space="preserve"><value>Pagamentos por cartão / móvel / transferência não podem exceder o valor a pagar.</value></data>
+  <data name="PosErr_pos_internal" xml:space="preserve"><value>O consumo interno não tem pagamento, gorjeta, desconto nem alteração de preço.</value></data>
+  <data name="PosErr_pos_credit_payment" xml:space="preserve"><value>Uma venda a crédito vai para a conta do cliente; receba pagamentos como venda a dinheiro.</value></data>
+  <data name="PosErr_pos_empty" xml:space="preserve"><value>Adicione pelo menos um produto.</value></data>
+  <data name="Pos_BackOffice" xml:space="preserve"><value>Retaguarda</value></data>
+  <data name="Pos_Exit" xml:space="preserve"><value>Sair do POS</value></data>
+  <data name="Pos_Mode" xml:space="preserve"><value>Tipo de POS</value></data>
+  <data name="Pos_ModeRetail" xml:space="preserve"><value>Retalho</value></data>
+  <data name="Pos_ModeRestaurant" xml:space="preserve"><value>Restaurante</value></data>
+  <data name="Pos_RestaurantSoon" xml:space="preserve"><value>O POS de restaurante (mesas, cozinha) vem na Fase 5; entretanto venda como retalho.</value></data>
+  <data name="Pos_OpensInWindow" xml:space="preserve"><value>O ponto de venda abre na sua própria janela, em ecrã inteiro. A retaguarda continua aberta por trás.</value></data>
+  <data name="Pos_Open" xml:space="preserve"><value>Abrir o POS</value></data>
 </root>

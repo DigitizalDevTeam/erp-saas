@@ -821,4 +821,84 @@
   <data name="Perm_customers_manage" xml:space="preserve"><value>Add and edit customers</value></data>
   <data name="Perm_sales_setup_manage" xml:space="preserve"><value>POS setup (payment methods, tills, prices)</value></data>
   <data name="PermModule_sales" xml:space="preserve"><value>Sales &amp; customers</value></data>
+  <data name="Nav_Pos" xml:space="preserve"><value>Point of sale</value></data>
+  <data name="Pos_Till" xml:space="preserve"><value>Till</value></data>
+  <data name="Pos_NoWarehouse" xml:space="preserve"><value>This till has no warehouse yet: set it in POS setup (Sales setup → Tills).</value></data>
+  <data name="Pos_AllProducts" xml:space="preserve"><value>All</value></data>
+  <data name="Pos_NotFound" xml:space="preserve"><value>Nothing found for "{0}".</value></data>
+  <data name="Pos_CustomerBalance" xml:space="preserve"><value>Owes {0} · limit {1}</value></data>
+  <data name="Pos_Overdue" xml:space="preserve"><value>overdue {0}</value></data>
+  <data name="Pos_ChooseOptions" xml:space="preserve"><value>Choose the options for "{0}".</value></data>
+  <data name="Pos_ChooseVariant" xml:space="preserve"><value>Choose the variant.</value></data>
+  <data name="Pos_Parked" xml:space="preserve"><value>Cart parked. Recall it when the customer is back.</value></data>
+  <data name="Pos_Pay" xml:space="preserve"><value>Pay</value></data>
+  <data name="Pos_Finish" xml:space="preserve"><value>Finish</value></data>
+  <data name="Pos_Remaining" xml:space="preserve"><value>Remaining</value></data>
+  <data name="Pos_Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Pos_EmptyCart" xml:space="preserve"><value>The cart is empty.</value></data>
+  <data name="Pos_NeedReference" xml:space="preserve"><value>Enter the reference of this payment (card slip, M-Pesa code…).</value></data>
+  <data name="Pos_NeedsManager" xml:space="preserve"><value>This needs a manager.</value></data>
+  <data name="Pos_DoneChange" xml:space="preserve"><value>{0} · total {1} · change {2}</value></data>
+  <data name="Pos_Done" xml:space="preserve"><value>{0} · total {1}</value></data>
+  <data name="Pos_Receipt" xml:space="preserve"><value>Receipt</value></data>
+  <data name="Pos_VoidReason" xml:space="preserve"><value>Cancelled at the till</value></data>
+  <data name="Pos_ApproveVoid" xml:space="preserve"><value>Cancel sale {0}</value></data>
+  <data name="Pos_Voided" xml:space="preserve"><value>Sale {0} cancelled; its stock is back.</value></data>
+  <data name="Pos_ReturnHint" xml:space="preserve"><value>Enter what comes back and why.</value></data>
+  <data name="Pos_ApproveReturn" xml:space="preserve"><value>Return goods of sale {0}</value></data>
+  <data name="Pos_Returned" xml:space="preserve"><value>Return {0} · refunded {1}</value></data>
+  <data name="PosDoc_0" xml:space="preserve"><value>Cash sale</value></data>
+  <data name="PosDoc_1" xml:space="preserve"><value>Credit sale</value></data>
+  <data name="PosDoc_2" xml:space="preserve"><value>Internal use</value></data>
+  <data name="PosDoc_3" xml:space="preserve"><value>Return</value></data>
+  <data name="PosStatus_0" xml:space="preserve"><value>Done</value></data>
+  <data name="PosStatus_1" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Pos_SearchHint" xml:space="preserve"><value>Scan a barcode or type a product…</value></data>
+  <data name="Pos_TodaySales" xml:space="preserve"><value>Today's sales</value></data>
+  <data name="Pos_DocType" xml:space="preserve"><value>Document type</value></data>
+  <data name="Pos_NewCustomer" xml:space="preserve"><value>New customer</value></data>
+  <data name="Pos_Customer" xml:space="preserve"><value>Customer</value></data>
+  <data name="Pos_CartDiscount" xml:space="preserve"><value>Discount on the cart</value></data>
+  <data name="Pos_Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Pos_Park" xml:space="preserve"><value>Park</value></data>
+  <data name="Pos_Recall" xml:space="preserve"><value>Recall</value></data>
+  <data name="Pos_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Pos_Cart" xml:space="preserve"><value>Cart</value></data>
+  <data name="Pos_Less" xml:space="preserve"><value>Less</value></data>
+  <data name="Pos_More" xml:space="preserve"><value>More</value></data>
+  <data name="Pos_Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="Pos_Due" xml:space="preserve"><value>To pay</value></data>
+  <data name="Pos_Tip" xml:space="preserve"><value>Tip</value></data>
+  <data name="Pos_AddPayment" xml:space="preserve"><value>Add</value></data>
+  <data name="Pos_Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Pos_Reference" xml:space="preserve"><value>Reference (card slip, M-Pesa code…)</value></data>
+  <data name="Pos_Confirm" xml:space="preserve"><value>Confirm and print</value></data>
+  <data name="Pos_AddToCart" xml:space="preserve"><value>Add to cart</value></data>
+  <data name="Col_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Pos_Reprint" xml:space="preserve"><value>Re-print (copy)</value></data>
+  <data name="Pos_Return" xml:space="preserve"><value>Return</value></data>
+  <data name="Pos_Void" xml:space="preserve"><value>Cancel sale</value></data>
+  <data name="Pos_Sold" xml:space="preserve"><value>Can return</value></data>
+  <data name="Pos_ReturnQty" xml:space="preserve"><value>Returning</value></data>
+  <data name="Pos_ReturnReason" xml:space="preserve"><value>Why (broken, wrong item…)</value></data>
+  <data name="Pos_ConfirmReturn" xml:space="preserve"><value>Return and refund</value></data>
+  <data name="Pos_Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="PosErr_pos_till" xml:space="preserve"><value>This PC isn't an active till.</value></data>
+  <data name="PosErr_pos_warehouse" xml:space="preserve"><value>Choose the warehouse this till sells from (POS setup).</value></data>
+  <data name="PosErr_pos_credit_customer" xml:space="preserve"><value>A credit sale needs a named customer.</value></data>
+  <data name="PosErr_pos_product" xml:space="preserve"><value>A product isn't available for sale.</value></data>
+  <data name="PosErr_pos_discount" xml:space="preserve"><value>The discount is bigger than the amount.</value></data>
+  <data name="PosErr_pos_payment_reference" xml:space="preserve"><value>Enter the reference of the card / mobile payment.</value></data>
+  <data name="PosErr_pos_payment_over" xml:space="preserve"><value>Card / mobile / transfer payments can't be more than the amount due.</value></data>
+  <data name="PosErr_pos_internal" xml:space="preserve"><value>Internal use has no payment, tip, discount or price change.</value></data>
+  <data name="PosErr_pos_credit_payment" xml:space="preserve"><value>A credit sale goes on the customer's account; take payments as a cash sale.</value></data>
+  <data name="PosErr_pos_empty" xml:space="preserve"><value>Add at least one product.</value></data>
+  <data name="Pos_BackOffice" xml:space="preserve"><value>Back office</value></data>
+  <data name="Pos_Exit" xml:space="preserve"><value>Exit POS</value></data>
+  <data name="Pos_Mode" xml:space="preserve"><value>POS type</value></data>
+  <data name="Pos_ModeRetail" xml:space="preserve"><value>Retail</value></data>
+  <data name="Pos_ModeRestaurant" xml:space="preserve"><value>Restaurant</value></data>
+  <data name="Pos_RestaurantSoon" xml:space="preserve"><value>Restaurant POS (tables, kitchen) comes in Phase 5; sell as retail meanwhile.</value></data>
+  <data name="Pos_OpensInWindow" xml:space="preserve"><value>The point of sale opens in its own window, full screen. The back office stays open behind it.</value></data>
+  <data name="Pos_Open" xml:space="preserve"><value>Open the POS</value></data>
 </root>

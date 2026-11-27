@@ -27,6 +27,9 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config, ErpPo
 
     public LoginResult? Session { get; private set; }
 
+    /// <summary>Raised after a login or a logout (switch user, idle lock): windows tied to a user close.</summary>
+    public event EventHandler? SessionChanged;
+
     public bool IsAdmin { get; private set; }
 
     private Uri Server => config.Current.ServerUri
@@ -127,6 +130,7 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config, ErpPo
             Token = result.Token;
             Session = result;
             IsAdmin = result.Roles?.Contains("admin") == true;
+            SessionChanged?.Invoke(this, EventArgs.Empty);
         }
 
         return result;
@@ -291,6 +295,7 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config, ErpPo
         Token = null;
         Session = null;
         IsAdmin = false;
+        SessionChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Sends a request with this PC's device key and the session token. 401 "not paired" clears the pairing.</summary>

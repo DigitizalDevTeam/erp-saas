@@ -321,10 +321,12 @@ public sealed partial class ProductService(ErpPosDbContext db, IDocumentNumberin
     private static partial Regex ColorPattern();
 }
 
-public sealed class ProductDirectory(ProductService products) : IProductDirectory
+public sealed class ProductDirectory(ProductService products, ErpPos.Platform.Data.ErpPosDbContext db) : IProductDirectory
 {
     public Task<ProductSummary?> FindByBarcodeAsync(string barcode, CancellationToken cancellationToken = default) =>
         products.FindByBarcodeAsync(barcode, cancellationToken);
+
+    public Task<PosCatalogDto> PosCatalogAsync(CancellationToken cancellationToken = default) => PosCatalog.BuildAsync(db, cancellationToken);
 }
 
 public static class InventoryModule

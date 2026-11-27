@@ -14,6 +14,9 @@ public static class SalesApi
 
     public const string Settings = "/api/v1/pos/settings";
 
+    /// <summary>GET the till catalogue: POS categories and products with branch prices, variants and barcodes.</summary>
+    public const string Catalog = "/api/v1/pos/catalog";
+
     public static string BranchPrices(Guid productId) => $"/api/v1/sales/products/{productId}/branch-prices";
 
     public static string CustomerBalance(Guid customerId) => $"/api/v1/sales/customers/{customerId}/balance";
@@ -26,6 +29,9 @@ public static class SalesApi
     public static string Sale(Guid id) => $"/api/v1/pos/sales/{id}";
 
     public static string Void(Guid id) => $"/api/v1/pos/sales/{id}/void";
+
+    /// <summary>GET the 80 mm receipt; copy=true marks a re-print.</summary>
+    public static string Receipt(Guid id, bool copy) => $"/api/v1/pos/sales/{id}/receipt?copy={(copy ? "true" : "false")}";
 
     public const string Returns = "/api/v1/pos/returns";
 }

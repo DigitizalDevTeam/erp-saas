@@ -5,6 +5,7 @@ using ErpPos.Sales.Infrastructure;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ErpPos.Sales.Api;
@@ -65,6 +66,8 @@ public static class SalesEndpoints
             await s.BalanceAsync(id, ct).ConfigureAwait(false) is { } b ? Results.Ok(b) : Results.NotFound()).RequirePermission(SalesPermissions.CustomersView);
 
         // ---- POS documents ----
+        app.MapGet(SalesApi.Catalog, async (PosCatalogService s, CancellationToken ct) =>
+            Results.Ok(await s.CatalogAsync(ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Sell);
         app.MapPost(SalesApi.Quote, async (QuoteRequest r, PosSaleService s, CancellationToken ct) =>
             Results.Ok(await s.QuoteAsync(r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Sell);
 
@@ -74,6 +77,24 @@ public static class SalesEndpoints
             Results.Ok(await s.ListAsync(from, to, tillId, q, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Sell);
         app.MapGet("/api/v1/pos/sales/{id:guid}", async (Guid id, PosSaleService s, CancellationToken ct) =>
             await s.GetAsync(id, ct).ConfigureAwait(false) is { } sale ? Results.Ok(sale) : Results.NotFound()).RequirePermission(SalesPermissions.Sell);
+
+        // 80 mm receipt; copy=true is a re-print, marked "2ª VIA".
+        app.MapGet("/api/v1/pos/sales/{id:guid}/receipt", async (Guid id, bool? copy, PosSaleService sales, PosPrints prints, ErpPos.Platform.Data.ErpPosDbContext db, CancellationToken ct) =>
+        {
+            var sale = await sales.GetAsync(id, ct).ConfigureAwait(false);
+            if (sale is null)
+            {
+                return Results.NotFound();
+            }
+
+            var userId = await db.Set<ErpPos.Sales.Domain.PosSale>().Where(s => s.Id == id).Select(s => s.UserId).FirstOrDefaultAsync(ct).ConfigureAwait(false);
+            var cashier = userId is { } u
+                ? await db.Set<ErpPos.Identity.Domain.User>().Where(x => x.Id == u).Select(x => x.DisplayName).FirstOrDefaultAsync(ct).ConfigureAwait(false)
+                : null;
+            var doc = await prints.ReceiptAsync(id, copy ?? false, cashier, ct).ConfigureAwait(false);
+            return doc is null ? Results.NotFound() : Results.Ok(new ErpPos.Settings.Contracts.RenderedDocumentDto($"{sale.Summary.Number}.pdf",
+                Convert.ToBase64String(doc.Pdf), doc.Pages.Select(Convert.ToBase64String).ToList(), doc.RasterDpi));
+        }).RequirePermission(SalesPermissions.Sell);
 
         // Cancel and refund are sensitive actions: "with approval" users send a manager approval (X-Approval-Id).
         app.MapPost("/api/v1/pos/sales/{id:guid}/void", async (Guid id, VoidSaleRequest r, HttpContext http, PosSaleService s, CancellationToken ct) =>

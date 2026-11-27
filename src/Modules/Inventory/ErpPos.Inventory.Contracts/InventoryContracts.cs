@@ -148,6 +148,9 @@ public sealed record InventoryResult(bool Success, string? ErrorCode, string? Er
 public interface IProductDirectory
 {
     Task<ProductSummary?> FindByBarcodeAsync(string barcode, CancellationToken cancellationToken = default);
+
+    /// <summary>What the POS shows: categories and products marked "show on POS", with variants and barcodes.</summary>
+    Task<PosCatalogDto> PosCatalogAsync(CancellationToken cancellationToken = default);
 }
 
 // ---- stock -----------------------------------------------------------------------------------
@@ -459,3 +462,18 @@ public interface IStockGateway
     Task<SaleStockResult> ReturnAsync(string originalSourceType, Guid originalSourceId, string returnSourceType, Guid returnId, DateOnly businessDate,
         IReadOnlyList<ReturnStockLine> lines, CancellationToken cancellationToken = default);
 }
+
+// ---- POS catalogue -----------------------------------------------------------------------------
+
+public sealed record PosCategoryDto(Guid Id, string Name, Guid? ParentId, int Sort);
+
+/// <param name="Price">Product price (the Sales module applies branch prices before sending it to the till).</param>
+public sealed record PosVariantDto(Guid Id, string Code, string Label, decimal Price);
+
+/// <param name="Qty">Base units per scan (1, or 12 for a box barcode).</param>
+public sealed record PosBarcodeDto(string Value, Guid? VariantId, decimal Qty);
+
+public sealed record PosProductDto(Guid Id, string Code, string Name, Guid? CategoryId, int Kind, decimal Price, bool PriceIncludesTax, string? PosColor,
+    bool TrackStock, bool HasOptions, IReadOnlyList<PosVariantDto> Variants, IReadOnlyList<PosBarcodeDto> Barcodes);
+
+public sealed record PosCatalogDto(IReadOnlyList<PosCategoryDto> Categories, IReadOnlyList<PosProductDto> Products);

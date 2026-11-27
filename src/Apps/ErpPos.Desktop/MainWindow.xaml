@@ -29,6 +29,7 @@
         <DataTemplate DataType="{x:Type pages:EmployeesViewModel}"><pages:EmployeesView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:BackupsViewModel}"><pages:BackupsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:ProductsViewModel}"><pages:ProductsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:PosLauncherViewModel}"><pages:PosLauncherView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:InventorySetupViewModel}"><pages:InventorySetupView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:StockViewModel}"><pages:StockView /></DataTemplate>
         <DataTemplate DataType="{x:Type login:ChangePinViewModel}"><login:ChangePinView /></DataTemplate>
