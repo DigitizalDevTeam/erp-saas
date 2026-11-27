@@ -24,36 +24,28 @@
                 <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon ArrowClockwise24}" Margin="0,0,8,0"
                            Command="{Binding LoadCommand}" AutomationProperties.Name="Refresh" />
             </DockPanel>
-            <ListBox ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource SoftListItem}">
-                        <Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}" />
-                    </Style>
-                </ListBox.ItemContainerStyle>
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <DockPanel Height="40">
-                            <Border DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="15" Margin="0,0,10,0"
-                                    Background="{DynamicResource AccentFillColorDefaultBrush}">
-                                <TextBlock Text="{Binding Initials}" Foreground="White" FontSize="11" FontWeight="SemiBold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                <ui:SymbolIcon Symbol="LockClosed24" Margin="0,0,6,0" ToolTip="{loc:Loc Users_Locked}"
-                                               Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+            <DataGrid ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}" IsReadOnly="True" AutomationProperties.Name="{loc:Loc Nav_Users}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{loc:Loc Users_Name}" Binding="{Binding DisplayName}" Width="*" />
+                    <DataGridTemplateColumn Header="{loc:Loc Col_Role}" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                    <TextBlock.Text><MultiBinding Converter="{StaticResource RoleName}"><Binding Path="RoleCode" /><Binding Path="RoleName" /><Binding Path="Culture" Source="{x:Static loc:LocalizationManager.Instance}" /></MultiBinding></TextBlock.Text>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Width="34">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ui:SymbolIcon Symbol="LockClosed24" ToolTip="{loc:Loc Users_Locked}" Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                                                Visibility="{Binding IsLocked, Converter={StaticResource BoolToVisibility}}" />
-                            </StackPanel>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
-                                           <TextBlock.Text><MultiBinding Converter="{StaticResource RoleName}"><Binding Path="RoleCode" /><Binding Path="RoleName" /><Binding Path="Culture" Source="{x:Static loc:LocalizationManager.Instance}" /></MultiBinding></TextBlock.Text>
-                                           </TextBlock>
-                            </StackPanel>
-                        </DockPanel>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
         </DockPanel>
 
         <!-- Form -->

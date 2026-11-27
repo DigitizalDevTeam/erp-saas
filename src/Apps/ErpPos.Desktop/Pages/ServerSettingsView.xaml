@@ -59,7 +59,7 @@
             </ui:Card>
 
             <!-- Paired PCs -->
-            <ui:Card Width="520" Margin="0,0,16,16" VerticalAlignment="Top">
+            <ui:Card Width="820" Margin="0,0,16,16" VerticalAlignment="Top">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,8">
                         <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding RefreshCommand}"
@@ -69,38 +69,37 @@
                             <TextBlock Text="{loc:Loc Devices_Title}" FontWeight="SemiBold" FontSize="{StaticResource Font.Subtitle}" />
                         </StackPanel>
                     </DockPanel>
-                    <ItemsControl ItemsSource="{Binding Devices}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,6">
-                                    <DockPanel>
-                                        <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Devices_Revoke}" VerticalAlignment="Center"
-                                                   Command="{Binding DataContext.RevokeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                   CommandParameter="{Binding}"
-                                                   Visibility="{Binding CanRevoke, Converter={StaticResource BoolToVisibility}}" />
-                                        <StackPanel>
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding Device.Name}" FontWeight="SemiBold" />
-                                                <TextBlock Text="{loc:Loc Devices_ThisPc}" Margin="8,0,0,0"
-                                                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                                                           Visibility="{Binding IsThisPc, Converter={StaticResource BoolToVisibility}}" />
-                                                <TextBlock Text="{loc:Loc Devices_Revoked}" Margin="8,0,0,0"
-                                                           Foreground="{DynamicResource SystemFillColorCriticalBrush}"
-                                                           Visibility="{Binding Device.IsRevoked, Converter={StaticResource BoolToVisibility}}" />
-                                            </StackPanel>
-                                            <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
-                                                <Run Text="{loc:LocKey KindKey}" />
-                                                <Run Text=" · " />
-                                                <Run Text="{Binding Device.MachineName, Mode=OneWay}" />
-                                                <Run Text=" · " />
-                                                <Run Text="{Binding Device.LastSeenAtUtc, StringFormat='{}{0:g}', Mode=OneWay}" />
-                                            </TextBlock>
+                    <DataGrid ItemsSource="{Binding Devices}" IsReadOnly="True" AutomationProperties.Name="{loc:Loc Nav_ServerDevices}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Users_Name}" Binding="{Binding Device.Name}" Width="*" MinWidth="140" />
+                            <DataGridTemplateColumn Header="{loc:Loc Products_Kind}" Width="110">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{loc:LocKey KindKey}" VerticalAlignment="Center" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{loc:Loc Col_Computer}" Binding="{Binding Device.MachineName}" Width="130" />
+                            <DataGridTextColumn Header="{loc:Loc Col_LastSeen}" Binding="{Binding Device.LastSeenAtUtc, StringFormat=g}" Width="135" />
+                            <DataGridTemplateColumn Header="{loc:Loc Col_Status}" Width="100">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{loc:Loc Devices_ThisPc}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                                       Visibility="{Binding IsThisPc, Converter={StaticResource BoolToVisibility}}" />
+                                            <TextBlock Text="{loc:Loc Devices_Revoked}" Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                                                       Visibility="{Binding Device.IsRevoked, Converter={StaticResource BoolToVisibility}}" />
                                         </StackPanel>
-                                    </DockPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="110">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ui:Button Content="{loc:Loc Devices_Revoke}" Padding="8,2" VerticalAlignment="Center"
+                                                   Command="{Binding DataContext.RevokeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                   Visibility="{Binding CanRevoke, Converter={StaticResource BoolToVisibility}}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </StackPanel>
             </ui:Card>
         </WrapPanel>

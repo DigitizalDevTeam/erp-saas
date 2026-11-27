@@ -95,37 +95,31 @@
         </StackPanel>
 
         <!-- Backups -->
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <ItemsControl ItemsSource="{Binding Backups}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,6">
-                            <DockPanel>
-                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <ui:Button Content="{loc:Loc Backup_Download}" Icon="{ui:SymbolIcon ArrowDownload24}" Margin="0,0,8,0"
-                                               Command="{Binding DataContext.DownloadCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                               CommandParameter="{Binding}"
-                                               IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                                    <ui:Button Content="{loc:Loc Backup_Restore}" Icon="{ui:SymbolIcon ArrowCounterclockwise24}"
-                                               Command="{Binding DataContext.AskRestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                               CommandParameter="{Binding}"
-                                               IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                               Visibility="{Binding DataContext.IsServerPc, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
-                                </StackPanel>
-                                <ui:SymbolIcon Symbol="Archive24" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                <StackPanel VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding When}" FontWeight="SemiBold" />
-                                        <TextBlock Text="  ·  " FontWeight="SemiBold" />
-                                        <TextBlock Text="{loc:LocKey KindKey}" FontWeight="SemiBold" />
-                                    </StackPanel>
-                                    <TextBlock Style="{StaticResource Caption}"><Run Text="{Binding Size, Mode=OneWay}" /><Run Text="  ·  v" /><Run Text="{Binding Version, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Name, Mode=OneWay}" /></TextBlock>
-                                </StackPanel>
-                            </DockPanel>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
+        <DataGrid ItemsSource="{Binding Backups}" IsReadOnly="True" AutomationProperties.Name="{loc:Loc Nav_Backups}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{loc:Loc Stock_Date}" Binding="{Binding When}" Width="150" />
+                <DataGridTemplateColumn Header="{loc:Loc Products_Kind}" Width="130">
+                    <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{loc:LocKey KindKey}" VerticalAlignment="Center" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="{loc:Loc Col_Size}" Binding="{Binding Size}" Width="90" ElementStyle="{StaticResource NumCell}" />
+                <DataGridTextColumn Header="{loc:Loc Col_Version}" Binding="{Binding Version}" Width="80" />
+                <DataGridTextColumn Header="{loc:Loc Col_File}" Binding="{Binding Name}" Width="*" MinWidth="160" />
+                <DataGridTemplateColumn Width="90">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <ui:Button Icon="{ui:SymbolIcon ArrowDownload24}" Margin="0,0,6,0" Padding="6,2" ToolTip="{loc:Loc Backup_Download}" AutomationProperties.Name="{loc:Loc Backup_Download}"
+                                           Command="{Binding DataContext.DownloadCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                           IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                <ui:Button Icon="{ui:SymbolIcon ArrowCounterclockwise24}" Padding="6,2" ToolTip="{loc:Loc Backup_Restore}" AutomationProperties.Name="{loc:Loc Backup_Restore}"
+                                           Command="{Binding DataContext.AskRestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                           IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           Visibility="{Binding DataContext.IsServerPc, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
     </DockPanel>
 </UserControl>

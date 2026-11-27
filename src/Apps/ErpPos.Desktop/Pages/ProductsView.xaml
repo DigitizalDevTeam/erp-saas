@@ -73,7 +73,7 @@
 
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="370" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
@@ -95,46 +95,13 @@
                     <ComboBox ItemsSource="{Binding KindFilters}" SelectedItem="{Binding KindFilter}" DisplayMemberPath="Label"
                               AutomationProperties.Name="{loc:Loc Products_Kind}" />
                 </DockPanel>
-                <ListBox ItemsSource="{Binding Products}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{loc:Loc Nav_Products}">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <DockPanel Margin="0,2">
-                                <TextBlock DockPanel.Dock="Right" Text="{Binding SalePrice, StringFormat=N2}" VerticalAlignment="Center" Margin="8,0,0,0" FontFamily="Consolas" />
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                    <!-- Code · category · unit; a product without a category shows "Code · unit". -->
-                                    <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Text">
-                                                    <Setter.Value>
-                                                        <MultiBinding StringFormat="{}{0} · {1} · {2}">
-                                                            <Binding Path="Code" />
-                                                            <Binding Path="Category" />
-                                                            <Binding Path="BaseUnit" />
-                                                        </MultiBinding>
-                                                    </Setter.Value>
-                                                </Setter>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Category}" Value="{x:Null}">
-                                                        <Setter Property="Text">
-                                                            <Setter.Value>
-                                                                <MultiBinding StringFormat="{}{0} · {1}">
-                                                                    <Binding Path="Code" />
-                                                                    <Binding Path="BaseUnit" />
-                                                                </MultiBinding>
-                                                            </Setter.Value>
-                                                        </Setter>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </StackPanel>
-                            </DockPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
+                <DataGrid ItemsSource="{Binding Products}" SelectedItem="{Binding Selected}" IsReadOnly="True" AutomationProperties.Name="{loc:Loc Nav_Products}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{loc:Loc Products_Code}" Binding="{Binding Code}" Width="95" />
+                        <DataGridTextColumn Header="{loc:Loc Products_Name}" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Header="{loc:Loc Col_Price}" Binding="{Binding SalePrice, StringFormat=N2}" Width="80" ElementStyle="{StaticResource NumCell}" />
+                    </DataGrid.Columns>
+                </DataGrid>
             </DockPanel>
 
             <!-- Form -->

@@ -802,4 +802,12 @@
   <data name="CountStatus_0" xml:space="preserve"><value>Counting</value></data>
   <data name="CountStatus_1" xml:space="preserve"><value>Posted</value></data>
   <data name="CountStatus_2" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Col_Price" xml:space="preserve"><value>Price</value></data>
+  <data name="Col_Position" xml:space="preserve"><value>Position</value></data>
+  <data name="Col_Role" xml:space="preserve"><value>Role</value></data>
+  <data name="Col_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Col_Version" xml:space="preserve"><value>Version</value></data>
+  <data name="Col_File" xml:space="preserve"><value>File</value></data>
+  <data name="Col_Computer" xml:space="preserve"><value>Computer</value></data>
+  <data name="Col_LastSeen" xml:space="preserve"><value>Last seen</value></data>
 </root>

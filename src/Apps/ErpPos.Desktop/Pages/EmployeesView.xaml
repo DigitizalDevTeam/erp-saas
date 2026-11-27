@@ -52,7 +52,7 @@
             <TabItem Header="{loc:Loc Hrm_TabEmployees}">
                 <Grid Margin="0,12,0,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="300" />
+                        <ColumnDefinition Width="420" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
@@ -71,32 +71,28 @@
                             </ui:TextBox>
                         </DockPanel>
                         <CheckBox DockPanel.Dock="Top" Content="{loc:Loc Hrm_IncludeInactive}" IsChecked="{Binding IncludeInactive}" Margin="0,0,0,6" />
-                        <ListBox ItemsSource="{Binding Employees}" SelectedItem="{Binding SelectedEmployee}" AutomationProperties.Name="{loc:Loc Hrm_TabEmployees}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel Margin="0,2">
-                                        <ui:SymbolIcon DockPanel.Dock="Right" Symbol="DocumentError24" Margin="6,0,0,0" VerticalAlignment="Center"
-                                                       Foreground="{DynamicResource SystemFillColorCautionBrush}" ToolTip="{loc:Loc Hrm_MissingDocuments}">
-                                            <ui:SymbolIcon.Style>
-                                                <Style TargetType="ui:SymbolIcon">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding MissingDocuments}" Value="0">
-                                                            <Setter Property="Visibility" Value="Collapsed" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </ui:SymbolIcon.Style>
-                                        </ui:SymbolIcon>
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding FullName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis">
-                                                <Run Text="{Binding Code, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Designation, Mode=OneWay}" />
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
+                        <DataGrid ItemsSource="{Binding Employees}" SelectedItem="{Binding SelectedEmployee}" IsReadOnly="True" AutomationProperties.Name="{loc:Loc Hrm_TabEmployees}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Loc Col_Number}" Binding="{Binding Code}" Width="70" />
+                                <DataGridTextColumn Header="{loc:Loc Hrm_Name}" Binding="{Binding FullName}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc Col_Position}" Binding="{Binding Designation}" Width="*" />
+                                <DataGridTemplateColumn Width="34">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ui:SymbolIcon Symbol="DocumentError24" Foreground="{DynamicResource SystemFillColorCautionBrush}" ToolTip="{loc:Loc Hrm_MissingDocuments}">
+                                                <ui:SymbolIcon.Style>
+                                                    <Style TargetType="ui:SymbolIcon">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding MissingDocuments}" Value="0"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ui:SymbolIcon.Style>
+                                            </ui:SymbolIcon>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
                     </DockPanel>
 
                     <!-- Form -->
