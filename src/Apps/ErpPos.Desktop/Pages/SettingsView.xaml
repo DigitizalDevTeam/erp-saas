@@ -321,51 +321,50 @@
                         <TextBlock Text="{loc:Loc Settings_PrintersHint}" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         <TextBlock Text="{loc:Loc Printers_None}" Margin="0,8"
                                    Visibility="{Binding HasNoPrinters, Converter={StaticResource BoolToVisibility}}" />
+                        <Border>
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource TableHeader}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasNoPrinters}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.5*" /><ColumnDefinition Width="1.4*" /><ColumnDefinition Width="44" /><ColumnDefinition Width="110" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{loc:Loc Print_Printer}" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="1" Text="{loc:Loc Printers_Label}" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="3" Text="{loc:Loc Printers_Shared}" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="4" Text="{loc:Loc Printers_Test}" Style="{StaticResource Th}" MinWidth="200" />
+                            </Grid>
+                        </Border>
                         <ItemsControl ItemsSource="{Binding Printers}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,0,0,6" Padding="12,8">
-                                        <WrapPanel Orientation="Horizontal">
-                                            <!-- Name + state -->
-                                            <StackPanel Width="240" Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <Border Style="{StaticResource TableRow}">
+                                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.5*" /><ColumnDefinition Width="1.4*" /><ColumnDefinition Width="44" /><ColumnDefinition Width="110" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="2,0,8,0">
+                                                <TextBlock Text="{Binding PrinterName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding PrinterName}" />
                                                 <StackPanel Orientation="Horizontal">
-                                                    <ui:SymbolIcon Symbol="Print24" Margin="0,0,8,0" />
-                                                    <TextBlock Text="{Binding PrinterName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                                               MaxWidth="200" ToolTip="{Binding PrinterName}" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                                <StackPanel Orientation="Horizontal" Margin="28,2,0,0">
-                                                    <TextBlock Text="{loc:Loc Printers_Default}" Margin="0,0,8,0" FontSize="12"
-                                                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                                    <TextBlock Text="{loc:Loc Printers_Default}" Margin="0,0,8,0" FontSize="12" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
                                                                Visibility="{Binding IsDefault, Converter={StaticResource BoolToVisibility}}" />
-                                                    <TextBlock Text="{loc:Loc Printers_Offline}" FontSize="12"
-                                                               Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                                                    <TextBlock Text="{loc:Loc Printers_Offline}" FontSize="12" Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                                                                Visibility="{Binding IsOffline, Converter={StaticResource BoolToVisibility}}" />
                                                 </StackPanel>
                                             </StackPanel>
-                                            <!-- Label shown on the PCs + share switch (wrap as one group) -->
-                                            <StackPanel Orientation="Horizontal">
-                                            <ui:TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" Width="200" MaxLength="80"
-                                                        PlaceholderText="{loc:Loc Printers_Label}" ToolTip="{loc:Loc Printers_Label}"
-                                                        Margin="0,2,8,2" VerticalAlignment="Center" />
-                                            <ui:Button Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
-                                                       Margin="0,2,12,2" VerticalAlignment="Center"
-                                                       Command="{Binding DataContext.SavePrinterCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                       CommandParameter="{Binding}" />
-                                            <!-- Share switch saves at once -->
-                                            <ui:ToggleSwitch IsChecked="{Binding IsShared}" Content="{loc:Loc Printers_Shared}" Margin="0,2,16,2" VerticalAlignment="Center"
-                                                             Command="{Binding DataContext.SavePrinterCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                             CommandParameter="{Binding}" />
+                                            <ui:TextBox Grid.Column="1" Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" Margin="0,1,8,1"
+                                                        AutomationProperties.Name="{loc:Loc Printers_Label}" />
+                                            <ui:Button Grid.Column="2" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
+                                                       Command="{Binding DataContext.SavePrinterCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <!-- The share switch saves at once -->
+                                            <ui:ToggleSwitch Grid.Column="3" IsChecked="{Binding IsShared}" Margin="8,0" VerticalAlignment="Center" AutomationProperties.Name="{loc:Loc Printers_Shared}"
+                                                             Command="{Binding DataContext.SavePrinterCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <ui:Button Content="{loc:Loc Printers_TestA4}" Icon="{ui:SymbolIcon DocumentOnePage24}" Margin="0,0,6,0" Padding="8,2"
+                                                           Command="{Binding DataContext.TestA4Command, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                <ui:Button Content="{loc:Loc Printers_Test80}" Icon="{ui:SymbolIcon Receipt24}" Padding="8,2"
+                                                           Command="{Binding DataContext.Test80Command, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                             </StackPanel>
-                                            <StackPanel Orientation="Horizontal">
-                                            <ui:Button Content="{loc:Loc Printers_TestA4}" Icon="{ui:SymbolIcon DocumentOnePage24}" Margin="0,2,8,2"
-                                                       Command="{Binding DataContext.TestA4Command, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                       CommandParameter="{Binding}" />
-                                            <ui:Button Content="{loc:Loc Printers_Test80}" Icon="{ui:SymbolIcon Receipt24}" Margin="0,2,0,2"
-                                                       Command="{Binding DataContext.Test80Command, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                       CommandParameter="{Binding}" />
-                                            </StackPanel>
-                                        </WrapPanel>
-                                    </ui:Card>
+                                        </Grid>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

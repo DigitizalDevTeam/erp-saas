@@ -11,19 +11,6 @@
             <Setter Property="Margin" Value="0,0,12,8" />
         </Style>
         <!-- A receipt / adjustment document list -->
-        <DataTemplate x:Key="DocRowTemplate">
-            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,6">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Right" Text="{Binding Value, StringFormat=N2}" FontFamily="Consolas" VerticalAlignment="Center" Margin="12,0,0,0" />
-                    <StackPanel>
-                        <TextBlock FontWeight="SemiBold"><Run Text="{Binding Number, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Warehouse, Mode=OneWay}" /></TextBlock>
-                        <TextBlock FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis">
-                            <Run Text="{Binding Date, Mode=OneWay, StringFormat=d}" /><Run Text="  ·  " /><Run Text="{Binding Lines, Mode=OneWay}" /><Run Text=" " /><Run Text="{loc:Loc Stock_Lines}" /><Run Text="  ·  " /><Run Text="{Binding Note, Mode=OneWay}" />
-                        </TextBlock>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
-        </DataTemplate>
     </UserControl.Resources>
 
     <DockPanel Margin="{StaticResource Page.Padding}">
