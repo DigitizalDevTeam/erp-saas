@@ -139,6 +139,35 @@
                 </DockPanel>
             </TabItem>
 
+            <!-- Kitchen and bar source warehouse per branch (POS sells from these first) -->
+            <TabItem Header="{loc:Loc InvSetup_TabZones}">
+                <DockPanel Margin="0,12,0,0">
+                    <TextBlock DockPanel.Dock="Top" Text="{loc:Loc InvSetup_ZonesHint}" TextWrapping="Wrap" Margin="0,0,0,8"
+                               FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding ZoneSources}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Row}">
+                                        <WrapPanel>
+                                            <TextBlock Text="{Binding Branch}" FontWeight="SemiBold" Width="200" VerticalAlignment="Center" Margin="0,2,8,2" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{loc:Loc Zone_1}" VerticalAlignment="Center" Margin="0,2,6,2" />
+                                            <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Kitchen}" DisplayMemberPath="Label" Width="190" Margin="0,2,16,2"
+                                                      AutomationProperties.Name="{loc:Loc Zone_1}" />
+                                            <TextBlock Text="{loc:Loc Zone_2}" VerticalAlignment="Center" Margin="0,2,6,2" />
+                                            <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Bar}" DisplayMemberPath="Label" Width="190" Margin="0,2,8,2"
+                                                      AutomationProperties.Name="{loc:Loc Zone_2}" />
+                                            <ui:Button Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}" Margin="0,2"
+                                                       Command="{Binding DataContext.SaveZoneSourceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        </WrapPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+
             <!-- Who may use which warehouse -->
             <TabItem Header="{loc:Loc InvSetup_TabAccess}">
                 <DockPanel Margin="0,12,0,0">

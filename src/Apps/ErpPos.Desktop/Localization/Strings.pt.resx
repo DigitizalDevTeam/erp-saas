@@ -778,4 +778,7 @@
   <data name="Inv_Err_rule_duplicate" xml:space="preserve"><value>Há duas regras para o mesmo armazém e variante.</value></data>
   <data name="Inv_Err_rule_variant" xml:space="preserve"><value>Uma variante não pertence a este produto.</value></data>
   <data name="Inv_Err_zone_warehouse" xml:space="preserve"><value>Escolha um armazém activo desta filial que permita vendas.</value></data>
+  <data name="InvSetup_TabZones" xml:space="preserve"><value>Cozinha e bar</value></data>
+  <data name="InvSetup_ZonesHint" xml:space="preserve"><value>Para cada filial, o armazém de onde a cozinha e o bar tiram o stock. O POS vende os artigos de cozinha a partir da fonte da cozinha e as bebidas a partir da fonte do bar; depois tenta o armazém predefinido do utilizador. "Armazém predefinido" = não definido.</value></data>
+  <data name="InvSetup_DefaultWarehouse" xml:space="preserve"><value>Armazém predefinido</value></data>
 </root>

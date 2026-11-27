@@ -21,6 +21,9 @@ public sealed partial class InventorySetupViewModel(IdentityApi api) : Observabl
 
     public ObservableCollection<WarehouseRow> Warehouses { get; } = [];
 
+    /// <summary>Per branch: the warehouse the kitchen and the bar take stock from.</summary>
+    public ObservableCollection<ZoneSourceRow> ZoneSources { get; } = [];
+
     public ObservableCollection<OptionItem> ParentOptions { get; } = [];
 
     public ObservableCollection<OptionItem> UnitOptions { get; } = [];
@@ -79,6 +82,19 @@ public sealed partial class InventorySetupViewModel(IdentityApi api) : Observabl
             branches.ForEach(b => BranchOptions.Add(new OptionItem(b.Id, b.Name)));
             Warehouses.Clear();
             warehouses.ForEach(w => Warehouses.Add(new WarehouseRow(w, BranchOptions, WarehouseKinds)));
+
+            var sources = await api.GetAsync<List<ZoneSourcesDto>>(StockRuleApi.ZoneSources).ConfigureAwait(true) ?? [];
+            ZoneSources.ReplaceAll(branches.Select(b =>
+            {
+                List<OptionItem> options = [new OptionItem(null, "InvSetup_DefaultWarehouse"), .. warehouses
+                    .Where(w => w.BranchId == b.Id && w.AllowSales && w.IsActive).Select(w => new OptionItem(w.Id, w.Name))];
+                var saved = sources.FirstOrDefault(s => s.BranchId == b.Id);
+                return new ZoneSourceRow(b.Id, b.Name, options)
+                {
+                    Kitchen = options.FirstOrDefault(o => o.Id == saved?.KitchenWarehouseId) ?? options[0],
+                    Bar = options.FirstOrDefault(o => o.Id == saved?.BarWarehouseId) ?? options[0],
+                };
+            }));
 
             if (UserOptions.Count == 0 && api.HasRole("admin"))
             {
@@ -147,6 +163,32 @@ public sealed partial class InventorySetupViewModel(IdentityApi api) : Observabl
         catch (HttpRequestException)
         {
             Show(t["Server_Unreachable"], error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveZoneSourceAsync(ZoneSourceRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var result = await api.SendJsonAsync<InventoryResult>(HttpMethod.Put, StockRuleApi.ZoneSources,
+                new ZoneSourcesDto(row.BranchId, row.Kitchen?.Id, row.Bar?.Id)).ConfigureAwait(true);
+            if (result is { Success: true })
+            {
+                Show(LocalizationManager.Instance["Users_Saved"], error: false);
+                return;
+            }
+
+            Report(result);
+        }
+        catch (HttpRequestException)
+        {
+            Show(LocalizationManager.Instance["Server_Unreachable"], error: true);
         }
     }
 
@@ -310,6 +352,22 @@ public sealed partial class ConversionRow(UnitConversionDto c, IReadOnlyList<Opt
 
     [ObservableProperty]
     public partial double Factor { get; set; } = (double)c.Factor;
+}
+
+/// <summary>A branch with its kitchen and bar source warehouses ("default warehouse" = not set).</summary>
+public sealed partial class ZoneSourceRow(Guid branchId, string branch, IReadOnlyList<OptionItem> options) : ObservableObject
+{
+    public Guid BranchId { get; } = branchId;
+
+    public string Branch { get; } = branch;
+
+    public IReadOnlyList<OptionItem> Options { get; } = options;
+
+    [ObservableProperty]
+    public partial OptionItem? Kitchen { get; set; }
+
+    [ObservableProperty]
+    public partial OptionItem? Bar { get; set; }
 }
 
 public sealed partial class WarehouseRow(WarehouseDto w, IReadOnlyList<OptionItem> branches, IReadOnlyList<OptionItem> kinds) : ObservableObject

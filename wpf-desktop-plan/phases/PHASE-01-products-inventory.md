@@ -73,9 +73,18 @@ Decisions for the open questions:
   - 148 tests. All prints checked as images from the live Hub.
 
 ## Module 4 — Products
-- [ ] Product kinds: stock item, service, ingredient, kit, composite dish
-- [ ] Product form (compact, tabbed, responsive): general, sales & tax (**tax group**), purchase, **units + conversions**, stock (track, negative, lot/serial, FEFO/FIFO/LIFO, expiry alert, warranty), barcodes (several), restaurant (zone, prep time), accounting accounts, dimensions
-- [ ] Categories (tree, POS visibility, production zone, default tax and accounts); no accounting types mixed in
+- [x] **Part 6 — stock rules, alerts, zone sources, menu:**
+  - **Stock rules:** min / max / reorder quantity (decimals) per product, for one warehouse or all and one variant or all. A warehouse rule beats an all-warehouses rule, then a variant rule beats a product rule. Edited on the product's Stock tab.
+  - **Low-stock alert by event:** the stock writer records the quantity before the first change in a request; after the request the committed quantity is compared, so only a real crossing below the minimum notifies (store keepers of that warehouse plus inventory managers and admins). A refused or rolled-back posting raises nothing.
+  - **Low stock** tab on the Stock page: products below the minimum, suggested quantity = reorder quantity, else up to max.
+  - **Zone sources:** per branch, the kitchen and bar source warehouses (Inventory setup → Kitchen & bar). The availability API, given a branch, returns warehouses in POS order: zone source, user default, the rest.
+  - **Sidebar** in erp-saas order with group labels (HRM, User management, Products & stock, Settings; others appear when built).
+  - Transfer / count routes by id check the user's warehouses. The Counts tab picks a warehouse by default.
+  - 154 tests. Checked live: a loss taking Coca-Cola from 62 to 59 under a minimum of 60 notified the admin.
+- [ ] Part 7 — accounting accounts and dimensions on products and categories (with the Accounting module); price levels (open question: per-branch prices or discount levels)
+- [x] Product kinds: stock item, service, ingredient, kit, composite dish
+- [x] Product form (compact, tabbed, responsive): general, sales & tax (**tax group**), purchase, **units + conversions**, stock (track, negative, lot/serial, FEFO/FIFO/LIFO, expiry alert, warranty), barcodes (several), restaurant (zone, prep time), accounting accounts, dimensions — accounting accounts and dimensions move to Part 7
+- [x] Categories (tree, POS visibility, production zone, default tax and accounts); no accounting types mixed in
 - [x] **Variants with any attributes**, generated combinations
 - [x] **Options (modifier groups)** with required / min / max
 - [x] Kits
@@ -84,17 +93,17 @@ Decisions for the open questions:
 - [x] Label printing (fixed label size)
 
 ## Module 5 — Inventory, warehouses & access
-- [ ] Warehouses per branch (kind: store / kitchen / bar / central / transit), bins
-- [ ] User ↔ warehouse access with defaults (`iam_user_warehouse`); zone source warehouses per branch
-- [ ] **Stock ledger + balances** (`StockService`, the only writer); movement types enum
+- [x] Warehouses per branch (kind: store / kitchen / bar / central / transit), bins
+- [x] User ↔ warehouse access with defaults (`iam_user_warehouse`); zone source warehouses per branch
+- [x] **Stock ledger + balances** (`StockService`, the only writer); movement types enum
 - [x] **ConsumptionResolver** (options, kit, recipe, variant, substitutions), used later by POS, invoices and kitchen
-- [ ] Lots and serials (allocation, reversal returns the same lots and serials)
-- [ ] Stock receipt / opening stock (with lots and serials)
-- [ ] **Transfers:** draft → sent (in transit) → received, with variants, lots, serials and differences
-- [ ] Adjustments / losses / write-offs (reason, issuer, authorized by, witness)
-- [ ] Stock count: snapshot → count by bin → review → post
-- [ ] Stock rules (min / max / reorder, decimal) and alerts by event
-- [ ] Nightly consistency check (ledger = balances)
+- [x] Lots and serials (allocation, reversal returns the same lots and serials)
+- [x] Stock receipt / opening stock (with lots and serials)
+- [x] **Transfers:** draft → sent (in transit) → received, with variants, lots, serials and differences
+- [x] Adjustments / losses / write-offs (reason, issuer, authorized by, witness)
+- [x] Stock count: snapshot → count by bin → review → post
+- [x] Stock rules (min / max / reorder, decimal) and alerts by event
+- [x] Nightly consistency check (ledger = balances)
 - [x] Availability API (for the POS warehouse picker, PRODUCTS-INVENTORY §3.7)
 
 ## Improvements over erp-saas

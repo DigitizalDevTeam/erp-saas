@@ -120,6 +120,7 @@ public sealed partial class StockViewModel(IdentityApi api, ApprovalPrompt appro
             }
 
             FilterWarehouse = WarehouseFilter.FirstOrDefault(w => w.Id == keep) ?? WarehouseFilter[0];
+            CountWarehouse = Warehouses.FirstOrDefault(w => w.Id == CountWarehouse?.Id) ?? Warehouses.FirstOrDefault();
 
             _variants.Clear();
             StockProducts.ReplaceAll((await api.GetAsync<List<ProductSummary>>(InventoryApi.Products).ConfigureAwait(true) ?? []).Where(p => p.TrackStock));

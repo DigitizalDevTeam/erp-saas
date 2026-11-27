@@ -194,7 +194,7 @@ public sealed class StockRuleService(ErpPosDbContext db)
 /// first change in a request; after the request the committed quantity is compared, so a
 /// rolled-back posting raises nothing and a product already below its minimum isn't repeated.
 /// </summary>
-public sealed class LowStockMonitor(ErpPosDbContext db, INotifier? notifier = null)
+public sealed class LowStockMonitor(ErpPosDbContext db, INotifier? notifier = null, INotificationAudience? audience = null)
 {
     private readonly Dictionary<(Guid Warehouse, Guid Product, Guid Variant), decimal> _before = [];
 
@@ -239,9 +239,14 @@ public sealed class LowStockMonitor(ErpPosDbContext db, INotifier? notifier = nu
 
             if (notifier is not null)
             {
-                // The people who receive stock at that warehouse (store keepers) are the ones who reorder.
+                // The people who receive stock at that warehouse (store keepers) reorder; inventory managers and
+                // admins (who see every warehouse without being assigned) are told too.
                 var users = await db.Set<UserWarehouse>().AsNoTracking().Where(u => u.WarehouseId == warehouseId && u.CanReceive && !u.IsDeleted)
                     .Select(u => u.UserId).ToListAsync(ct).ConfigureAwait(false);
+                if (audience is not null)
+                {
+                    users.AddRange(await audience.UsersWithPermissionAsync(InventoryPermissions.Setup, ct).ConfigureAwait(false));
+                }
                 await notifier.NotifyUsersAsync(users, new NotificationMessage("stock.low", "Notify_stock_low", text, "stock"), ct).ConfigureAwait(false);
             }
         }
