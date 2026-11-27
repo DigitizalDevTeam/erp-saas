@@ -102,8 +102,45 @@ public static class SalesEndpoints
         app.MapPost(SalesApi.Returns, async (CreateReturnRequest r, PosSaleService s, CancellationToken ct) =>
             Results.Ok(await s.ReturnAsync(r, ct).ConfigureAwait(false))).RequireAction(SalesPermissions.Refund);
 
+        // ---- shifts (= treasury cash sessions) and day close ----
+        app.MapGet(SalesApi.Shift, async (ShiftService s, ErpPos.Platform.Data.ErpPosDbContext db, CancellationToken ct) =>
+            await s.StateAsync(Names(db), ct).ConfigureAwait(false) is { } st ? Results.Ok(st) : Results.NotFound()).RequirePermission(SalesPermissions.Sell);
+        app.MapPost(SalesApi.ShiftOpen, async (OpenShiftRequest r, ShiftService s, CancellationToken ct) =>
+            Results.Ok(await s.OpenAsync(r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Sell);
+        app.MapPost(SalesApi.ShiftCash, async (CashMoveRequest r, ShiftService s, CancellationToken ct) =>
+            Results.Ok(await s.CashAsync(r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.CashMovement);
+        app.MapGet("/api/v1/pos/shifts/{id:guid}/report", async (Guid id, ShiftService s, ErpPos.Platform.Data.ErpPosDbContext db, CancellationToken ct) =>
+            await s.ReportAsync(id, Names(db), ct).ConfigureAwait(false) is { } r ? Results.Ok(r) : Results.NotFound()).RequirePermission(SalesPermissions.Sell);
+        app.MapPost("/api/v1/pos/shifts/{id:guid}/close", async (Guid id, CloseShiftRequest r, ShiftService s, CancellationToken ct) =>
+            Results.Ok(await s.CloseAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.ShiftClose);
+        app.MapGet("/api/v1/pos/shifts/{id:guid}/print", async (Guid id, ShiftService s, ShiftPrints prints, ErpPos.Platform.Data.ErpPosDbContext db, CancellationToken ct) =>
+            await s.ReportAsync(id, Names(db), ct).ConfigureAwait(false) is { } r
+                ? Results.Ok(Rendered($"{r.Shift.Number}.pdf", await prints.ShiftAsync(r, ct).ConfigureAwait(false)))
+                : Results.NotFound()).RequirePermission(SalesPermissions.Sell);
+        app.MapGet(SalesApi.Shifts, async (Guid? branchId, DateOnly? date, ShiftService s, ErpPos.Platform.Data.ErpPosDbContext db, CancellationToken ct) =>
+            Results.Ok(await s.ShiftsAsync(branchId, date, Names(db), ct).ConfigureAwait(false))).RequireAnyPermission(SalesPermissions.ShiftClose, SalesPermissions.DayClose);
+
+        app.MapGet(SalesApi.DayClose, async (Guid? branchId, DateOnly? date, ShiftService s, ErpPos.Platform.Data.ErpPosDbContext db, CancellationToken ct) =>
+            await s.DayAsync(branchId, date, Names(db), ct).ConfigureAwait(false) is { } d ? Results.Ok(d) : Results.NotFound())
+            .RequireAnyPermission(SalesPermissions.ShiftClose, SalesPermissions.DayClose);
+        app.MapPost(SalesApi.DayClose, async (DayCloseRequest r, ShiftService s, CancellationToken ct) =>
+            Results.Ok(await s.CloseDayAsync(r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.DayClose);
+        app.MapPost(SalesApi.DayReopen, async (DayCloseRequest r, ShiftService s, CancellationToken ct) =>
+            Results.Ok(await s.ReopenDayAsync(r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Setup);
+        app.MapGet(SalesApi.DayPrint, async (Guid? branchId, DateOnly? date, ShiftService s, ShiftPrints prints, ErpPos.Platform.Data.ErpPosDbContext db, CancellationToken ct) =>
+            await s.DayAsync(branchId, date, Names(db), ct).ConfigureAwait(false) is { } d
+                ? Results.Ok(Rendered($"EOD-{d.BusinessDate:yyyyMMdd}.pdf", await prints.DayAsync(d, ct).ConfigureAwait(false)))
+                : Results.NotFound()).RequireAnyPermission(SalesPermissions.ShiftClose, SalesPermissions.DayClose);
+
         return app;
     }
+
+    private static ErpPos.Settings.Contracts.RenderedDocumentDto Rendered(string fileName, ErpPos.Platform.Documents.RenderedDocument doc) =>
+        new(fileName, Convert.ToBase64String(doc.Pdf), doc.Pages.Select(Convert.ToBase64String).ToList(), doc.RasterDpi);
+
+    /// <summary>User display names for shift reports (Identity users).</summary>
+    private static UserNames Names(ErpPos.Platform.Data.ErpPosDbContext db) => async (ids, ct) =>
+        await db.Set<ErpPos.Identity.Domain.User>().AsNoTracking().Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct).ConfigureAwait(false);
 
     private static Guid? ApprovalOf(HttpContext http) =>
         Guid.TryParse(http.Request.Headers[PermissionEndpoints.ApprovalHeader].ToString(), out var a) ? a : null;

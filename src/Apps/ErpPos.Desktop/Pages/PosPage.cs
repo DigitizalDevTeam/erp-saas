@@ -173,6 +173,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
             _till = till;
             TillName = till is null ? string.Empty : $"{LocalizationManager.Instance["Pos_Till"]} {till.Code} · {till.Name}";
             await LoadModesAsync(till).ConfigureAwait(true);
+            await LoadShiftAsync().ConfigureAwait(true);
             if (till is { WarehouseId: null })
             {
                 Show(LocalizationManager.Instance["Pos_NoWarehouse"], error: true);
@@ -541,7 +542,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     // ---- variants and options picker ----------------------------------------------------------
 
     /// <summary>True when no panel (payment, options, sales...) is open: the screen behind takes input.</summary>
-    public bool NoPanel => !(IsPickingWarehouse || IsPicking || IsRecalling || IsPaying || IsShowingSales || IsReturning || IsAddingCustomer);
+    public bool NoPanel => !(NeedsShift || IsShowingShift || IsCashMove || IsClosingShift || IsShowingDay || IsPickingWarehouse || IsPicking || IsRecalling || IsPaying || IsShowingSales || IsReturning || IsAddingCustomer);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(NoPanel))]
@@ -853,6 +854,12 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
 
                 if (result is not { Success: true, Id: { } id })
                 {
+                    if (result?.ErrorCode is "pos.no_shift" or "pos.day_closed")
+                    {
+                        IsPaying = false;
+                        await LoadShiftAsync().ConfigureAwait(true);
+                    }
+
                     var key = t["PosErr_" + (result?.ErrorCode ?? "failed").Replace('.', '_')];
                     Show(key.StartsWith('[') ? result?.ErrorMessage ?? t["Common_Error"] : key, error: true);
                     return;

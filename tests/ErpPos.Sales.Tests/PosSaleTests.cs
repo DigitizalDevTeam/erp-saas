@@ -7,6 +7,9 @@ using ErpPos.Sales.Domain;
 using ErpPos.Sales.Infrastructure;
 using ErpPos.Settings.Contracts;
 using ErpPos.SharedKernel;
+using ErpPos.Treasury.Contracts;
+using ErpPos.Treasury.Domain;
+using ErpPos.Treasury.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
 namespace ErpPos.Sales.Tests;
@@ -20,6 +23,8 @@ public sealed class PosSaleTests : IDisposable
     private readonly SalesSetupService _setup;
     private readonly CustomerService _customers;
     private readonly StockDocumentService _docs;
+    private readonly CashDesk _desk;
+    private readonly ShiftService _shifts;
     private readonly Warehouse _store;
     private readonly Unit _un;
     private readonly Guid _vat = Guid.NewGuid();
@@ -35,7 +40,7 @@ public sealed class PosSaleTests : IDisposable
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .AddInterceptors(new AuditInterceptor(new SystemClock(), new SystemActor()))
             .Options;
-        _db = new ErpPosDbContext(options, [new InventoryModel(), new SalesModel()]);
+        _db = new ErpPosDbContext(options, [new InventoryModel(), new SalesModel(), new TreasuryModel()]);
         _un = new Unit("Unit", "un", UnitKind.Count, 0);
         _store = new Warehouse("B01-A", "Store", _branch, WarehouseKind.Store);
         _db.AddRange(_un, _store);
@@ -48,13 +53,24 @@ public sealed class PosSaleTests : IDisposable
         var gateway = new StockGateway(_db, stock, new ConsumptionResolver(_db, new UnitConverter(_db)));
         _setup = new SalesSetupService(_db, numbering, new OneBranch(_branch), actor, gateway);
         _customers = new CustomerService(_db, numbering, new SystemClock());
-        _sales = new PosSaleService(_db, gateway, numbering, new Vat16(_vat), _setup, _customers, new SystemClock(), actor);
+        _desk = new CashDesk(_db, numbering, new SystemClock(), actor);
+        _sales = new PosSaleService(_db, gateway, numbering, new Vat16(_vat), _setup, _customers, new SystemClock(), actor, _desk);
+        _shifts = new ShiftService(_db, _setup, _desk, new OneBranch(_branch), new SystemClock());
 
         // The till sells from the store.
         var till = _setup.CurrentTillAsync().GetAwaiter().GetResult()!;
         till.WarehouseId = _store.Id;
         _db.SaveChanges();
+
+        // erp-saas: no sale without an open shift.
+        Assert.True(_shifts.OpenAsync(new OpenShiftRequest(0)).GetAwaiter().GetResult().Success);
     }
+
+    private static readonly UserNames NoNames = (_, _) => Task.FromResult<IReadOnlyDictionary<Guid, string>>(new Dictionary<Guid, string>());
+
+    private async Task<CashSessionDto> Shift() => (await _shifts.StateAsync(NoNames))!.Shift!;
+
+    private decimal Balance(Guid account) => _db.Set<MoneyMovement>().AsNoTracking().Where(m => m.AccountId == account).AsEnumerable().Sum(m => m.SignedAmount);
 
     public void Dispose() => _db.Dispose();
 
@@ -93,6 +109,89 @@ public sealed class PosSaleTests : IDisposable
         // 3 × 9.99 incl. 16 %: the total stays what the customer saw.
         Assert.Equal(29.97m, SaleMath.Line(3, 9.99m, 0, true, rate).Total);
         Assert.Equal(10m, SaleMath.Spread(10, [1, 1, 1]).Sum());
+    }
+
+    [Fact]
+    public async Task AShiftCountsTheDrawerAndClosesWithOverOrShort()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        Assert.True((await _shifts.CashAsync(new CashMoveRequest(4, 500, null, null, "Change"))).Success);
+        Assert.True((await Sell([new PosLineRequest(cola.Id, null, 2)], [new PosPaymentRequest(await Method("CASH"), 300)])).Success);
+        Assert.True((await _shifts.CashAsync(new CashMoveRequest(5, 200, null, null, "To the safe"))).Success);
+        Assert.Equal("cash.reason", (await _shifts.CashAsync(new CashMoveRequest(6, 50, null, null, null))).ErrorCode);
+        Assert.True((await _shifts.CashAsync(new CashMoveRequest(6, 50, null, "Fuel", null))).Success);
+        Assert.Equal("cash.not_enough", (await _shifts.CashAsync(new CashMoveRequest(5, 5000, null, null, null))).ErrorCode);
+
+        // X report: 0 float + 500 in + 232 sale (300 given, 68 change) − 200 drop − 50 expense.
+        var shift = await Shift();
+        var x = (await _shifts.ReportAsync(shift.Id, NoNames))!;
+        Assert.Equal((1, 232m, 482m), (x.SalesCount, x.SalesTotal, x.Cash.Expected));
+        Assert.Equal(232m, x.ByMethod.Single().Amount);
+
+        // Z: 2.00 short needs a reason; the drawer then holds what was counted.
+        Assert.Equal("shift.reason", (await _shifts.CloseAsync(shift.Id, new CloseShiftRequest(480, null))).ErrorCode);
+        Assert.True((await _shifts.CloseAsync(shift.Id, new CloseShiftRequest(480, "Coins missing"))).Success);
+        var z = (await _shifts.ReportAsync(shift.Id, NoNames))!;
+        Assert.Equal((1, 482m, 480m, -2m), (z.Shift.Status, z.Shift.ExpectedCash, z.Shift.CountedCash, z.Shift.Difference));
+        Assert.Equal(480, Balance(shift.AccountId));
+
+        // The next shift suggests what the drawer holds; a different float is recorded.
+        Assert.Equal(480, (await _shifts.StateAsync(NoNames))!.SuggestedFloat);
+        Assert.True((await _shifts.OpenAsync(new OpenShiftRequest(400))).Success);
+        Assert.Equal(400, Balance(shift.AccountId));
+        Assert.Equal(400, (await _shifts.ReportAsync((await Shift()).Id, NoNames))!.Cash.Expected);
+    }
+
+    [Fact]
+    public async Task NoSaleWithoutAShiftAndNoneOnAClosedDay()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        var shift = await Shift();
+        Assert.Equal("day.open_shifts", (await _shifts.CloseDayAsync(new DayCloseRequest(null, null, null))).ErrorCode);
+        Assert.Equal("shift.already_open", (await _shifts.OpenAsync(new OpenShiftRequest(0))).ErrorCode);
+
+        Assert.True((await _shifts.CloseAsync(shift.Id, new CloseShiftRequest(0, null))).Success);
+        Assert.Equal("pos.no_shift", (await Sell([new PosLineRequest(cola.Id, null, 1)], [new PosPaymentRequest(await Method("CASH"), 116)])).ErrorCode);
+
+        Assert.True((await _shifts.CloseDayAsync(new DayCloseRequest(null, null, null))).Success);
+        Assert.Equal("shift.day_closed", (await _shifts.OpenAsync(new OpenShiftRequest(0))).ErrorCode);
+        var day = (await _shifts.DayAsync(null, null, NoNames))!;
+        Assert.True(day.Closed);
+        Assert.Single(day.Shifts);
+
+        Assert.True((await _shifts.ReopenDayAsync(new DayCloseRequest(null, null, null))).Success);
+        Assert.True((await _shifts.OpenAsync(new OpenShiftRequest(0))).Success);
+        Assert.True((await Sell([new PosLineRequest(cola.Id, null, 1)], [new PosPaymentRequest(await Method("CASH"), 116)])).Success);
+    }
+
+    [Fact]
+    public async Task CardMoneyGoesToItsAccountAndVoidsAndRefundsGiveItBack()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        var bank = new MoneyAccount("BCI", "BCI card terminal", MoneyAccountKind.Bank);
+        _db.Add(bank);
+        await Method("CASH"); // seeds the default methods
+        var card = await _db.Set<PaymentMethod>().SingleAsync(m => m.Code == "CARD");
+        card.AccountId = bank.Id;
+        await _db.SaveChangesAsync();
+        var drawer = (await Shift()).AccountId;
+
+        var byCard = await Sell([new PosLineRequest(cola.Id, null, 1)], [new PosPaymentRequest(card.Id, 116, "4411")]);
+        var byCash = await Sell([new PosLineRequest(cola.Id, null, 2)], [new PosPaymentRequest(await Method("CASH"), 232)]);
+        Assert.Equal((116m, 232m), (Balance(bank.Id), Balance(drawer)));
+
+        Assert.True((await _sales.VoidAsync(byCard.Id!.Value, new VoidSaleRequest("Wrong card"), null)).Success);
+        Assert.Equal(0, Balance(bank.Id));
+
+        var line = await _db.Set<PosSaleLine>().AsNoTracking().SingleAsync(l => l.SaleId == byCash.Id);
+        Assert.True((await _sales.ReturnAsync(new CreateReturnRequest(Guid.NewGuid(), byCash.Id!.Value, [new ReturnLineRequest(line.Id, 1)], [], "Broken"))).Success);
+        Assert.Equal(116, Balance(drawer));
+        var x = (await _shifts.ReportAsync((await Shift()).Id, NoNames))!;
+        Assert.Equal((1, 116m, 1, 116m), (x.ReturnCount, x.Returns, x.VoidCount, x.VoidTotal));
+        Assert.Equal((232m, 116m, 116m), (x.Cash.CashSales, x.Cash.CashRefunds, x.Cash.Expected));
     }
 
     [Fact]

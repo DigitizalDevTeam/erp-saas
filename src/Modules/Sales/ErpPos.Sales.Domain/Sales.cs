@@ -41,6 +41,9 @@ public sealed class PaymentMethod : Entity
     public int Sort { get; set; }
 
     public bool IsActive { get; set; }
+
+    /// <summary>Money account the payments go to (card terminal bank, M-Pesa wallet); cash always goes to the till's drawer.</summary>
+    public Guid? AccountId { get; set; }
 }
 
 public enum PriceLevelKind
@@ -279,6 +282,9 @@ public sealed class PosSale : Entity
     public DateTime SoldAtUtc { get; private set; }
 
     public Guid? UserId { get; private set; }
+
+    /// <summary>The till shift (treasury cash session) it was sold in.</summary>
+    public Guid? ShiftId { get; set; }
 
     /// <summary>Σ line net (without tax, after discounts).</summary>
     public decimal NetTotal { get; set; }

@@ -5,6 +5,7 @@ using ErpPos.Sales.Contracts;
 using ErpPos.Sales.Domain;
 using ErpPos.Settings.Contracts;
 using ErpPos.SharedKernel;
+using ErpPos.Treasury.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace ErpPos.Sales.Infrastructure;
@@ -23,7 +24,7 @@ public delegate Task<bool> AuthorizeAction(string action, Guid? approvalId, Canc
 /// transaction; a document sent twice (same client order id) is saved once.
 /// </summary>
 public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDocumentNumbering numbering, ITaxDirectory taxDirectory,
-    SalesSetupService setup, CustomerService customers, IClock clock, ICurrentActor actor)
+    SalesSetupService setup, CustomerService customers, IClock clock, ICurrentActor actor, ITreasuryGateway treasury)
 {
     public const string SourceType = "pos_sale";
 
@@ -130,6 +131,18 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
             return PosSaleResult.Fail("pos.warehouse", "Choose the warehouse this till sells from (POS setup).");
         }
 
+        // erp-saas: no sale without an open shift, none on a closed day.
+        var shift = await treasury.OpenSessionAsync(till.Id, ct).ConfigureAwait(false);
+        if (shift is null)
+        {
+            return PosSaleResult.Fail("pos.no_shift", "Open the shift on this till first.");
+        }
+
+        if (await treasury.IsDayClosedAsync(till.BranchId, DateOnly.FromDateTime(clock.UtcNow.UtcDateTime), ct).ConfigureAwait(false))
+        {
+            return PosSaleResult.Fail("pos.day_closed", "The day is closed for this branch.");
+        }
+
         var settings = await setup.SettingsAsync(ct).ConfigureAwait(false);
         var customerId = r.CustomerId ?? (type == PosDocumentType.CashSale ? settings.WalkInCustomerId : null);
         var customer = customerId is { } cid ? await db.Set<Customer>().AsNoTracking().FirstOrDefaultAsync(c => c.Id == cid && !c.IsDeleted, ct).ConfigureAwait(false) : null;
@@ -212,6 +225,7 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
                 Tip = r.Tip,
                 DiscountApprovalId = discountApproval,
                 NegativeApprovalId = negativeApproval,
+                ShiftId = shift.Id,
             };
             db.Add(sale);
 
@@ -269,7 +283,7 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
 
             if (type == PosDocumentType.CashSale)
             {
-                var paid = await PaymentsAsync(sale, r.Payments, sale.Total + sale.Tip, ct).ConfigureAwait(false);
+                var paid = await PaymentsAsync(sale, r.Payments, sale.Total + sale.Tip, shift, ct).ConfigureAwait(false);
                 if (paid is not null)
                 {
                     return paid;
@@ -299,7 +313,7 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
     }
 
     /// <summary>Cash sale payments: non-cash can't exceed what's due; cash covers the rest and gives change.</summary>
-    private async Task<PosSaleResult?> PaymentsAsync(PosSale sale, IReadOnlyList<PosPaymentRequest> payments, decimal due, CancellationToken ct)
+    private async Task<PosSaleResult?> PaymentsAsync(PosSale sale, IReadOnlyList<PosPaymentRequest> payments, decimal due, CashSessionDto shift, CancellationToken ct)
     {
         var ids = payments.Select(p => p.PaymentMethodId).ToList();
         var methods = await db.Set<PaymentMethod>().AsNoTracking().Where(m => ids.Contains(m.Id) && m.IsActive).ToDictionaryAsync(m => m.Id, ct).ConfigureAwait(false);
@@ -332,6 +346,7 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
 
         sale.Change = nonCash + cash - due;
         var changeLeft = sale.Change;
+        var money = new List<MoneyLine>();
         foreach (var p in payments)
         {
             var kind = methods[p.PaymentMethodId].Kind;
@@ -346,9 +361,15 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
             if (kept > 0)
             {
                 db.Add(new PosPayment(sale.Id, p.PaymentMethodId, kind, kept) { Reference = string.IsNullOrWhiteSpace(p.Reference) ? null : p.Reference.Trim() });
+                if ((kind == PaymentKind.Cash ? shift.AccountId : methods[p.PaymentMethodId].AccountId) is { } account)
+                {
+                    money.Add(new MoneyLine(account, true, (int)MoneyKindCode.PosSale, kept, p.PaymentMethodId, p.Reference));
+                }
             }
         }
 
+        // One money path: cash into the drawer, card / mobile into their accounts (when set).
+        treasury.Post(new MoneyPost(SourceType, sale.Id, sale.BusinessDate, shift.Id, sale.Number, money));
         sale.Paid = due;
         return null;
     }
@@ -384,6 +405,20 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
             }
 
             var today = DateOnly.FromDateTime(clock.UtcNow.UtcDateTime);
+
+            // Money paid goes back out of the drawer that is open on this till now.
+            if (await treasury.HasMovementsAsync(SourceType, sale.Id, ct).ConfigureAwait(false))
+            {
+                var here = await setup.CurrentTillAsync(ct).ConfigureAwait(false);
+                var open = here is null ? null : await treasury.OpenSessionAsync(here.Id, ct).ConfigureAwait(false);
+                if (open is null)
+                {
+                    return PosSaleResult.Fail("pos.no_shift", "Open the shift on this till to give the money back.");
+                }
+
+                await treasury.ReverseAsync(SourceType, sale.Id, today, open.Id, ct).ConfigureAwait(false);
+            }
+
             var reversed = await stock.ReverseAsync(SourceType, sale.Id, today, ct).ConfigureAwait(false);
             if (!reversed.Success)
             {
@@ -438,6 +473,7 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
             return PosSaleResult.Fail("pos.till", "This PC isn't an active till.");
         }
 
+        var shift = await treasury.OpenSessionAsync(till.Id, ct).ConfigureAwait(false);
         return await SalesTransaction.RunAsync(db, async () =>
         {
             var original = await db.Set<PosSale>().FirstOrDefaultAsync(s => s.Id == r.OriginalSaleId, ct).ConfigureAwait(false);
@@ -462,6 +498,7 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
                 ClientOrderId = r.ClientOrderId,
                 OriginalSaleId = original.Id,
                 Note = r.Reason.Trim(),
+                ShiftId = shift?.Id,
             };
             db.Add(ret);
 
@@ -544,10 +581,23 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
                 return PosSaleResult.Fail("pos.payment_method", "Choose active payment methods for the refund.");
             }
 
+            if (shift is null)
+            {
+                return PosSaleResult.Fail("pos.no_shift", "Open the shift on this till to give the money back.");
+            }
+
+            var money = new List<MoneyLine>();
             foreach (var p in refunds)
             {
-                db.Add(new PosPayment(ret.Id, p.PaymentMethodId, methods[p.PaymentMethodId].Kind, p.Amount) { Reference = p.Reference });
+                var method = methods[p.PaymentMethodId];
+                db.Add(new PosPayment(ret.Id, p.PaymentMethodId, method.Kind, p.Amount) { Reference = p.Reference });
+                if ((method.Kind == PaymentKind.Cash ? shift.AccountId : method.AccountId) is { } account)
+                {
+                    money.Add(new MoneyLine(account, false, (int)MoneyKindCode.PosRefund, p.Amount, p.PaymentMethodId, p.Reference));
+                }
             }
+
+            treasury.Post(new MoneyPost(SourceType, ret.Id, today, shift.Id, ret.Number, money));
 
             ret.Paid = ret.Total;
             return new PosSaleResult(true, null, null, ret.Id, ret.Number, ret.Total);

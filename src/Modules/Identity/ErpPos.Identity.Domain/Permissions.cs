@@ -115,8 +115,12 @@ public static class PermissionCatalogue
         ("pos.cash.movement", "pos", false, Yes, Yes, No, No, No),
         ("pos.drawer.open", "pos", true, Yes, Ask, No, No, No),
         ("pos.shift.close", "pos", false, Yes, Yes, No, No, No),
+        ("pos.day.close", "pos", false, Yes, No, No, No, No),
         ("pos.receipt.reprint", "pos", false, Yes, Yes, Yes, No, No),
         ("production.screen", "production", false, Yes, No, No, Yes, Yes),
+
+        ("treasury.view", "treasury", false, Yes, No, No, No, No),
+        ("treasury.manage", "treasury", false, No, No, No, No, No),
     ];
 
     public static int DefaultFor(string roleCode, string permissionCode)

@@ -1,4 +1,5 @@
 using ErpPos.Inventory.Contracts;
+using ErpPos.Treasury.Contracts;
 
 namespace ErpPos.Sales.Contracts;
 
@@ -34,6 +35,32 @@ public static class SalesApi
     public static string Receipt(Guid id, bool copy) => $"/api/v1/pos/sales/{id}/receipt?copy={(copy ? "true" : "false")}";
 
     public const string Returns = "/api/v1/pos/returns";
+
+    /// <summary>GET this till's shift state (open shift, suggested float, day closed).</summary>
+    public const string Shift = "/api/v1/pos/shift";
+
+    public const string ShiftOpen = "/api/v1/pos/shift/open";
+
+    /// <summary>POST cash in / drop / expense on the open shift.</summary>
+    public const string ShiftCash = "/api/v1/pos/shift/cash";
+
+    public static string ShiftReport(Guid shiftId) => $"/api/v1/pos/shifts/{shiftId}/report";
+
+    public static string ShiftClose(Guid shiftId) => $"/api/v1/pos/shifts/{shiftId}/close";
+
+    /// <summary>GET the 80 mm X (open) or Z (closed) slip.</summary>
+    public static string ShiftPrint(Guid shiftId) => $"/api/v1/pos/shifts/{shiftId}/print";
+
+    /// <summary>GET ?date=&amp;branchId= — shifts of a day.</summary>
+    public const string Shifts = "/api/v1/pos/shifts";
+
+    /// <summary>GET ?date=&amp;branchId= the day summary; POST closes the day.</summary>
+    public const string DayClose = "/api/v1/pos/day-close";
+
+    public const string DayReopen = "/api/v1/pos/day-close/reopen";
+
+    /// <summary>GET ?date=&amp;branchId= — 80 mm end-of-day slip.</summary>
+    public const string DayPrint = "/api/v1/pos/day-close/print";
 }
 
 /// <summary>Permissions of the Sales module (POS actions themselves are the "pos.*" codes of LOGIN-POS-SECURITY §3.5).</summary>
@@ -51,14 +78,18 @@ public static class SalesPermissions
     public const string NegativeStock = "pos.stock.negative";
     public const string Void = "pos.order.cancel";
     public const string Refund = "pos.refund";
+    public const string CashMovement = "pos.cash.movement";
+    public const string ShiftClose = "pos.shift.close";
+    public const string DayClose = "pos.day.close";
 }
 
 // ---- setup ----------------------------------------------------------------------------------
 
 /// <param name="Kind">0 cash, 1 card, 2 mobile money, 3 bank transfer, 4 credit (on account).</param>
-public sealed record PaymentMethodDto(Guid Id, string Code, string Name, int Kind, bool NeedsReference, int Sort, bool IsActive);
+/// <param name="AccountId">Treasury account the money goes to (cash: the till's drawer, whatever is set here).</param>
+public sealed record PaymentMethodDto(Guid Id, string Code, string Name, int Kind, bool NeedsReference, int Sort, bool IsActive, Guid? AccountId = null);
 
-public sealed record SavePaymentMethodRequest(string Code, string Name, int Kind, bool NeedsReference, int Sort, bool IsActive);
+public sealed record SavePaymentMethodRequest(string Code, string Name, int Kind, bool NeedsReference, int Sort, bool IsActive, Guid? AccountId = null);
 
 /// <param name="Kind">0 percent off, 1 amount off each unit.</param>
 public sealed record PriceLevelDto(Guid Id, string Name, int Kind, decimal Value, bool IsActive);
@@ -143,3 +174,28 @@ public sealed record ReturnLineRequest(Guid OriginalLineId, decimal Qty);
 
 /// <param name="Refunds">How the money goes back (cash sale); empty for a credit sale (the account is credited).</param>
 public sealed record CreateReturnRequest(Guid ClientOrderId, Guid OriginalSaleId, IReadOnlyList<ReturnLineRequest> Lines, IReadOnlyList<PosPaymentRequest> Refunds, string Reason);
+
+// ---- shifts and day close -------------------------------------------------------------------
+
+public sealed record OpenShiftRequest(decimal OpeningFloat);
+
+/// <param name="Kind">4 cash in, 5 cash drop, 6 expense (CashMoveKind).</param>
+/// <param name="AccountId">Cash in: taken from this account; drop: put into it (safe, bank). Null = just the drawer.</param>
+public sealed record CashMoveRequest(int Kind, decimal Amount, Guid? AccountId, string? Category, string? Note);
+
+public sealed record CloseShiftRequest(decimal CountedCash, string? Note, string? CountDetail = null);
+
+/// <summary>What the till shows before selling: its open shift, or what to open with.</summary>
+public sealed record ShiftStateDto(CashSessionDto? Shift, string Till, Guid BranchId, decimal SuggestedFloat, bool DayClosed, string? OpenedBy);
+
+public sealed record MethodTotal(Guid MethodId, string Method, int Kind, decimal Amount, int Count);
+
+/// <summary>X report (shift open) / Z report (closed): sales by type and payment method, and the drawer.</summary>
+public sealed record ShiftReportDto(CashSessionDto Shift, string Till, string? OpenedBy, string? ClosedBy, int SalesCount, decimal SalesTotal,
+    decimal CreditSales, decimal InternalCost, int ReturnCount, decimal Returns, int VoidCount, decimal VoidTotal, decimal Discounts, decimal Tips,
+    IReadOnlyList<MethodTotal> ByMethod, CashSummaryDto Cash);
+
+public sealed record DayCloseRequest(Guid? BranchId, DateOnly? BusinessDate, string? Note);
+
+public sealed record DaySummaryDto(Guid BranchId, string Branch, DateOnly BusinessDate, bool Closed, int SalesCount, decimal SalesTotal, decimal CreditSales,
+    decimal Returns, decimal Expected, decimal Counted, decimal Difference, IReadOnlyList<MethodTotal> ByMethod, IReadOnlyList<ShiftReportDto> Shifts);

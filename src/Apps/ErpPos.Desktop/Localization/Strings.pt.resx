@@ -913,4 +913,64 @@
   <data name="Pos_WhTitle" xml:space="preserve"><value>Stock insuficiente no armazém desta caixa</value></data>
   <data name="Pos_WhUseForOrder" xml:space="preserve"><value>Usar este armazém no resto deste pedido</value></data>
   <data name="Pos_WhWarehouse" xml:space="preserve"><value>Armazém</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Fechar</value></data>
+  <data name="PosErr_cash_account" xml:space="preserve"><value>Escolha outra conta.</value></data>
+  <data name="PosErr_cash_amount" xml:space="preserve"><value>Indique um valor acima de zero.</value></data>
+  <data name="PosErr_cash_not_enough" xml:space="preserve"><value>A gaveta não tem esse valor.</value></data>
+  <data name="PosErr_cash_reason" xml:space="preserve"><value>Indique para que foi a despesa.</value></data>
+  <data name="PosErr_day_closed" xml:space="preserve"><value>Este dia já está fechado.</value></data>
+  <data name="PosErr_day_open_shifts" xml:space="preserve"><value>Feche primeiro os turnos abertos da filial.</value></data>
+  <data name="PosErr_pos_day_closed" xml:space="preserve"><value>O dia está fechado nesta filial.</value></data>
+  <data name="PosErr_pos_no_shift" xml:space="preserve"><value>Abra primeiro o turno nesta caixa.</value></data>
+  <data name="PosErr_shift_already_open" xml:space="preserve"><value>Já há um turno aberto nesta caixa.</value></data>
+  <data name="PosErr_shift_day_closed" xml:space="preserve"><value>O dia está fechado nesta filial.</value></data>
+  <data name="PosErr_shift_float" xml:space="preserve"><value>O fundo de caixa não pode ser negativo.</value></data>
+  <data name="PosErr_shift_reason" xml:space="preserve"><value>A contagem difere do esperado: indique o motivo.</value></data>
+  <data name="Pos_CashDone" xml:space="preserve"><value>{0} de {1} registada.</value></data>
+  <data name="Pos_CashDrop" xml:space="preserve"><value>Sangria</value></data>
+  <data name="Pos_CashIn" xml:space="preserve"><value>Entrada de caixa</value></data>
+  <data name="Pos_CashMove_4" xml:space="preserve"><value>Entrada de caixa</value></data>
+  <data name="Pos_CashMove_5" xml:space="preserve"><value>Sangria</value></data>
+  <data name="Pos_CashMove_6" xml:space="preserve"><value>Despesa</value></data>
+  <data name="Pos_CashRefunds" xml:space="preserve"><value>Reembolsos / anulações</value></data>
+  <data name="Pos_CashSales" xml:space="preserve"><value>Vendas em numerário</value></data>
+  <data name="Pos_Category" xml:space="preserve"><value>Para quê</value></data>
+  <data name="Pos_CloseDay" xml:space="preserve"><value>Fechar o dia</value></data>
+  <data name="Pos_CloseReason" xml:space="preserve"><value>Porque há diferença?</value></data>
+  <data name="Pos_CloseShift" xml:space="preserve"><value>Fechar turno (Z)</value></data>
+  <data name="Pos_Counted" xml:space="preserve"><value>Dinheiro contado</value></data>
+  <data name="Pos_CreditSales" xml:space="preserve"><value>das quais a crédito</value></data>
+  <data name="Pos_DayClosed" xml:space="preserve"><value>dia fechado</value></data>
+  <data name="Pos_DayClosedDone" xml:space="preserve"><value>Dia fechado.</value></data>
+  <data name="Pos_DayClosedNote" xml:space="preserve"><value>O dia está fechado nesta filial. Um gerente pode reabri-lo.</value></data>
+  <data name="Pos_DayOpen" xml:space="preserve"><value>dia aberto</value></data>
+  <data name="Pos_Difference" xml:space="preserve"><value>Diferença</value></data>
+  <data name="Pos_Discounts" xml:space="preserve"><value>Descontos</value></data>
+  <data name="Pos_EndOfDay" xml:space="preserve"><value>Fecho do dia</value></data>
+  <data name="Pos_Expected" xml:space="preserve"><value>Esperado na gaveta</value></data>
+  <data name="Pos_Expense" xml:space="preserve"><value>Despesa</value></data>
+  <data name="Pos_FromAccount" xml:space="preserve"><value>Retirado da conta (opcional)</value></data>
+  <data name="Pos_NoShift" xml:space="preserve"><value>Sem turno</value></data>
+  <data name="Pos_Note" xml:space="preserve"><value>Nota</value></data>
+  <data name="Pos_OpenShift" xml:space="preserve"><value>Abrir turno</value></data>
+  <data name="Pos_OpenShiftHint" xml:space="preserve"><value>Conte o dinheiro na gaveta e indique-o como fundo de caixa. Outros operadores desta caixa juntam-se ao mesmo turno.</value></data>
+  <data name="Pos_OpenShiftTitle" xml:space="preserve"><value>Abrir o turno</value></data>
+  <data name="Pos_OpeningFloat" xml:space="preserve"><value>Fundo de caixa</value></data>
+  <data name="Pos_PrintEod" xml:space="preserve"><value>Imprimir</value></data>
+  <data name="Pos_Returns" xml:space="preserve"><value>Devoluções</value></data>
+  <data name="Pos_SalesCount" xml:space="preserve"><value>Vendas</value></data>
+  <data name="Pos_Shift" xml:space="preserve"><value>Turno</value></data>
+  <data name="Pos_ShiftClosed" xml:space="preserve"><value>fechado</value></data>
+  <data name="Pos_ShiftClosedDone" xml:space="preserve"><value>Turno {0} fechado.</value></data>
+  <data name="Pos_ShiftOpen" xml:space="preserve"><value>aberto</value></data>
+  <data name="Pos_ShiftOpenedBy" xml:space="preserve"><value>Aberto às {0} por {1}</value></data>
+  <data name="Pos_ShiftSlip" xml:space="preserve"><value>Relatório de turno</value></data>
+  <data name="Pos_Tips" xml:space="preserve"><value>Gorjetas</value></data>
+  <data name="Pos_ToAccount" xml:space="preserve"><value>Depositado na conta (opcional)</value></data>
+  <data name="Pos_Voids" xml:space="preserve"><value>Anuladas</value></data>
+  <data name="Pos_XReport" xml:space="preserve"><value>Imprimir relatório X</value></data>
+  <data name="PermModule_treasury" xml:space="preserve"><value>Tesouraria</value></data>
+  <data name="Perm_pos_day_close" xml:space="preserve"><value>Fechar o dia da filial (fecho do dia)</value></data>
+  <data name="Perm_treasury_manage" xml:space="preserve"><value>Contas, recebimentos, pagamentos e transferências</value></data>
+  <data name="Perm_treasury_view" xml:space="preserve"><value>Ver contas e extratos</value></data>
 </root>

@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Platform\ErpPos.SharedKernel\ErpPos.SharedKernel.csproj" />
     <ProjectReference Include="..\..\Inventory\ErpPos.Inventory.Contracts\ErpPos.Inventory.Contracts.csproj" />
+    <ProjectReference Include="..\..\Treasury\ErpPos.Treasury.Contracts\ErpPos.Treasury.Contracts.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

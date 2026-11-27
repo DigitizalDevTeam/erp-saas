@@ -913,4 +913,64 @@
   <data name="Pos_WhTitle" xml:space="preserve"><value>Not enough stock in this till's warehouse</value></data>
   <data name="Pos_WhUseForOrder" xml:space="preserve"><value>Use this warehouse for the rest of this order</value></data>
   <data name="Pos_WhWarehouse" xml:space="preserve"><value>Warehouse</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="PosErr_cash_account" xml:space="preserve"><value>Choose another money account.</value></data>
+  <data name="PosErr_cash_amount" xml:space="preserve"><value>Enter an amount above zero.</value></data>
+  <data name="PosErr_cash_not_enough" xml:space="preserve"><value>The drawer doesn't hold that much.</value></data>
+  <data name="PosErr_cash_reason" xml:space="preserve"><value>Say what the expense was for.</value></data>
+  <data name="PosErr_day_closed" xml:space="preserve"><value>This day is already closed.</value></data>
+  <data name="PosErr_day_open_shifts" xml:space="preserve"><value>Close the open shifts of the branch first.</value></data>
+  <data name="PosErr_pos_day_closed" xml:space="preserve"><value>The day is closed for this branch.</value></data>
+  <data name="PosErr_pos_no_shift" xml:space="preserve"><value>Open the shift on this till first.</value></data>
+  <data name="PosErr_shift_already_open" xml:space="preserve"><value>A shift is already open on this till.</value></data>
+  <data name="PosErr_shift_day_closed" xml:space="preserve"><value>The day is closed for this branch.</value></data>
+  <data name="PosErr_shift_float" xml:space="preserve"><value>The opening float can't be negative.</value></data>
+  <data name="PosErr_shift_reason" xml:space="preserve"><value>The count differs from what is expected: say why.</value></data>
+  <data name="Pos_CashDone" xml:space="preserve"><value>{0} of {1} recorded.</value></data>
+  <data name="Pos_CashDrop" xml:space="preserve"><value>Cash drop</value></data>
+  <data name="Pos_CashIn" xml:space="preserve"><value>Cash in</value></data>
+  <data name="Pos_CashMove_4" xml:space="preserve"><value>Cash in</value></data>
+  <data name="Pos_CashMove_5" xml:space="preserve"><value>Cash drop</value></data>
+  <data name="Pos_CashMove_6" xml:space="preserve"><value>Expense</value></data>
+  <data name="Pos_CashRefunds" xml:space="preserve"><value>Refunds / voids</value></data>
+  <data name="Pos_CashSales" xml:space="preserve"><value>Cash sales</value></data>
+  <data name="Pos_Category" xml:space="preserve"><value>What for</value></data>
+  <data name="Pos_CloseDay" xml:space="preserve"><value>Close the day</value></data>
+  <data name="Pos_CloseReason" xml:space="preserve"><value>Why is there a difference?</value></data>
+  <data name="Pos_CloseShift" xml:space="preserve"><value>Close shift (Z)</value></data>
+  <data name="Pos_Counted" xml:space="preserve"><value>Counted cash</value></data>
+  <data name="Pos_CreditSales" xml:space="preserve"><value>of which on credit</value></data>
+  <data name="Pos_DayClosed" xml:space="preserve"><value>day closed</value></data>
+  <data name="Pos_DayClosedDone" xml:space="preserve"><value>Day closed.</value></data>
+  <data name="Pos_DayClosedNote" xml:space="preserve"><value>The day is closed for this branch. A manager can reopen it.</value></data>
+  <data name="Pos_DayOpen" xml:space="preserve"><value>day open</value></data>
+  <data name="Pos_Difference" xml:space="preserve"><value>Difference</value></data>
+  <data name="Pos_Discounts" xml:space="preserve"><value>Discounts</value></data>
+  <data name="Pos_EndOfDay" xml:space="preserve"><value>End of day</value></data>
+  <data name="Pos_Expected" xml:space="preserve"><value>Expected in drawer</value></data>
+  <data name="Pos_Expense" xml:space="preserve"><value>Expense</value></data>
+  <data name="Pos_FromAccount" xml:space="preserve"><value>Taken from account (optional)</value></data>
+  <data name="Pos_NoShift" xml:space="preserve"><value>No shift</value></data>
+  <data name="Pos_Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Pos_OpenShift" xml:space="preserve"><value>Open shift</value></data>
+  <data name="Pos_OpenShiftHint" xml:space="preserve"><value>Count the cash in the drawer and enter it as the opening float. Other cashiers on this till join the same shift.</value></data>
+  <data name="Pos_OpenShiftTitle" xml:space="preserve"><value>Open the shift</value></data>
+  <data name="Pos_OpeningFloat" xml:space="preserve"><value>Opening float</value></data>
+  <data name="Pos_PrintEod" xml:space="preserve"><value>Print</value></data>
+  <data name="Pos_Returns" xml:space="preserve"><value>Returns</value></data>
+  <data name="Pos_SalesCount" xml:space="preserve"><value>Sales</value></data>
+  <data name="Pos_Shift" xml:space="preserve"><value>Shift</value></data>
+  <data name="Pos_ShiftClosed" xml:space="preserve"><value>closed</value></data>
+  <data name="Pos_ShiftClosedDone" xml:space="preserve"><value>Shift {0} closed.</value></data>
+  <data name="Pos_ShiftOpen" xml:space="preserve"><value>open</value></data>
+  <data name="Pos_ShiftOpenedBy" xml:space="preserve"><value>Opened {0} by {1}</value></data>
+  <data name="Pos_ShiftSlip" xml:space="preserve"><value>Shift report</value></data>
+  <data name="Pos_Tips" xml:space="preserve"><value>Tips</value></data>
+  <data name="Pos_ToAccount" xml:space="preserve"><value>Put into account (optional)</value></data>
+  <data name="Pos_Voids" xml:space="preserve"><value>Voided</value></data>
+  <data name="Pos_XReport" xml:space="preserve"><value>Print X report</value></data>
+  <data name="PermModule_treasury" xml:space="preserve"><value>Treasury</value></data>
+  <data name="Perm_pos_day_close" xml:space="preserve"><value>Close the day of the branch (end of day)</value></data>
+  <data name="Perm_treasury_manage" xml:space="preserve"><value>Money accounts, receipts, payments and transfers</value></data>
+  <data name="Perm_treasury_view" xml:space="preserve"><value>See money accounts and statements</value></data>
 </root>

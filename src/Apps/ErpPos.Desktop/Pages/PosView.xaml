@@ -9,6 +9,7 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <shell:InverseBoolConverter x:Key="InverseBool" />
+        <shell:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
         <loc:LocPrefixConverter x:Key="LocPrefix" />
         <pages:LocalTimeConverter x:Key="LocalTime" />
 
@@ -152,6 +153,7 @@
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                         <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon ReceiptBag24}" Content="{loc:Loc Pos_TodaySales}" Command="{Binding ShowSalesCommand}" />
+                        <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Money24}" Content="{Binding ShiftLabel}" Command="{Binding ShowShiftCommand}" Margin="0,0,6,0" AutomationProperties.Name="{loc:Loc Pos_Shift}" />
                         <TextBlock Text="{loc:Loc Pos_Cart}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
                     </DockPanel>
 
@@ -518,6 +520,178 @@
                     <UniformGrid Columns="2" Margin="0,12,0,0">
                         <ui:Button Content="{loc:Loc Common_Cancel}" Margin="0,0,4,0" HorizontalAlignment="Stretch" Command="{Binding CancelWarehouseCommand}" />
                         <ui:Button Content="{loc:Loc Pos_WhSellFrom}" Appearance="Primary" Margin="4,0,0,0" HorizontalAlignment="Stretch" Command="{Binding ConfirmWarehouseCommand}" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <!-- ===== Open the shift (nothing can be sold before) ===== -->
+        <Grid Style="{StaticResource Overlay}" Visibility="{Binding NeedsShift, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource OverlayCard}" Width="440">
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc Pos_OpenShiftTitle}" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="{loc:Loc Pos_OpenShiftHint}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,4,0,12" />
+                    <TextBlock Text="{loc:Loc Pos_DayClosedNote}" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCautionBrush}" Margin="0,0,0,10"
+                               Visibility="{Binding DayClosed, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{loc:Loc Pos_OpeningFloat}" Margin="0,0,0,4" />
+                    <ui:NumberBox Value="{Binding OpeningFloat, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False"
+                                  AutomationProperties.Name="{loc:Loc Pos_OpeningFloat}" />
+                    <ui:Button Content="{loc:Loc Pos_OpenShift}" Appearance="Primary" HorizontalAlignment="Stretch" Margin="0,14,0,0" Command="{Binding OpenShiftCommand}" />
+                    <ui:Button Content="{loc:Loc Pos_EndOfDay}" Icon="{ui:SymbolIcon CalendarCheckmark24}" HorizontalAlignment="Stretch" Margin="0,8,0,0" Command="{Binding ShowDayCommand}"
+                               Visibility="{Binding CanCloseDay, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ===== Shift: X report, cash moves, close ===== -->
+        <Grid Style="{StaticResource Overlay}" Visibility="{Binding IsShowingShift, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource OverlayCard}" Width="560">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Dismiss24}" Command="{Binding CloseShiftPanelCommand}" AutomationProperties.Name="{loc:Loc Common_Close}" />
+                        <StackPanel>
+                            <TextBlock Text="{Binding ShiftLabel}" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding ShiftInfo}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <UniformGrid DockPanel.Dock="Top" Columns="3" Margin="0,6,0,10" Visibility="{Binding CanCashMove, Converter={StaticResource BoolToVisibility}}">
+                        <ui:Button Content="{loc:Loc Pos_CashIn}" Icon="{ui:SymbolIcon ArrowDownload24}" HorizontalAlignment="Stretch" Margin="0,0,4,0" Command="{Binding StartCashCommand}" CommandParameter="4" />
+                        <ui:Button Content="{loc:Loc Pos_CashDrop}" Icon="{ui:SymbolIcon ArrowUpload24}" HorizontalAlignment="Stretch" Margin="2,0" Command="{Binding StartCashCommand}" CommandParameter="5" />
+                        <ui:Button Content="{loc:Loc Pos_Expense}" Icon="{ui:SymbolIcon Receipt24}" HorizontalAlignment="Stretch" Margin="4,0,0,0" Command="{Binding StartCashCommand}" CommandParameter="6" />
+                    </UniformGrid>
+                    <UniformGrid DockPanel.Dock="Bottom" Columns="3" Margin="0,12,0,0">
+                        <ui:Button Content="{loc:Loc Pos_XReport}" Icon="{ui:SymbolIcon Print24}" HorizontalAlignment="Stretch" Margin="0,0,4,0" Command="{Binding PrintShiftCommand}" />
+                        <ui:Button Content="{loc:Loc Pos_EndOfDay}" Icon="{ui:SymbolIcon CalendarCheckmark24}" HorizontalAlignment="Stretch" Margin="2,0" Command="{Binding ShowDayCommand}"
+                                   IsEnabled="{Binding CanCloseDay}" />
+                        <ui:Button Content="{loc:Loc Pos_CloseShift}" Appearance="Primary" HorizontalAlignment="Stretch" Margin="4,0,0,0" Command="{Binding StartCloseShiftCommand}"
+                                   IsEnabled="{Binding CanCloseShift}" />
+                    </UniformGrid>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="460">
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding ShiftLines}" AutomationProperties.Name="{loc:Loc Pos_Shift}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource TableRow}" Padding="0,4">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" FontFamily="Consolas" />
+                                                <TextBlock Text="{Binding Label}" />
+                                            </DockPanel>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Strong}" Value="True">
+                                                <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ItemsControl ItemsSource="{Binding ShiftMoves}" Margin="0,8,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,2">
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" FontFamily="Consolas" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                            <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="{StaticResource Font.Caption}" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- ===== End of day (branch) ===== -->
+        <Grid Style="{StaticResource Overlay}" Visibility="{Binding IsShowingDay, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource OverlayCard}" Width="600">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Dismiss24}" Command="{Binding CloseDayPanelCommand}" AutomationProperties.Name="{loc:Loc Common_Close}" />
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Pos_EndOfDay}" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding DayTitle}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,12,0,0">
+                        <ui:Button Content="{loc:Loc Pos_PrintEod}" Icon="{ui:SymbolIcon Print24}" HorizontalAlignment="Stretch" Margin="0,0,4,0" Command="{Binding PrintDayCommand}" />
+                        <ui:Button Content="{loc:Loc Pos_CloseDay}" Appearance="Primary" HorizontalAlignment="Stretch" Margin="4,0,0,0" Command="{Binding CloseDayCommand}"
+                                   IsEnabled="{Binding DayIsClosed, Converter={StaticResource InverseBool}}" />
+                    </UniformGrid>
+                    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="460">
+                        <ItemsControl ItemsSource="{Binding DayLines}" AutomationProperties.Name="{loc:Loc Pos_EndOfDay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource TableRow}" Padding="0,4">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" FontFamily="Consolas" />
+                                            <TextBlock Text="{Binding Label}" />
+                                        </DockPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Strong}" Value="True">
+                                            <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- ===== Cash in / drop / expense ===== -->
+        <Grid Style="{StaticResource Overlay}" Visibility="{Binding IsCashMove, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource OverlayCard}" Width="420">
+                <StackPanel>
+                    <TextBlock Text="{Binding CashTitle}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <TextBlock Text="{loc:Loc Pos_Amount}" Margin="0,0,0,4" />
+                    <ui:NumberBox Value="{Binding CashAmount, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False"
+                                  AutomationProperties.Name="{loc:Loc Pos_Amount}" />
+                    <StackPanel Visibility="{Binding CashIsExpense, Converter={StaticResource BoolToVisibility}}" Margin="0,8,0,0">
+                        <TextBlock Text="{loc:Loc Pos_Category}" Margin="0,0,0,4" />
+                        <ui:TextBox Text="{Binding CashCategory, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Pos_Category}" />
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding CashIsExpense, Converter={StaticResource InverseBoolToVisibility}}" Margin="0,8,0,0">
+                        <TextBlock Text="{Binding CashAccountLabel}" Margin="0,0,0,4" />
+                        <ComboBox ItemsSource="{Binding CashAccounts}" SelectedItem="{Binding CashAccount}" DisplayMemberPath="Name" AutomationProperties.Name="{Binding CashAccountLabel}" />
+                    </StackPanel>
+                    <TextBlock Text="{loc:Loc Pos_Note}" Margin="0,8,0,4" />
+                    <ui:TextBox Text="{Binding CashNote, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Pos_Note}" />
+                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                    <UniformGrid Columns="2" Margin="0,12,0,0">
+                        <ui:Button Content="{loc:Loc Common_Cancel}" Margin="0,0,4,0" HorizontalAlignment="Stretch" Command="{Binding CancelCashCommand}" />
+                        <ui:Button Content="{loc:Loc Common_Save}" Appearance="Primary" Margin="4,0,0,0" HorizontalAlignment="Stretch" Command="{Binding SaveCashCommand}" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ===== Close the shift (Z): count the drawer ===== -->
+        <Grid Style="{StaticResource Overlay}" Visibility="{Binding IsClosingShift, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource OverlayCard}" Width="420">
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc Pos_CloseShift}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding CloseExpectedText}" FontFamily="Consolas" FontWeight="SemiBold" />
+                        <TextBlock Text="{loc:Loc Pos_Expected}" />
+                    </DockPanel>
+                    <TextBlock Text="{loc:Loc Pos_Counted}" Margin="0,0,0,4" />
+                    <ui:NumberBox Value="{Binding CountedCash, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False"
+                                  AutomationProperties.Name="{loc:Loc Pos_Counted}" />
+                    <DockPanel Margin="0,8,0,0">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding CloseDifferenceText}" FontFamily="Consolas" FontWeight="SemiBold" />
+                        <TextBlock Text="{loc:Loc Pos_Difference}" />
+                    </DockPanel>
+                    <StackPanel Visibility="{Binding CloseHasDifference, Converter={StaticResource BoolToVisibility}}" Margin="0,8,0,0">
+                        <TextBlock Text="{loc:Loc Pos_CloseReason}" Margin="0,0,0,4" />
+                        <ui:TextBox Text="{Binding CloseNote, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Pos_CloseReason}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                    <UniformGrid Columns="2" Margin="0,12,0,0">
+                        <ui:Button Content="{loc:Loc Common_Cancel}" Margin="0,0,4,0" HorizontalAlignment="Stretch" Command="{Binding CancelCloseShiftCommand}" />
+                        <ui:Button Content="{loc:Loc Pos_CloseShift}" Appearance="Primary" Margin="4,0,0,0" HorizontalAlignment="Stretch" Command="{Binding ConfirmCloseShiftCommand}" />
                     </UniformGrid>
                 </StackPanel>
             </Border>

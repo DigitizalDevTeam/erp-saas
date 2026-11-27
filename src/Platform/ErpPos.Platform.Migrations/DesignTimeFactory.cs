@@ -20,6 +20,7 @@ public sealed class DesignTimeFactory : IDesignTimeDbContextFactory<ErpPosDbCont
         new ErpPos.Hrm.Infrastructure.HrmModel(),
         new ErpPos.Inventory.Infrastructure.InventoryModel(),
         new ErpPos.Sales.Infrastructure.SalesModel(),
+        new ErpPos.Treasury.Infrastructure.TreasuryModel(),
     ];
 
     public ErpPosDbContext CreateDbContext(string[] args)

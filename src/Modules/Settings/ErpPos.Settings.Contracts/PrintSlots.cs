@@ -60,6 +60,7 @@ public static class PrintSlots
         "journal" => Accounting,
         "pos_cash_sale" or "pos_credit_sale" or "pos_internal" or "pos_return" => PosReceipt,
         "pos_bill" => PosBill,
+        "pos_shift" => TillSlips,
         "kitchen_ticket" => KitchenTicket,
         _ => A4Default,
     };

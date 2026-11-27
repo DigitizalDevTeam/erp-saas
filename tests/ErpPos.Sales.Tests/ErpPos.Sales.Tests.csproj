@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Modules\Inventory\ErpPos.Inventory.Infrastructure\ErpPos.Inventory.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Sales\ErpPos.Sales.Infrastructure\ErpPos.Sales.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Treasury\ErpPos.Treasury.Infrastructure\ErpPos.Treasury.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

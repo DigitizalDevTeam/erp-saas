@@ -87,7 +87,7 @@ public sealed class SalesSetupService(ErpPosDbContext db, IDocumentNumbering num
     {
         await EnsureDefaultsAsync(ct).ConfigureAwait(false);
         return await db.Set<PaymentMethod>().AsNoTracking().Where(m => includeInactive || m.IsActive).OrderBy(m => m.Sort).ThenBy(m => m.Name)
-            .Select(m => new PaymentMethodDto(m.Id, m.Code, m.Name, (int)m.Kind, m.NeedsReference, m.Sort, m.IsActive)).ToListAsync(ct).ConfigureAwait(false);
+            .Select(m => new PaymentMethodDto(m.Id, m.Code, m.Name, (int)m.Kind, m.NeedsReference, m.Sort, m.IsActive, m.AccountId)).ToListAsync(ct).ConfigureAwait(false);
     }
 
     public async Task<SalesResult> SavePaymentMethodAsync(Guid? id, SavePaymentMethodRequest r, CancellationToken ct = default)
@@ -116,7 +116,7 @@ public sealed class SalesSetupService(ErpPosDbContext db, IDocumentNumbering num
             db.Add(m);
         }
 
-        (m.Code, m.Name, m.Kind, m.NeedsReference, m.Sort, m.IsActive) = (code, r.Name.Trim(), (PaymentKind)r.Kind, r.NeedsReference, r.Sort, r.IsActive);
+        (m.Code, m.Name, m.Kind, m.NeedsReference, m.Sort, m.IsActive, m.AccountId) = (code, r.Name.Trim(), (PaymentKind)r.Kind, r.NeedsReference, r.Sort, r.IsActive, r.AccountId);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return SalesResult.Ok(m.Id);
     }
