@@ -71,12 +71,19 @@ public partial class App : Application
                 services.AddTransient<Pages.EmployeesViewModel>();
                 services.AddTransient<Pages.BackupsViewModel>();
                 services.AddTransient<Pages.ProductsViewModel>();
+                services.AddSingleton<Pages.RestaurantViewModel>();
                 services.AddSingleton<Pages.PosViewModel>(); // one per PC: the cart and parked carts survive leaving the page
                 services.AddSingleton<Pages.PosWindowService>();
                 services.AddTransient<Pages.PosLauncherViewModel>();
                 services.AddSingleton(new NavItem(
                     "Nav_Pos", Wpf.Ui.Controls.SymbolRegular.Cart24, typeof(Pages.PosLauncherViewModel),
                     Order: 10, RequiredPermission: ErpPos.Sales.Contracts.SalesPermissions.Sell, Group: NavGroups.Pos));
+                services.AddSingleton<Pages.KitchenViewModel>();
+                services.AddSingleton<Pages.KitchenWindowService>();
+                services.AddTransient<Pages.KitchenLauncherViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Kitchen", Wpf.Ui.Controls.SymbolRegular.FoodChickenLeg24, typeof(Pages.KitchenLauncherViewModel),
+                    Order: 15, RequiredPermission: ErpPos.Sales.Contracts.RestaurantPermissions.ProductionScreen, Group: NavGroups.Pos));
                 services.AddTransient<Pages.PosSetupViewModel>();
                 services.AddSingleton(new NavItem(
                     "Nav_PosSetup", Wpf.Ui.Controls.SymbolRegular.Options24, typeof(Pages.PosSetupViewModel),

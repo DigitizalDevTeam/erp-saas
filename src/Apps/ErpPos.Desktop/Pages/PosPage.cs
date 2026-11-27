@@ -21,8 +21,26 @@ namespace ErpPos.Desktop.Pages;
 /// scanners type into the search box and press Enter; weighed items use EAN-13 "2" barcodes. The
 /// server prices and validates every sale; the cart shows the same prices beforehand.
 /// </summary>
-public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approvals, DocumentPrinter printer) : ObservableObject, IPageActivated
+public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approvals, DocumentPrinter printer, RestaurantViewModel restaurant) : ObservableObject, IPageActivated
 {
+    /// <summary>The restaurant screen (tables, kitchen), shown in restaurant mode.</summary>
+    public RestaurantViewModel Restaurant { get; } = restaurant;
+
+    /// <summary>Restaurant mode, unless a shift panel (open / close shift, cash moves, end of day) has to be shown.</summary>
+    public bool ShowRestaurant => Mode?.Value == 1 && !(NeedsShift || IsShowingShift || IsCashMove || IsClosingShift || IsShowingDay);
+
+    public bool ShowRetail => !ShowRestaurant;
+
+    protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e?.PropertyName is nameof(NoPanel) or nameof(Mode))
+        {
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(ShowRestaurant)));
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(ShowRetail)));
+        }
+    }
+
     private PosCatalogDto _catalog = new([], []);
     private TillDto? _till;
     private Guid? _orderWarehouse;
@@ -73,8 +91,18 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     [ObservableProperty]
     public partial string? ModeNote { get; set; }
 
-    partial void OnModeChanged(OptionItem? value) =>
-        ModeNote = value?.Value == 1 ? LocalizationManager.Instance["Pos_RestaurantSoon"] : null;
+    partial void OnModeChanged(OptionItem? value)
+    {
+        ModeNote = null;
+        if (value?.Value == 1)
+        {
+            _ = Restaurant.ActivateAsync();
+        }
+        else
+        {
+            Restaurant.Deactivate();
+        }
+    }
 
     [ObservableProperty]
     public partial string TillName { get; set; } = string.Empty;

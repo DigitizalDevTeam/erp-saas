@@ -1045,4 +1045,81 @@
   <data name="Trs_To" xml:space="preserve"><value>Até</value></data>
   <data name="Trs_ToAccount" xml:space="preserve"><value>Para a conta</value></data>
   <data name="Trs_Transfer" xml:space="preserve"><value>Transferência</value></data>
+  <data name="Kds_All" xml:space="preserve"><value>Tudo</value></data>
+  <data name="Kds_Back" xml:space="preserve"><value>Voltar</value></data>
+  <data name="Kds_Bar" xml:space="preserve"><value>Bar</value></data>
+  <data name="Kds_Empty" xml:space="preserve"><value>Nada para preparar.</value></data>
+  <data name="Kds_Hint" xml:space="preserve"><value>Uma janela de ecrã inteiro para o PC da cozinha ou do bar: os pedidos novos aparecem sozinhos; toque em Iniciar e depois em Pronto.</value></data>
+  <data name="Kds_Kitchen" xml:space="preserve"><value>Cozinha</value></data>
+  <data name="Kds_Open" xml:space="preserve"><value>Abrir o ecrã de cozinha</value></data>
+  <data name="Kds_Ready" xml:space="preserve"><value>Pronto</value></data>
+  <data name="Kds_Sound" xml:space="preserve"><value>Som em pedidos novos</value></data>
+  <data name="Kds_Start" xml:space="preserve"><value>Iniciar</value></data>
+  <data name="Kds_Title" xml:space="preserve"><value>Ecrã de cozinha</value></data>
+  <data name="Nav_Kitchen" xml:space="preserve"><value>Ecrã de cozinha</value></data>
+  <data name="PosErr_rest_empty" xml:space="preserve"><value>Adicione pelo menos um produto.</value></data>
+  <data name="PosErr_rest_line" xml:space="preserve"><value>Esta linha não pode ser alterada.</value></data>
+  <data name="PosErr_rest_merge" xml:space="preserve"><value>Não há pedido aberto nessa mesa.</value></data>
+  <data name="PosErr_rest_move" xml:space="preserve"><value>Escolha uma mesa ativa desta filial.</value></data>
+  <data name="PosErr_rest_order" xml:space="preserve"><value>O pedido está fechado ou a mesa não existe.</value></data>
+  <data name="PosErr_rest_split" xml:space="preserve"><value>Verifique as quantidades a mudar.</value></data>
+  <data name="PosErr_rest_split_target" xml:space="preserve"><value>Escolha uma conta aberta ou uma mesa ativa.</value></data>
+  <data name="PosErr_rest_table" xml:space="preserve"><value>Escolha uma mesa.</value></data>
+  <data name="PosErr_rest_void_reason" xml:space="preserve"><value>Indique o motivo.</value></data>
+  <data name="PosErr_table_in_use" xml:space="preserve"><value>A mesa tem um pedido aberto.</value></data>
+  <data name="PosErr_table_name_taken" xml:space="preserve"><value>Outra mesa da filial tem este nome.</value></data>
+  <data name="PosSetup_Area" xml:space="preserve"><value>Zona</value></data>
+  <data name="PosSetup_Areas" xml:space="preserve"><value>Zonas (salas, esplanada…)</value></data>
+  <data name="PosSetup_Seats" xml:space="preserve"><value>Lugares</value></data>
+  <data name="PosSetup_TabTables" xml:space="preserve"><value>Mesas</value></data>
+  <data name="Rest_AllAreas" xml:space="preserve"><value>Todas</value></data>
+  <data name="Rest_Areas" xml:space="preserve"><value>Zonas</value></data>
+  <data name="Rest_Bill" xml:space="preserve"><value>Consulta</value></data>
+  <data name="Rest_CancelOrder" xml:space="preserve"><value>Anular o pedido todo</value></data>
+  <data name="Rest_ChecksN" xml:space="preserve"><value>{0} contas</value></data>
+  <data name="Rest_Customer" xml:space="preserve"><value>Nome do cliente</value></data>
+  <data name="Rest_Edit" xml:space="preserve"><value>Pessoas, empregado, cliente</value></data>
+  <data name="Rest_Free" xml:space="preserve"><value>livre</value></data>
+  <data name="Rest_Guests" xml:space="preserve"><value>Pessoas</value></data>
+  <data name="Rest_GuestsN" xml:space="preserve"><value>{0} pessoas</value></data>
+  <data name="Rest_Join" xml:space="preserve"><value>Juntar</value></data>
+  <data name="Rest_JoinFrom" xml:space="preserve"><value>Juntar a este o pedido da mesa…</value></data>
+  <data name="Rest_Line_0" xml:space="preserve"><value>À espera na cozinha</value></data>
+  <data name="Rest_Line_1" xml:space="preserve"><value>Em preparação</value></data>
+  <data name="Rest_Line_2" xml:space="preserve"><value>PRONTO — servir</value></data>
+  <data name="Rest_Line_3" xml:space="preserve"><value>Servido</value></data>
+  <data name="Rest_Line_4" xml:space="preserve"><value>Anulado</value></data>
+  <data name="Rest_Move" xml:space="preserve"><value>Mudar</value></data>
+  <data name="Rest_MoveTo" xml:space="preserve"><value>Mudar este pedido para a mesa…</value></data>
+  <data name="Rest_NewCheck" xml:space="preserve"><value>Nova conta nesta mesa</value></data>
+  <data name="Rest_NewLines" xml:space="preserve"><value>Novo (ainda não enviado)</value></data>
+  <data name="Rest_NewOrder" xml:space="preserve"><value>Novo pedido</value></data>
+  <data name="Rest_NoTables" xml:space="preserve"><value>Ainda não há mesas. Crie zonas e mesas em Configuração do POS → Mesas.</value></data>
+  <data name="Rest_NoTicketPrinter" xml:space="preserve"><value>Enviado. Não há impressora de talões de cozinha com impressão direta neste PC: o ecrã de cozinha mostra o pedido.</value></data>
+  <data name="Rest_NoteHint" xml:space="preserve"><value>Nota para a cozinha</value></data>
+  <data name="Rest_Order" xml:space="preserve"><value>Pedido</value></data>
+  <data name="Rest_Others" xml:space="preserve"><value>Take-away / entregas</value></data>
+  <data name="Rest_Reason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="Rest_ReasonNeeded" xml:space="preserve"><value>Indique o motivo.</value></data>
+  <data name="Rest_Seats" xml:space="preserve"><value>{0} lugares</value></data>
+  <data name="Rest_Send" xml:space="preserve"><value>Enviar para a cozinha</value></data>
+  <data name="Rest_SendFirst" xml:space="preserve"><value>Envie primeiro as linhas novas (ou retire-as).</value></data>
+  <data name="Rest_Sent" xml:space="preserve"><value>Enviado para produção.</value></data>
+  <data name="Rest_SentLines" xml:space="preserve"><value>Enviado</value></data>
+  <data name="Rest_Serve" xml:space="preserve"><value>Servido</value></data>
+  <data name="Rest_Split" xml:space="preserve"><value>Dividir</value></data>
+  <data name="Rest_SplitDone" xml:space="preserve"><value>Conta dividida.</value></data>
+  <data name="Rest_SplitHint" xml:space="preserve"><value>Quanto de cada linha passa para a outra conta?</value></data>
+  <data name="Rest_SplitNothing" xml:space="preserve"><value>Indique a quantidade em pelo menos uma linha.</value></data>
+  <data name="Rest_SplitTitle" xml:space="preserve"><value>Dividir a conta</value></data>
+  <data name="Rest_SplitTo" xml:space="preserve"><value>Para onde? Uma conta nova nesta mesa, ou outra mesa</value></data>
+  <data name="Rest_Tables" xml:space="preserve"><value>Mesas</value></data>
+  <data name="Rest_Ticket" xml:space="preserve"><value>Talão de cozinha</value></data>
+  <data name="Rest_Type_0" xml:space="preserve"><value>Mesa</value></data>
+  <data name="Rest_Type_1" xml:space="preserve"><value>Take-away</value></data>
+  <data name="Rest_Type_2" xml:space="preserve"><value>Entrega</value></data>
+  <data name="Rest_UnsentLeft" xml:space="preserve"><value>As linhas não enviadas foram descartadas.</value></data>
+  <data name="Rest_VoidHint" xml:space="preserve"><value>Ainda não começado na cozinha: o stock volta. Já preparado: conta como quebra.</value></data>
+  <data name="Rest_VoidLine" xml:space="preserve"><value>Anular linha</value></data>
+  <data name="Rest_Waiter" xml:space="preserve"><value>Empregado</value></data>
 </root>

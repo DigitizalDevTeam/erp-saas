@@ -1045,4 +1045,81 @@
   <data name="Trs_To" xml:space="preserve"><value>To</value></data>
   <data name="Trs_ToAccount" xml:space="preserve"><value>To account</value></data>
   <data name="Trs_Transfer" xml:space="preserve"><value>Transfer</value></data>
+  <data name="Kds_All" xml:space="preserve"><value>All</value></data>
+  <data name="Kds_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Kds_Bar" xml:space="preserve"><value>Bar</value></data>
+  <data name="Kds_Empty" xml:space="preserve"><value>Nothing to prepare.</value></data>
+  <data name="Kds_Hint" xml:space="preserve"><value>A full-screen window for the kitchen or bar PC: new orders appear by themselves; tap Start, then Ready.</value></data>
+  <data name="Kds_Kitchen" xml:space="preserve"><value>Kitchen</value></data>
+  <data name="Kds_Open" xml:space="preserve"><value>Open the kitchen screen</value></data>
+  <data name="Kds_Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Kds_Sound" xml:space="preserve"><value>Sound on new orders</value></data>
+  <data name="Kds_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Kds_Title" xml:space="preserve"><value>Kitchen screen</value></data>
+  <data name="Nav_Kitchen" xml:space="preserve"><value>Kitchen screen</value></data>
+  <data name="PosErr_rest_empty" xml:space="preserve"><value>Add at least one product.</value></data>
+  <data name="PosErr_rest_line" xml:space="preserve"><value>This line can't change.</value></data>
+  <data name="PosErr_rest_merge" xml:space="preserve"><value>There is no open order on that table.</value></data>
+  <data name="PosErr_rest_move" xml:space="preserve"><value>Choose an active table of this branch.</value></data>
+  <data name="PosErr_rest_order" xml:space="preserve"><value>The order is closed or the table doesn't exist.</value></data>
+  <data name="PosErr_rest_split" xml:space="preserve"><value>Check the quantities to move.</value></data>
+  <data name="PosErr_rest_split_target" xml:space="preserve"><value>Choose an open check or an active table.</value></data>
+  <data name="PosErr_rest_table" xml:space="preserve"><value>Choose a table.</value></data>
+  <data name="PosErr_rest_void_reason" xml:space="preserve"><value>Enter the reason.</value></data>
+  <data name="PosErr_table_in_use" xml:space="preserve"><value>The table has an open order.</value></data>
+  <data name="PosErr_table_name_taken" xml:space="preserve"><value>Another table of the branch has this name.</value></data>
+  <data name="PosSetup_Area" xml:space="preserve"><value>Area</value></data>
+  <data name="PosSetup_Areas" xml:space="preserve"><value>Areas (rooms, terrace…)</value></data>
+  <data name="PosSetup_Seats" xml:space="preserve"><value>Seats</value></data>
+  <data name="PosSetup_TabTables" xml:space="preserve"><value>Tables</value></data>
+  <data name="Rest_AllAreas" xml:space="preserve"><value>All</value></data>
+  <data name="Rest_Areas" xml:space="preserve"><value>Areas</value></data>
+  <data name="Rest_Bill" xml:space="preserve"><value>Bill</value></data>
+  <data name="Rest_CancelOrder" xml:space="preserve"><value>Cancel the whole order</value></data>
+  <data name="Rest_ChecksN" xml:space="preserve"><value>{0} checks</value></data>
+  <data name="Rest_Customer" xml:space="preserve"><value>Customer name</value></data>
+  <data name="Rest_Edit" xml:space="preserve"><value>Guests, waiter, customer</value></data>
+  <data name="Rest_Free" xml:space="preserve"><value>free</value></data>
+  <data name="Rest_Guests" xml:space="preserve"><value>Guests</value></data>
+  <data name="Rest_GuestsN" xml:space="preserve"><value>{0} guests</value></data>
+  <data name="Rest_Join" xml:space="preserve"><value>Join</value></data>
+  <data name="Rest_JoinFrom" xml:space="preserve"><value>Join the order of table… into this one</value></data>
+  <data name="Rest_Line_0" xml:space="preserve"><value>Waiting in the kitchen</value></data>
+  <data name="Rest_Line_1" xml:space="preserve"><value>Being prepared</value></data>
+  <data name="Rest_Line_2" xml:space="preserve"><value>READY — serve</value></data>
+  <data name="Rest_Line_3" xml:space="preserve"><value>Served</value></data>
+  <data name="Rest_Line_4" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Rest_Move" xml:space="preserve"><value>Move</value></data>
+  <data name="Rest_MoveTo" xml:space="preserve"><value>Move this order to table…</value></data>
+  <data name="Rest_NewCheck" xml:space="preserve"><value>New check on this table</value></data>
+  <data name="Rest_NewLines" xml:space="preserve"><value>New (not sent yet)</value></data>
+  <data name="Rest_NewOrder" xml:space="preserve"><value>New order</value></data>
+  <data name="Rest_NoTables" xml:space="preserve"><value>No tables yet. Add areas and tables in POS setup → Tables.</value></data>
+  <data name="Rest_NoTicketPrinter" xml:space="preserve"><value>Sent. No kitchen-ticket printer is set to print directly on this PC: the kitchen screen shows the order.</value></data>
+  <data name="Rest_NoteHint" xml:space="preserve"><value>Note for the kitchen</value></data>
+  <data name="Rest_Order" xml:space="preserve"><value>Order</value></data>
+  <data name="Rest_Others" xml:space="preserve"><value>Takeaway / delivery</value></data>
+  <data name="Rest_Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="Rest_ReasonNeeded" xml:space="preserve"><value>Enter the reason.</value></data>
+  <data name="Rest_Seats" xml:space="preserve"><value>{0} seats</value></data>
+  <data name="Rest_Send" xml:space="preserve"><value>Send to kitchen</value></data>
+  <data name="Rest_SendFirst" xml:space="preserve"><value>Send the new lines first (or remove them).</value></data>
+  <data name="Rest_Sent" xml:space="preserve"><value>Sent to production.</value></data>
+  <data name="Rest_SentLines" xml:space="preserve"><value>Sent</value></data>
+  <data name="Rest_Serve" xml:space="preserve"><value>Served</value></data>
+  <data name="Rest_Split" xml:space="preserve"><value>Split</value></data>
+  <data name="Rest_SplitDone" xml:space="preserve"><value>Check split.</value></data>
+  <data name="Rest_SplitHint" xml:space="preserve"><value>How much of each line goes to the other check?</value></data>
+  <data name="Rest_SplitNothing" xml:space="preserve"><value>Choose a quantity on at least one line.</value></data>
+  <data name="Rest_SplitTitle" xml:space="preserve"><value>Split the check</value></data>
+  <data name="Rest_SplitTo" xml:space="preserve"><value>Where to? A new check on this table, or another table</value></data>
+  <data name="Rest_Tables" xml:space="preserve"><value>Tables</value></data>
+  <data name="Rest_Ticket" xml:space="preserve"><value>Kitchen ticket</value></data>
+  <data name="Rest_Type_0" xml:space="preserve"><value>Table</value></data>
+  <data name="Rest_Type_1" xml:space="preserve"><value>Takeaway</value></data>
+  <data name="Rest_Type_2" xml:space="preserve"><value>Delivery</value></data>
+  <data name="Rest_UnsentLeft" xml:space="preserve"><value>Lines not sent were discarded.</value></data>
+  <data name="Rest_VoidHint" xml:space="preserve"><value>Not started in the kitchen: the stock comes back. Already prepared: it counts as a loss.</value></data>
+  <data name="Rest_VoidLine" xml:space="preserve"><value>Cancel line</value></data>
+  <data name="Rest_Waiter" xml:space="preserve"><value>Waiter</value></data>
 </root>

@@ -40,6 +40,9 @@
                 </StackPanel>
             </DockPanel>
         </Border>
-        <pages:PosView />
+        <Grid>
+            <pages:PosView Visibility="{Binding ShowRetail, Converter={StaticResource PosBoolToVisibility}}" />
+            <pages:RestaurantView DataContext="{Binding Restaurant}" Visibility="{Binding DataContext.ShowRestaurant, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PosBoolToVisibility}}" />
+        </Grid>
     </DockPanel>
 </ui:FluentWindow>

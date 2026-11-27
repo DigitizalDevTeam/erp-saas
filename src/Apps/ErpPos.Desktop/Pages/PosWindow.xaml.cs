@@ -70,7 +70,11 @@ public sealed class PosWindowService
             // (e.g. by automation) it doesn't take the focus from what the user is doing.
             ShowActivated = Application.Current.MainWindow?.IsActive ?? true,
         };
-        _window.Closed += (_, _) => _window = null;
+        _window.Closed += (_, _) =>
+        {
+            _window = null;
+            _vm.Restaurant.Deactivate();
+        };
         _vm.OnActivated();
         _window.Show();
     }

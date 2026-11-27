@@ -26,6 +26,12 @@ public sealed partial class PosSetupViewModel(IdentityApi api) : ObservableObjec
 
     public ObservableCollection<OptionItem> CustomerOptions { get; } = [];
 
+    public ObservableCollection<AreaRow> AreaRows { get; } = [];
+
+    public ObservableCollection<TableRow> TableRows { get; } = [];
+
+    public ObservableCollection<OptionItem> AreaOptions { get; } = [];
+
     public IReadOnlyList<OptionItem> PayKinds { get; } =
         [new(null, "PayKind_0", 0), new(null, "PayKind_1", 1), new(null, "PayKind_2", 2), new(null, "PayKind_3", 3), new(null, "PayKind_4", 4)];
 
@@ -61,6 +67,12 @@ public sealed partial class PosSetupViewModel(IdentityApi api) : ObservableObjec
             var tills = await api.GetAsync<List<TillDto>>(SalesApi.Tills).ConfigureAwait(true) ?? [];
             Tills.ReplaceAll(tills.Select(t => new TillRow(t, BranchOptions, WarehouseOptions)));
 
+            var areas = await api.GetAsync<List<DiningAreaDto>>(RestaurantApi.Areas).ConfigureAwait(true) ?? [];
+            AreaRows.ReplaceAll(areas.Select(a => new AreaRow(a, BranchOptions)));
+            AreaOptions.ReplaceAll(areas.Select(a => new OptionItem(a.Id, $"{branches.FirstOrDefault(b => b.Id == a.BranchId)?.Name} · {a.Name}")));
+            var tables = await api.GetAsync<List<DiningTableDto>>(RestaurantApi.Tables).ConfigureAwait(true) ?? [];
+            TableRows.ReplaceAll(tables.Select(t => new TableRow(t, AreaOptions)));
+
             var customers = await api.GetAsync<List<CustomerDto>>(SalesApi.Customers).ConfigureAwait(true) ?? [];
             CustomerOptions.ReplaceAll([OptionItem.None(), .. customers.Select(c => new OptionItem(c.Id, c.Name))]);
             var settings = await api.GetAsync<PosSettingsDto>(SalesApi.Settings).ConfigureAwait(true);
@@ -94,6 +106,27 @@ public sealed partial class PosSetupViewModel(IdentityApi api) : ObservableObjec
     private Task SaveTillAsync(TillRow? row) => row?.Branch?.Id is not { } branch
         ? Task.CompletedTask
         : SaveAsync(HttpMethod.Put, $"{SalesApi.Tills}/{row.Id}", new SaveTillRequest(branch, row.Name ?? string.Empty, row.Warehouse?.Id, row.IsActive));
+
+    [RelayCommand]
+    private void AddArea() => AreaRows.Add(new AreaRow(new DiningAreaDto(Guid.Empty, BranchOptions.FirstOrDefault()?.Id ?? Guid.Empty, string.Empty, AreaRows.Count + 1, true), BranchOptions));
+
+    [RelayCommand]
+    private Task SaveAreaAsync(AreaRow? row) => row?.Branch?.Id is not { } branch ? Task.CompletedTask
+        : SaveAsync(row.Id == Guid.Empty ? HttpMethod.Post : HttpMethod.Put, row.Id == Guid.Empty ? RestaurantApi.Areas : $"{RestaurantApi.Areas}/{row.Id}",
+            new SaveDiningAreaRequest(branch, row.Name ?? string.Empty, (int)row.Sort, row.IsActive));
+
+    [RelayCommand]
+    private void AddTable()
+    {
+        var last = TableRows.LastOrDefault();
+        var next = int.TryParse(last?.Name, out var n) ? (n + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : string.Empty;
+        TableRows.Add(new TableRow(new DiningTableDto(Guid.Empty, last?.Area?.Id ?? AreaOptions.FirstOrDefault()?.Id ?? Guid.Empty, Guid.Empty, next, 4, TableRows.Count + 1, true), AreaOptions));
+    }
+
+    [RelayCommand]
+    private Task SaveTableAsync(TableRow? row) => row?.Area?.Id is not { } area ? Task.CompletedTask
+        : SaveAsync(row.Id == Guid.Empty ? HttpMethod.Post : HttpMethod.Put, row.Id == Guid.Empty ? RestaurantApi.Tables : $"{RestaurantApi.Tables}/{row.Id}",
+            new SaveDiningTableRequest(area, row.Name ?? string.Empty, (int)row.Seats, (int)row.Sort, row.IsActive));
 
     [RelayCommand]
     private Task SaveSettingsAsync() =>
@@ -191,6 +224,59 @@ public sealed partial class TillRow : ObservableObject
 
     [ObservableProperty]
     public partial OptionItem? Warehouse { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsActive { get; set; }
+}
+
+public sealed partial class AreaRow : ObservableObject
+{
+    public AreaRow(DiningAreaDto a, ObservableCollection<OptionItem> branches)
+    {
+        (Id, Branches, Name, Sort, IsActive) = (a.Id, branches, a.Name, a.Sort, a.IsActive);
+        Branch = branches.FirstOrDefault(b => b.Id == a.BranchId) ?? branches.FirstOrDefault();
+    }
+
+    public Guid Id { get; }
+
+    public ObservableCollection<OptionItem> Branches { get; }
+
+    [ObservableProperty]
+    public partial OptionItem? Branch { get; set; }
+
+    [ObservableProperty]
+    public partial string? Name { get; set; }
+
+    [ObservableProperty]
+    public partial double Sort { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsActive { get; set; }
+}
+
+public sealed partial class TableRow : ObservableObject
+{
+    public TableRow(DiningTableDto t, ObservableCollection<OptionItem> areas)
+    {
+        (Id, Areas, Name, Seats, Sort, IsActive) = (t.Id, areas, t.Name, t.Seats, t.Sort, t.IsActive);
+        Area = areas.FirstOrDefault(a => a.Id == t.AreaId) ?? areas.FirstOrDefault();
+    }
+
+    public Guid Id { get; }
+
+    public ObservableCollection<OptionItem> Areas { get; }
+
+    [ObservableProperty]
+    public partial OptionItem? Area { get; set; }
+
+    [ObservableProperty]
+    public partial string? Name { get; set; }
+
+    [ObservableProperty]
+    public partial double Seats { get; set; }
+
+    [ObservableProperty]
+    public partial double Sort { get; set; }
 
     [ObservableProperty]
     public partial bool IsActive { get; set; }

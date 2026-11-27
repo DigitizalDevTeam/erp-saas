@@ -126,6 +126,80 @@
                 </DockPanel>
             </TabItem>
 
+            <!-- Restaurant: areas and tables -->
+            <TabItem Header="{loc:Loc PosSetup_TabTables}">
+                <ScrollViewer Style="{StaticResource TableScroll}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddAreaCommand}" Margin="16,0,0,0" />
+                            <TextBlock Text="{loc:Loc PosSetup_Areas}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <Border Style="{StaticResource TableHeader}">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="80" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{loc:Loc Hrm_Branch}" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="1" Text="{loc:Loc Hrm_Name}" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="2" Text="{loc:Loc PosSetup_Sort}" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="3" Text="{loc:Loc Common_Active}" Style="{StaticResource Th}" />
+                            </Grid>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding AreaRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource TableRow}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="80" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions>
+                                            <ComboBox Grid.Column="0" ItemsSource="{Binding Branches}" SelectedItem="{Binding Branch}" DisplayMemberPath="Label" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Branch}" />
+                                            <ui:TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
+                                            <ui:NumberBox Grid.Column="2" Value="{Binding Sort, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" MinWidth="0" Margin="0,1,8,1"
+                                                          SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc PosSetup_Sort}" />
+                                            <CheckBox Grid.Column="3" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                            <ui:Button Grid.Column="4" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
+                                                       Command="{Binding DataContext.SaveAreaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <DockPanel Margin="0,20,0,8">
+                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddTableCommand}" Margin="16,0,0,0" />
+                            <TextBlock Text="{loc:Loc Rest_Tables}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <Border Style="{StaticResource TableHeader}">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="1.5*" /><ColumnDefinition Width="90" /><ColumnDefinition Width="80" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{loc:Loc PosSetup_Area}" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="1" Text="{loc:Loc Hrm_Name}" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="2" Text="{loc:Loc PosSetup_Seats}" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="3" Text="{loc:Loc PosSetup_Sort}" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="4" Text="{loc:Loc Common_Active}" Style="{StaticResource Th}" />
+                            </Grid>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding TableRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource TableRow}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="1.5*" /><ColumnDefinition Width="90" /><ColumnDefinition Width="80" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions>
+                                            <ComboBox Grid.Column="0" ItemsSource="{Binding Areas}" SelectedItem="{Binding Area}" DisplayMemberPath="Label" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc PosSetup_Area}" />
+                                            <ui:TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="30" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
+                                            <ui:NumberBox Grid.Column="2" Value="{Binding Seats, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" MinWidth="0" Margin="0,1,8,1"
+                                                          SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc PosSetup_Seats}" />
+                                            <ui:NumberBox Grid.Column="3" Value="{Binding Sort, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" MinWidth="0" Margin="0,1,8,1"
+                                                          SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc PosSetup_Sort}" />
+                                            <CheckBox Grid.Column="4" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                            <ui:Button Grid.Column="5" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
+                                                       Command="{Binding DataContext.SaveTableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <!-- Rules -->
             <TabItem Header="{loc:Loc PosSetup_TabRules}">
                 <StackPanel Margin="0,12,0,0" MaxWidth="520" HorizontalAlignment="Left">
