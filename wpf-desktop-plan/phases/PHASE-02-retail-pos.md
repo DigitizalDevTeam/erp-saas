@@ -26,7 +26,15 @@
   - 80 mm receipt per document type (printed straight away or previewed, per the PC's receipt slot), re-print marked "2ª VIA"; today's sales with re-print, void and return.
   - Panels are solid cards and lock the screen behind them. EN/PT strings. 15 Sales tests.
   - Later: "Request transfer" from the picker, live low/out badges on tiles (SignalR), narrow layout.
-- [ ] **Part 3 — shifts and cash:** one shift per till (= treasury cash session), join, cash in / drop / expense, X and Z, day close per branch; treasury core (bank & cash accounts, receipts, payments, transfers); slips #25–27.
+- [x] **Part 3 — shifts and cash:**
+  - **Treasury module (`trs_`), one money path (decision 12):** money accounts (cash / safe, bank, mobile money, till drawers) and one movement table that is the only thing moving a balance. Receipts RT, payments PT and transfers TT (cash accounts can't go below zero); statement with running balance. Back-office **Treasury** page: accounts with balances, statement, receipt / payment / transfer.
+  - **A shift is a cash session on the till's drawer** (one per till, other cashiers join; decision 15). Open with a float (the drawer's balance is suggested; a different float is recorded as an adjustment, never hidden); cash in (optionally from another account), cash drop (optionally into the safe / bank), expense from the drawer; X report; counted close (Z) — a difference needs a reason and is posted as over / short, so the drawer always holds what was counted.
+  - **Day close per branch:** refused while a shift is open (erp-saas closed them silently with "counted = expected"); after it, no new shift or sale for that day until a manager reopens it.
+  - **Sales:** no sale without an open shift; cash goes to the drawer, card / mobile / transfer to the payment method's account; refunds and voids give the money back from the drawer open now.
+  - Prints: #25 shift X / Z, #26 end of day (80 mm, EN / PT). #27 cash slip: the moves are listed on the X / Z.
+  - POS screen: open-shift panel (blocks selling), shift panel (cash in / drop / expense, X print, close Z with count and live difference), end of day. Back-office **POS setup** page: payment methods with their money account, tills (branch, warehouse), discount limit and walk-in customer.
+  - Permissions `pos.day.close`, `treasury.view`, `treasury.manage`. 18 Sales tests (178 in total). Checked live: #TUR00001 (float 1 000, sale, drop 300, expense 25 → expected 725, counted 725), #TUR00002 opened with the suggested 725; RT00001 / TT00001 / PT00001, overdraw of the safe refused.
+  - Later: cash slip print per move, denominations count, blind count option, shift handover between cashiers.
 - [ ] **Part 4 — accounting core:** seeded PGC-NIRF chart, posting engine with dimensions (branch, cost centre), account mapping screen + check, payment methods ↔ accounts, tax codes ↔ VAT accounts, journals from POS, stock and treasury; trial balance.
 - [ ] **Part 5 — offline till:** local cache (products, prices, users + PIN hashes, managers, costs), sale queue with the till's own series, upload, offline sales review (shortages).
 - [ ] **Part 6 — invoices and VAT:** invoice entity from POS / credit sales, POS → invoice, VAT Modelo A + tax summary from ledger tax lines, POS audit; exit test.
@@ -35,7 +43,7 @@
 - [ ] POS screen: landscape and narrow layouts, touch + barcode, quick product grid, search, park/recall cart
 - [ ] **Payment modal:** document type (cash sale / credit sale / internal consumption) + payment methods (configurable; mixed payments), tip, cash received/change, credit terms. Rules: internal = cost price + no payment, credit = customer + limit.
 - [ ] **Own prefix + series per document type and till** (#PDV, #CRD, #INT)
-- [ ] Shifts (open / close, X/Z), cash in / drop / cash-out expense, day close per branch
+- [x] Shifts (open / close, X/Z), cash in / drop / cash-out expense, day close per branch
 - [ ] Returns / refunds, voids, discounts, negative stock with **approval dialog**; permission matrix (LOGIN-POS-SECURITY §3.5)
 - [x] Warehouse picker for shortages (PRODUCTS-INVENTORY §3.7)
 - [ ] **Offline:** cache (products, prices, users + PIN hashes, managers, cost prices for internal use), sale queue, own series, upload, **offline sales review** (D13)

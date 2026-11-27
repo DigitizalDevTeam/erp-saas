@@ -77,6 +77,14 @@ public partial class App : Application
                 services.AddSingleton(new NavItem(
                     "Nav_Pos", Wpf.Ui.Controls.SymbolRegular.Cart24, typeof(Pages.PosLauncherViewModel),
                     Order: 10, RequiredPermission: ErpPos.Sales.Contracts.SalesPermissions.Sell, Group: NavGroups.Pos));
+                services.AddTransient<Pages.PosSetupViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_PosSetup", Wpf.Ui.Controls.SymbolRegular.Options24, typeof(Pages.PosSetupViewModel),
+                    Order: 20, RequiredPermission: ErpPos.Sales.Contracts.SalesPermissions.Setup, Group: NavGroups.Pos));
+                services.AddTransient<Pages.TreasuryViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Treasury", Wpf.Ui.Controls.SymbolRegular.BuildingBank24, typeof(Pages.TreasuryViewModel),
+                    Order: 10, RequiredPermission: ErpPos.Treasury.Contracts.TreasuryPermissions.View, Group: NavGroups.Accounting));
                 services.AddTransient<Pages.InventorySetupViewModel>();
                 services.AddTransient<Pages.StockViewModel>();
                 services.AddSingleton(new NavItem(

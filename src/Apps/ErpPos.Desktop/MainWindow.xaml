@@ -32,6 +32,8 @@
         <DataTemplate DataType="{x:Type pages:PosLauncherViewModel}"><pages:PosLauncherView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:InventorySetupViewModel}"><pages:InventorySetupView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:StockViewModel}"><pages:StockView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:PosSetupViewModel}"><pages:PosSetupView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:TreasuryViewModel}"><pages:TreasuryView /></DataTemplate>
         <DataTemplate DataType="{x:Type login:ChangePinViewModel}"><login:ChangePinView /></DataTemplate>
         <DataTemplate DataType="{x:Type login:RecoverPinViewModel}"><login:RecoverPinView /></DataTemplate>
         <DataTemplate DataType="{x:Type pairing:PairingViewModel}"><pairing:PairingView /></DataTemplate>

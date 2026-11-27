@@ -973,4 +973,76 @@
   <data name="Perm_pos_day_close" xml:space="preserve"><value>Fechar o dia da filial (fecho do dia)</value></data>
   <data name="Perm_treasury_manage" xml:space="preserve"><value>Contas, recebimentos, pagamentos e transferências</value></data>
   <data name="Perm_treasury_view" xml:space="preserve"><value>Ver contas e extratos</value></data>
+  <data name="MoneyAcc_0" xml:space="preserve"><value>Numerário (cofre)</value></data>
+  <data name="MoneyAcc_1" xml:space="preserve"><value>Banco</value></data>
+  <data name="MoneyAcc_2" xml:space="preserve"><value>Carteira móvel</value></data>
+  <data name="MoneyAcc_3" xml:space="preserve"><value>Gaveta de caixa</value></data>
+  <data name="MoneyKind_0" xml:space="preserve"><value>Abertura</value></data>
+  <data name="MoneyKind_1" xml:space="preserve"><value>Venda POS</value></data>
+  <data name="MoneyKind_10" xml:space="preserve"><value>Sobra / falta</value></data>
+  <data name="MoneyKind_11" xml:space="preserve"><value>Ajuste do fundo</value></data>
+  <data name="MoneyKind_2" xml:space="preserve"><value>Reembolso POS</value></data>
+  <data name="MoneyKind_3" xml:space="preserve"><value>Anulação POS</value></data>
+  <data name="MoneyKind_4" xml:space="preserve"><value>Entrada de caixa</value></data>
+  <data name="MoneyKind_5" xml:space="preserve"><value>Sangria</value></data>
+  <data name="MoneyKind_6" xml:space="preserve"><value>Despesa</value></data>
+  <data name="MoneyKind_7" xml:space="preserve"><value>Recebimento</value></data>
+  <data name="MoneyKind_8" xml:space="preserve"><value>Pagamento</value></data>
+  <data name="MoneyKind_9" xml:space="preserve"><value>Transferência</value></data>
+  <data name="Nav_PosSetup" xml:space="preserve"><value>Configuração do POS</value></data>
+  <data name="Nav_Treasury" xml:space="preserve"><value>Tesouraria</value></data>
+  <data name="PayKind_0" xml:space="preserve"><value>Numerário</value></data>
+  <data name="PayKind_1" xml:space="preserve"><value>Cartão</value></data>
+  <data name="PayKind_2" xml:space="preserve"><value>Carteira móvel</value></data>
+  <data name="PayKind_3" xml:space="preserve"><value>Transferência bancária</value></data>
+  <data name="PayKind_4" xml:space="preserve"><value>A crédito</value></data>
+  <data name="PosErr_till_warehouse" xml:space="preserve"><value>O armazém tem de ser da filial da caixa e permitir vendas.</value></data>
+  <data name="PosSetup_Account" xml:space="preserve"><value>Conta</value></data>
+  <data name="PosSetup_Kind" xml:space="preserve"><value>Tipo</value></data>
+  <data name="PosSetup_MaxDiscount" xml:space="preserve"><value>Limite de desconto (%)</value></data>
+  <data name="PosSetup_MaxDiscountHint" xml:space="preserve"><value>Descontos acima disto precisam de um gerente (permissão "desconto acima do limite").</value></data>
+  <data name="PosSetup_MethodsHint" xml:space="preserve"><value>O numerário vai sempre para a gaveta da caixa. Cartão, carteira móvel e transferências vão para a conta escolhida aqui (deixe vazio se ainda não for controlado).</value></data>
+  <data name="PosSetup_NeedsRef" xml:space="preserve"><value>Pedir referência</value></data>
+  <data name="PosSetup_SellsFrom" xml:space="preserve"><value>Vende de</value></data>
+  <data name="PosSetup_Sort" xml:space="preserve"><value>Ordem</value></data>
+  <data name="PosSetup_TabMethods" xml:space="preserve"><value>Meios de pagamento</value></data>
+  <data name="PosSetup_TabRules" xml:space="preserve"><value>Regras</value></data>
+  <data name="PosSetup_TabTills" xml:space="preserve"><value>Caixas</value></data>
+  <data name="PosSetup_TillNo" xml:space="preserve"><value>Caixa</value></data>
+  <data name="PosSetup_TillsHint" xml:space="preserve"><value>Um PC passa a caixa na primeira venda. Uma caixa vende de um armazém da sua própria filial.</value></data>
+  <data name="PosSetup_WalkIn" xml:space="preserve"><value>Cliente ocasional</value></data>
+  <data name="TrsErr_account_code" xml:space="preserve"><value>Outra conta tem este código.</value></data>
+  <data name="TrsErr_account_drawer" xml:space="preserve"><value>As gavetas são criadas quando a caixa abre o primeiro turno.</value></data>
+  <data name="TrsErr_account_invalid" xml:space="preserve"><value>Indique código, nome e tipo.</value></data>
+  <data name="TrsErr_entry_invalid" xml:space="preserve"><value>Escolha uma conta ativa e um valor acima de zero.</value></data>
+  <data name="TrsErr_entry_not_enough" xml:space="preserve"><value>A conta de numerário não tem esse valor.</value></data>
+  <data name="TrsErr_entry_who" xml:space="preserve"><value>Indique quem pagou / recebeu, ou a categoria.</value></data>
+  <data name="TrsErr_transfer_invalid" xml:space="preserve"><value>Escolha duas contas ativas diferentes e um valor acima de zero.</value></data>
+  <data name="TrsErr_transfer_not_enough" xml:space="preserve"><value>A conta de numerário não tem esse valor.</value></data>
+  <data name="Trs_Account" xml:space="preserve"><value>Conta</value></data>
+  <data name="Trs_AccountNo" xml:space="preserve"><value>N.º de conta</value></data>
+  <data name="Trs_AllBranches" xml:space="preserve"><value>Todas as filiais</value></data>
+  <data name="Trs_Balance" xml:space="preserve"><value>Saldo</value></data>
+  <data name="Trs_Bank" xml:space="preserve"><value>Banco</value></data>
+  <data name="Trs_Category" xml:space="preserve"><value>Categoria</value></data>
+  <data name="Trs_Counterparty" xml:space="preserve"><value>Recebido de / pago a</value></data>
+  <data name="Trs_Date" xml:space="preserve"><value>Data</value></data>
+  <data name="Trs_Details" xml:space="preserve"><value>Detalhes</value></data>
+  <data name="Trs_From" xml:space="preserve"><value>De</value></data>
+  <data name="Trs_FromAccount" xml:space="preserve"><value>Da conta</value></data>
+  <data name="Trs_In" xml:space="preserve"><value>Entrada</value></data>
+  <data name="Trs_Number" xml:space="preserve"><value>Número</value></data>
+  <data name="Trs_Out" xml:space="preserve"><value>Saída</value></data>
+  <data name="Trs_Payment" xml:space="preserve"><value>Pagamento (saída)</value></data>
+  <data name="Trs_Receipt" xml:space="preserve"><value>Recebimento (entrada)</value></data>
+  <data name="Trs_Reference" xml:space="preserve"><value>Referência</value></data>
+  <data name="Trs_SavedNumber" xml:space="preserve"><value>Gravado: {0}.</value></data>
+  <data name="Trs_Show" xml:space="preserve"><value>Mostrar</value></data>
+  <data name="Trs_StatementSummary" xml:space="preserve"><value>Saldo inicial {0}  ·  entradas {1}  ·  saídas {2}  ·  saldo final {3}</value></data>
+  <data name="Trs_TabAccounts" xml:space="preserve"><value>Contas</value></data>
+  <data name="Trs_TabEntry" xml:space="preserve"><value>Recebimento / pagamento / transferência</value></data>
+  <data name="Trs_TabStatement" xml:space="preserve"><value>Extrato</value></data>
+  <data name="Trs_To" xml:space="preserve"><value>Até</value></data>
+  <data name="Trs_ToAccount" xml:space="preserve"><value>Para a conta</value></data>
+  <data name="Trs_Transfer" xml:space="preserve"><value>Transferência</value></data>
 </root>
