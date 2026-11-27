@@ -781,4 +781,5 @@
   <data name="InvSetup_TabZones" xml:space="preserve"><value>Kitchen &amp; bar</value></data>
   <data name="InvSetup_ZonesHint" xml:space="preserve"><value>For each branch, the warehouse the kitchen and the bar take stock from. The POS sells kitchen items from the kitchen source and drinks from the bar source, then tries the user's default warehouse. "Default warehouse" = not set.</value></data>
   <data name="InvSetup_DefaultWarehouse" xml:space="preserve"><value>Default warehouse</value></data>
+  <data name="InvSetup_ColProducts" xml:space="preserve"><value>Products</value></data>
 </root>

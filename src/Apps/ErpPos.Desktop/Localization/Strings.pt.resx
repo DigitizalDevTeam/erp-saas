@@ -781,4 +781,5 @@
   <data name="InvSetup_TabZones" xml:space="preserve"><value>Cozinha e bar</value></data>
   <data name="InvSetup_ZonesHint" xml:space="preserve"><value>Para cada filial, o armazém de onde a cozinha e o bar tiram o stock. O POS vende os artigos de cozinha a partir da fonte da cozinha e as bebidas a partir da fonte do bar; depois tenta o armazém predefinido do utilizador. "Armazém predefinido" = não definido.</value></data>
   <data name="InvSetup_DefaultWarehouse" xml:space="preserve"><value>Armazém predefinido</value></data>
+  <data name="InvSetup_ColProducts" xml:space="preserve"><value>Produtos</value></data>
 </root>
