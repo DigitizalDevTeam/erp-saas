@@ -58,7 +58,7 @@ public static class PrintSlots
         "purchase_order" or "purchase_quotation" or "purchase_proforma" or "goods_received" or "bill" or "bill_credit_note" or "expense" => Purchases,
         "stock_transfer" or "stock_adjustment" => Inventory,
         "journal" => Accounting,
-        "pos_cash_sale" or "pos_credit_sale" or "pos_internal" => PosReceipt,
+        "pos_cash_sale" or "pos_credit_sale" or "pos_internal" or "pos_return" => PosReceipt,
         "pos_bill" => PosBill,
         "kitchen_ticket" => KitchenTicket,
         _ => A4Default,

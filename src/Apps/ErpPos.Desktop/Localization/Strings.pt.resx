@@ -816,4 +816,9 @@
   <data name="PermModule_inventory" xml:space="preserve"><value>Produtos e stock</value></data>
   <data name="Col_Action" xml:space="preserve"><value>Acção</value></data>
   <data name="Col_Allowed" xml:space="preserve"><value>Permitido</value></data>
+  <data name="Perm_pos_sell" xml:space="preserve"><value>Vender no POS</value></data>
+  <data name="Perm_customers_view" xml:space="preserve"><value>Ver clientes</value></data>
+  <data name="Perm_customers_manage" xml:space="preserve"><value>Adicionar e editar clientes</value></data>
+  <data name="Perm_sales_setup_manage" xml:space="preserve"><value>Configuração do POS (meios de pagamento, caixas, preços)</value></data>
+  <data name="PermModule_sales" xml:space="preserve"><value>Vendas e clientes</value></data>
 </root>

@@ -345,6 +345,7 @@ public static class InventoryModule
         services.AddScoped<StockRuleService>();
         services.AddScoped<LowStockMonitor>();
         services.AddScoped<IProductDirectory, ProductDirectory>();
+        services.AddScoped<IStockGateway, StockGateway>();
         return services;
     }
 }

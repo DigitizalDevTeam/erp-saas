@@ -6,6 +6,7 @@
     <ProjectReference Include="..\..\Modules\Identity\ErpPos.Identity.Infrastructure\ErpPos.Identity.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Hrm\ErpPos.Hrm.Infrastructure\ErpPos.Hrm.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Inventory\ErpPos.Inventory.Infrastructure\ErpPos.Inventory.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Sales\ErpPos.Sales.Infrastructure\ErpPos.Sales.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

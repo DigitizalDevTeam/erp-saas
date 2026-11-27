@@ -1,0 +1,144 @@
+using ErpPos.Platform.Data;
+using ErpPos.Sales.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace ErpPos.Sales.Infrastructure;
+
+/// <summary>Sales tables: prefix <c>sal_</c> (customers, prices, payment methods) and <c>pos_</c> (tills, POS documents).</summary>
+public sealed class SalesModel : IModuleModel
+{
+    public string TablePrefix => "sal";
+
+    public void Configure(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<PaymentMethod>(e =>
+        {
+            e.ToTable("sal_payment_method");
+            e.Property(x => x.Code).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Name).HasMaxLength(60).IsRequired();
+            e.Property(x => x.Kind).HasConversion<int>();
+            e.HasIndex(x => x.Code).IsUnique();
+        });
+
+        modelBuilder.Entity<PriceLevel>(e =>
+        {
+            e.ToTable("sal_price_level");
+            e.Property(x => x.Name).HasMaxLength(60).IsRequired();
+            e.Property(x => x.Kind).HasConversion<int>();
+            e.Property(x => x.Value).HasPrecision(19, 4);
+        });
+
+        modelBuilder.Entity<BranchPrice>(e =>
+        {
+            e.ToTable("sal_branch_price");
+            e.Property(x => x.Price).HasPrecision(19, 4);
+            e.HasIndex(x => new { x.BranchId, x.ProductId, x.VariantId }).IsUnique();
+            e.HasIndex(x => x.ProductId);
+        });
+
+        modelBuilder.Entity<Customer>(e =>
+        {
+            e.ToTable("sal_customer");
+            e.Property(x => x.Code).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Name).HasMaxLength(150).IsRequired();
+            e.Property(x => x.TaxNumber).HasMaxLength(30);
+            e.Property(x => x.Phone).HasMaxLength(40);
+            e.Property(x => x.Email).HasMaxLength(120);
+            e.Property(x => x.Address).HasMaxLength(250);
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.Property(x => x.CreditLimit).HasPrecision(19, 4);
+            e.HasIndex(x => x.Code).IsUnique();
+            e.HasIndex(x => x.Name);
+            e.HasIndex(x => x.TaxNumber);
+            e.HasOne<PriceLevel>().WithMany().HasForeignKey(x => x.PriceLevelId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<CustomerEntry>(e =>
+        {
+            e.ToTable("sal_customer_entry");
+            e.Property(x => x.SourceType).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Number).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Debit).HasPrecision(19, 4);
+            e.Property(x => x.Credit).HasPrecision(19, 4);
+            e.HasIndex(x => new { x.CustomerId, x.Date });
+            e.HasIndex(x => new { x.SourceType, x.SourceId });
+            e.HasOne<Customer>().WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Till>(e =>
+        {
+            e.ToTable("pos_till");
+            e.Property(x => x.Code).HasMaxLength(10).IsRequired();
+            e.Property(x => x.Name).HasMaxLength(60).IsRequired();
+            e.HasIndex(x => x.PairedDeviceId).IsUnique();
+            e.HasIndex(x => x.Code).IsUnique();
+        });
+
+        modelBuilder.Entity<PosSettings>(e => e.ToTable("pos_settings"));
+
+        modelBuilder.Entity<PosSale>(e =>
+        {
+            e.ToTable("pos_sale");
+            e.Property(x => x.Number).HasMaxLength(30).IsRequired();
+            e.Property(x => x.DocumentType).HasConversion<int>();
+            e.Property(x => x.Status).HasConversion<int>();
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.Property(x => x.VoidReason).HasMaxLength(300);
+            foreach (var p in new[] { nameof(PosSale.NetTotal), nameof(PosSale.TaxTotal), nameof(PosSale.CartDiscount), nameof(PosSale.Total),
+                         nameof(PosSale.Tip), nameof(PosSale.Paid), nameof(PosSale.Change), nameof(PosSale.CostTotal) })
+            {
+                e.Property(p).HasPrecision(19, 4);
+            }
+
+            e.HasIndex(x => x.ClientOrderId).IsUnique();
+            e.HasIndex(x => x.Number);
+            e.HasIndex(x => new { x.TillId, x.BusinessDate });
+            e.HasIndex(x => new { x.BranchId, x.BusinessDate });
+            e.HasIndex(x => x.CustomerId);
+            e.HasIndex(x => x.OriginalSaleId);
+            e.HasOne<Till>().WithMany().HasForeignKey(x => x.TillId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Customer>().WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<PosSaleLine>(e =>
+        {
+            e.ToTable("pos_sale_line");
+            e.Property(x => x.Code).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Description).HasMaxLength(300).IsRequired();
+            e.Property(x => x.OptionsJson).HasColumnType("text");
+            e.Property(x => x.Qty).HasPrecision(19, 6);
+            e.Property(x => x.ReturnedQty).HasPrecision(19, 6);
+            foreach (var p in new[] { nameof(PosSaleLine.UnitPrice), nameof(PosSaleLine.Discount), nameof(PosSaleLine.NetAmount), nameof(PosSaleLine.TaxAmount),
+                         nameof(PosSaleLine.Total), nameof(PosSaleLine.CostAmount) })
+            {
+                e.Property(p).HasPrecision(19, 4);
+            }
+
+            e.HasIndex(x => x.SaleId);
+            e.HasIndex(x => x.ProductId);
+            e.HasOne<PosSale>().WithMany().HasForeignKey(x => x.SaleId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<PosSaleTax>(e =>
+        {
+            e.ToTable("pos_sale_tax");
+            e.Property(x => x.Code).HasMaxLength(20).IsRequired();
+            e.Property(x => x.RatePercent).HasPrecision(9, 4);
+            e.Property(x => x.BaseAmount).HasPrecision(19, 4);
+            e.Property(x => x.TaxAmount).HasPrecision(19, 4);
+            e.HasIndex(x => x.SaleId);
+            e.HasOne<PosSale>().WithMany().HasForeignKey(x => x.SaleId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<PosPayment>(e =>
+        {
+            e.ToTable("pos_payment");
+            e.Property(x => x.Kind).HasConversion<int>();
+            e.Property(x => x.Amount).HasPrecision(19, 4);
+            e.Property(x => x.Reference).HasMaxLength(60);
+            e.HasIndex(x => x.SaleId);
+            e.HasOne<PosSale>().WithMany().HasForeignKey(x => x.SaleId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PaymentMethod>().WithMany().HasForeignKey(x => x.PaymentMethodId).OnDelete(DeleteBehavior.Restrict);
+        });
+    }
+}

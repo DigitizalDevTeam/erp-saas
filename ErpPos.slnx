@@ -24,6 +24,12 @@
     <Project Path="src/Modules/Inventory/ErpPos.Inventory.Domain/ErpPos.Inventory.Domain.csproj" />
     <Project Path="src/Modules/Inventory/ErpPos.Inventory.Infrastructure/ErpPos.Inventory.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Sales/">
+    <Project Path="src/Modules/Sales/ErpPos.Sales.Api/ErpPos.Sales.Api.csproj" />
+    <Project Path="src/Modules/Sales/ErpPos.Sales.Contracts/ErpPos.Sales.Contracts.csproj" />
+    <Project Path="src/Modules/Sales/ErpPos.Sales.Domain/ErpPos.Sales.Domain.csproj" />
+    <Project Path="src/Modules/Sales/ErpPos.Sales.Infrastructure/ErpPos.Sales.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Settings/">
     <Project Path="src/Modules/Settings/ErpPos.Settings.Api/ErpPos.Settings.Api.csproj" />
     <Project Path="src/Modules/Settings/ErpPos.Settings.Contracts/ErpPos.Settings.Contracts.csproj" />
@@ -43,6 +49,7 @@
     <Project Path="tests/ErpPos.Hrm.Tests/ErpPos.Hrm.Tests.csproj" />
     <Project Path="tests/ErpPos.Identity.Tests/ErpPos.Identity.Tests.csproj" />
     <Project Path="tests/ErpPos.Inventory.Tests/ErpPos.Inventory.Tests.csproj" />
+    <Project Path="tests/ErpPos.Sales.Tests/ErpPos.Sales.Tests.csproj" />
     <Project Path="tests/ErpPos.Settings.Tests/ErpPos.Settings.Tests.csproj" />
     <Project Path="tests/ErpPos.SharedKernel.Tests/ErpPos.SharedKernel.Tests.csproj" />
   </Folder>

@@ -5,7 +5,17 @@
 **Before starting:** **Mozambique fiscal rules** (D1), POS series format (decision 3), **account mapping defaults** (decision 14), VAT tax codes, shift per till or per cashier.
 
 ## Progress (build order)
-- [ ] **Part 1 — sales core (server):** new Sales module: customers (basic, credit limit, credit ledger), payment methods as data, price per branch (decision 15), POS documents (cash / credit / internal) with locked series per document type + till + year, tax per line, stock out through the ConsumptionResolver + StockService (COGS at average cost), voids and returns that reverse the exact movements.
+- [x] **Part 1 — sales core (server):**
+  - New Sales module (`sal_` / `pos_` tables). Rules from erp-saas `PosController::store`, with the plan's fixes.
+  - **Documents:** cash sale #PDV (mixed payments, change from cash only, references for card / mobile), credit sale #CRD (named customer; over the limit or with overdue invoices → "pos.credit.over_limit"), internal consumption #INT (valued at average cost, no tax, no payment), return #DEV (share of the original line, same lots and cost back; refund in cash or credit to the account).
+  - **Numbering:** per document type + till + year with the till number in the prefix (`#PDV1-00001`, decision 3), under a row lock. Tills are registered on first use; branch and warehouse set in POS setup.
+  - **Prices:** branch price overrides the product price (decision 15), customer price level (percent / amount, erp-saas), options keep their price; price change → "pos.price.override".
+  - **Discounts:** line + cart (spread over lines); above the limit (default 10 %, erp-saas) → "pos.discount.over_limit".
+  - **Tax per line and per code** (inclusive or exclusive prices; rounding kept on the last tax).
+  - **Stock** through the consumption resolver (options, kits, recipes) via a new Inventory gateway; short stock → "pos.stock.negative"; voids reverse the exact movements.
+  - Customers (NUIT, credit limit and days, price level), customer account ledger with outstanding / overdue; seeded payment methods (cash, card, M-Pesa, e-Mola, transfer, credit) and the walk-in customer.
+  - A sale sent twice (same client order id) is saved once (retries, offline upload).
+  - 13 tests (173 in total). Checked live on MySQL: #PDV1-00001, #CRD1-00001/2, #INT1-00001 (voided), #DEV1-00001; stock and ledger match.
 - [ ] **Part 2 — POS screen:** product grid + search + barcode (incl. weighed EAN-13 "2x"), cart, park / recall, payment modal (mixed payments, change, credit), warehouse picker on shortage, approval dialog, 80 mm receipt + marked re-print.
 - [ ] **Part 3 — shifts and cash:** one shift per till (= treasury cash session), join, cash in / drop / expense, X and Z, day close per branch; treasury core (bank & cash accounts, receipts, payments, transfers); slips #25–27.
 - [ ] **Part 4 — accounting core:** seeded PGC-NIRF chart, posting engine with dimensions (branch, cost centre), account mapping screen + check, payment methods ↔ accounts, tax codes ↔ VAT accounts, journals from POS, stock and treasury; trial balance.

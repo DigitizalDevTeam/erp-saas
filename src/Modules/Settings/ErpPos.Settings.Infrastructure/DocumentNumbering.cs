@@ -12,13 +12,19 @@ namespace ErpPos.Settings.Infrastructure;
 /// </summary>
 public sealed class DocumentNumbering(ErpPosDbContext db) : IDocumentNumbering
 {
-    public async Task<string> NextAsync(string documentType, DateOnly businessDate, Guid? tillId = null, CancellationToken cancellationToken = default)
+    public Task<string> NextAsync(string documentType, DateOnly businessDate, Guid? tillId = null, CancellationToken cancellationToken = default) =>
+        TakeAsync(documentType, businessDate, tillId, null, cancellationToken);
+
+    public Task<string> NextForTillAsync(string documentType, DateOnly businessDate, Guid tillId, string tillCode, CancellationToken cancellationToken = default) =>
+        TakeAsync(documentType, businessDate, tillId, tillCode, cancellationToken);
+
+    private async Task<string> TakeAsync(string documentType, DateOnly businessDate, Guid? tillId, string? tillCode, CancellationToken cancellationToken)
     {
         var year = businessDate.Year;
         var series = await LockAsync(documentType, year, tillId, cancellationToken).ConfigureAwait(false);
         if (series is null)
         {
-            series = await CreateFromTemplateAsync(documentType, year, tillId, cancellationToken).ConfigureAwait(false);
+            series = await CreateFromTemplateAsync(documentType, year, tillId, tillCode, cancellationToken).ConfigureAwait(false);
         }
 
         var number = series.Take();
@@ -42,12 +48,17 @@ public sealed class DocumentNumbering(ErpPosDbContext db) : IDocumentNumbering
     }
 
     /// <summary>First document of the year (or of a new till): new series from the template, starting at 1.</summary>
-    private async Task<DocumentSeries> CreateFromTemplateAsync(string type, int year, Guid? tillId, CancellationToken ct)
+    private async Task<DocumentSeries> CreateFromTemplateAsync(string type, int year, Guid? tillId, string? tillCode, CancellationToken ct)
     {
         var template = await db.Set<DocumentSeries>().AsNoTracking()
             .FirstOrDefaultAsync(s => s.DocumentType == type && s.FiscalYear == null && s.TillId == null, ct).ConfigureAwait(false);
         var defaults = DocumentTypes.Defaults.FirstOrDefault(d => d.Type == type);
         var prefix = template?.Prefix ?? defaults.Prefix ?? type.ToUpperInvariant();
+        if (!string.IsNullOrWhiteSpace(tillCode))
+        {
+            prefix += tillCode.Trim() + "-"; // "#PDV" + till 2 → "#PDV2-00001"
+        }
+
         var series = new DocumentSeries(type, prefix, template?.Padding ?? 5, year, tillId);
         db.Add(series);
         try

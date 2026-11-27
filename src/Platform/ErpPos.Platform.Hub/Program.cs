@@ -47,6 +47,7 @@ builder.Services.AddErpPosData(connection, typeof(DesignTimeFactory).Assembly.Ge
 builder.Services.AddSettingsModule();
 ErpPos.Hrm.Infrastructure.HrmModule.AddHrmModule(builder.Services);
 ErpPos.Inventory.Infrastructure.InventoryModule.AddInventoryModule(builder.Services);
+ErpPos.Sales.Infrastructure.SalesModule.AddSalesModule(builder.Services);
 builder.Services.AddHostedService<ErpPos.Platform.Hub.StockCheckScheduler>();
 builder.Services.AddSingleton<ErpPos.Settings.Contracts.IServerPrinterDriver, ErpPos.Platform.Hub.Printing.WindowsPrinterDriver>();
 builder.Services.AddSingleton(new ErpPos.Platform.Data.FileStore(Path.Combine(hubOptions.ResolvedDataDirectory, "files")));
@@ -143,6 +144,7 @@ ErpPos.Inventory.Api.TransferEndpoints.MapTransferEndpoints(app);
 ErpPos.Inventory.Api.CompositionEndpoints.MapCompositionEndpoints(app);
 ErpPos.Inventory.Api.PrintEndpoints.MapInventoryPrintEndpoints(app);
 ErpPos.Inventory.Api.RuleEndpoints.MapStockRuleEndpoints(app);
+ErpPos.Sales.Api.SalesEndpoints.MapSalesEndpoints(app);
 ErpPos.Settings.Api.SettingsEndpoints.MapSettingsEndpoints(app);
 app.MapGet(ErpPos.Settings.Contracts.SettingsRoutes.Branches, async (ErpPos.Settings.Contracts.IBranchDirectory branches, CancellationToken ct) =>
     Results.Ok(await branches.ListActiveAsync(ct).ConfigureAwait(false)));

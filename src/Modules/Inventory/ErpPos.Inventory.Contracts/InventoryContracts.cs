@@ -415,3 +415,47 @@ public sealed record LowStockRow(Guid WarehouseId, string Warehouse, Guid Produc
 
 /// <summary>A branch's source warehouses per production zone (null = not set: the default warehouse is used).</summary>
 public sealed record ZoneSourcesDto(Guid BranchId, Guid? KitchenWarehouseId, Guid? BarWarehouseId);
+
+// ---- for other modules: pricing and stock for sales ------------------------------------------
+
+/// <summary>What a sale line costs and how it is taxed, before discounts (prices in the product's sale unit).</summary>
+/// <param name="UnitPrice">Product (or variant) price plus the price of the chosen options.</param>
+/// <param name="CostPrice">Average cost in the warehouse (falls back to the product cost price).</param>
+/// <param name="OptionsPrice">The part of <see cref="UnitPrice"/> that comes from the chosen options.</param>
+public sealed record ProductPricing(Guid ProductId, Guid? VariantId, string Code, string Name, int Kind, decimal UnitPrice, bool PriceIncludesTax,
+    IReadOnlyList<Guid> TaxCodeIds, Guid UnitId, decimal CostPrice, bool TrackStock, bool IsActive, decimal OptionsPrice = 0);
+
+/// <summary>One sale line to take from stock (the resolver expands options, kits and recipes).</summary>
+public sealed record SaleStockLine(Guid SourceLineId, Guid WarehouseId, SaleLineRequest Line);
+
+/// <param name="Internal">Internal consumption instead of a sale (another movement type).</param>
+/// <param name="NegativeApprovalId">Manager approval that lets untracked stock go below zero.</param>
+public sealed record SaleStockRequest(string SourceType, Guid SourceId, DateOnly Date, bool Internal, IReadOnlyList<SaleStockLine> Lines, Guid? NegativeApprovalId = null);
+
+/// <summary>A returned quantity of an original sale line.</summary>
+public sealed record ReturnStockLine(Guid OriginalLineId, Guid ReturnLineId, decimal Fraction);
+
+/// <param name="CostByLine">Cost of goods per source line (positive), at the average cost when it left.</param>
+public sealed record SaleStockResult(bool Success, string? ErrorCode, string? ErrorMessage, IReadOnlyDictionary<Guid, decimal> CostByLine)
+{
+    public static SaleStockResult Fail(string code, string message) => new(false, code, message, new Dictionary<Guid, decimal>());
+}
+
+/// <summary>
+/// Stock for sales documents (Sales module). Writes through the stock ledger in the caller's unit of
+/// work; the caller saves inside its transaction.
+/// </summary>
+public interface IStockGateway
+{
+    Task<ProductPricing?> PricingAsync(Guid productId, Guid? variantId, IReadOnlyList<ChosenOption>? options, Guid warehouseId, CancellationToken cancellationToken = default);
+
+    /// <summary>Takes the lines from stock (options, kits, recipes resolved); cost per line comes back.</summary>
+    Task<SaleStockResult> IssueAsync(SaleStockRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>Undoes a whole document: the exact movements are reversed (same lots, serials, cost).</summary>
+    Task<SaleStockResult> ReverseAsync(string sourceType, Guid sourceId, DateOnly businessDate, CancellationToken cancellationToken = default);
+
+    /// <summary>Returns part of a document: each original line comes back by the given fraction, same lots and cost.</summary>
+    Task<SaleStockResult> ReturnAsync(string originalSourceType, Guid originalSourceId, string returnSourceType, Guid returnId, DateOnly businessDate,
+        IReadOnlyList<ReturnStockLine> lines, CancellationToken cancellationToken = default);
+}

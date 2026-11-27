@@ -1,0 +1,139 @@
+using ErpPos.Inventory.Contracts;
+
+namespace ErpPos.Sales.Contracts;
+
+public static class SalesApi
+{
+    public const string PaymentMethods = "/api/v1/sales/payment-methods";
+    public const string PriceLevels = "/api/v1/sales/price-levels";
+    public const string Customers = "/api/v1/sales/customers";
+    public const string Tills = "/api/v1/pos/tills";
+
+    /// <summary>GET this PC's till (registered on first use).</summary>
+    public const string MyTill = "/api/v1/pos/till";
+
+    public const string Settings = "/api/v1/pos/settings";
+
+    public static string BranchPrices(Guid productId) => $"/api/v1/sales/products/{productId}/branch-prices";
+
+    public static string CustomerBalance(Guid customerId) => $"/api/v1/sales/customers/{customerId}/balance";
+
+    /// <summary>POST lines → prices as the till will charge them (branch price, price level, options).</summary>
+    public const string Quote = "/api/v1/pos/quote";
+
+    public const string Sales = "/api/v1/pos/sales";
+
+    public static string Sale(Guid id) => $"/api/v1/pos/sales/{id}";
+
+    public static string Void(Guid id) => $"/api/v1/pos/sales/{id}/void";
+
+    public const string Returns = "/api/v1/pos/returns";
+}
+
+/// <summary>Permissions of the Sales module (POS actions themselves are the "pos.*" codes of LOGIN-POS-SECURITY §3.5).</summary>
+public static class SalesPermissions
+{
+    public const string Sell = "pos.sell";
+    public const string CustomersView = "customers.view";
+    public const string CustomersManage = "customers.manage";
+    public const string Setup = "sales.setup.manage";
+
+    // Sensitive POS actions (Yes / With approval / No per role).
+    public const string DiscountOverLimit = "pos.discount.over_limit";
+    public const string PriceOverride = "pos.price.override";
+    public const string CreditOverLimit = "pos.credit.over_limit";
+    public const string NegativeStock = "pos.stock.negative";
+    public const string Void = "pos.order.cancel";
+    public const string Refund = "pos.refund";
+}
+
+// ---- setup ----------------------------------------------------------------------------------
+
+/// <param name="Kind">0 cash, 1 card, 2 mobile money, 3 bank transfer, 4 credit (on account).</param>
+public sealed record PaymentMethodDto(Guid Id, string Code, string Name, int Kind, bool NeedsReference, int Sort, bool IsActive);
+
+public sealed record SavePaymentMethodRequest(string Code, string Name, int Kind, bool NeedsReference, int Sort, bool IsActive);
+
+/// <param name="Kind">0 percent off, 1 amount off each unit.</param>
+public sealed record PriceLevelDto(Guid Id, string Name, int Kind, decimal Value, bool IsActive);
+
+public sealed record SavePriceLevelRequest(string Name, int Kind, decimal Value, bool IsActive);
+
+/// <param name="VariantId">Null = the product.</param>
+public sealed record BranchPriceDto(Guid BranchId, Guid? VariantId, decimal Price);
+
+public sealed record SaveBranchPricesRequest(IReadOnlyList<BranchPriceDto> Prices);
+
+public sealed record TillDto(Guid Id, Guid DeviceId, Guid BranchId, string Code, string Name, Guid? WarehouseId, bool IsActive);
+
+public sealed record SaveTillRequest(Guid BranchId, string Name, Guid? WarehouseId, bool IsActive);
+
+/// <param name="MaxDiscountPercent">Discounts above this need "pos.discount.over_limit" (erp-saas default 10 %).</param>
+public sealed record PosSettingsDto(decimal MaxDiscountPercent, Guid? WalkInCustomerId);
+
+// ---- customers ------------------------------------------------------------------------------
+
+public sealed record CustomerDto(Guid Id, string Code, string Name, string? TaxNumber, string? Phone, string? Email, string? Address,
+    decimal CreditLimit, int CreditDays, Guid? PriceLevelId, bool IsWalkIn, bool IsActive, string? Note);
+
+public sealed record SaveCustomerRequest(string? Code, string Name, string? TaxNumber, string? Phone, string? Email, string? Address,
+    decimal CreditLimit, int CreditDays, Guid? PriceLevelId, bool IsActive, string? Note);
+
+/// <param name="Overdue">Part of the outstanding amount past its due date.</param>
+public sealed record CustomerBalanceDto(Guid CustomerId, decimal Outstanding, decimal Overdue, decimal CreditLimit, decimal Available);
+
+// ---- POS documents --------------------------------------------------------------------------
+
+/// <summary>A manager approval for one action (from the approvals API), sent when the server asked for it.</summary>
+public sealed record ApprovalRef(string Action, Guid ApprovalId);
+
+/// <param name="Qty">In the product's stock unit.</param>
+/// <param name="UnitPrice">Only when the cashier changes the price (needs "pos.price.override").</param>
+/// <param name="Discount">Discount amount on this line.</param>
+/// <param name="WarehouseId">Picked warehouse for this line (PRODUCTS-INVENTORY §3.7); null = the sale's warehouse.</param>
+public sealed record PosLineRequest(Guid ProductId, Guid? VariantId, decimal Qty, IReadOnlyList<ChosenOption>? Options = null,
+    IReadOnlyList<Substitution>? Substitutions = null, decimal? UnitPrice = null, decimal Discount = 0, Guid? WarehouseId = null);
+
+/// <param name="Amount">Amount handed over (cash may be more than due: the rest is change).</param>
+public sealed record PosPaymentRequest(Guid PaymentMethodId, decimal Amount, string? Reference = null);
+
+/// <param name="ClientOrderId">Made by the till; sending the same sale again returns the first result.</param>
+/// <param name="DocumentType">0 cash sale, 1 credit sale, 2 internal consumption.</param>
+/// <param name="SoldAtUtc">When it was sold (offline tills upload later); null = now.</param>
+public sealed record CreatePosSaleRequest(Guid ClientOrderId, int DocumentType, Guid? CustomerId, Guid? WarehouseId, IReadOnlyList<PosLineRequest> Lines,
+    decimal CartDiscount, decimal Tip, IReadOnlyList<PosPaymentRequest> Payments, string? Note = null, IReadOnlyList<ApprovalRef>? Approvals = null,
+    DateTime? SoldAtUtc = null);
+
+/// <param name="ApprovalAction">When ErrorCode is "approval.required": the action a manager must approve.</param>
+public sealed record PosSaleResult(bool Success, string? ErrorCode, string? ErrorMessage, Guid? Id = null, string? Number = null,
+    decimal Total = 0, decimal Change = 0, string? ApprovalAction = null)
+{
+    public static PosSaleResult Fail(string code, string message) => new(false, code, message);
+
+    public static PosSaleResult NeedsApproval(string action, string message) => new(false, "approval.required", message, ApprovalAction: action);
+}
+
+/// <summary>A line priced as the till will charge it (before tax split).</summary>
+public sealed record QuotedLine(Guid ProductId, Guid? VariantId, string Code, string Name, decimal UnitPrice, bool PriceIncludesTax, decimal TaxRatePercent, bool IsActive);
+
+public sealed record QuoteRequest(Guid? CustomerId, Guid? WarehouseId, IReadOnlyList<PosLineRequest> Lines);
+
+public sealed record PosSaleSummary(Guid Id, string Number, int DocumentType, int Status, DateTime SoldAtUtc, string? Customer, decimal Total,
+    decimal Paid, string Till, string? User, Guid? OriginalSaleId);
+
+public sealed record PosSaleLineDto(Guid Id, int LineNo, Guid ProductId, Guid? VariantId, string Code, string Description, decimal Qty, decimal UnitPrice,
+    decimal Discount, decimal NetAmount, decimal TaxAmount, decimal Total, decimal ReturnedQty);
+
+public sealed record PosPaymentDto(Guid PaymentMethodId, string Method, int Kind, decimal Amount, string? Reference);
+
+public sealed record PosTaxDto(string Code, decimal RatePercent, decimal BaseAmount, decimal TaxAmount);
+
+public sealed record PosSaleDto(PosSaleSummary Summary, decimal NetTotal, decimal TaxTotal, decimal CartDiscount, decimal Tip, decimal Change,
+    DateOnly? CreditDueDate, string? Note, string? VoidReason, IReadOnlyList<PosSaleLineDto> Lines, IReadOnlyList<PosPaymentDto> Payments, IReadOnlyList<PosTaxDto> Taxes);
+
+public sealed record VoidSaleRequest(string Reason);
+
+public sealed record ReturnLineRequest(Guid OriginalLineId, decimal Qty);
+
+/// <param name="Refunds">How the money goes back (cash sale); empty for a credit sale (the account is credited).</param>
+public sealed record CreateReturnRequest(Guid ClientOrderId, Guid OriginalSaleId, IReadOnlyList<ReturnLineRequest> Lines, IReadOnlyList<PosPaymentRequest> Refunds, string Reason);

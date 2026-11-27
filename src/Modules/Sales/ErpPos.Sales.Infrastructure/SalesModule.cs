@@ -1,0 +1,16 @@
+using ErpPos.Platform.Data;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ErpPos.Sales.Infrastructure;
+
+public static class SalesModule
+{
+    public static IServiceCollection AddSalesModule(this IServiceCollection services)
+    {
+        services.AddSingleton<IModuleModel, SalesModel>();
+        services.AddScoped<SalesSetupService>();
+        services.AddScoped<CustomerService>();
+        services.AddScoped<PosSaleService>();
+        return services;
+    }
+}

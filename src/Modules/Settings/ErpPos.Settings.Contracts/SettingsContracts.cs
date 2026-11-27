@@ -89,6 +89,13 @@ public interface IDocumentNumbering
     /// <param name="businessDate">Picks the fiscal year (calendar year for now).</param>
     /// <param name="tillId">POS till for till series (offline-capable POS documents); null for back office.</param>
     Task<string> NextAsync(string documentType, DateOnly businessDate, Guid? tillId = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// POS till series with the till number in the prefix (PLAN decision 3): "#PDV" + till "2" →
+    /// "#PDV2-00008". One series per document type, till and fiscal year.
+    /// </summary>
+    Task<string> NextForTillAsync(string documentType, DateOnly businessDate, Guid tillId, string tillCode, CancellationToken cancellationToken = default) =>
+        NextAsync(documentType, businessDate, tillId, cancellationToken);
 }
 
 /// <summary>A printer installed in Windows on the server PC.</summary>

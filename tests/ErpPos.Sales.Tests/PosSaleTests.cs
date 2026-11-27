@@ -1,0 +1,338 @@
+using ErpPos.Inventory.Contracts;
+using ErpPos.Inventory.Domain;
+using ErpPos.Inventory.Infrastructure;
+using ErpPos.Platform.Data;
+using ErpPos.Sales.Contracts;
+using ErpPos.Sales.Domain;
+using ErpPos.Sales.Infrastructure;
+using ErpPos.Settings.Contracts;
+using ErpPos.SharedKernel;
+using Microsoft.EntityFrameworkCore;
+
+namespace ErpPos.Sales.Tests;
+
+/// <summary>POS documents (PHASE-02 part 1): cash, credit, internal, void, return — erp-saas rules with the plan's fixes.</summary>
+public sealed class PosSaleTests : IDisposable
+{
+    private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.UtcNow);
+    private readonly ErpPosDbContext _db;
+    private readonly PosSaleService _sales;
+    private readonly SalesSetupService _setup;
+    private readonly CustomerService _customers;
+    private readonly StockDocumentService _docs;
+    private readonly Warehouse _store;
+    private readonly Unit _un;
+    private readonly Guid _vat = Guid.NewGuid();
+    private readonly Guid _branch = Guid.NewGuid();
+    private readonly Guid _device = Guid.NewGuid();
+
+    /// <summary>Allowed actions; anything else is "with approval" and needs an approval id.</summary>
+    private readonly HashSet<string> _allowed = [];
+
+    public PosSaleTests()
+    {
+        var options = new DbContextOptionsBuilder<ErpPosDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .AddInterceptors(new AuditInterceptor(new SystemClock(), new SystemActor()))
+            .Options;
+        _db = new ErpPosDbContext(options, [new InventoryModel(), new SalesModel()]);
+        _un = new Unit("Unit", "un", UnitKind.Count, 0);
+        _store = new Warehouse("B01-A", "Store", _branch, WarehouseKind.Store);
+        _db.AddRange(_un, _store);
+        _db.SaveChanges();
+
+        var numbering = new FakeNumbering();
+        var actor = new TillActor(_device);
+        var stock = new StockService(_db, new SystemClock(), actor);
+        _docs = new StockDocumentService(_db, stock, new UnitConverter(_db), numbering, actor);
+        var gateway = new StockGateway(_db, stock, new ConsumptionResolver(_db, new UnitConverter(_db)));
+        _setup = new SalesSetupService(_db, numbering, new OneBranch(_branch), actor);
+        _customers = new CustomerService(_db, numbering, new SystemClock());
+        _sales = new PosSaleService(_db, gateway, numbering, new Vat16(_vat), _setup, _customers, new SystemClock(), actor);
+
+        // The till sells from the store.
+        var till = _setup.CurrentTillAsync().GetAwaiter().GetResult()!;
+        till.WarehouseId = _store.Id;
+        _db.SaveChanges();
+    }
+
+    public void Dispose() => _db.Dispose();
+
+    private AuthorizeAction Authorize => (action, approval, _) => Task.FromResult(_allowed.Contains(action) || approval is not null);
+
+    private Product NewProduct(string name, decimal price, ProductKind kind = ProductKind.StockItem)
+    {
+        var p = new Product(kind, name.ToUpperInvariant().Replace(' ', '-'), name, _un.Id) { SalePrice = price, PriceIncludesTax = true, TrackStock = kind is ProductKind.StockItem };
+        _db.AddRange(p, new ProductTax(p.Id, _vat));
+        _db.SaveChanges();
+        return p;
+    }
+
+    private async Task Receive(Product p, decimal qty, decimal cost) =>
+        Assert.True((await _docs.CreateReceiptAsync(new CreateReceiptRequest(_store.Id, Today, 1, null, [new StockDocLine(p.Id, qty, _un.Id, cost, null, null, null)]))).Success);
+
+    private decimal OnHand(Product p) => _db.Set<StockBalance>().AsNoTracking().Where(b => b.ProductId == p.Id).Sum(b => b.QtyOnHand);
+
+    private async Task<Guid> Method(string code) =>
+        (await _setup.PaymentMethodsAsync(false)).Single(m => m.Code == code).Id;
+
+    private Task<PosSaleResult> Sell(PosLineRequest[] lines, PosPaymentRequest[] payments, int type = 0, Guid? customer = null, decimal cartDiscount = 0,
+        ApprovalRef[]? approvals = null, Guid? clientId = null) =>
+        _sales.CreateAsync(new CreatePosSaleRequest(clientId ?? Guid.NewGuid(), type, customer, null, lines, cartDiscount, 0, payments, null, approvals), Authorize);
+
+    [Fact]
+    public void TaxIncludedPricesSplitIntoNetAndVat()
+    {
+        var rate = new[] { new SaleMath.TaxRate(_vat, "IVA16", 16) };
+        var inclusive = SaleMath.Line(2, 116, 0, true, rate);
+        Assert.Equal((200m, 32m, 232m), (inclusive.Net, inclusive.Tax, inclusive.Total));
+
+        var exclusive = SaleMath.Line(1, 100, 10, false, rate);
+        Assert.Equal((90m, 14.40m, 104.40m), (exclusive.Net, exclusive.Tax, exclusive.Total));
+
+        // 3 × 9.99 incl. 16 %: the total stays what the customer saw.
+        Assert.Equal(29.97m, SaleMath.Line(3, 9.99m, 0, true, rate).Total);
+        Assert.Equal(10m, SaleMath.Spread(10, [1, 1, 1]).Sum());
+    }
+
+    [Fact]
+    public async Task ACashSaleTakesStockGivesChangeAndIsNumberedPerTill()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+
+        var r = await Sell([new PosLineRequest(cola.Id, null, 2)], [new PosPaymentRequest(await Method("CASH"), 300)]);
+
+        Assert.True(r.Success, r.ErrorMessage);
+        Assert.Equal("#PDV1-00001", r.Number);
+        Assert.Equal((232m, 68m), (r.Total, r.Change));
+        Assert.Equal(8, OnHand(cola));
+        var sale = await _db.Set<PosSale>().AsNoTracking().SingleAsync();
+        Assert.Equal((200m, 32m, 100m), (sale.NetTotal, sale.TaxTotal, sale.CostTotal));
+        Assert.Equal(232m, (await _db.Set<PosPayment>().AsNoTracking().SingleAsync()).Amount); // cash kept = handed − change
+    }
+
+    [Fact]
+    public async Task TheSameSaleSentTwiceIsSavedOnce()
+    {
+        var cola = NewProduct("Coca Cola", 50);
+        await Receive(cola, 10, 20);
+        var id = Guid.NewGuid();
+        var cash = await Method("CASH");
+
+        var first = await Sell([new PosLineRequest(cola.Id, null, 1)], [new PosPaymentRequest(cash, 50)], clientId: id);
+        var again = await Sell([new PosLineRequest(cola.Id, null, 1)], [new PosPaymentRequest(cash, 50)], clientId: id);
+
+        Assert.Equal(first.Id, again.Id);
+        Assert.Equal(9, OnHand(cola));
+    }
+
+    [Fact]
+    public async Task PaymentsAreChecked()
+    {
+        var cola = NewProduct("Coca Cola", 100);
+        await Receive(cola, 10, 20);
+        var line = new[] { new PosLineRequest(cola.Id, null, 1) };
+
+        Assert.Equal("pos.payment_short", (await Sell(line, [new PosPaymentRequest(await Method("CASH"), 50)])).ErrorCode);
+        Assert.Equal("pos.payment_over", (await Sell(line, [new PosPaymentRequest(await Method("CARD"), 150, "1234")])).ErrorCode);
+        Assert.Equal("pos.payment_reference", (await Sell(line, [new PosPaymentRequest(await Method("MPESA"), 100)])).ErrorCode);
+        Assert.Equal("pos.payment_credit", (await Sell(line, [new PosPaymentRequest(await Method("CREDIT"), 100)])).ErrorCode);
+
+        var mixed = await Sell(line, [new PosPaymentRequest(await Method("CARD"), 60, "5678"), new PosPaymentRequest(await Method("CASH"), 50)]);
+        Assert.True(mixed.Success, mixed.ErrorMessage);
+        Assert.Equal(10m, mixed.Change);
+        Assert.Equal(9, OnHand(cola)); // refused sales took nothing
+    }
+
+    [Fact]
+    public async Task ADiscountAboveTheLimitNeedsAManager()
+    {
+        var cola = NewProduct("Coca Cola", 100);
+        await Receive(cola, 10, 20);
+        var cash = await Method("CASH");
+
+        var asked = await Sell([new PosLineRequest(cola.Id, null, 1)], [new PosPaymentRequest(cash, 100)], cartDiscount: 20);
+        Assert.Equal(("approval.required", SalesPermissions.DiscountOverLimit), (asked.ErrorCode, asked.ApprovalAction));
+
+        var approved = await Sell([new PosLineRequest(cola.Id, null, 1)], [new PosPaymentRequest(cash, 80)], cartDiscount: 20,
+            approvals: [new ApprovalRef(SalesPermissions.DiscountOverLimit, Guid.NewGuid())]);
+        Assert.True(approved.Success, approved.ErrorMessage);
+        Assert.Equal(80m, approved.Total);
+    }
+
+    [Fact]
+    public async Task CreditSalesNeedACustomerAndRespectTheLimit()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        var save = await _customers.SaveAsync(null, new SaveCustomerRequest(null, "Restaurante Sol", "400111222", null, null, null, 300, 30, null, true, null));
+        var customer = save.Id!.Value;
+        await _setup.EnsureDefaultsAsync();
+        var walkIn = (await _setup.SettingsAsync()).WalkInCustomerId;
+
+        Assert.Equal("pos.credit_customer", (await Sell([new PosLineRequest(cola.Id, null, 1)], [], type: 1, customer: walkIn)).ErrorCode);
+
+        var first = await Sell([new PosLineRequest(cola.Id, null, 2)], [], type: 1, customer: customer);
+        Assert.True(first.Success, first.ErrorMessage);
+        Assert.StartsWith("#CRD1-", first.Number, StringComparison.Ordinal);
+        Assert.Equal(232m, (await _customers.BalanceAsync(customer))!.Outstanding);
+
+        var over = await Sell([new PosLineRequest(cola.Id, null, 1)], [], type: 1, customer: customer);
+        Assert.Equal(SalesPermissions.CreditOverLimit, over.ApprovalAction);
+    }
+
+    [Fact]
+    public async Task InternalConsumptionIsValuedAtCostWithoutTaxOrPayment()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 40);
+
+        var r = await Sell([new PosLineRequest(cola.Id, null, 3)], [], type: 2);
+
+        Assert.True(r.Success, r.ErrorMessage);
+        Assert.StartsWith("#INT1-", r.Number, StringComparison.Ordinal);
+        Assert.Equal(120m, r.Total);
+        var sale = await _db.Set<PosSale>().AsNoTracking().SingleAsync();
+        Assert.Equal(0m, sale.TaxTotal);
+        Assert.Equal(MovementType.InternalConsumption, (await _db.Set<StockMovement>().AsNoTracking().SingleAsync(m => m.SourceId == sale.Id)).MovementType);
+        Assert.Equal("pos.internal", (await Sell([new PosLineRequest(cola.Id, null, 1)], [new PosPaymentRequest(await Method("CASH"), 1)], type: 2)).ErrorCode);
+    }
+
+    [Fact]
+    public async Task AKitSellsItsComponents()
+    {
+        var burger = NewProduct("Burger", 200);
+        var cola = NewProduct("Coca Cola", 50);
+        var menu = NewProduct("Menu", 220, ProductKind.Kit);
+        _db.AddRange(new KitComponent(menu.Id, burger.Id, 1, _un.Id), new KitComponent(menu.Id, cola.Id, 1, _un.Id));
+        await _db.SaveChangesAsync();
+        await Receive(burger, 5, 80);
+        await Receive(cola, 5, 20);
+
+        var r = await Sell([new PosLineRequest(menu.Id, null, 2)], [new PosPaymentRequest(await Method("CASH"), 440)]);
+
+        Assert.True(r.Success, r.ErrorMessage);
+        Assert.Equal((3m, 3m), (OnHand(burger), OnHand(cola)));
+        Assert.Equal(200m, (await _db.Set<PosSale>().AsNoTracking().SingleAsync()).CostTotal); // 2 × (80 + 20)
+    }
+
+    [Fact]
+    public async Task ShortStockNeedsAManagerAndIsThenAllowed()
+    {
+        var cola = NewProduct("Coca Cola", 50);
+        await Receive(cola, 1, 20);
+        var cash = await Method("CASH");
+
+        var asked = await Sell([new PosLineRequest(cola.Id, null, 3)], [new PosPaymentRequest(cash, 150)]);
+        Assert.Equal(SalesPermissions.NegativeStock, asked.ApprovalAction);
+        Assert.Equal(1, OnHand(cola));
+
+        var approved = await Sell([new PosLineRequest(cola.Id, null, 3)], [new PosPaymentRequest(cash, 150)],
+            approvals: [new ApprovalRef(SalesPermissions.NegativeStock, Guid.NewGuid())]);
+        Assert.True(approved.Success, approved.ErrorMessage);
+        Assert.Equal(-2, OnHand(cola));
+    }
+
+    [Fact]
+    public async Task AVoidPutsTheStockBackOnce()
+    {
+        var cola = NewProduct("Coca Cola", 50);
+        await Receive(cola, 10, 20);
+        var r = await Sell([new PosLineRequest(cola.Id, null, 4)], [new PosPaymentRequest(await Method("CASH"), 200)]);
+
+        Assert.True((await _sales.VoidAsync(r.Id!.Value, new VoidSaleRequest("Cliente desistiu"), null)).Success);
+        Assert.Equal(10, OnHand(cola));
+        Assert.Equal(PosSaleStatus.Voided, (await _db.Set<PosSale>().AsNoTracking().SingleAsync()).Status);
+        Assert.Equal("pos.already_voided", (await _sales.VoidAsync(r.Id.Value, new VoidSaleRequest("again"), null)).ErrorCode);
+    }
+
+    [Fact]
+    public async Task APartialReturnRefundsItsShareAndBlocksTheVoid()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        var sale = await Sell([new PosLineRequest(cola.Id, null, 2)], [new PosPaymentRequest(await Method("CASH"), 232)]);
+        var line = await _db.Set<PosSaleLine>().AsNoTracking().SingleAsync(l => l.SaleId == sale.Id);
+
+        var ret = await _sales.ReturnAsync(new CreateReturnRequest(Guid.NewGuid(), sale.Id!.Value, [new ReturnLineRequest(line.Id, 1)], [], "Garrafa partida"));
+
+        Assert.True(ret.Success, ret.ErrorMessage);
+        Assert.StartsWith("#DEV1-", ret.Number, StringComparison.Ordinal);
+        Assert.Equal(116m, ret.Total);
+        Assert.Equal(9, OnHand(cola));
+        Assert.Equal("pos.return_qty", (await _sales.ReturnAsync(new CreateReturnRequest(Guid.NewGuid(), sale.Id.Value, [new ReturnLineRequest(line.Id, 2)], [], "x"))).ErrorCode);
+        Assert.Equal("pos.void_returned", (await _sales.VoidAsync(sale.Id.Value, new VoidSaleRequest("x"), null)).ErrorCode);
+    }
+
+    [Fact]
+    public async Task HalfALineReturnsExactlyHalfItsTotal()
+    {
+        var cola = NewProduct("Coca Cola", 50); // 50 incl. 16 %: net 43.10, tax 6.90 per unit
+        await Receive(cola, 10, 20);
+        var sale = await Sell([new PosLineRequest(cola.Id, null, 2)], [new PosPaymentRequest(await Method("CASH"), 100)]);
+        var line = await _db.Set<PosSaleLine>().AsNoTracking().SingleAsync(l => l.SaleId == sale.Id);
+
+        var ret = await _sales.ReturnAsync(new CreateReturnRequest(Guid.NewGuid(), sale.Id!.Value, [new ReturnLineRequest(line.Id, 1)], [], "x"));
+
+        Assert.Equal(50.00m, ret.Total);
+        var r = await _db.Set<PosSale>().AsNoTracking().SingleAsync(s => s.Id == ret.Id);
+        Assert.Equal(r.Total, r.NetTotal + r.TaxTotal);
+        Assert.Equal(r.TaxTotal, await _db.Set<PosSaleTax>().AsNoTracking().Where(t => t.SaleId == ret.Id).SumAsync(t => t.TaxAmount));
+    }
+
+    [Fact]
+    public async Task BranchPricesAndPriceLevelsChangeTheCharge()
+    {
+        var cola = NewProduct("Coca Cola", 50);
+        await Receive(cola, 10, 20);
+        await _setup.SaveBranchPricesAsync(cola.Id, new SaveBranchPricesRequest([new BranchPriceDto(_branch, null, 60)]));
+        var level = await _setup.SavePriceLevelAsync(null, new SavePriceLevelRequest("Revenda 10%", 0, 10, true));
+        var customer = (await _customers.SaveAsync(null, new SaveCustomerRequest(null, "Loja Revenda", null, null, null, null, 0, 0, level.Id, true, null))).Id;
+
+        var walkIn = await _sales.QuoteAsync(new QuoteRequest(null, null, [new PosLineRequest(cola.Id, null, 1)]));
+        var reseller = await _sales.QuoteAsync(new QuoteRequest(customer, null, [new PosLineRequest(cola.Id, null, 1)]));
+
+        Assert.Equal(60m, walkIn[0].UnitPrice);
+        Assert.Equal(54m, reseller[0].UnitPrice);
+    }
+
+    private sealed class TillActor(Guid device) : ICurrentActor
+    {
+        public Guid? UserId { get; } = Guid.NewGuid();
+
+        public Guid? DeviceId { get; } = device;
+    }
+
+    private sealed class OneBranch(Guid id) : IBranchDirectory
+    {
+        public Task<IReadOnlyList<BranchSummary>> ListActiveAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<BranchSummary>>([new BranchSummary(id, "B01", "Maputo", true, false)]);
+    }
+
+    private sealed class Vat16(Guid id) : ITaxDirectory
+    {
+        public Task<IReadOnlyList<TaxDto>> ListActiveAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<TaxDto>>([new TaxDto(id, "IVA16", "IVA 16%", 16, 0, true)]);
+    }
+
+    private sealed class FakeNumbering : IDocumentNumbering
+    {
+        private readonly Dictionary<string, int> _next = [];
+
+        public Task<string> NextAsync(string documentType, DateOnly businessDate, Guid? tillId = null, CancellationToken cancellationToken = default) =>
+            Task.FromResult($"{documentType}-{Take(documentType)}");
+
+        public Task<string> NextForTillAsync(string documentType, DateOnly businessDate, Guid tillId, string tillCode, CancellationToken cancellationToken = default)
+        {
+            var prefix = documentType switch { "pos_credit_sale" => "#CRD", "pos_internal" => "#INT", "pos_return" => "#DEV", _ => "#PDV" };
+            return Task.FromResult($"{prefix}{tillCode}-{Take(documentType + tillId):00000}");
+        }
+
+        private int Take(string key)
+        {
+            _next[key] = _next.GetValueOrDefault(key) + 1;
+            return _next[key];
+        }
+    }
+}

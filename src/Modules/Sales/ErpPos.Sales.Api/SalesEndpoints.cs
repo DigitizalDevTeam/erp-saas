@@ -1,0 +1,94 @@
+using ErpPos.Identity.Api;
+using ErpPos.Identity.Application;
+using ErpPos.Sales.Contracts;
+using ErpPos.Sales.Infrastructure;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ErpPos.Sales.Api;
+
+/// <summary>Sales module: setup, customers and POS documents.</summary>
+public static class SalesEndpoints
+{
+    public static IEndpointRouteBuilder MapSalesEndpoints(this IEndpointRouteBuilder app)
+    {
+        // ---- setup ----
+        app.MapGet(SalesApi.PaymentMethods, async (bool? includeInactive, SalesSetupService s, CancellationToken ct) =>
+            Results.Ok(await s.PaymentMethodsAsync(includeInactive ?? false, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Sell);
+        app.MapPost(SalesApi.PaymentMethods, async (SavePaymentMethodRequest r, SalesSetupService s, CancellationToken ct) =>
+            Results.Ok(await s.SavePaymentMethodAsync(null, r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Setup);
+        app.MapPut(SalesApi.PaymentMethods + "/{id:guid}", async (Guid id, SavePaymentMethodRequest r, SalesSetupService s, CancellationToken ct) =>
+            Results.Ok(await s.SavePaymentMethodAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Setup);
+
+        app.MapGet(SalesApi.PriceLevels, async (SalesSetupService s, CancellationToken ct) =>
+            Results.Ok(await s.PriceLevelsAsync(ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.CustomersView);
+        app.MapPost(SalesApi.PriceLevels, async (SavePriceLevelRequest r, SalesSetupService s, CancellationToken ct) =>
+            Results.Ok(await s.SavePriceLevelAsync(null, r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Setup);
+        app.MapPut(SalesApi.PriceLevels + "/{id:guid}", async (Guid id, SavePriceLevelRequest r, SalesSetupService s, CancellationToken ct) =>
+            Results.Ok(await s.SavePriceLevelAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Setup);
+
+        app.MapGet("/api/v1/sales/products/{id:guid}/branch-prices", async (Guid id, SalesSetupService s, CancellationToken ct) =>
+            Results.Ok(await s.BranchPricesAsync(id, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Sell);
+        app.MapPut("/api/v1/sales/products/{id:guid}/branch-prices", async (Guid id, SaveBranchPricesRequest r, SalesSetupService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveBranchPricesAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Setup);
+
+        app.MapGet(SalesApi.Tills, async (SalesSetupService s, CancellationToken ct) =>
+            Results.Ok(await s.TillsAsync(ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Setup);
+        app.MapPut(SalesApi.Tills + "/{id:guid}", async (Guid id, SaveTillRequest r, SalesSetupService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveTillAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Setup);
+        app.MapGet(SalesApi.MyTill, async (SalesSetupService s, CancellationToken ct) =>
+            await s.CurrentTillAsync(ct).ConfigureAwait(false) is { } t
+                ? Results.Ok(new TillDto(t.Id, t.PairedDeviceId, t.BranchId, t.Code, t.Name, t.WarehouseId, t.IsActive))
+                : Results.NotFound()).RequirePermission(SalesPermissions.Sell);
+
+        app.MapGet(SalesApi.Settings, async (SalesSetupService s, CancellationToken ct) =>
+        {
+            await s.EnsureDefaultsAsync(ct).ConfigureAwait(false);
+            var p = await s.SettingsAsync(ct).ConfigureAwait(false);
+            return Results.Ok(new PosSettingsDto(p.MaxDiscountPercent, p.WalkInCustomerId));
+        }).RequirePermission(SalesPermissions.Sell);
+        app.MapPut(SalesApi.Settings, async (PosSettingsDto r, SalesSetupService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveSettingsAsync(r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Setup);
+
+        // ---- customers ----
+        app.MapGet(SalesApi.Customers, async (string? q, bool? includeInactive, CustomerService s, CancellationToken ct) =>
+            Results.Ok(await s.ListAsync(q, includeInactive ?? false, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.CustomersView);
+        app.MapGet(SalesApi.Customers + "/{id:guid}", async (Guid id, CustomerService s, CancellationToken ct) =>
+            await s.GetAsync(id, ct).ConfigureAwait(false) is { } c ? Results.Ok(c) : Results.NotFound()).RequirePermission(SalesPermissions.CustomersView);
+        app.MapPost(SalesApi.Customers, async (SaveCustomerRequest r, CustomerService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveAsync(null, r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.CustomersManage);
+        app.MapPut(SalesApi.Customers + "/{id:guid}", async (Guid id, SaveCustomerRequest r, CustomerService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.CustomersManage);
+        app.MapGet("/api/v1/sales/customers/{id:guid}/balance", async (Guid id, CustomerService s, CancellationToken ct) =>
+            await s.BalanceAsync(id, ct).ConfigureAwait(false) is { } b ? Results.Ok(b) : Results.NotFound()).RequirePermission(SalesPermissions.CustomersView);
+
+        // ---- POS documents ----
+        app.MapPost(SalesApi.Quote, async (QuoteRequest r, PosSaleService s, CancellationToken ct) =>
+            Results.Ok(await s.QuoteAsync(r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Sell);
+
+        app.MapPost(SalesApi.Sales, async (CreatePosSaleRequest r, HttpContext http, PosSaleService s, CancellationToken ct) =>
+            Results.Ok(await s.CreateAsync(r, Authorizer(http), ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Sell);
+        app.MapGet(SalesApi.Sales, async (DateOnly? from, DateOnly? to, Guid? tillId, string? q, PosSaleService s, CancellationToken ct) =>
+            Results.Ok(await s.ListAsync(from, to, tillId, q, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Sell);
+        app.MapGet("/api/v1/pos/sales/{id:guid}", async (Guid id, PosSaleService s, CancellationToken ct) =>
+            await s.GetAsync(id, ct).ConfigureAwait(false) is { } sale ? Results.Ok(sale) : Results.NotFound()).RequirePermission(SalesPermissions.Sell);
+
+        // Cancel and refund are sensitive actions: "with approval" users send a manager approval (X-Approval-Id).
+        app.MapPost("/api/v1/pos/sales/{id:guid}/void", async (Guid id, VoidSaleRequest r, HttpContext http, PosSaleService s, CancellationToken ct) =>
+            Results.Ok(await s.VoidAsync(id, r, ApprovalOf(http), ct).ConfigureAwait(false))).RequireAction(SalesPermissions.Void);
+        app.MapPost(SalesApi.Returns, async (CreateReturnRequest r, PosSaleService s, CancellationToken ct) =>
+            Results.Ok(await s.ReturnAsync(r, ct).ConfigureAwait(false))).RequireAction(SalesPermissions.Refund);
+
+        return app;
+    }
+
+    private static Guid? ApprovalOf(HttpContext http) =>
+        Guid.TryParse(http.Request.Headers[PermissionEndpoints.ApprovalHeader].ToString(), out var a) ? a : null;
+
+    /// <summary>Checks a sensitive action for the logged-in user (Yes, or With approval + a valid approval).</summary>
+    private static AuthorizeAction Authorizer(HttpContext http) => async (action, approvalId, ct) =>
+        PermissionEndpoints.CurrentUserId(http) is { } user
+        && await http.RequestServices.GetRequiredService<PermissionService>().AuthorizeActionAsync(user, action, approvalId, ct).ConfigureAwait(false);
+}

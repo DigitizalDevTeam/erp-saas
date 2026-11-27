@@ -90,6 +90,7 @@ public static class DocumentTypes
         ("pos_cash_sale", "#PDV", "pos"),
         ("pos_credit_sale", "#CRD", "pos"),
         ("pos_internal", "#INT", "pos"),
+        ("pos_return", "#DEV", "pos"),
         ("pos_bill", "VAD", "pos"),
         ("journal", "LJ", "accounting"),
         ("stock_transfer", "TR", "inventory"),
