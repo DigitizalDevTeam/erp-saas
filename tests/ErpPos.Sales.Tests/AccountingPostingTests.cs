@@ -270,6 +270,44 @@ public sealed class AccountingPostingTests : IDisposable
         await AssertBooksBalance();
     }
 
+    private sealed class FakeBranding : ErpPos.Platform.Documents.IDocumentBrandingSource
+    {
+        public Task<ErpPos.Platform.Documents.DocumentBranding> GetAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(new ErpPos.Platform.Documents.DocumentBranding("Loja Teste", "400000000", "Av. 25 de Setembro", null, null, null, "#1F6FB2", null, null, "pt", "MZN"));
+    }
+
+    [Fact]
+    public async Task ModeloAComesFromTheLedgerTaxLinesNetOfReturns()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        var cash = await Method("CASH");
+        var sale = await Sell(cola, 3, [new PosPaymentRequest(cash, 348)]);
+        var line = await _db.Set<PosSaleLine>().AsNoTracking().SingleAsync(l => l.SaleId == sale.Id);
+        Assert.True((await _sales.ReturnAsync(new CreateReturnRequest(Guid.NewGuid(), sale.Id!.Value, [new ReturnLineRequest(line.Id, 1)], [], "Broken"))).Success);
+        var voided = await Sell(cola, 1, [new PosPaymentRequest(cash, 116)]);
+        Assert.True((await _sales.VoidAsync(voided.Id!.Value, new VoidSaleRequest("Wrong"), null)).Success);
+
+        var vat = new VatService(_db, new FakeBranding());
+        var summary = await vat.TaxSummaryAsync(Today.AddDays(-1), Today);
+        var row = Assert.Single(summary.Rows);
+        Assert.Equal((200m, 32m, 16m), (row.Base, row.Tax, row.RatePercent));
+
+        // Deductible VAT is typed until purchases exist: 32 charged − 20 deductible = 12 to pay.
+        var a = await vat.ModeloAAsync(new VatReturnRequest(Today.Year, Today.Month, true, F06: 20));
+        Assert.Equal((200m, 32m, 200m, 20m, 32m, 12m, 0m, 12m), (a.Fields["01"], a.Fields["02"], a.Fields["11"], a.Fields["12"], a.Fields["13"], a.Fields["14"],
+            a.Fields["15"], a.Fields["20"]));
+        Assert.Equal(-Bal("4433"), a.Fields["02"]); // the return and the VAT account agree
+
+        // More deductible than charged: a credit, part refunded, the rest carried forward.
+        var credit = await vat.ModeloAAsync(new VatReturnRequest(Today.Year, Today.Month, true, F06: 50, F16: 10));
+        Assert.Equal((0m, 18m, 10m, 8m, 8m), (credit.Fields["14"], credit.Fields["15"], credit.Fields["16"], credit.Fields["17"], credit.Fields["21"]));
+
+        var pdf = await vat.ModeloAPrintAsync(new VatReturnRequest(Today.Year, Today.Month, true, F06: 20));
+        Assert.True(pdf.Pdf.Length > 1000);
+        Assert.True((await vat.TaxSummaryPrintAsync(Today.AddDays(-1), Today)).Pdf.Length > 1000);
+    }
+
     [Fact]
     public async Task AMappingOverrideSendsACategorysSalesToItsOwnAccount()
     {

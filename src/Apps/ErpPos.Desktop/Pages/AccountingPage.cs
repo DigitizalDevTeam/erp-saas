@@ -534,6 +534,68 @@ public sealed partial class AccountingViewModel(IdentityApi api) : ObservableObj
         }
     }
 
+    // ---- VAT (Modelo A, tax summary) ------------------------------------------------------------
+
+    public ObservableCollection<VatBoxRow> VatBoxes { get; } = [];
+
+    public ObservableCollection<TaxSummaryRowDto> VatTaxes { get; } = [];
+
+    [ObservableProperty]
+    public partial DateTime VatMonth { get; set; } = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-1);
+
+    [ObservableProperty]
+    public partial bool VatInside { get; set; } = true;
+
+    private VatReturnRequest VatRequest()
+    {
+        decimal? Typed(string box) => VatBoxes.FirstOrDefault(b => b.Box == box) is { IsManual: true, Typed: { } v } ? (decimal)v : null;
+        return new VatReturnRequest(VatMonth.Year, VatMonth.Month, VatInside, Typed("03"), Typed("04"), Typed("05"), Typed("06"), Typed("07"), Typed("08"),
+            Typed("09"), Typed("10"), Typed("16"), Typed("19"));
+    }
+
+    [RelayCommand]
+    private async Task CalculateVatAsync()
+    {
+        try
+        {
+            var r = await api.SendJsonAsync<VatReturnDto>(HttpMethod.Post, VatApi.ModeloA, VatRequest()).ConfigureAwait(true);
+            if (r is null)
+            {
+                return;
+            }
+
+            var typed = VatBoxes.Where(b => b.IsManual && b.Typed is not null).ToDictionary(b => b.Box, b => b.Typed);
+            VatBoxes.ReplaceAll(ErpPos.Accounting.Contracts.VatBoxes.All.Select(box => new VatBoxRow(box, T["Vat_Box" + box],
+                ErpPos.Accounting.Contracts.VatBoxes.Manual.Contains(box), r.Fields[box]) { Typed = typed.GetValueOrDefault(box) }));
+            VatTaxes.ReplaceAll(r.Output);
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task PrintModeloAAsync()
+    {
+        if (await Printing.DocumentPreview.ShowAsync(api, VatApi.ModeloAPrint, VatRequest(), "Acc_TabVat", ErpPos.Settings.Contracts.PrintSlots.Accounting)
+                .ConfigureAwait(true) is { } error)
+        {
+            Show(error, error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task PrintTaxSummaryAsync()
+    {
+        var from = DateOnly.FromDateTime(VatMonth);
+        if (await Printing.DocumentPreview.ShowAsync(api, VatApi.TaxSummaryQuery(from, from.AddMonths(1).AddDays(-1), print: true), "Vat_TaxSummary",
+                ErpPos.Settings.Contracts.PrintSlots.Accounting).ConfigureAwait(true) is { } error)
+        {
+            Show(error, error: true);
+        }
+    }
+
     // ---- shared --------------------------------------------------------------------------------
 
     private async Task<bool> SendAsync(HttpMethod method, string route, object body)
@@ -563,6 +625,21 @@ public sealed partial class AccountingViewModel(IdentityApi api) : ObservableObj
 
 /// <summary>Any list item with an id, an optional code and a name (products, categories, warehouses, taxes …).</summary>
 public sealed record IdName(Guid Id, string? Code, string Name);
+
+/// <summary>One Modelo A box: calculated, or typed by the user (then <see cref="Typed"/> wins on the next calculation).</summary>
+public sealed partial class VatBoxRow(string box, string text, bool isManual, decimal amount) : ObservableObject
+{
+    public string Box { get; } = box;
+
+    public string Text { get; } = text;
+
+    public bool IsManual { get; } = isManual;
+
+    public string Amount { get; } = PosViewModel.Money(amount);
+
+    [ObservableProperty]
+    public partial double? Typed { get; set; }
+}
 
 public sealed record TrialRow(Guid AccountId, string Code, string Name, string Class, string OpeningDebit, string OpeningCredit, string Debit, string Credit,
     string ClosingDebit, string ClosingCredit);

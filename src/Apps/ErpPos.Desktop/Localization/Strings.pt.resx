@@ -1238,4 +1238,34 @@
   <data name="AccErr_journal_not_found" xml:space="preserve"><value>Lançamento não encontrado.</value></data>
   <data name="AccErr_journal_document" xml:space="preserve"><value>Este lançamento vem de um documento; anule o documento.</value></data>
   <data name="AccErr_journal_reversed" xml:space="preserve"><value>Este lançamento já foi estornado (ou é um estorno).</value></data>
+  <data name="Acc_TabVat" xml:space="preserve"><value>Declaração de IVA</value></data>
+  <data name="Vat_Month" xml:space="preserve"><value>Mês</value></data>
+  <data name="Vat_Inside" xml:space="preserve"><value>Entregue dentro do prazo</value></data>
+  <data name="Vat_Calculate" xml:space="preserve"><value>Calcular</value></data>
+  <data name="Vat_PrintModeloA" xml:space="preserve"><value>Imprimir Modelo A</value></data>
+  <data name="Vat_TaxSummary" xml:space="preserve"><value>Resumo de impostos</value></data>
+  <data name="Vat_Tax" xml:space="preserve"><value>IVA</value></data>
+  <data name="Vat_Type" xml:space="preserve"><value>Indicar valor</value></data>
+  <data name="Vat_Hint" xml:space="preserve"><value>Os campos 01–03 vêm do razão. Indique o IVA dedutível e as regularizações e calcule de novo.</value></data>
+  <data name="Vat_Box01" xml:space="preserve"><value>Transmissões e prestações tributáveis (valor tributável)</value></data>
+  <data name="Vat_Box02" xml:space="preserve"><value>Imposto liquidado</value></data>
+  <data name="Vat_Box03" xml:space="preserve"><value>Operações isentas com direito à dedução</value></data>
+  <data name="Vat_Box04" xml:space="preserve"><value>Operações isentas / não tributadas sem direito à dedução</value></data>
+  <data name="Vat_Box05" xml:space="preserve"><value>IVA dedutível – imobilizado</value></data>
+  <data name="Vat_Box06" xml:space="preserve"><value>IVA dedutível – existências</value></data>
+  <data name="Vat_Box07" xml:space="preserve"><value>IVA dedutível – outros bens e serviços</value></data>
+  <data name="Vat_Box08" xml:space="preserve"><value>Regularizações a favor do sujeito passivo</value></data>
+  <data name="Vat_Box09" xml:space="preserve"><value>Outras regularizações a favor do sujeito passivo</value></data>
+  <data name="Vat_Box10" xml:space="preserve"><value>Regularizações a favor do Estado</value></data>
+  <data name="Vat_Box11" xml:space="preserve"><value>Total das operações (01 + 03 + 04)</value></data>
+  <data name="Vat_Box12" xml:space="preserve"><value>Total do imposto dedutível (05 a 09)</value></data>
+  <data name="Vat_Box13" xml:space="preserve"><value>Total do imposto a favor do Estado (02 + 10)</value></data>
+  <data name="Vat_Box14" xml:space="preserve"><value>Imposto a entregar (13 − 12)</value></data>
+  <data name="Vat_Box15" xml:space="preserve"><value>Crédito de imposto (12 − 13)</value></data>
+  <data name="Vat_Box16" xml:space="preserve"><value>Reembolso pedido</value></data>
+  <data name="Vat_Box17" xml:space="preserve"><value>Crédito a transportar (15 − 16)</value></data>
+  <data name="Vat_Box18" xml:space="preserve"><value>Imposto a pagar (14)</value></data>
+  <data name="Vat_Box19" xml:space="preserve"><value>Juros e multas</value></data>
+  <data name="Vat_Box20" xml:space="preserve"><value>Total a pagar (18 + 19)</value></data>
+  <data name="Vat_Box21" xml:space="preserve"><value>Crédito a reportar (17)</value></data>
 </root>

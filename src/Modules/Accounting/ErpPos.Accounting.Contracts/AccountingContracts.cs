@@ -185,3 +185,46 @@ public sealed record LedgerRowDto(Guid JournalId, string Number, DateOnly Date, 
 
 public sealed record AccountLedgerDto(LedgerAccountDto Account, DateOnly From, DateOnly To, decimal Opening, decimal Debit, decimal Credit, decimal Closing,
     IReadOnlyList<LedgerRowDto> Rows);
+
+// ---- VAT (Phase 2 part 6): Modelo A and tax summary from the ledger's tax lines -------------------
+
+public static class VatApi
+{
+    /// <summary>POST <see cref="VatReturnRequest"/> → <see cref="VatReturnDto"/>.</summary>
+    public const string ModeloA = "/api/v1/accounting/vat/modelo-a";
+
+    /// <summary>POST <see cref="VatReturnRequest"/> → rendered A4 (#58).</summary>
+    public const string ModeloAPrint = "/api/v1/accounting/vat/modelo-a/print";
+
+    /// <summary>GET ?from=&amp;to= → <see cref="TaxSummaryDto"/>.</summary>
+    public const string TaxSummary = "/api/v1/accounting/vat/tax-summary";
+
+    /// <summary>GET ?from=&amp;to= → rendered A4 (#49).</summary>
+    public const string TaxSummaryPrint = "/api/v1/accounting/vat/tax-summary/print";
+
+    public static string TaxSummaryQuery(DateOnly from, DateOnly to, bool print = false) =>
+        $"{(print ? TaxSummaryPrint : TaxSummary)}?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}";
+}
+
+/// <summary>
+/// The month to declare and the boxes the ledger can't know yet (purchases come in Phase 3).
+/// A null box is calculated (03 = exempt sales from the 0 % tax lines) or zero.
+/// </summary>
+public sealed record VatReturnRequest(int Year, int Month, bool InsideDeadline, decimal? F03 = null, decimal? F04 = null, decimal? F05 = null,
+    decimal? F06 = null, decimal? F07 = null, decimal? F08 = null, decimal? F09 = null, decimal? F10 = null, decimal? F16 = null, decimal? F19 = null);
+
+/// <param name="Fields">Boxes "01" … "21".</param>
+public sealed record VatReturnDto(int Year, int Month, bool InsideDeadline, DateOnly From, DateOnly To, IReadOnlyDictionary<string, decimal> Fields,
+    IReadOnlyList<TaxSummaryRowDto> Output);
+
+public sealed record TaxSummaryRowDto(Guid TaxCodeId, string Code, string Name, decimal RatePercent, decimal Base, decimal Tax, int Lines);
+
+public sealed record TaxSummaryDto(DateOnly From, DateOnly To, IReadOnlyList<TaxSummaryRowDto> Rows, decimal TotalBase, decimal TotalTax);
+
+public static class VatBoxes
+{
+    /// <summary>Boxes typed by the user (the rest are calculated).</summary>
+    public static readonly IReadOnlyList<string> Manual = ["03", "04", "05", "06", "07", "08", "09", "10", "16", "19"];
+
+    public static readonly IReadOnlyList<string> All = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21"];
+}

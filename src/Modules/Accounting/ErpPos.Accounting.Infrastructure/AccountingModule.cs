@@ -10,6 +10,7 @@ public static class AccountingModule
         services.AddSingleton<IModuleModel, AccountingModel>();
         services.AddScoped<ISaveHook, PostingHook>();
         services.AddScoped<AccountingService>();
+        services.AddScoped<VatService>();
         return services;
     }
 }

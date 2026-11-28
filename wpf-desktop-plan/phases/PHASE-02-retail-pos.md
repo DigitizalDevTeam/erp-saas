@@ -47,6 +47,8 @@
   - Later: cost centres (Phase 6), period lock / fiscal years (Phase 4), report layouts (balance sheet, P&amp;L, DRE — Phase 4/8), restaurant kitchen loss as its own account (now inside cost of goods sold), posting of sales made before the module existed.
 - [ ] **Part 5 — offline till:** local cache (products, prices, users + PIN hashes, managers, costs), sale queue with the till's own series, upload, offline sales review (shortages).
 - [ ] **Part 6 — invoices and VAT:** invoice entity from POS / credit sales, POS → invoice, VAT Modelo A + tax summary from ledger tax lines, POS audit; exit test.
+  - [x] **VAT Modelo A + tax summary (#58, #49):** read from the ledger tax lines (tax code + tax base on the VAT output accounts), net of returns and voids, so the return always matches account 4433. Boxes 01–03 calculated (03 = 0 % sales unless typed), 04–10 / 16 / 19 typed until purchases exist, 11–21 same arithmetic as erp-saas. A4 prints, Accounting → VAT return tab. Box wording to confirm with the accountant.
+  - [ ] Invoice entity, POS → invoice, POS audit, exit test.
 
 ## Module 10 — Retail POS
 - [ ] POS screen: landscape and narrow layouts, touch + barcode, quick product grid, search, park/recall cart

@@ -221,6 +221,52 @@
                 </DockPanel>
             </TabItem>
 
+            <!-- VAT return (Modelo A) -->
+            <TabItem Header="{loc:Loc Acc_TabVat}">
+                <DockPanel Margin="0,12,0,0">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <TextBlock Text="{loc:Loc Vat_Month}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <DatePicker SelectedDate="{Binding VatMonth}" Width="140" Margin="0,0,12,0" AutomationProperties.Name="{loc:Loc Vat_Month}" />
+                        <CheckBox Content="{loc:Loc Vat_Inside}" IsChecked="{Binding VatInside}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <ui:Button Content="{loc:Loc Vat_Calculate}" Icon="{ui:SymbolIcon Calculator24}" Command="{Binding CalculateVatCommand}" Margin="0,0,8,0" />
+                        <ui:Button Content="{loc:Loc Vat_PrintModeloA}" Icon="{ui:SymbolIcon Print24}" Command="{Binding PrintModeloACommand}" Margin="0,0,8,0" />
+                        <ui:Button Content="{loc:Loc Vat_TaxSummary}" Icon="{ui:SymbolIcon Print24}" Command="{Binding PrintTaxSummaryCommand}" />
+                    </WrapPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Vat_Hint}" Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <DataGrid DockPanel.Dock="Bottom" ItemsSource="{Binding VatTaxes}" IsReadOnly="True" MaxHeight="160" Margin="0,8,0,0"
+                              AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Vat_TaxSummary}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc InvSetup_Code}" Binding="{Binding Code}" Width="90" />
+                            <DataGridTextColumn Header="{loc:Loc Hrm_Name}" Binding="{Binding Name}" Width="2*" />
+                            <DataGridTextColumn Header="%" Binding="{Binding RatePercent}" Width="70" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_TaxBase}" Binding="{Binding Base, StringFormat=N2}" Width="130" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Vat_Tax}" Binding="{Binding Tax, StringFormat=N2}" Width="130" ElementStyle="{StaticResource NumCell}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <ScrollViewer Style="{StaticResource TableScroll}">
+                        <ItemsControl ItemsSource="{Binding VatBoxes}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource TableRow}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="40" /><ColumnDefinition Width="*" /><ColumnDefinition Width="140" /><ColumnDefinition Width="140" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Box}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Amount}" Style="{StaticResource NumCell}" FontWeight="SemiBold" Margin="0,0,12,0" />
+                                            <ui:NumberBox Grid.Column="3" Value="{Binding Typed, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2"
+                                                          SpinButtonPlacementMode="Hidden" PlaceholderText="{loc:Loc Vat_Type}" Margin="0,1,0,1"
+                                                          Visibility="{Binding IsManual, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="{Binding Text}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+
             <!-- 4. Chart of accounts -->
             <TabItem Header="{loc:Loc Acc_TabChart}">
                 <DockPanel Margin="0,12,0,0">

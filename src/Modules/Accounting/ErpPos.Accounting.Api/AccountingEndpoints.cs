@@ -54,6 +54,27 @@ public static class AccountingEndpoints
             return await s.LedgerAsync(accountId, from ?? new DateOnly(end.Year, 1, 1), end, branchId, Lang, ct).ConfigureAwait(false) is { } l
                 ? Results.Ok(l) : Results.NotFound();
         }).RequirePermission(AccountingPermissions.View);
+
+        // VAT (part 6): Modelo A and tax summary from the ledger's tax lines.
+        app.MapPost(VatApi.ModeloA, async (VatReturnRequest r, VatService s, CancellationToken ct) =>
+            Results.Ok(await s.ModeloAAsync(r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.View);
+        app.MapPost(VatApi.ModeloAPrint, async (VatReturnRequest r, VatService s, CancellationToken ct) =>
+            Pdf(await s.ModeloAPrintAsync(r, ct).ConfigureAwait(false), $"modelo-a-{r.Year}-{r.Month:00}")).RequirePermission(AccountingPermissions.View);
+        app.MapGet(VatApi.TaxSummary, async (DateOnly? from, DateOnly? to, VatService s, CancellationToken ct) =>
+        {
+            var end = to ?? Today;
+            return Results.Ok(await s.TaxSummaryAsync(from ?? new DateOnly(end.Year, end.Month, 1), end, ct).ConfigureAwait(false));
+        }).RequirePermission(AccountingPermissions.View);
+        app.MapGet(VatApi.TaxSummaryPrint, async (DateOnly? from, DateOnly? to, VatService s, CancellationToken ct) =>
+        {
+            var end = to ?? Today;
+            var start = from ?? new DateOnly(end.Year, end.Month, 1);
+            return Pdf(await s.TaxSummaryPrintAsync(start, end, ct).ConfigureAwait(false), $"tax-summary-{start:yyyyMMdd}-{end:yyyyMMdd}");
+        }).RequirePermission(AccountingPermissions.View);
         return app;
     }
+
+    private static IResult Pdf(ErpPos.Platform.Documents.RenderedDocument doc, string name) =>
+        Results.Ok(new ErpPos.Settings.Contracts.RenderedDocumentDto($"{name}.pdf", Convert.ToBase64String(doc.Pdf), doc.Pages.Select(Convert.ToBase64String).ToList(),
+            doc.RasterDpi));
 }

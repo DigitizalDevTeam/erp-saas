@@ -1238,4 +1238,34 @@
   <data name="AccErr_journal_not_found" xml:space="preserve"><value>Journal not found.</value></data>
   <data name="AccErr_journal_document" xml:space="preserve"><value>This journal comes from a document; cancel the document instead.</value></data>
   <data name="AccErr_journal_reversed" xml:space="preserve"><value>This journal is already reversed (or is a reversal).</value></data>
+  <data name="Acc_TabVat" xml:space="preserve"><value>VAT return</value></data>
+  <data name="Vat_Month" xml:space="preserve"><value>Month</value></data>
+  <data name="Vat_Inside" xml:space="preserve"><value>Filed within the deadline</value></data>
+  <data name="Vat_Calculate" xml:space="preserve"><value>Calculate</value></data>
+  <data name="Vat_PrintModeloA" xml:space="preserve"><value>Print Modelo A</value></data>
+  <data name="Vat_TaxSummary" xml:space="preserve"><value>Tax summary</value></data>
+  <data name="Vat_Tax" xml:space="preserve"><value>VAT</value></data>
+  <data name="Vat_Type" xml:space="preserve"><value>Type amount</value></data>
+  <data name="Vat_Hint" xml:space="preserve"><value>Boxes 01–03 come from the ledger. Type deductible VAT and adjustments, then Calculate again.</value></data>
+  <data name="Vat_Box01" xml:space="preserve"><value>Taxable sales (taxable amount)</value></data>
+  <data name="Vat_Box02" xml:space="preserve"><value>VAT charged</value></data>
+  <data name="Vat_Box03" xml:space="preserve"><value>Exempt operations with right to deduct</value></data>
+  <data name="Vat_Box04" xml:space="preserve"><value>Exempt / not taxed operations without right to deduct</value></data>
+  <data name="Vat_Box05" xml:space="preserve"><value>Deductible VAT – fixed assets</value></data>
+  <data name="Vat_Box06" xml:space="preserve"><value>Deductible VAT – stock</value></data>
+  <data name="Vat_Box07" xml:space="preserve"><value>Deductible VAT – other goods and services</value></data>
+  <data name="Vat_Box08" xml:space="preserve"><value>Adjustments in favour of the taxpayer</value></data>
+  <data name="Vat_Box09" xml:space="preserve"><value>Other adjustments in favour of the taxpayer</value></data>
+  <data name="Vat_Box10" xml:space="preserve"><value>Adjustments in favour of the State</value></data>
+  <data name="Vat_Box11" xml:space="preserve"><value>Total operations (01 + 03 + 04)</value></data>
+  <data name="Vat_Box12" xml:space="preserve"><value>Total deductible VAT (05 to 09)</value></data>
+  <data name="Vat_Box13" xml:space="preserve"><value>Total VAT for the State (02 + 10)</value></data>
+  <data name="Vat_Box14" xml:space="preserve"><value>VAT to pay (13 − 12)</value></data>
+  <data name="Vat_Box15" xml:space="preserve"><value>VAT credit (12 − 13)</value></data>
+  <data name="Vat_Box16" xml:space="preserve"><value>Refund requested</value></data>
+  <data name="Vat_Box17" xml:space="preserve"><value>Credit carried forward (15 − 16)</value></data>
+  <data name="Vat_Box18" xml:space="preserve"><value>VAT payable (14)</value></data>
+  <data name="Vat_Box19" xml:space="preserve"><value>Interest and fines</value></data>
+  <data name="Vat_Box20" xml:space="preserve"><value>Total to pay (18 + 19)</value></data>
+  <data name="Vat_Box21" xml:space="preserve"><value>Credit to report (17)</value></data>
 </root>
