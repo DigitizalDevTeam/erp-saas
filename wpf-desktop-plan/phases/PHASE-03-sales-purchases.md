@@ -4,6 +4,15 @@
 **Size:** L · 12–16 person-weeks.
 **Before starting:** payments vs treasury (decision 12), **document life cycles** (D14), multi-currency (D29).
 
+## Build order
+Decisions taken: payments go through Treasury (decision 12, one money path, already built); one currency (MZN) for now (D29 later); document life cycles below.
+- [ ] **Part 1 — purchases core (server):** vendors (with supplier ledger), one purchase document model (quotation → proforma → order → goods received → bill → bill credit / debit note), goods received = the only stock-in (lots / serials), bill with VAT input by tax code, supplier payments through Treasury, posting rules (GRNI 428, payable 421, VAT input 4432), Modelo A boxes 05–07 from the ledger.
+- [ ] **Part 2 — purchases screens + prints** (#12–#19).
+- [ ] **Part 3 — sales documents (server):** customers (full), one sales document model (quotation → proforma → proposal → invoice → delivery note → credit note), state machine, stock on delivery / invoice, customer receipts with allocation, credit notes, posting rules.
+- [ ] **Part 4 — sales screens + prints** (#1–#10), statements.
+- [ ] **Part 5 — expenses** (categories mapped to accounts, vouchers #20, payments) and other income.
+- [ ] **Part 6 — email outbox, sales targets; exit test.**
+
 ## Module 6 — Sales
 - [ ] Customers (full): addresses, contacts, price levels, credit, statements
 - [ ] **One sales document model:** quotation → proforma → proposal → invoice → delivery note → credit note. Conversions are links, with a state machine per type.
