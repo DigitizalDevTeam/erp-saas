@@ -1479,4 +1479,29 @@
   <data name="Rep_trial_balance" xml:space="preserve"><value>Balancete</value></data>
   <data name="Rep_Compare" xml:space="preserve"><value>Comparar com o período anterior</value></data>
   <data name="Rep_PrintJournal" xml:space="preserve"><value>Imprimir lançamento</value></data>
+  <data name="Vat_Settle" xml:space="preserve"><value>Apurar o IVA do mês</value></data>
+  <data name="Bank_Tab" xml:space="preserve"><value>Reconciliação bancária</value></data>
+  <data name="Bank_Account" xml:space="preserve"><value>Conta bancária (razão)</value></data>
+  <data name="Bank_Statement" xml:space="preserve"><value>Extrato</value></data>
+  <data name="Bank_Preset" xml:space="preserve"><value>Formato do ficheiro</value></data>
+  <data name="Bank_Preset0" xml:space="preserve"><value>Data; descrição; valor</value></data>
+  <data name="Bank_Preset1" xml:space="preserve"><value>Data; descrição; débito; crédito</value></data>
+  <data name="Bank_Preset2" xml:space="preserve"><value>Data; referência; descrição; valor</value></data>
+  <data name="Bank_DateFormat" xml:space="preserve"><value>Formato da data no ficheiro</value></data>
+  <data name="Bank_Closing" xml:space="preserve"><value>Saldo final do extrato</value></data>
+  <data name="Bank_Import" xml:space="preserve"><value>Importar extrato…</value></data>
+  <data name="Bank_AutoMatch" xml:space="preserve"><value>Conciliar automaticamente</value></data>
+  <data name="Bank_Match" xml:space="preserve"><value>Conciliar as duas linhas seleccionadas</value></data>
+  <data name="Bank_Unmatch" xml:space="preserve"><value>Desfazer conciliação</value></data>
+  <data name="Bank_MatchedWith" xml:space="preserve"><value>Conciliado com</value></data>
+  <data name="Bank_OpenLedger" xml:space="preserve"><value>Nos livros, sem extrato</value></data>
+  <data name="Bank_Summary" xml:space="preserve"><value>Extrato {0} · livros {1} · diferença {2} · conciliadas {3} de {4}</value></data>
+  <data name="AccErr_bank_account" xml:space="preserve"><value>Escolha a conta bancária (uma conta que aceite lançamentos).</value></data>
+  <data name="AccErr_bank_file" xml:space="preserve"><value>Uma linha do ficheiro não pode ser lida; verifique o formato e a data.</value></data>
+  <data name="AccErr_bank_empty" xml:space="preserve"><value>O ficheiro não tem linhas.</value></data>
+  <data name="AccErr_bank_match" xml:space="preserve"><value>Escolha uma linha desta conta ainda não conciliada.</value></data>
+  <data name="AccErr_bank_amount" xml:space="preserve"><value>Os valores são diferentes.</value></data>
+  <data name="AccErr_vat_settled" xml:space="preserve"><value>O IVA deste mês já foi apurado.</value></data>
+  <data name="AccErr_vat_nothing" xml:space="preserve"><value>Não há IVA para apurar neste mês.</value></data>
+  <data name="AccKey_vat_settlement" xml:space="preserve"><value>Apuramento do IVA</value></data>
 </root>

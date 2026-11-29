@@ -1,3 +1,4 @@
+using System.IO;
 using System.Collections.ObjectModel;
 using System.Net.Http;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -595,6 +596,133 @@ public sealed partial class AccountingViewModel(IdentityApi api) : ObservableObj
                 ErpPos.Settings.Contracts.PrintSlots.Accounting).ConfigureAwait(true) is { } error)
         {
             Show(error, error: true);
+        }
+    }
+
+    // ---- VAT settlement / bank reconciliation --------------------------------------------------
+
+    [RelayCommand]
+    private async Task SettleVatAsync()
+    {
+        if (await SendAsync(HttpMethod.Post, SettlementApi.VatSettlement, new VatSettlementRequest(VatMonth.Year, VatMonth.Month)).ConfigureAwait(true))
+        {
+            await LoadTrialBalanceAsync().ConfigureAwait(true);
+        }
+    }
+
+    public ObservableCollection<BankStatementDto> BankStatements { get; } = [];
+
+    public ObservableCollection<StatementLineDto> StatementLines { get; } = [];
+
+    public ObservableCollection<OpenLedgerLineDto> OpenLedger { get; } = [];
+
+    public IReadOnlyList<OptionItem> StatementPresets { get; } = [new(null, "Bank_Preset0", 0), new(null, "Bank_Preset1", 1), new(null, "Bank_Preset2", 2)];
+
+    [ObservableProperty]
+    public partial OptionItem? BankAccount { get; set; }
+
+    [ObservableProperty]
+    public partial OptionItem? StatementPreset { get; set; }
+
+    [ObservableProperty]
+    public partial string? StatementDateFormat { get; set; } = "dd/MM/yyyy";
+
+    [ObservableProperty]
+    public partial double StatementClosing { get; set; }
+
+    [ObservableProperty]
+    public partial BankStatementDto? SelectedStatement { get; set; }
+
+    [ObservableProperty]
+    public partial StatementLineDto? SelectedStatementLine { get; set; }
+
+    [ObservableProperty]
+    public partial OpenLedgerLineDto? SelectedLedgerLine { get; set; }
+
+    [ObservableProperty]
+    public partial string? ReconcileSummary { get; set; }
+
+    partial void OnBankAccountChanged(OptionItem? value) => _ = LoadStatementsAsync();
+
+    partial void OnSelectedStatementChanged(BankStatementDto? value) => _ = LoadReconciliationAsync();
+
+    private async Task LoadStatementsAsync()
+    {
+        if (BankAccount?.Id is not { } id)
+        {
+            return;
+        }
+
+        BankStatements.ReplaceAll(await api.GetAsync<List<BankStatementDto>>($"{ReconciliationApi.Statements}?accountId={id}").ConfigureAwait(true) ?? []);
+        SelectedStatement = BankStatements.FirstOrDefault();
+    }
+
+    private async Task LoadReconciliationAsync()
+    {
+        if (SelectedStatement is not { } s)
+        {
+            StatementLines.Clear();
+            OpenLedger.Clear();
+            ReconcileSummary = null;
+            return;
+        }
+
+        var r = await api.GetAsync<ReconciliationDto>(ReconciliationApi.Statement(s.Id)).ConfigureAwait(true);
+        StatementLines.ReplaceAll(r?.Lines ?? []);
+        OpenLedger.ReplaceAll(r?.OpenLedger ?? []);
+        ReconcileSummary = r is null ? null : string.Format(T.Culture, T["Bank_Summary"], PosViewModel.Money(r.Statement.ClosingBalance), PosViewModel.Money(r.LedgerBalance),
+            PosViewModel.Money(r.Difference), r.Statement.Matched, r.Statement.Lines);
+    }
+
+    [RelayCommand]
+    private async Task ImportStatementAsync()
+    {
+        if (BankAccount?.Id is not { } account)
+        {
+            Show(T["AccErr_bank_account"], error: true);
+            return;
+        }
+
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "CSV|*.csv;*.txt|*.*|*.*" };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var csv = await File.ReadAllTextAsync(dialog.FileName).ConfigureAwait(true);
+        var body = new ImportStatementRequest(account, csv, StatementPreset?.Value ?? 0, StatementDateFormat, (decimal)StatementClosing, Path.GetFileName(dialog.FileName));
+        if (await SendAsync(HttpMethod.Post, ReconciliationApi.Statements, body).ConfigureAwait(true))
+        {
+            await LoadStatementsAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task AutoMatchAsync()
+    {
+        if (SelectedStatement is { } s && await SendAsync(HttpMethod.Post, ReconciliationApi.AutoMatch(s.Id), new { }).ConfigureAwait(true))
+        {
+            await LoadStatementsAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task MatchLineAsync()
+    {
+        if (SelectedStatementLine is { } line && SelectedLedgerLine is { } ledger
+            && await SendAsync(HttpMethod.Post, ReconciliationApi.Match(line.Id), new MatchLineRequest(ledger.JournalLineId)).ConfigureAwait(true))
+        {
+            await LoadReconciliationAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task UnmatchLineAsync()
+    {
+        if (SelectedStatementLine is { MatchedJournalLineId: not null } line
+            && await SendAsync(HttpMethod.Post, ReconciliationApi.Match(line.Id), new MatchLineRequest(null)).ConfigureAwait(true))
+        {
+            await LoadReconciliationAsync().ConfigureAwait(true);
         }
     }
 

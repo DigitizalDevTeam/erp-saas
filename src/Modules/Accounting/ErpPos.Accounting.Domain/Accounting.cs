@@ -341,3 +341,61 @@ public sealed class FiscalPeriod : Entity
 
     public PeriodStatus Status { get; set; }
 }
+
+/// <summary>A bank statement imported for a ledger account (bank reconciliation).</summary>
+public sealed class BankStatement : Entity
+{
+    private BankStatement()
+    {
+    }
+
+    public BankStatement(Guid accountId, DateOnly fromDate, DateOnly toDate, decimal closingBalance, string? fileName)
+    {
+        AccountId = accountId;
+        FromDate = fromDate;
+        ToDate = toDate;
+        ClosingBalance = closingBalance;
+        FileName = fileName;
+    }
+
+    public Guid AccountId { get; private set; }
+
+    public DateOnly FromDate { get; private set; }
+
+    public DateOnly ToDate { get; private set; }
+
+    /// <summary>The balance the bank shows at the end of the statement.</summary>
+    public decimal ClosingBalance { get; set; }
+
+    public string? FileName { get; private set; }
+}
+
+/// <summary>One line of a bank statement; matched to one ledger line of the bank account.</summary>
+public sealed class BankStatementLine : Entity, INotAudited
+{
+    private BankStatementLine()
+    {
+    }
+
+    public BankStatementLine(Guid statementId, DateOnly date, string description, decimal amount, string? reference)
+    {
+        StatementId = statementId;
+        Date = date;
+        Description = description;
+        Amount = amount;
+        Reference = reference;
+    }
+
+    public Guid StatementId { get; private set; }
+
+    public DateOnly Date { get; private set; }
+
+    public string Description { get; private set; } = string.Empty;
+
+    /// <summary>+ money in, − money out (as the bank sees the account).</summary>
+    public decimal Amount { get; private set; }
+
+    public string? Reference { get; private set; }
+
+    public Guid? MatchedJournalLineId { get; set; }
+}

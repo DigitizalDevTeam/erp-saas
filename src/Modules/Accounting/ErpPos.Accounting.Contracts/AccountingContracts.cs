@@ -100,6 +100,7 @@ public static class MappingKeys
     public const string PurchasesPriceVariance = "purchases.price_variance";
     public const string ExpensesExpense = "expenses.expense";
     public const string ClosingRetainedEarnings = "closing.retained_earnings";
+    public const string VatSettlement = "vat.settlement";
 
     private static readonly string[] ProductScopes = [MappingScopes.Product, MappingScopes.Category, MappingScopes.Branch];
     private static readonly string[] StockScopes = [MappingScopes.Product, MappingScopes.Category, MappingScopes.Warehouse, MappingScopes.Branch];
@@ -140,6 +141,7 @@ public static class MappingKeys
         new(PurchasesPriceVariance, "purchases", "611", StockScopes),
         new(ExpensesExpense, "expenses", "623", [MappingScopes.ExpenseCategory, MappingScopes.Branch]),
         new(ClosingRetainedEarnings, "closing", "592", []),
+        new(VatSettlement, "closing", "4435", []),
     ];
 
     public static MappingKeyInfo? Find(string code) => All.FirstOrDefault(k => k.Code == code);
@@ -299,3 +301,46 @@ public static class ReportsApi
 public sealed record ReportRowDto(string Label, IReadOnlyList<decimal?> Values, int Level, bool IsTotal, string? Code = null);
 
 public sealed record ReportDto(string Kind, string Title, string Subtitle, IReadOnlyList<string> Columns, IReadOnlyList<ReportRowDto> Rows);
+
+// ---- VAT settlement and bank reconciliation (Phase 4 part 3) -------------------------------------------
+
+public static class SettlementApi
+{
+    /// <summary>POST <see cref="VatSettlementRequest"/>.</summary>
+    public const string VatSettlement = "/api/v1/accounting/vat/settle";
+}
+
+public sealed record VatSettlementRequest(int Year, int Month);
+
+public static class ReconciliationApi
+{
+    /// <summary>GET ?accountId= ; POST <see cref="ImportStatementRequest"/>.</summary>
+    public const string Statements = "/api/v1/accounting/bank-statements";
+
+    public static string Statement(Guid id) => $"/api/v1/accounting/bank-statements/{id}";
+
+    public static string AutoMatch(Guid id) => $"/api/v1/accounting/bank-statements/{id}/auto-match";
+
+    public static string Match(Guid lineId) => $"/api/v1/accounting/bank-statement-lines/{lineId}/match";
+}
+
+/// <param name="Csv">The statement file's text.</param>
+/// <param name="Preset">0 = date;description;amount, 1 = date;description;debit;credit, 2 = date;reference;description;amount.</param>
+/// <param name="DateFormat">e.g. dd/MM/yyyy (default) or yyyy-MM-dd.</param>
+public sealed record ImportStatementRequest(Guid AccountId, string Csv, int Preset, string? DateFormat, decimal ClosingBalance, string? FileName, bool HasHeader = true);
+
+public sealed record BankStatementDto(Guid Id, Guid AccountId, string Account, DateOnly FromDate, DateOnly ToDate, decimal ClosingBalance, int Lines, int Matched,
+    string? FileName);
+
+public sealed record StatementLineDto(Guid Id, DateOnly Date, string Description, string? Reference, decimal Amount, Guid? MatchedJournalLineId, string? MatchedText);
+
+/// <summary>A ledger line of the bank account not yet matched to any statement line.</summary>
+public sealed record OpenLedgerLineDto(Guid JournalLineId, DateOnly Date, string Number, string Description, decimal Amount);
+
+/// <param name="LedgerBalance">The bank account's balance in the books at the statement end.</param>
+/// <param name="Difference">Statement closing balance − ledger balance; explained by the unmatched items.</param>
+public sealed record ReconciliationDto(BankStatementDto Statement, decimal LedgerBalance, decimal Difference, IReadOnlyList<StatementLineDto> Lines,
+    IReadOnlyList<OpenLedgerLineDto> OpenLedger);
+
+/// <param name="JournalLineId">Null to unmatch.</param>
+public sealed record MatchLineRequest(Guid? JournalLineId);

@@ -435,6 +435,46 @@ public sealed class AccountingPostingTests : IDisposable
     }
 
     [Fact]
+    public async Task VatIsSettledOnceAndABankStatementReconciles()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        Assert.True((await Sell(cola, 2, [new PosPaymentRequest(await Method("CASH"), 232)])).Success);
+        var rec = new ReconciliationService(_db, new SystemClock(), new TillActor(Guid.NewGuid()));
+
+        // VAT: 32 charged moves to the settlement account; the return still reports it.
+        var settled = await rec.SettleVatAsync(new VatSettlementRequest(Today.Year, Today.Month));
+        Assert.True(settled.Success, settled.ErrorMessage);
+        Assert.Equal((0m, -32m), (Bal("4433"), Bal("4435")));
+        Assert.Equal("vat.settled", (await rec.SettleVatAsync(new VatSettlementRequest(Today.Year, Today.Month))).ErrorCode);
+        Assert.Equal(32m, (await new VatService(_db, new FakeBranding()).ModeloAAsync(new VatReturnRequest(Today.Year, Today.Month, true))).Fields["02"]);
+
+        // Bank: 1000 in and 200 out in the books; the statement also has a 15 fee not booked yet.
+        var accounts = (await _acc.AccountsAsync("pt")).ToDictionary(a => a.Code, a => a.Id);
+        Assert.True((await _acc.CreateJournalAsync(new CreateJournalRequest(Today, "Capital", null, null,
+            [new ManualJournalLine(accounts["121"], 1000, 0, null, null), new ManualJournalLine(accounts["51"], 0, 1000, null, null)]))).Success);
+        Assert.True((await _acc.CreateJournalAsync(new CreateJournalRequest(Today, "Renda", null, null,
+            [new ManualJournalLine(accounts["688"], 200, 0, null, null), new ManualJournalLine(accounts["121"], 0, 200, null, null)]))).Success);
+        var csv = $"Data;Descrição;Valor\n{Today:dd/MM/yyyy};Depósito capital;1 000,00\n{Today.AddDays(1):dd/MM/yyyy};Renda;-200,00\n{Today.AddDays(1):dd/MM/yyyy};Comissão;-15,00";
+        var imported = await rec.ImportAsync(new ImportStatementRequest(accounts["121"], csv, 0, null, 785, "extrato.csv"));
+        Assert.True(imported.Success, imported.ErrorMessage);
+        var r = (await rec.ReconciliationAsync(imported.Id!.Value))!;
+        Assert.Equal((3, 2, 800m, -15m), (r.Statement.Lines, r.Statement.Matched, r.LedgerBalance, r.Difference));
+        var fee = r.Lines.Single(l => l.MatchedJournalLineId is null);
+        Assert.Equal(-15m, fee.Amount);
+
+        // Book the fee, match it by hand: fully reconciled.
+        var feeJournal = await _acc.CreateJournalAsync(new CreateJournalRequest(Today.AddDays(1), "Comissão bancária", null, null,
+            [new ManualJournalLine(accounts["688"], 15, 0, null, null), new ManualJournalLine(accounts["121"], 0, 15, null, null)]));
+        var ledgerLine = (await rec.ReconciliationAsync(imported.Id!.Value))!.OpenLedger.Single(o => o.Amount == -15);
+        Assert.Equal("bank.amount", (await rec.MatchAsync(r.Lines.First(l => l.Amount == 1000).Id, new MatchLineRequest(ledgerLine.JournalLineId))).ErrorCode);
+        Assert.True((await rec.MatchAsync(fee.Id, new MatchLineRequest(ledgerLine.JournalLineId))).Success);
+        var done = (await rec.ReconciliationAsync(imported.Id!.Value))!;
+        Assert.Equal((3, 0m), (done.Statement.Matched, done.Difference));
+        Assert.Equal("bank.file", (await rec.ImportAsync(new ImportStatementRequest(accounts["121"], "h\nnot a date;x;1", 0, null, 0, null))).ErrorCode);
+    }
+
+    [Fact]
     public async Task AMappingOverrideSendsACategorysSalesToItsOwnAccount()
     {
         var food = new Category("Restaurante", null);

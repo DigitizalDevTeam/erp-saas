@@ -232,6 +232,7 @@
                         <CheckBox Content="{loc:Loc Vat_Inside}" IsChecked="{Binding VatInside}" Margin="0,0,12,0" VerticalAlignment="Center" />
                         <ui:Button Content="{loc:Loc Vat_Calculate}" Icon="{ui:SymbolIcon Calculator24}" Command="{Binding CalculateVatCommand}" Margin="0,0,8,0" />
                         <ui:Button Content="{loc:Loc Vat_PrintModeloA}" Icon="{ui:SymbolIcon Print24}" Command="{Binding PrintModeloACommand}" Margin="0,0,8,0" />
+                        <ui:Button Content="{loc:Loc Vat_Settle}" Icon="{ui:SymbolIcon ArrowSwap24}" Command="{Binding SettleVatCommand}" Margin="0,0,8,0" />
                         <ui:Button Content="{loc:Loc Vat_TaxSummary}" Icon="{ui:SymbolIcon Print24}" Command="{Binding PrintTaxSummaryCommand}" />
                     </WrapPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Vat_Hint}" Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,8" />
@@ -459,6 +460,59 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Bank reconciliation -->
+            <TabItem Header="{loc:Loc Bank_Tab}">
+                <DockPanel Margin="0,12,0,0">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <ComboBox ItemsSource="{Binding PostableAccounts}" SelectedItem="{Binding BankAccount}" DisplayMemberPath="Label" IsTextSearchEnabled="True" Width="260"
+                                  Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Bank_Account}" ToolTip="{loc:Loc Bank_Account}" />
+                        <ComboBox ItemsSource="{Binding BankStatements}" SelectedItem="{Binding SelectedStatement}" Width="260" Margin="0,0,16,0" AutomationProperties.Name="{loc:Loc Bank_Statement}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
+                                        <Run Text="{Binding FromDate, StringFormat=d}" /> – <Run Text="{Binding ToDate, StringFormat=d}" /> (<Run Text="{Binding Matched}" />/<Run Text="{Binding Lines}" />)
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <ComboBox ItemsSource="{Binding StatementPresets}" SelectedItem="{Binding StatementPreset}" DisplayMemberPath="Label" Width="230" Margin="0,0,8,0"
+                                  AutomationProperties.Name="{loc:Loc Bank_Preset}" ToolTip="{loc:Loc Bank_Preset}" />
+                        <ui:TextBox Text="{Binding StatementDateFormat, UpdateSourceTrigger=PropertyChanged}" Width="110" Margin="0,0,8,0" ToolTip="{loc:Loc Bank_DateFormat}"
+                                    AutomationProperties.Name="{loc:Loc Bank_DateFormat}" />
+                        <ui:NumberBox Value="{Binding StatementClosing, UpdateSourceTrigger=PropertyChanged}" MaxDecimalPlaces="2" SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False"
+                                      Width="140" Margin="0,0,8,0" PlaceholderText="{loc:Loc Bank_Closing}" ToolTip="{loc:Loc Bank_Closing}" AutomationProperties.Name="{loc:Loc Bank_Closing}" />
+                        <ui:Button Content="{loc:Loc Bank_Import}" Icon="{ui:SymbolIcon DocumentArrowUp24}" Command="{Binding ImportStatementCommand}" Margin="0,0,8,0" />
+                        <ui:Button Content="{loc:Loc Bank_AutoMatch}" Icon="{ui:SymbolIcon LinkMultiple24}" Command="{Binding AutoMatchCommand}" />
+                    </WrapPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding ReconcileSummary}" FontWeight="SemiBold" Margin="0,0,0,8" TextWrapping="Wrap" />
+                    <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <ui:Button Content="{loc:Loc Bank_Match}" Icon="{ui:SymbolIcon Link24}" Command="{Binding MatchLineCommand}" Margin="0,0,8,0" />
+                        <ui:Button Content="{loc:Loc Bank_Unmatch}" Icon="{ui:SymbolIcon LinkDismiss24}" Command="{Binding UnmatchLineCommand}" />
+                    </WrapPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions>
+                        <DataGrid ItemsSource="{Binding StatementLines}" SelectedItem="{Binding SelectedStatementLine}" IsReadOnly="True" AutoGenerateColumns="False"
+                                  AutomationProperties.Name="{loc:Loc Bank_Statement}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Loc Trs_Date}" Binding="{Binding Date, StringFormat=d}" Width="90" />
+                                <DataGridTextColumn Header="{loc:Loc Acc_Description}" Binding="{Binding Description}" Width="2*" />
+                                <DataGridTextColumn Header="{loc:Loc Pos_Amount}" Binding="{Binding Amount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource NumCell}" />
+                                <DataGridTextColumn Header="{loc:Loc Bank_MatchedWith}" Binding="{Binding MatchedText}" Width="2*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <DataGrid Grid.Column="2" ItemsSource="{Binding OpenLedger}" SelectedItem="{Binding SelectedLedgerLine}" IsReadOnly="True" AutoGenerateColumns="False"
+                                  AutomationProperties.Name="{loc:Loc Bank_OpenLedger}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Loc Trs_Date}" Binding="{Binding Date, StringFormat=d}" Width="90" />
+                                <DataGridTextColumn Header="{loc:Loc Acc_Journal}" Binding="{Binding Number}" Width="90" />
+                                <DataGridTextColumn Header="{loc:Loc Acc_Description}" Binding="{Binding Description}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc Pos_Amount}" Binding="{Binding Amount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource NumCell}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
                 </DockPanel>
             </TabItem>
 

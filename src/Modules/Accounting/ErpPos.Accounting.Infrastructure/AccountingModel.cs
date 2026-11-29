@@ -92,6 +92,23 @@ public sealed class AccountingModel : IModuleModel
             e.HasOne<FiscalYear>().WithMany().HasForeignKey(x => x.FiscalYearId).OnDelete(DeleteBehavior.Cascade);
         });
 
+        modelBuilder.Entity<BankStatement>(e =>
+        {
+            e.ToTable("acc_bank_statement");
+            e.Property(x => x.FileName).HasMaxLength(200);
+            e.HasIndex(x => new { x.AccountId, x.ToDate });
+        });
+
+        modelBuilder.Entity<BankStatementLine>(e =>
+        {
+            e.ToTable("acc_bank_statement_line");
+            e.Property(x => x.Description).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Reference).HasMaxLength(100);
+            e.HasIndex(x => x.StatementId);
+            e.HasIndex(x => x.MatchedJournalLineId);
+            e.HasOne<BankStatement>().WithMany().HasForeignKey(x => x.StatementId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<LedgerCounter>(e =>
         {
             e.ToTable("acc_counter");

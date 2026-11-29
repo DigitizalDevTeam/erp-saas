@@ -68,6 +68,20 @@ public static class AccountingEndpoints
             await s.JournalVoucherAsync(id, Lang, ct).ConfigureAwait(false) is { } doc ? Pdf(doc, $"journal-{id:N}") : Results.NotFound())
             .RequirePermission(AccountingPermissions.View);
 
+        // VAT settlement and bank reconciliation (Phase 4 part 3).
+        app.MapPost(SettlementApi.VatSettlement, async (VatSettlementRequest r, ReconciliationService s, CancellationToken ct) =>
+            Results.Ok(await s.SettleVatAsync(r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Journal);
+        app.MapGet(ReconciliationApi.Statements, async (Guid? accountId, ReconciliationService s, CancellationToken ct) =>
+            Results.Ok(await s.StatementsAsync(accountId, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.View);
+        app.MapPost(ReconciliationApi.Statements, async (ImportStatementRequest r, ReconciliationService s, CancellationToken ct) =>
+            Results.Ok(await s.ImportAsync(r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Journal);
+        app.MapGet("/api/v1/accounting/bank-statements/{id:guid}", async (Guid id, ReconciliationService s, CancellationToken ct) =>
+            await s.ReconciliationAsync(id, ct).ConfigureAwait(false) is { } r ? Results.Ok(r) : Results.NotFound()).RequirePermission(AccountingPermissions.View);
+        app.MapPost("/api/v1/accounting/bank-statements/{id:guid}/auto-match", async (Guid id, ReconciliationService s, CancellationToken ct) =>
+            Results.Ok(await s.AutoMatchAsync(id, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Journal);
+        app.MapPost("/api/v1/accounting/bank-statement-lines/{id:guid}/match", async (Guid id, MatchLineRequest r, ReconciliationService s, CancellationToken ct) =>
+            Results.Ok(await s.MatchAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Journal);
+
         // Fiscal years, periods, closing (Phase 4 part 1).
         app.MapGet(FiscalApi.Years, async (FiscalService s, CancellationToken ct) =>
             Results.Ok(await s.YearsAsync(ct).ConfigureAwait(false))).RequireAnyPermission(AccountingPermissions.View, FiscalPermissions.Close);
