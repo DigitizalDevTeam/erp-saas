@@ -54,6 +54,7 @@ internal static class SeedChart
         new("62", "Fornecimentos e serviços de terceiros", "Supplies and services", AccountClass.Expense),
         new("621", "Despesas pagas pela caixa", "Expenses paid from the till", AccountClass.Expense),
         new("622", "Consumo interno", "Internal consumption", AccountClass.Expense),
+        new("623", "Fornecimentos e serviços diversos", "Supplies and services (bought)", AccountClass.Expense),
         new("63", "Gastos com o pessoal", "Staff costs", AccountClass.Expense),
         new("68", "Outros gastos e perdas", "Other expenses", AccountClass.Expense),
         new("681", "Perdas em inventários (quebras)", "Stock losses", AccountClass.Expense),

@@ -439,6 +439,13 @@ public sealed record SaleStockRequest(string SourceType, Guid SourceId, DateOnly
 /// <summary>A returned quantity of an original sale line.</summary>
 public sealed record ReturnStockLine(Guid OriginalLineId, Guid ReturnLineId, decimal Fraction);
 
+/// <param name="UnitCost">Cost per document unit (<paramref name="UnitId"/>), net of discount and VAT.</param>
+public sealed record ReceiveStockLine(Guid SourceLineId, Guid ProductId, Guid? VariantId, decimal Qty, Guid UnitId, decimal UnitCost, string? LotNo = null,
+    DateOnly? ExpiryDate = null, IReadOnlyList<string>? Serials = null);
+
+public sealed record ReceiveStockRequest(string SourceType, Guid SourceId, Guid WarehouseId, DateOnly BusinessDate, IReadOnlyList<ReceiveStockLine> Lines,
+    string? Note = null);
+
 /// <param name="CostByLine">Cost of goods per source line (positive), at the average cost when it left.</param>
 public sealed record SaleStockResult(bool Success, string? ErrorCode, string? ErrorMessage, IReadOnlyDictionary<Guid, decimal> CostByLine)
 {
@@ -461,6 +468,9 @@ public interface IStockGateway
 
     /// <summary>Undoes a whole document: the exact movements are reversed (same lots, serials, cost).</summary>
     Task<SaleStockResult> ReverseAsync(string sourceType, Guid sourceId, DateOnly businessDate, CancellationToken cancellationToken = default);
+
+    /// <summary>Goods received from a supplier (the only purchase stock-in): document units converted to base units, lots / serials captured.</summary>
+    Task<SaleStockResult> ReceiveAsync(ReceiveStockRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>Returns part of a document: each original line comes back by the given fraction, same lots and cost.</summary>
     Task<SaleStockResult> ReturnAsync(string originalSourceType, Guid originalSourceId, string returnSourceType, Guid returnId, DateOnly businessDate,

@@ -1,3 +1,4 @@
+using ErpPos.SharedKernel;
 using ErpPos.Inventory.Contracts;
 using ErpPos.Inventory.Domain;
 using ErpPos.Platform.Data;
@@ -74,6 +75,35 @@ public sealed class StockGateway(ErpPosDbContext db, StockService stock, Consump
         return posted.Success
             ? new SaleStockResult(true, null, null, CostByLine(posted.Movements))
             : SaleStockResult.Fail(posted.ErrorCode ?? "stock.failed", posted.ErrorMessage ?? "Stock could not be updated.");
+    }
+
+    public async Task<SaleStockResult> ReceiveAsync(ReceiveStockRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var units = new UnitConverter(db);
+        var lines = new List<StockLine>();
+        var cost = new Dictionary<Guid, decimal>();
+        foreach (var l in request.Lines)
+        {
+            if (l.Qty <= 0 || l.UnitCost < 0)
+            {
+                return SaleStockResult.Fail("stock.qty", "Received quantities must be above zero and costs not negative.");
+            }
+
+            if (await units.ToBaseAsync(l.ProductId, l.UnitId, l.Qty, cancellationToken).ConfigureAwait(false) is not { } baseQty || baseQty <= 0)
+            {
+                return SaleStockResult.Fail("stock.unit", "The unit can't be converted to the product's base unit.");
+            }
+
+            var unitCost = Math.Round(l.UnitCost * l.Qty / baseQty, Money.StoragePrecision);
+            lines.Add(new StockLine(request.WarehouseId, l.ProductId, baseQty, unitCost, l.SourceLineId, string.IsNullOrWhiteSpace(l.LotNo) ? null : l.LotNo.Trim().ToUpperInvariant(),
+                l.ExpiryDate, l.Serials, l.VariantId ?? Guid.Empty));
+            cost[l.SourceLineId] = cost.GetValueOrDefault(l.SourceLineId) + Math.Round(baseQty * unitCost, Money.StoragePrecision);
+        }
+
+        var posted = await stock.PostAsync(new StockPosting(MovementType.PurchaseReceipt, request.SourceType, request.SourceId, request.BusinessDate, lines,
+            Note: request.Note), cancellationToken).ConfigureAwait(false);
+        return posted.Success ? new SaleStockResult(true, null, null, cost) : SaleStockResult.Fail(posted.ErrorCode!, posted.ErrorMessage!);
     }
 
     public async Task<SaleStockResult> ReverseAsync(string sourceType, Guid sourceId, DateOnly businessDate, CancellationToken cancellationToken = default)

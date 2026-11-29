@@ -87,7 +87,7 @@ public sealed record DraftLine(Guid AccountId, decimal Amount)
 
 public sealed class JournalDraft(JournalKind kind, DateOnly date, string description, string sourceType, Guid sourceId)
 {
-    public JournalKind Kind { get; } = kind;
+    public JournalKind Kind { get; set; } = kind;
 
     public DateOnly Date { get; } = date;
 

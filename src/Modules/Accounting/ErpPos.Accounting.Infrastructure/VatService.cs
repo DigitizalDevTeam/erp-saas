@@ -40,6 +40,23 @@ public sealed class VatService(ErpPosDbContext db, IDocumentBrandingSource brand
         return new TaxSummaryDto(from, to, rows, rows.Sum(r => r.Base), rows.Sum(r => r.Tax));
     }
 
+    /// <summary>Deductible VAT from the ledger's input tax lines: on stock products (box 06) and on everything else (box 07).</summary>
+    public async Task<(decimal Stock, decimal Other)> InputVatAsync(DateOnly from, DateOnly to, CancellationToken ct = default)
+    {
+        var resolver = await MappingResolver.LoadAsync(db, ct).ConfigureAwait(false);
+        var inputAccounts = resolver.AccountsFor(MappingKeys.PurchasesVatInput).ToList();
+        var lines = await db.Set<JournalLine>().AsNoTracking()
+            .Where(l => l.TaxCodeId != null && l.Date >= from && l.Date <= to && inputAccounts.Contains(l.AccountId))
+            .Select(l => new { l.ProductId, Vat = l.Debit - l.Credit }).ToListAsync(ct).ConfigureAwait(false);
+        var productIds = lines.Where(l => l.ProductId != null).Select(l => l.ProductId!.Value).Distinct().ToList();
+        var stocked = db.Model.FindEntityType(typeof(ErpPos.Inventory.Domain.Product)) is null
+            ? []
+            : await db.Set<ErpPos.Inventory.Domain.Product>().AsNoTracking().Where(p => productIds.Contains(p.Id) && p.TrackStock).Select(p => p.Id)
+                .ToListAsync(ct).ConfigureAwait(false);
+        var stock = lines.Where(l => l.ProductId is { } p && stocked.Contains(p)).Sum(l => l.Vat);
+        return (stock, lines.Sum(l => l.Vat) - stock);
+    }
+
     /// <summary>The monthly return: boxes 01–21 (same arithmetic as erp-saas, sales boxes from the ledger tax lines).</summary>
     public async Task<VatReturnDto> ModeloAAsync(VatReturnRequest r, CancellationToken ct = default)
     {
@@ -47,6 +64,7 @@ public sealed class VatService(ErpPosDbContext db, IDocumentBrandingSource brand
         var from = new DateOnly(r.Year, Math.Clamp(r.Month, 1, 12), 1);
         var to = from.AddMonths(1).AddDays(-1);
         var summary = await TaxSummaryAsync(from, to, ct).ConfigureAwait(false);
+        var input = await InputVatAsync(from, to, ct).ConfigureAwait(false);
 
         static decimal R(decimal v) => Math.Round(v, 2, MidpointRounding.AwayFromZero);
         static decimal M(decimal? v) => R(v ?? 0);
@@ -57,8 +75,8 @@ public sealed class VatService(ErpPosDbContext db, IDocumentBrandingSource brand
             ["03"] = r.F03 is { } f03 ? R(f03) : R(summary.Rows.Where(x => x.RatePercent == 0).Sum(x => x.Base)),
             ["04"] = M(r.F04),
             ["05"] = M(r.F05),
-            ["06"] = M(r.F06),
-            ["07"] = M(r.F07),
+            ["06"] = r.F06 is { } f06 ? R(f06) : R(input.Stock),
+            ["07"] = r.F07 is { } f07 ? R(f07) : R(input.Other),
             ["08"] = M(r.F08),
             ["09"] = M(r.F09),
             ["10"] = M(r.F10),

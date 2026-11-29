@@ -93,6 +93,10 @@ public static class MappingKeys
     public const string InventoryOpening = "inventory.opening";
     public const string InventoryReceiptClearing = "inventory.receipt_clearing";
     public const string InventoryProduction = "inventory.production";
+    public const string PurchasesPayable = "purchases.payable";
+    public const string PurchasesExpense = "purchases.expense";
+    public const string PurchasesVatInput = "purchases.vat_input";
+    public const string PurchasesPriceVariance = "purchases.price_variance";
 
     private static readonly string[] ProductScopes = [MappingScopes.Product, MappingScopes.Category, MappingScopes.Branch];
     private static readonly string[] StockScopes = [MappingScopes.Product, MappingScopes.Category, MappingScopes.Warehouse, MappingScopes.Branch];
@@ -127,6 +131,10 @@ public static class MappingKeys
         new(InventoryOpening, "inventory", "591", []),
         new(InventoryReceiptClearing, "inventory", "428", BranchOnly),
         new(InventoryProduction, "inventory", "611", StockScopes),
+        new(PurchasesPayable, "purchases", "421", BranchOnly),
+        new(PurchasesExpense, "purchases", "623", ProductScopes),
+        new(PurchasesVatInput, "purchases", "4432", [MappingScopes.TaxCode]),
+        new(PurchasesPriceVariance, "purchases", "611", StockScopes),
     ];
 
     public static MappingKeyInfo? Find(string code) => All.FirstOrDefault(k => k.Code == code);

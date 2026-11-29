@@ -89,6 +89,7 @@ public enum JournalKind
     Stock = 2,
     Treasury = 3,
     Opening = 4,
+    Purchase = 5,
 }
 
 public enum JournalStatus
@@ -157,6 +158,7 @@ public sealed class Journal : Entity, INotAudited
         JournalKind.Stock => "INV",
         JournalKind.Treasury => "TRS",
         JournalKind.Opening => "OPN",
+        JournalKind.Purchase => "PUR",
         _ => "GEN",
     };
 

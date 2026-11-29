@@ -87,6 +87,8 @@ public static class DocumentTypes
         ("goods_received", "GRC", "purchases"),
         ("bill", "FC", "purchases"),
         ("bill_credit_note", "NCF", "purchases"),
+        ("bill_debit_note", "NDF", "purchases"),
+        ("supplier_payment", "PF", "purchases"),
         ("expense", "DSP", "purchases"),
         ("pos_cash_sale", "#PDV", "pos"),
         ("pos_credit_sale", "#CRD", "pos"),

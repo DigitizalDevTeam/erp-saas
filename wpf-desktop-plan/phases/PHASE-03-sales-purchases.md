@@ -6,7 +6,14 @@
 
 ## Build order
 Decisions taken: payments go through Treasury (decision 12, one money path, already built); one currency (MZN) for now (D29 later); document life cycles below.
-- [ ] **Part 1 — purchases core (server):** vendors (with supplier ledger), one purchase document model (quotation → proforma → order → goods received → bill → bill credit / debit note), goods received = the only stock-in (lots / serials), bill with VAT input by tax code, supplier payments through Treasury, posting rules (GRNI 428, payable 421, VAT input 4432), Modelo A boxes 05–07 from the ledger.
+- [x] **Part 1 — purchases core (server):** vendors (with supplier ledger), one purchase document model (quotation → proforma → order → goods received → bill → bill credit / debit note), goods received = the only stock-in (lots / serials), bill with VAT input by tax code, supplier payments through Treasury, posting rules (GRNI 428, payable 421, VAT input 4432), Modelo A boxes 05–07 from the ledger.
+  - New Purchases module (`pur_`): vendor + supplier account (`pur_vendor_entry`), one document table for all 7 types with lines and taxes per line (prices without VAT), supplier payments with allocations.
+  - Life cycle: draft (editable, no number) → issued (numbered from its series: PC, PFC, EC, GRC, FC, NCF, NDF) → closed (fully received / billed / paid) or voided. Conversions per line keep a link; open quantities are calculated (order line − received, received line − billed); over-receiving / over-billing refused. Voids blocked while a later document or a payment depends on it.
+  - Goods received → stock through the new `IStockGateway.ReceiveAsync` (unit conversion, lots, expiry, serials), movement type PurchaseReceipt → Dr 261 / Cr 428.
+  - Bill issued → Dr 428 at the received cost + price variance (611) for the difference, Dr 623 for service lines, Dr 4432 per tax code (tax base, product), Cr 421 with the supplier as party; credit note the other way; void reverses. Supplier payment (Treasury movement kind 12) → Dr 421 / Cr bank, allocated to bills (given or oldest first), extra = advance; voiding a payment reopens its bills.
+  - Modelo A: box 06 = input VAT on stock products, 07 = other, from the ledger (typed values still override). Seed now adds new chart accounts on existing databases (623).
+  - Permissions `purchases.view`, `purchases.manage`, `purchases.pay`. 2 end-to-end tests (196 in total). Checked on MySQL: tables, seed, mapping.
+  - Later: fixed-asset purchases (box 05, Phase 6), purchase returns of goods on a credit note, landed costs.
 - [ ] **Part 2 — purchases screens + prints** (#12–#19).
 - [ ] **Part 3 — sales documents (server):** customers (full), one sales document model (quotation → proforma → proposal → invoice → delivery note → credit note), state machine, stock on delivery / invoice, customer receipts with allocation, credit notes, posting rules.
 - [ ] **Part 4 — sales screens + prints** (#1–#10), statements.

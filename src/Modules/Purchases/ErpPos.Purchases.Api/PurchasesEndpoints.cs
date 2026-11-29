@@ -1,0 +1,52 @@
+using ErpPos.Identity.Api;
+using ErpPos.Purchases.Contracts;
+using ErpPos.Purchases.Infrastructure;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+
+namespace ErpPos.Purchases.Api;
+
+/// <summary>Purchases (Phase 3 part 1): vendors, purchase documents, supplier payments.</summary>
+public static class PurchasesEndpoints
+{
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow);
+
+    public static IEndpointRouteBuilder MapPurchasesEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapGet(PurchasesApi.Vendors, async (string? q, bool? includeInactive, PurchaseService s, CancellationToken ct) =>
+            Results.Ok(await s.VendorsAsync(q, includeInactive ?? false, ct).ConfigureAwait(false))).RequireAnyPermission(PurchasesPermissions.View, PurchasesPermissions.Manage);
+        app.MapPost(PurchasesApi.Vendors, async (SaveVendorRequest r, PurchaseService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveVendorAsync(null, r, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Manage);
+        app.MapPut(PurchasesApi.Vendors + "/{id:guid}", async (Guid id, SaveVendorRequest r, PurchaseService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveVendorAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Manage);
+        app.MapGet("/api/v1/purchases/vendors/{id:guid}/statement", async (Guid id, PurchaseService s, CancellationToken ct) =>
+            await s.StatementAsync(id, ct).ConfigureAwait(false) is { } st ? Results.Ok(st) : Results.NotFound()).RequirePermission(PurchasesPermissions.View);
+
+        app.MapGet(PurchasesApi.Documents, async (int? type, int? status, Guid? vendorId, DateOnly? from, DateOnly? to, string? q, PurchaseService s, CancellationToken ct) =>
+        {
+            var end = to ?? Today;
+            return Results.Ok(await s.ListAsync(type, status, vendorId, from ?? end.AddDays(-90), end, q, ct).ConfigureAwait(false));
+        }).RequirePermission(PurchasesPermissions.View);
+        app.MapGet("/api/v1/purchases/documents/{id:guid}", async (Guid id, PurchaseService s, CancellationToken ct) =>
+            await s.GetAsync(id, ct).ConfigureAwait(false) is { } d ? Results.Ok(d) : Results.NotFound()).RequirePermission(PurchasesPermissions.View);
+        app.MapPost(PurchasesApi.Documents, async (SavePurchaseDocumentRequest r, PurchaseService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveDraftAsync(null, r, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Manage);
+        app.MapPut("/api/v1/purchases/documents/{id:guid}", async (Guid id, SavePurchaseDocumentRequest r, PurchaseService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveDraftAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Manage);
+        app.MapPost("/api/v1/purchases/documents/{id:guid}/issue", async (Guid id, PurchaseService s, CancellationToken ct) =>
+            Results.Ok(await s.IssueAsync(id, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Manage);
+        app.MapPost("/api/v1/purchases/documents/{id:guid}/convert", async (Guid id, ConvertDocumentRequest r, PurchaseService s, CancellationToken ct) =>
+            Results.Ok(await s.ConvertAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Manage);
+        app.MapPost("/api/v1/purchases/documents/{id:guid}/void", async (Guid id, VoidPurchaseRequest r, PurchaseService s, CancellationToken ct) =>
+            Results.Ok(await s.VoidAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Manage);
+
+        app.MapGet(PurchasesApi.Payments, async (Guid? vendorId, PurchaseService s, CancellationToken ct) =>
+            Results.Ok(await s.PaymentsAsync(vendorId, ct).ConfigureAwait(false))).RequireAnyPermission(PurchasesPermissions.View, PurchasesPermissions.Pay);
+        app.MapPost(PurchasesApi.Payments, async (CreateSupplierPaymentRequest r, PurchaseService s, CancellationToken ct) =>
+            Results.Ok(await s.PayAsync(r, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Pay);
+        app.MapPost("/api/v1/purchases/payments/{id:guid}/void", async (Guid id, PurchaseService s, CancellationToken ct) =>
+            Results.Ok(await s.VoidPaymentAsync(id, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Pay);
+        return app;
+    }
+}

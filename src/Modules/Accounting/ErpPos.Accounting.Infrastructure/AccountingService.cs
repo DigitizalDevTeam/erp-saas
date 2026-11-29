@@ -20,19 +20,28 @@ public sealed class AccountingService(ErpPosDbContext db, IClock clock, ICurrent
     /// <summary>Seeds the PGC-NIRF chart (first run) and a company default for every mapping key that has none.</summary>
     public async Task EnsureDefaultsAsync(CancellationToken ct = default)
     {
-        if (!await db.Set<LedgerAccount>().AnyAsync(ct).ConfigureAwait(false))
+        // First run: the whole chart. Later versions: only seeded accounts that don't exist yet (a code the
+        // user deleted or renamed is not brought back if another account took it).
+        var byCode = await db.Set<LedgerAccount>().ToDictionaryAsync(a => a.Code, ct).ConfigureAwait(false);
+        var added = new List<LedgerAccount>();
+        foreach (var row in SeedChart.Rows.Where(r => !byCode.ContainsKey(r.Code)))
         {
-            var byCode = new Dictionary<string, LedgerAccount>();
-            foreach (var row in SeedChart.Rows)
+            var parent = SeedChart.ParentOf(row.Code) is { } p && byCode.TryGetValue(p, out var found) ? found : null;
+            if (parent is { IsPostable: true } && await db.Set<JournalLine>().AnyAsync(l => l.AccountId == parent.Id, ct).ConfigureAwait(false))
             {
-                var parent = SeedChart.ParentOf(row.Code) is { } p ? byCode[p] : null;
-                var account = new LedgerAccount(row.Code, row.Pt, row.Class, parent?.Id, (parent?.Level ?? 0) + 1) { IsControl = row.Control, AllowManual = !row.Control };
-                byCode[row.Code] = account;
-                db.Add(account);
-                db.Add(new AccountName(account.Id, "en", row.En));
-                db.Add(new AccountName(account.Id, "pt", row.Pt));
+                continue; // the parent already has postings: it can't become a header
             }
 
+            var account = new LedgerAccount(row.Code, row.Pt, row.Class, parent?.Id, (parent?.Level ?? 0) + 1) { IsControl = row.Control, AllowManual = !row.Control };
+            byCode[row.Code] = account;
+            added.Add(account);
+            db.Add(account);
+            db.Add(new AccountName(account.Id, "en", row.En));
+            db.Add(new AccountName(account.Id, "pt", row.Pt));
+        }
+
+        if (added.Count > 0)
+        {
             foreach (var a in byCode.Values)
             {
                 a.IsPostable = !byCode.Values.Any(c => c.ParentId == a.Id);
@@ -43,17 +52,17 @@ public sealed class AccountingService(ErpPosDbContext db, IClock clock, ICurrent
 
         var accounts = await db.Set<LedgerAccount>().AsNoTracking().ToDictionaryAsync(a => a.Code, a => a.Id, ct).ConfigureAwait(false);
         var defaults = await db.Set<AccountMapping>().AsNoTracking().Where(m => m.ScopeType == null).Select(m => m.Key).ToListAsync(ct).ConfigureAwait(false);
-        var added = false;
+        var keysAdded = false;
         foreach (var key in MappingKeys.All.Where(k => !defaults.Contains(k.Code)))
         {
             if (accounts.TryGetValue(key.DefaultCode, out var id))
             {
                 db.Add(new AccountMapping(key.Code, null, null, id));
-                added = true;
+                keysAdded = true;
             }
         }
 
-        if (added)
+        if (keysAdded)
         {
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
         }

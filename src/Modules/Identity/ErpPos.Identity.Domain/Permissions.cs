@@ -125,6 +125,10 @@ public static class PermissionCatalogue
         ("accounting.view", "accounting", false, Yes, No, No, No, No),
         ("accounting.manage", "accounting", false, No, No, No, No, No),
         ("accounting.journal", "accounting", false, No, No, No, No, No),
+
+        ("purchases.view", "purchases", false, Yes, No, No, No, No),
+        ("purchases.manage", "purchases", false, Yes, No, No, No, No),
+        ("purchases.pay", "purchases", false, No, No, No, No, No),
     ];
 
     public static int DefaultFor(string roleCode, string permissionCode)

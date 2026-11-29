@@ -2,6 +2,7 @@ using ErpPos.Accounting.Contracts;
 using ErpPos.Accounting.Domain;
 using ErpPos.Inventory.Domain;
 using ErpPos.Platform.Data;
+using ErpPos.Purchases.Domain;
 using ErpPos.Sales.Domain;
 using ErpPos.SharedKernel;
 using ErpPos.Treasury.Domain;
@@ -42,6 +43,7 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
 
         var run = new Run(context, await MappingResolver.LoadAsync(context, cancellationToken).ConfigureAwait(false), clock);
         await run.LoadAsync(work, cancellationToken).ConfigureAwait(false);
+        await run.LoadPurchasesAsync(work, cancellationToken).ConfigureAwait(false);
         run.Post(work);
         await LedgerWriter.AddAsync(context, run.Drafts(), run.Map.Accounts, clock.UtcNow.UtcDateTime, actor.UserId, cancellationToken).ConfigureAwait(false);
     }
@@ -54,8 +56,15 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
         var voided = db.ChangeTracker.Entries<PosSale>()
             .Where(e => e.State == EntityState.Modified && e.Entity.Status == PosSaleStatus.Voided && WasCompleted(e))
             .Select(e => e.Entity).ToList();
+        // Bills and supplier notes post when issued (draft → open / closed) and are reversed when voided.
+        var purchases = db.ChangeTracker.Entries<PurchaseDocument>()
+            .Where(e => e.State == EntityState.Modified && e.Entity.PayableSign != 0)
+            .Select(e => (Doc: e.Entity, Was: e.Property(x => x.Status).OriginalValue, Now: e.Entity.Status))
+            .Select(x => (x.Doc, Direction: x.Was == PurchaseDocStatus.Draft && x.Now is PurchaseDocStatus.Open or PurchaseDocStatus.Closed ? 1
+                : x.Was is PurchaseDocStatus.Open or PurchaseDocStatus.Closed && x.Now == PurchaseDocStatus.Voided ? -1 : 0))
+            .Where(x => x.Direction != 0).ToList();
         return new Work(Added<PosSale>(db), Added<PosSaleLine>(db), Added<PosSaleTax>(db), Added<PosPayment>(db), Added<CustomerEntry>(db),
-            Added<MoneyMovement>(db), Added<StockMovement>(db).Where(m => m.TotalCost != 0).ToList(), voided);
+            Added<MoneyMovement>(db), Added<StockMovement>(db).Where(m => m.TotalCost != 0).ToList(), voided) { Purchases = purchases };
     }
 
     private static bool WasCompleted(EntityEntry<PosSale> e) =>
@@ -64,13 +73,17 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
     private sealed record Work(List<PosSale> Sales, List<PosSaleLine> Lines, List<PosSaleTax> Taxes, List<PosPayment> Payments,
         List<CustomerEntry> CustomerEntries, List<MoneyMovement> Money, List<StockMovement> Stock, List<PosSale> Voided)
     {
-        public bool IsEmpty => Sales.Count + Lines.Count + Taxes.Count + Payments.Count + CustomerEntries.Count + Money.Count + Stock.Count + Voided.Count == 0;
+        public List<(PurchaseDocument Doc, int Direction)> Purchases { get; init; } = [];
+
+        public bool IsEmpty => Sales.Count + Lines.Count + Taxes.Count + Payments.Count + CustomerEntries.Count + Money.Count + Stock.Count + Voided.Count
+            + Purchases.Count == 0;
     }
 
     /// <summary>One save's posting: lookups loaded once, drafts grouped per source document and date.</summary>
     private sealed class Run(DbContext db, MappingResolver map, IClock clock)
     {
         public const string PosSource = "pos_sale";
+        public const string PurchaseSource = "pur_doc";
 
         private readonly Dictionary<(string, Guid, DateOnly), JournalDraft> _drafts = [];
         private Dictionary<Guid, PosSale> _sales = [];
@@ -222,7 +235,104 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
                 Stock(s);
             }
 
+            foreach (var (doc, direction) in w.Purchases)
+            {
+                Purchase(doc, direction);
+            }
+
             NetClearing();
+        }
+
+        // ---- purchases -------------------------------------------------------------------------
+
+        private List<PurchaseLine> _purchaseLines = [];
+        private List<PurchaseTax> _purchaseTaxes = [];
+        private Dictionary<Guid, (decimal Qty, decimal Net, PurchaseDocType Type)> _purchaseSources = [];
+        private Dictionary<Guid, Guid> _paymentVendor = [];
+
+        public async Task LoadPurchasesAsync(Work w, CancellationToken ct)
+        {
+            if (w.Purchases.Count > 0)
+            {
+                var ids = w.Purchases.Select(p => p.Doc.Id).ToList();
+                _purchaseLines = await db.Set<PurchaseLine>().AsNoTracking().Where(l => ids.Contains(l.DocumentId)).ToListAsync(ct).ConfigureAwait(false);
+                _purchaseTaxes = await db.Set<PurchaseTax>().AsNoTracking().Where(t => ids.Contains(t.DocumentId)).ToListAsync(ct).ConfigureAwait(false);
+                var sourceIds = _purchaseLines.Where(l => l.SourceLineId is not null).Select(l => l.SourceLineId!.Value).Distinct().ToList();
+                _purchaseSources = (await (from l in db.Set<PurchaseLine>().AsNoTracking()
+                                           join d in db.Set<PurchaseDocument>().AsNoTracking() on l.DocumentId equals d.Id
+                                           where sourceIds.Contains(l.Id)
+                                           select new { l.Id, l.Qty, l.NetAmount, d.Type }).ToListAsync(ct).ConfigureAwait(false))
+                    .ToDictionary(x => x.Id, x => (x.Qty, x.NetAmount, x.Type));
+                var productIds = _purchaseLines.Where(l => l.ProductId is not null && !_productCategory.ContainsKey(l.ProductId!.Value)).Select(l => l.ProductId!.Value).Distinct().ToList();
+                foreach (var p in await db.Set<Product>().AsNoTracking().Where(p => productIds.Contains(p.Id)).Select(p => new { p.Id, p.CategoryId }).ToListAsync(ct).ConfigureAwait(false))
+                {
+                    _productCategory[p.Id] = p.CategoryId;
+                }
+            }
+
+            var paymentIds = w.Money.Where(m => m.Kind == MoneyKind.SupplierPayment).Select(m => m.SourceId).Distinct().ToList();
+            if (paymentIds.Count > 0)
+            {
+                _paymentVendor = db.ChangeTracker.Entries<SupplierPayment>().Where(e => paymentIds.Contains(e.Entity.Id)).ToDictionary(e => e.Entity.Id, e => e.Entity.VendorId);
+                var missing = paymentIds.Where(id => !_paymentVendor.ContainsKey(id)).ToList();
+                foreach (var p in await db.Set<SupplierPayment>().AsNoTracking().Where(p => missing.Contains(p.Id)).Select(p => new { p.Id, p.VendorId })
+                             .ToListAsync(ct).ConfigureAwait(false))
+                {
+                    _paymentVendor[p.Id] = p.VendorId;
+                }
+            }
+        }
+
+        /// <summary>
+        /// A bill (or debit note) issued: Dr goods received not invoiced for stock lines (the price
+        /// difference to what was received goes to the price variance), Dr expense for other lines,
+        /// Dr VAT input per tax code; Cr the supplier's payable. A credit note the other way; a void reverses.
+        /// </summary>
+        private void Purchase(PurchaseDocument doc, int direction)
+        {
+            var sign = doc.PayableSign * direction;
+            var date = direction > 0 ? doc.Date : DateOnly.FromDateTime(doc.VoidedAtUtc ?? clock.UtcNow.UtcDateTime);
+            var d = Draft(PurchaseSource, doc.Id, date, JournalKind.Purchase, null);
+            d.Description = doc.Type switch
+            {
+                PurchaseDocType.BillCredit => "Supplier credit note",
+                PurchaseDocType.DebitNote => "Supplier debit note",
+                _ => "Supplier bill",
+            } + (direction < 0 ? " (voided)" : string.Empty);
+            d.Reference = doc.SupplierReference is { } supplierRef ? $"{doc.Number} · {supplierRef}" : doc.Number;
+            foreach (var l in _purchaseLines.Where(l => l.DocumentId == doc.Id))
+            {
+                (string, Guid?)[] scopes = [(MappingScopes.Product, l.ProductId), (MappingScopes.Category, l.ProductId is { } p ? _productCategory.GetValueOrDefault(p) : null),
+                    (MappingScopes.Branch, doc.BranchId)];
+                var template = new DraftLine(Guid.Empty, 0) { BranchId = doc.BranchId, ProductId = l.ProductId, Description = l.Description, SourceLineId = l.Id };
+                if (l.IsStock)
+                {
+                    // What was received for this line (at its receiving cost) clears goods received not invoiced.
+                    var received = l.SourceLineId is { } s && _purchaseSources.TryGetValue(s, out var src) && src.Type == PurchaseDocType.GoodsReceived && src.Qty != 0
+                        ? Math.Round(src.Net * l.Qty / src.Qty, 2, MidpointRounding.AwayFromZero)
+                        : l.NetAmount;
+                    d.Add(template with { AccountId = Map.Resolve(MappingKeys.InventoryReceiptClearing, (MappingScopes.Branch, doc.BranchId)), Amount = received * sign });
+                    d.Add(template with { AccountId = Map.Resolve(MappingKeys.PurchasesPriceVariance, scopes), Amount = (l.NetAmount - received) * sign });
+                }
+                else
+                {
+                    d.Add(template with { AccountId = Map.Resolve(MappingKeys.PurchasesExpense, scopes), Amount = l.NetAmount * sign });
+                }
+            }
+
+            foreach (var t in _purchaseTaxes.Where(t => t.DocumentId == doc.Id))
+            {
+                var line = _purchaseLines.FirstOrDefault(l => l.Id == t.LineId);
+                d.Add(new DraftLine(Map.Resolve(MappingKeys.PurchasesVatInput, (MappingScopes.TaxCode, t.TaxCodeId)), t.TaxAmount * sign)
+                {
+                    BranchId = doc.BranchId, TaxCodeId = t.TaxCodeId, TaxBase = t.BaseAmount * sign, ProductId = line?.ProductId, Description = t.Code, SourceLineId = t.Id,
+                });
+            }
+
+            d.Add(new DraftLine(Map.Resolve(MappingKeys.PurchasesPayable, (MappingScopes.Branch, doc.BranchId)), -doc.Total * sign)
+            {
+                BranchId = doc.BranchId, PartyType = PartyType.Vendor, PartyId = doc.VendorId,
+            });
         }
 
         public List<JournalDraft> Drafts() => _drafts.Values.ToList();
@@ -349,6 +459,19 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
             d.Add(new DraftLine(ledger, amount) { BranchId = branch, Description = text, SourceLineId = m.Id });
             if (paired)
             {
+                return;
+            }
+
+            if (m.Kind == MoneyKind.SupplierPayment)
+            {
+                // Paid to (or back from) a supplier: their payable goes down (or up again).
+                d.Kind = JournalKind.Purchase;
+                d.Description = amount < 0 ? "Supplier payment" : "Supplier payment voided";
+                d.Add(new DraftLine(Map.Resolve(MappingKeys.PurchasesPayable, (MappingScopes.Branch, branch)), -amount)
+                {
+                    BranchId = branch, PartyType = PartyType.Vendor, PartyId = _paymentVendor.TryGetValue(m.SourceId, out var v) ? v : null,
+                    Description = m.Reference,
+                });
                 return;
             }
 
