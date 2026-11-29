@@ -394,6 +394,47 @@ public sealed class AccountingPostingTests : IDisposable
     }
 
     [Fact]
+    public async Task TheStatementsTieToTheLedger()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);                                                       // 261 500 / 428 500
+        Assert.True((await Sell(cola, 2, [new PosPaymentRequest(await Method("CASH"), 232)])).Success); // cash 232, sales 200, VAT 32, cost 100
+        var customer = (await _customers.SaveAsync(null, new SaveCustomerRequest(null, "Hotel Polana", null, null, null, null, 0, 0, null, true, null))).Id!.Value;
+        Assert.True((await Sell(cola, 1, [], type: 1, customer: customer)).Success);        // 411 116, sales 100, VAT 16, cost 50
+        var accounts = (await _acc.AccountsAsync("pt")).ToDictionary(a => a.Code, a => a.Id);
+        Assert.True((await _acc.CreateJournalAsync(new CreateJournalRequest(Today, "Capital", null, null,
+            [new ManualJournalLine(accounts["121"], 1000, 0, null, null), new ManualJournalLine(accounts["51"], 0, 1000, null, null)]))).Success);
+
+        var statements = new StatementsService(_db, _acc, new FakeBranding());
+        var bs = await statements.BalanceSheetAsync(Today, null, "en");
+        var totalAssets = bs.Rows.Single(r => r.Label == "Total assets").Values[0];
+        var totalClaims = bs.Rows.Single(r => r.Label == "Total equity and liabilities").Values[0];
+        Assert.Equal(232m + 116m + 1000m + 350m, totalAssets);
+        Assert.Equal(totalAssets, totalClaims);
+        Assert.Equal(150m, bs.Rows.Single(r => r.Label.StartsWith("Result of the period", StringComparison.Ordinal)).Values[0]);
+        Assert.Contains(bs.Rows, r => r.Code == "11" && r.Level == 1); // grouped by the account tree
+
+        var pnl = await statements.ProfitAndLossAsync(Today.AddDays(-1), Today, null, compare: true, "en");
+        Assert.Equal((300m, 150m), (pnl.Rows.Single(r => r.Label == "Total income").Values[0]!.Value, pnl.Rows.Single(r => r.Label == "Total expenses").Values[0]!.Value));
+        Assert.Equal((150m, 0m), (pnl.Rows.Single(r => r.Label == "Net result").Values[0]!.Value, pnl.Rows.Single(r => r.Label == "Net result").Values[1]!.Value));
+
+        var cash = await statements.CashFlowAsync(Today, Today, "en");
+        Assert.Equal(232m, cash.Rows.Single(r => r.Label == "Cash at the end").Values[0]);
+
+        var ageing = await statements.AgeingAsync(receivable: true, Today.AddDays(45), "en");
+        var hotel = ageing.Rows.Single(r => r.Label == "Hotel Polana");
+        Assert.Equal((116m, 116m), (hotel.Values[2]!.Value, hotel.Values[5]!.Value)); // due at once → 31–60 days late after 45 days
+
+        foreach (var report in new[] { bs, pnl, cash, ageing })
+        {
+            Assert.True((await statements.PrintAsync(report)).Pdf.Length > 1000);
+        }
+
+        var journal = await _db.Set<Journal>().AsNoTracking().FirstAsync(j => j.SourceType == "manual");
+        Assert.True((await statements.JournalVoucherAsync(journal.Id, "en"))!.Pdf.Length > 1000);
+    }
+
+    [Fact]
     public async Task AMappingOverrideSendsACategorysSalesToItsOwnAccount()
     {
         var food = new Category("Restaurante", null);

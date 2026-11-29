@@ -276,3 +276,26 @@ public static class FiscalPermissions
     /// <summary>Post into a soft-locked period (corrections).</summary>
     public const string PeriodOverride = "accounting.period_override";
 }
+
+// ---- financial statements (Phase 4 part 2) ----------------------------------------------------------
+
+public static class ReportsApi
+{
+    /// <summary>GET ?kind=&amp;from=&amp;to=&amp;branchId=&amp;compare= → <see cref="ReportDto"/>; kind = balance_sheet | pnl | cash_flow | ageing_ar | ageing_ap | trial_balance.</summary>
+    public const string Report = "/api/v1/accounting/reports";
+
+    /// <summary>Same query → rendered A4.</summary>
+    public const string Print = "/api/v1/accounting/reports/print";
+
+    public static string JournalVoucher(Guid journalId) => $"/api/v1/accounting/journals/{journalId}/print";
+
+    public static string Query(string kind, DateOnly from, DateOnly to, Guid? branchId, bool compare, bool print = false) =>
+        $"{(print ? Print : Report)}?kind={kind}&from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}&compare={(compare ? "true" : "false")}" + (branchId is null ? "" : $"&branchId={branchId}");
+
+    public static readonly IReadOnlyList<string> Kinds = ["balance_sheet", "pnl", "cash_flow", "ageing_ar", "ageing_ap", "trial_balance"];
+}
+
+/// <param name="Level">0 section, 1 group, 2 account / detail.</param>
+public sealed record ReportRowDto(string Label, IReadOnlyList<decimal?> Values, int Level, bool IsTotal, string? Code = null);
+
+public sealed record ReportDto(string Kind, string Title, string Subtitle, IReadOnlyList<string> Columns, IReadOnlyList<ReportRowDto> Rows);

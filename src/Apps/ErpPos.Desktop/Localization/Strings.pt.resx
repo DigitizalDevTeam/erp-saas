@@ -1470,4 +1470,13 @@
   <data name="AccErr_ledger_period_locked" xml:space="preserve"><value>Essa data está num mês fechado ou bloqueado.</value></data>
   <data name="AccErr_ledger_rejected" xml:space="preserve"><value>A contabilidade recusou o lançamento (não equilibra ou usa uma conta-mãe).</value></data>
   <data name="AccErr_ledger_mapping_missing" xml:space="preserve"><value>Falta uma conta no mapeamento; veja Contabilidade → Mapeamento de contas.</value></data>
+  <data name="Rep_Tab" xml:space="preserve"><value>Demonstrações</value></data>
+  <data name="Rep_balance_sheet" xml:space="preserve"><value>Balanço</value></data>
+  <data name="Rep_pnl" xml:space="preserve"><value>Demonstração de resultados</value></data>
+  <data name="Rep_cash_flow" xml:space="preserve"><value>Fluxos de caixa</value></data>
+  <data name="Rep_ageing_ar" xml:space="preserve"><value>Antiguidade de clientes</value></data>
+  <data name="Rep_ageing_ap" xml:space="preserve"><value>Antiguidade de fornecedores</value></data>
+  <data name="Rep_trial_balance" xml:space="preserve"><value>Balancete</value></data>
+  <data name="Rep_Compare" xml:space="preserve"><value>Comparar com o período anterior</value></data>
+  <data name="Rep_PrintJournal" xml:space="preserve"><value>Imprimir lançamento</value></data>
 </root>

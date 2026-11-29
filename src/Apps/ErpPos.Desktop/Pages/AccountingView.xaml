@@ -121,6 +121,7 @@
                                   AutomationProperties.Name="{loc:Loc Acc_Source}" />
                         <ui:TextBox Text="{Binding JSearch, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Acc_SearchJournal}" Width="220"
                                     AutomationProperties.Name="{loc:Loc Acc_SearchJournal}" />
+                        <ui:Button Content="{loc:Loc Rep_PrintJournal}" Icon="{ui:SymbolIcon Print24}" Command="{Binding PrintJournalCommand}" Margin="8,0,0,0" />
                     </WrapPanel>
                     <DataGrid Grid.Row="1" ItemsSource="{Binding Journals}" SelectedItem="{Binding SelectedJournal}" IsReadOnly="True" AutomationProperties.Name="{loc:Loc Acc_TabJournals}">
                         <DataGrid.Columns>
@@ -403,6 +404,60 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Financial statements -->
+            <TabItem Header="{loc:Loc Rep_Tab}">
+                <DockPanel Margin="0,12,0,0">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <ComboBox ItemsSource="{Binding ReportKinds}" SelectedItem="{Binding ReportKind}" DisplayMemberPath="Label" Width="230" Margin="0,0,8,0"
+                                  AutomationProperties.Name="{loc:Loc Rep_Tab}" />
+                        <DatePicker SelectedDate="{Binding ReportFrom}" Width="140" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Trs_From}" />
+                        <DatePicker SelectedDate="{Binding ReportTo}" Width="140" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Trs_To}" />
+                        <ComboBox ItemsSource="{Binding BranchOptions}" SelectedItem="{Binding TbBranch}" DisplayMemberPath="Label" Width="180" Margin="0,0,8,0"
+                                  AutomationProperties.Name="{loc:Loc Hrm_Branch}" />
+                        <CheckBox Content="{loc:Loc Rep_Compare}" IsChecked="{Binding ReportCompare}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <ui:Button Content="{loc:Loc Trs_Show}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding ShowReportCommand}" Margin="0,0,8,0" />
+                        <ui:Button Content="{loc:Loc Pos_Reprint}" Icon="{ui:SymbolIcon Print24}" Command="{Binding PrintReportCommand}" />
+                    </WrapPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding ReportTitle}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <Border DockPanel.Dock="Top" Style="{StaticResource TableHeader}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" MinWidth="10" SharedSizeGroup="c0" /><ColumnDefinition Width="Auto" SharedSizeGroup="c1" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="c2" /><ColumnDefinition Width="Auto" SharedSizeGroup="c3" /><ColumnDefinition Width="Auto" SharedSizeGroup="c4" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="c5" />
+                            </Grid.ColumnDefinitions>
+                            <ItemsControl Grid.Column="1" Grid.ColumnSpan="6" ItemsSource="{Binding ReportHeaders}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding}" Width="120" TextAlignment="Right" Style="{StaticResource Th}" /></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                    </Border>
+                    <ScrollViewer Style="{StaticResource TableScroll}">
+                        <ItemsControl ItemsSource="{Binding ReportLines}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource TableRow}">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                <TextBlock Text="{Binding V0}" Width="120" TextAlignment="Right" FontWeight="{Binding Weight}" />
+                                                <TextBlock Text="{Binding V1}" Width="120" TextAlignment="Right" FontWeight="{Binding Weight}" />
+                                                <TextBlock Text="{Binding V2}" Width="120" TextAlignment="Right" FontWeight="{Binding Weight}" />
+                                                <TextBlock Text="{Binding V3}" Width="120" TextAlignment="Right" FontWeight="{Binding Weight}" />
+                                                <TextBlock Text="{Binding V4}" Width="120" TextAlignment="Right" FontWeight="{Binding Weight}" />
+                                                <TextBlock Text="{Binding V5}" Width="120" TextAlignment="Right" FontWeight="{Binding Weight}" />
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Label}" Margin="{Binding Indent}" FontWeight="{Binding Weight}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </ScrollViewer>
                 </DockPanel>
             </TabItem>

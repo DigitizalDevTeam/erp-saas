@@ -1470,4 +1470,13 @@
   <data name="AccErr_ledger_period_locked" xml:space="preserve"><value>That date is in a closed or locked month.</value></data>
   <data name="AccErr_ledger_rejected" xml:space="preserve"><value>The books refused the posting (it doesn't balance or uses a header account).</value></data>
   <data name="AccErr_ledger_mapping_missing" xml:space="preserve"><value>An account mapping is missing; see Accounting → Account mapping.</value></data>
+  <data name="Rep_Tab" xml:space="preserve"><value>Statements</value></data>
+  <data name="Rep_balance_sheet" xml:space="preserve"><value>Balance sheet</value></data>
+  <data name="Rep_pnl" xml:space="preserve"><value>Profit and loss</value></data>
+  <data name="Rep_cash_flow" xml:space="preserve"><value>Cash flow</value></data>
+  <data name="Rep_ageing_ar" xml:space="preserve"><value>Receivables ageing</value></data>
+  <data name="Rep_ageing_ap" xml:space="preserve"><value>Payables ageing</value></data>
+  <data name="Rep_trial_balance" xml:space="preserve"><value>Trial balance</value></data>
+  <data name="Rep_Compare" xml:space="preserve"><value>Compare with the previous period</value></data>
+  <data name="Rep_PrintJournal" xml:space="preserve"><value>Print journal</value></data>
 </root>

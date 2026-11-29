@@ -598,6 +598,77 @@ public sealed partial class AccountingViewModel(IdentityApi api) : ObservableObj
         }
     }
 
+    // ---- statements --------------------------------------------------------------------------
+
+    public IReadOnlyList<OptionItem> ReportKinds { get; } = ReportsApi.Kinds.Select((k, i) => new OptionItem(null, "Rep_" + k, i)).ToList();
+
+    public ObservableCollection<ReportLine> ReportLines { get; } = [];
+
+    public ObservableCollection<string> ReportHeaders { get; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? ReportKind { get; set; }
+
+    [ObservableProperty]
+    public partial DateTime ReportFrom { get; set; } = new(DateTime.Today.Year, 1, 1);
+
+    [ObservableProperty]
+    public partial DateTime ReportTo { get; set; } = DateTime.Today;
+
+    [ObservableProperty]
+    public partial bool ReportCompare { get; set; }
+
+    [ObservableProperty]
+    public partial string? ReportTitle { get; set; }
+
+    private string ReportQuery(bool print) => ReportsApi.Query(ReportsApi.Kinds[ReportKind?.Value ?? 0], DateOnly.FromDateTime(ReportFrom), DateOnly.FromDateTime(ReportTo),
+        TbBranch?.Id, ReportCompare, print);
+
+    [RelayCommand]
+    private async Task ShowReportAsync()
+    {
+        ReportKind ??= ReportKinds[0];
+        try
+        {
+            var r = await api.GetAsync<ReportDto>(ReportQuery(false)).ConfigureAwait(true);
+            if (r is null)
+            {
+                return;
+            }
+
+            ReportTitle = $"{r.Title} — {r.Subtitle}";
+            ReportHeaders.ReplaceAll(Enumerable.Range(0, 6).Select(i => i < r.Columns.Count ? r.Columns[i] : string.Empty));
+            ReportLines.ReplaceAll(r.Rows.Select(row => new ReportLine(row.Code is { } c && row.Level == 2 ? $"{c}  {row.Label}" : row.Label, new System.Windows.Thickness(row.Level * 16, 0, 0, 0),
+                row.Level == 0 || row.IsTotal ? System.Windows.FontWeights.SemiBold : System.Windows.FontWeights.Normal,
+                Enumerable.Range(0, 6).Select(i => i < row.Values.Count && row.Values[i] is { } v ? PosViewModel.Money(v) : string.Empty).ToList())));
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task PrintReportAsync()
+    {
+        ReportKind ??= ReportKinds[0];
+        if (await Printing.DocumentPreview.ShowAsync(api, ReportQuery(true), "Rep_" + ReportsApi.Kinds[ReportKind.Value], ErpPos.Settings.Contracts.PrintSlots.Accounting)
+                .ConfigureAwait(true) is { } error)
+        {
+            Show(error, error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task PrintJournalAsync()
+    {
+        if (JournalDetail is { } j && await Printing.DocumentPreview.ShowAsync(api, ReportsApi.JournalVoucher(j.Summary.Id), "Acc_Journal",
+                ErpPos.Settings.Contracts.PrintSlots.Accounting).ConfigureAwait(true) is { } error)
+        {
+            Show(error, error: true);
+        }
+    }
+
     // ---- fiscal years ----------------------------------------------------------------------------
 
     public ObservableCollection<FiscalYearDto> Years { get; } = [];
@@ -720,6 +791,21 @@ public sealed partial class VatBoxRow(string box, string text, bool isManual, de
 
     [ObservableProperty]
     public partial double? Typed { get; set; }
+}
+
+public sealed record ReportLine(string Label, System.Windows.Thickness Indent, System.Windows.FontWeight Weight, IReadOnlyList<string> Values)
+{
+    public string V0 => Values[0];
+
+    public string V1 => Values[1];
+
+    public string V2 => Values[2];
+
+    public string V3 => Values[3];
+
+    public string V4 => Values[4];
+
+    public string V5 => Values[5];
 }
 
 public sealed partial class PeriodRow(Guid id, int number, string name, OptionItem status, IReadOnlyList<OptionItem> statuses) : ObservableObject

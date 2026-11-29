@@ -52,6 +52,22 @@ public static class AccountingEndpoints
             Results.Ok(await s.ReverseAsync(id, r, await CanOverrideAsync(http, ct).ConfigureAwait(false), ct).ConfigureAwait(false)))
             .RequirePermission(AccountingPermissions.Journal);
 
+        // Financial statements and prints (Phase 4 part 2).
+        app.MapGet(ReportsApi.Report, async (string? kind, DateOnly? from, DateOnly? to, Guid? branchId, bool? compare, StatementsService s, CancellationToken ct) =>
+        {
+            var end = to ?? Today;
+            return Results.Ok(await s.BuildAsync(kind ?? "trial_balance", from ?? new DateOnly(end.Year, 1, 1), end, branchId, compare ?? false, Lang, ct).ConfigureAwait(false));
+        }).RequirePermission(AccountingPermissions.View);
+        app.MapGet(ReportsApi.Print, async (string? kind, DateOnly? from, DateOnly? to, Guid? branchId, bool? compare, StatementsService s, CancellationToken ct) =>
+        {
+            var end = to ?? Today;
+            var report = await s.BuildAsync(kind ?? "trial_balance", from ?? new DateOnly(end.Year, 1, 1), end, branchId, compare ?? false, Lang, ct).ConfigureAwait(false);
+            return Pdf(await s.PrintAsync(report, ct).ConfigureAwait(false), report.Kind);
+        }).RequirePermission(AccountingPermissions.View);
+        app.MapGet("/api/v1/accounting/journals/{id:guid}/print", async (Guid id, StatementsService s, CancellationToken ct) =>
+            await s.JournalVoucherAsync(id, Lang, ct).ConfigureAwait(false) is { } doc ? Pdf(doc, $"journal-{id:N}") : Results.NotFound())
+            .RequirePermission(AccountingPermissions.View);
+
         // Fiscal years, periods, closing (Phase 4 part 1).
         app.MapGet(FiscalApi.Years, async (FiscalService s, CancellationToken ct) =>
             Results.Ok(await s.YearsAsync(ct).ConfigureAwait(false))).RequireAnyPermission(AccountingPermissions.View, FiscalPermissions.Close);

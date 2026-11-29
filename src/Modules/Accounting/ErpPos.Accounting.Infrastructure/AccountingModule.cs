@@ -12,6 +12,7 @@ public static class AccountingModule
         services.AddScoped<AccountingService>();
         services.AddScoped<VatService>();
         services.AddScoped<FiscalService>();
+        services.AddScoped<StatementsService>();
         return services;
     }
 }
