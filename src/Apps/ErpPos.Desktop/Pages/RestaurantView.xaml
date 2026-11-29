@@ -157,13 +157,14 @@
 
         <!-- ===== Order of a table ===== -->
         <Grid Margin="{StaticResource Page.Padding}" Visibility="{Binding IsOrder, Converter={StaticResource BoolToVisibility}}">
+            <!-- Restaurant: the check on the LEFT, products on the right (the retail POS is the other way round). -->
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="460" />
+                <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!-- Products -->
-            <DockPanel Grid.Column="0" Margin="0,0,14,0">
+            <DockPanel Grid.Column="1" Margin="14,0,0,0">
                 <ui:TextBox DockPanel.Dock="Top" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Icon="{ui:SymbolIcon Search24}" Margin="0,0,0,8"
                             PlaceholderText="{loc:Loc Pos_SearchHint}" AutomationProperties.Name="{loc:Loc Pos_SearchHint}" FontSize="15" />
                 <ListBox DockPanel.Dock="Top" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" DisplayMemberPath="Label"
@@ -194,7 +195,7 @@
             </DockPanel>
 
             <!-- The check -->
-            <ui:Card Grid.Column="1" Padding="14,12" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+            <ui:Card Grid.Column="0" Padding="14,12" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                         <ui:Button DockPanel.Dock="Left" Icon="{ui:SymbolIcon ArrowLeft24}" Margin="0,0,10,0" Command="{Binding BackToFloorCommand}"
