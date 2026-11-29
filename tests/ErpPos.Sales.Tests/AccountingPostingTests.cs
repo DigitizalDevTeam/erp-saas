@@ -346,6 +346,54 @@ public sealed class AccountingPostingTests : IDisposable
     }
 
     [Fact]
+    public async Task PeriodsLockPostingAndTheYearClosesToRetainedEarnings()
+    {
+        var fiscal = new FiscalService(_db, new SystemClock(), new TillActor(Guid.NewGuid()));
+        var start = new DateOnly(Today.Year, 1, 1);
+        Assert.True((await fiscal.CreateYearAsync(new CreateFiscalYearRequest(start))).Success);
+        Assert.Equal("fiscal.overlap", (await fiscal.CreateYearAsync(new CreateFiscalYearRequest(start.AddMonths(6)))).ErrorCode);
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        Assert.True((await Sell(cola, 2, [new PosPaymentRequest(await Method("CASH"), 232)])).Success);
+
+        var year = (await fiscal.YearsAsync()).Single(y => y.StartDate == start);
+        var thisMonth = year.Periods.Single(p => p.StartDate <= Today && p.EndDate >= Today);
+        var accounts = (await _acc.AccountsAsync("pt")).ToDictionary(a => a.Code, a => a.Id);
+        CreateJournalRequest Capital(decimal amount) => new(Today, "Capital", null, null,
+            [new ManualJournalLine(accounts["121"], amount, 0, null, null), new ManualJournalLine(accounts["51"], 0, amount, null, null)]);
+
+        // Soft lock: an ordinary journal is refused, one with the override goes in.
+        Assert.True((await fiscal.SetPeriodAsync(thisMonth.Id, new SetPeriodStatusRequest(1))).Success);
+        await Assert.ThrowsAsync<PeriodLockedException>(() => _acc.CreateJournalAsync(Capital(100)));
+        _db.ChangeTracker.Clear();
+        Assert.True((await _acc.CreateJournalAsync(Capital(100), canOverrideLocks: true)).Success);
+
+        // Closed: even the till can't sell on that date.
+        Assert.True((await fiscal.SetPeriodAsync(thisMonth.Id, new SetPeriodStatusRequest(2))).Success);
+        var cashId = await Method("CASH");
+        await Assert.ThrowsAsync<PeriodLockedException>(() => Sell(cola, 1, [new PosPaymentRequest(cashId, 116)]));
+        _db.ChangeTracker.Clear();
+        Assert.True((await fiscal.SetPeriodAsync(thisMonth.Id, new SetPeriodStatusRequest(0))).Success);
+
+        // Year end: result (200 sales − 100 cost) to retained earnings; income and expense at zero; next year created.
+        var closed = await fiscal.CloseYearAsync(year.Id);
+        Assert.True(closed.Success, closed.ErrorMessage);
+        Assert.StartsWith("CLS", closed.Number);
+        Assert.Equal((0m, 0m, -100m), (Bal("711"), Bal("611"), Bal("592")));
+        Assert.Equal((232m, 100m, 400m), (Bal("112"), Bal("121"), Bal("261"))); // balance-sheet accounts untouched
+        var years = await fiscal.YearsAsync();
+        Assert.Equal(2, years.Count);
+        Assert.All(years.Single(y => y.Id == year.Id).Periods, p => Assert.Equal(2, p.Status));
+        Assert.Equal("fiscal.year_closed", (await fiscal.SetPeriodAsync(thisMonth.Id, new SetPeriodStatusRequest(0))).ErrorCode);
+        Assert.True((await _acc.TrialBalanceAsync(start, Today, null, "en")).Balanced);
+
+        // Reopen: the closing is reversed; the months are soft-locked.
+        Assert.True((await fiscal.ReopenYearAsync(year.Id)).Success);
+        Assert.Equal((-200m, 100m, 0m), (Bal("711"), Bal("611"), Bal("592")));
+        Assert.All((await fiscal.YearsAsync()).Single(y => y.Id == year.Id).Periods, p => Assert.Equal(1, p.Status));
+    }
+
+    [Fact]
     public async Task AMappingOverrideSendsACategorysSalesToItsOwnAccount()
     {
         var food = new Category("Restaurante", null);

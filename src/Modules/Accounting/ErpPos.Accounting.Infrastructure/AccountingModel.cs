@@ -75,6 +75,23 @@ public sealed class AccountingModel : IModuleModel
             e.HasOne<LedgerAccount>().WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Restrict);
         });
 
+        modelBuilder.Entity<FiscalYear>(e =>
+        {
+            e.ToTable("acc_fiscal_year");
+            e.Property(x => x.Name).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Status).HasConversion<int>();
+            e.HasIndex(x => x.StartDate).IsUnique();
+        });
+
+        modelBuilder.Entity<FiscalPeriod>(e =>
+        {
+            e.ToTable("acc_period");
+            e.Property(x => x.Status).HasConversion<int>();
+            e.HasIndex(x => new { x.FiscalYearId, x.Number }).IsUnique();
+            e.HasIndex(x => new { x.StartDate, x.EndDate });
+            e.HasOne<FiscalYear>().WithMany().HasForeignKey(x => x.FiscalYearId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<LedgerCounter>(e =>
         {
             e.ToTable("acc_counter");

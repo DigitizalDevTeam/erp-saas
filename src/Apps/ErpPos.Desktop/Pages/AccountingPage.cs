@@ -63,6 +63,7 @@ public sealed partial class AccountingViewModel(IdentityApi api) : ObservableObj
             await LoadAccountsAsync().ConfigureAwait(true);
             await LoadTrialBalanceAsync().ConfigureAwait(true);
             await LoadJournalsAsync().ConfigureAwait(true);
+            await LoadYearsAsync().ConfigureAwait(true);
             if (CanManage)
             {
                 await LoadMappingAsync().ConfigureAwait(true);
@@ -597,6 +598,85 @@ public sealed partial class AccountingViewModel(IdentityApi api) : ObservableObj
         }
     }
 
+    // ---- fiscal years ----------------------------------------------------------------------------
+
+    public ObservableCollection<FiscalYearDto> Years { get; } = [];
+
+    public ObservableCollection<PeriodRow> Periods { get; } = [];
+
+    public IReadOnlyList<OptionItem> PeriodStatuses { get; } = [new(null, "Period_0", 0), new(null, "Period_1", 1), new(null, "Period_2", 2)];
+
+    public bool CanClose => api.PermissionLevel(FiscalPermissions.Close) != PermissionMode.None;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(YearIsOpen), nameof(YearIsClosed))]
+    public partial FiscalYearDto? SelectedYear { get; set; }
+
+    public bool YearIsOpen => SelectedYear is { Status: 0 };
+
+    public bool YearIsClosed => SelectedYear is { Status: 1 };
+
+    [ObservableProperty]
+    public partial DateTime NewYearStart { get; set; } = new(DateTime.Today.Year, 1, 1);
+
+    [RelayCommand]
+    private async Task LoadYearsAsync()
+    {
+        try
+        {
+            var keep = SelectedYear?.Id;
+            Years.ReplaceAll(await api.GetAsync<List<FiscalYearDto>>(FiscalApi.Years).ConfigureAwait(true) ?? []);
+            SelectedYear = Years.FirstOrDefault(y => y.Id == keep) ?? Years.FirstOrDefault();
+            OnPropertyChanged(nameof(CanClose));
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
+    partial void OnSelectedYearChanged(FiscalYearDto? value) =>
+        Periods.ReplaceAll(value?.Periods.Select(p => new PeriodRow(p.Id, p.Number, $"{p.StartDate.ToString("MMMM yyyy", T.Culture)}",
+            PeriodStatuses.First(s => s.Value == p.Status), PeriodStatuses)) ?? []);
+
+    [RelayCommand]
+    private async Task CreateYearAsync()
+    {
+        if (await SendAsync(HttpMethod.Post, FiscalApi.Years, new CreateFiscalYearRequest(DateOnly.FromDateTime(NewYearStart))).ConfigureAwait(true))
+        {
+            await LoadYearsAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task SavePeriodAsync(PeriodRow? row)
+    {
+        if (row?.Status is { } status && await SendAsync(HttpMethod.Put, FiscalApi.Period(row.Id), new SetPeriodStatusRequest(status.Value)).ConfigureAwait(true))
+        {
+            await LoadYearsAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task CloseYearAsync()
+    {
+        if (SelectedYear is { } y && await SendAsync(HttpMethod.Post, FiscalApi.Close(y.Id), new { }).ConfigureAwait(true))
+        {
+            await LoadYearsAsync().ConfigureAwait(true);
+            await LoadTrialBalanceAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ReopenYearAsync()
+    {
+        if (SelectedYear is { } y && await SendAsync(HttpMethod.Post, FiscalApi.Reopen(y.Id), new { }).ConfigureAwait(true))
+        {
+            await LoadYearsAsync().ConfigureAwait(true);
+            await LoadTrialBalanceAsync().ConfigureAwait(true);
+        }
+    }
+
     // ---- shared --------------------------------------------------------------------------------
 
     private async Task<bool> SendAsync(HttpMethod method, string route, object body)
@@ -640,6 +720,20 @@ public sealed partial class VatBoxRow(string box, string text, bool isManual, de
 
     [ObservableProperty]
     public partial double? Typed { get; set; }
+}
+
+public sealed partial class PeriodRow(Guid id, int number, string name, OptionItem status, IReadOnlyList<OptionItem> statuses) : ObservableObject
+{
+    public Guid Id { get; } = id;
+
+    public int Number { get; } = number;
+
+    public string Name { get; } = name;
+
+    public IReadOnlyList<OptionItem> Statuses { get; } = statuses;
+
+    [ObservableProperty]
+    public partial OptionItem? Status { get; set; } = status;
 }
 
 public sealed record TrialRow(Guid AccountId, string Code, string Name, string Class, string OpeningDebit, string OpeningCredit, string Debit, string Credit,

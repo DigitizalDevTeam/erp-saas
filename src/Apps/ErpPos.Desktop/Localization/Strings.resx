@@ -1449,4 +1449,25 @@
   <data name="Sal_Actual" xml:space="preserve"><value>Actual</value></data>
   <data name="Sal_WholeCompany" xml:space="preserve"><value>Whole company</value></data>
   <data name="Sal_TargetsHint" xml:space="preserve"><value>Net sales without VAT: POS sales and invoices, minus returns and credit notes. Invoices count for the whole company.</value></data>
+  <data name="Fis_Tab" xml:space="preserve"><value>Fiscal years</value></data>
+  <data name="Fis_NewYear" xml:space="preserve"><value>New fiscal year starting on</value></data>
+  <data name="Fis_Close" xml:space="preserve"><value>Close the year</value></data>
+  <data name="Fis_Reopen" xml:space="preserve"><value>Reopen the year</value></data>
+  <data name="Fis_Hint" xml:space="preserve"><value>Open months take postings; soft-locked months only from users allowed to correct; closed months none. Closing the year moves its result to retained earnings and creates the next year.</value></data>
+  <data name="FisYear_0" xml:space="preserve"><value>Open</value></data>
+  <data name="FisYear_1" xml:space="preserve"><value>Closed</value></data>
+  <data name="Period_0" xml:space="preserve"><value>Open</value></data>
+  <data name="Period_1" xml:space="preserve"><value>Soft-locked</value></data>
+  <data name="Period_2" xml:space="preserve"><value>Closed</value></data>
+  <data name="AccModule_closing" xml:space="preserve"><value>Closing</value></data>
+  <data name="AccKey_closing_retained_earnings" xml:space="preserve"><value>Retained earnings (year-end result)</value></data>
+  <data name="Perm_accounting_close" xml:space="preserve"><value>Fiscal years: lock and close months, close and reopen the year</value></data>
+  <data name="Perm_accounting_period_override" xml:space="preserve"><value>Post into soft-locked months (corrections)</value></data>
+  <data name="AccErr_fiscal_overlap" xml:space="preserve"><value>This year overlaps another fiscal year.</value></data>
+  <data name="AccErr_fiscal_year_closed" xml:space="preserve"><value>The year is closed; reopen it first.</value></data>
+  <data name="AccErr_fiscal_earlier_open" xml:space="preserve"><value>Close the earlier year first.</value></data>
+  <data name="AccErr_fiscal_later_closed" xml:space="preserve"><value>A later year is closed; reopen that first.</value></data>
+  <data name="AccErr_ledger_period_locked" xml:space="preserve"><value>That date is in a closed or locked month.</value></data>
+  <data name="AccErr_ledger_rejected" xml:space="preserve"><value>The books refused the posting (it doesn't balance or uses a header account).</value></data>
+  <data name="AccErr_ledger_mapping_missing" xml:space="preserve"><value>An account mapping is missing; see Accounting → Account mapping.</value></data>
 </root>

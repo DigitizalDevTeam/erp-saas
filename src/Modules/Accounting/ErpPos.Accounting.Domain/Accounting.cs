@@ -90,6 +90,9 @@ public enum JournalKind
     Treasury = 3,
     Opening = 4,
     Purchase = 5,
+
+    /// <summary>Year-end closing (results to retained earnings).</summary>
+    Closing = 6,
 }
 
 public enum JournalStatus
@@ -159,6 +162,7 @@ public sealed class Journal : Entity, INotAudited
         JournalKind.Treasury => "TRS",
         JournalKind.Opening => "OPN",
         JournalKind.Purchase => "PUR",
+        JournalKind.Closing => "CLS",
         _ => "GEN",
     };
 
@@ -260,4 +264,80 @@ public sealed class AccountMapping : Entity
     public Guid? ScopeId { get; private set; }
 
     public Guid AccountId { get; set; }
+}
+
+public enum FiscalYearStatus
+{
+    Open = 0,
+
+    /// <summary>Closed: results moved to retained earnings, every period closed.</summary>
+    Closed = 1,
+}
+
+/// <summary>A fiscal year (usually the calendar year in Mozambique) with its twelve periods.</summary>
+public sealed class FiscalYear : Entity
+{
+    private FiscalYear()
+    {
+    }
+
+    public FiscalYear(string name, DateOnly startDate, DateOnly endDate)
+    {
+        Name = name;
+        StartDate = startDate;
+        EndDate = endDate;
+    }
+
+    public string Name { get; set; } = string.Empty;
+
+    public DateOnly StartDate { get; private set; }
+
+    public DateOnly EndDate { get; private set; }
+
+    public FiscalYearStatus Status { get; set; }
+
+    /// <summary>The journal that moved the year's result to retained earnings.</summary>
+    public Guid? ClosingJournalId { get; set; }
+
+    public DateTime? ClosedAtUtc { get; set; }
+
+    public Guid? ClosedBy { get; set; }
+}
+
+public enum PeriodStatus
+{
+    Open = 0,
+
+    /// <summary>Only users with the period-override permission may post (corrections after the month was reviewed).</summary>
+    SoftLocked = 1,
+
+    /// <summary>Nobody posts here.</summary>
+    Closed = 2,
+}
+
+/// <summary>A month of a fiscal year. Posting is refused into a closed period (and a soft-locked one without permission).</summary>
+public sealed class FiscalPeriod : Entity
+{
+    private FiscalPeriod()
+    {
+    }
+
+    public FiscalPeriod(Guid fiscalYearId, int number, DateOnly startDate, DateOnly endDate)
+    {
+        FiscalYearId = fiscalYearId;
+        Number = number;
+        StartDate = startDate;
+        EndDate = endDate;
+    }
+
+    public Guid FiscalYearId { get; private set; }
+
+    /// <summary>1–12.</summary>
+    public int Number { get; private set; }
+
+    public DateOnly StartDate { get; private set; }
+
+    public DateOnly EndDate { get; private set; }
+
+    public PeriodStatus Status { get; set; }
 }

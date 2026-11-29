@@ -99,6 +99,7 @@ public static class MappingKeys
     public const string PurchasesVatInput = "purchases.vat_input";
     public const string PurchasesPriceVariance = "purchases.price_variance";
     public const string ExpensesExpense = "expenses.expense";
+    public const string ClosingRetainedEarnings = "closing.retained_earnings";
 
     private static readonly string[] ProductScopes = [MappingScopes.Product, MappingScopes.Category, MappingScopes.Branch];
     private static readonly string[] StockScopes = [MappingScopes.Product, MappingScopes.Category, MappingScopes.Warehouse, MappingScopes.Branch];
@@ -138,6 +139,7 @@ public static class MappingKeys
         new(PurchasesVatInput, "purchases", "4432", [MappingScopes.TaxCode]),
         new(PurchasesPriceVariance, "purchases", "611", StockScopes),
         new(ExpensesExpense, "expenses", "623", [MappingScopes.ExpenseCategory, MappingScopes.Branch]),
+        new(ClosingRetainedEarnings, "closing", "592", []),
     ];
 
     public static MappingKeyInfo? Find(string code) => All.FirstOrDefault(k => k.Code == code);
@@ -238,4 +240,39 @@ public static class VatBoxes
     public static readonly IReadOnlyList<string> Manual = ["03", "04", "05", "06", "07", "08", "09", "10", "16", "19"];
 
     public static readonly IReadOnlyList<string> All = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21"];
+}
+
+// ---- fiscal years, periods, closing (Phase 4 part 1) -------------------------------------------------
+
+public static class FiscalApi
+{
+    /// <summary>GET the years with their periods; POST <see cref="CreateFiscalYearRequest"/>.</summary>
+    public const string Years = "/api/v1/accounting/fiscal-years";
+
+    public static string Period(Guid periodId) => $"/api/v1/accounting/periods/{periodId}";
+
+    public static string Close(Guid yearId) => $"/api/v1/accounting/fiscal-years/{yearId}/close";
+
+    public static string Reopen(Guid yearId) => $"/api/v1/accounting/fiscal-years/{yearId}/reopen";
+}
+
+/// <param name="Status">0 open, 1 soft locked, 2 closed.</param>
+public sealed record FiscalPeriodDto(Guid Id, int Number, DateOnly StartDate, DateOnly EndDate, int Status);
+
+/// <param name="Status">0 open, 1 closed.</param>
+public sealed record FiscalYearDto(Guid Id, string Name, DateOnly StartDate, DateOnly EndDate, int Status, Guid? ClosingJournalId, string? ClosingJournalNumber,
+    IReadOnlyList<FiscalPeriodDto> Periods);
+
+/// <param name="StartDate">First day; the year has 12 monthly periods from it.</param>
+public sealed record CreateFiscalYearRequest(DateOnly StartDate, string? Name = null);
+
+public sealed record SetPeriodStatusRequest(int Status);
+
+public static class FiscalPermissions
+{
+    /// <summary>Create years, lock / close periods, close and reopen a year.</summary>
+    public const string Close = "accounting.close";
+
+    /// <summary>Post into a soft-locked period (corrections).</summary>
+    public const string PeriodOverride = "accounting.period_override";
 }

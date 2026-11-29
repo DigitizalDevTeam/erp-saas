@@ -11,6 +11,7 @@ public static class AccountingModule
         services.AddScoped<ISaveHook, PostingHook>();
         services.AddScoped<AccountingService>();
         services.AddScoped<VatService>();
+        services.AddScoped<FiscalService>();
         return services;
     }
 }

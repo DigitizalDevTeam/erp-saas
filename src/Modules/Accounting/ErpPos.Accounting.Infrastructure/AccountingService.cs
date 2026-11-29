@@ -289,7 +289,7 @@ public sealed class AccountingService(ErpPosDbContext db, IClock clock, ICurrent
     }
 
     /// <summary>A manual (or opening) journal: balanced, postable accounts allowed for manual entry, no control accounts.</summary>
-    public async Task<AccountingResult> CreateJournalAsync(CreateJournalRequest r, CancellationToken ct = default)
+    public async Task<AccountingResult> CreateJournalAsync(CreateJournalRequest r, bool canOverrideLocks = false, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(r);
         if (string.IsNullOrWhiteSpace(r.Description) || r.Lines is null || r.Lines.Count < 2)
@@ -330,7 +330,7 @@ public sealed class AccountingService(ErpPosDbContext db, IClock clock, ICurrent
                 { BranchId = l.BranchId ?? r.BranchId, Description = string.IsNullOrWhiteSpace(l.Description) ? null : l.Description.Trim() });
         }
 
-        var written = await LedgerWriter.AddAsync(db, [draft], accounts, clock.UtcNow.UtcDateTime, actor.UserId, ct).ConfigureAwait(false);
+        var written = await LedgerWriter.AddAsync(db, [draft], accounts, clock.UtcNow.UtcDateTime, actor.UserId, ct, canOverrideLocks ? PostingGate.AllowSoftLocked : PostingGate.Normal).ConfigureAwait(false);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return AccountingResult.Ok(written[0].Id, written[0].Number);
     }
@@ -339,7 +339,7 @@ public sealed class AccountingService(ErpPosDbContext db, IClock clock, ICurrent
     /// Reverses a manual journal with a mirror journal. Journals from documents are reversed by
     /// voiding the document, so the document and the books never disagree.
     /// </summary>
-    public async Task<AccountingResult> ReverseAsync(Guid id, ReverseJournalRequest r, CancellationToken ct = default)
+    public async Task<AccountingResult> ReverseAsync(Guid id, ReverseJournalRequest r, bool canOverrideLocks = false, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(r);
         if (string.IsNullOrWhiteSpace(r.Reason))
@@ -372,7 +372,7 @@ public sealed class AccountingService(ErpPosDbContext db, IClock clock, ICurrent
         }
 
         var accounts = await db.Set<LedgerAccount>().AsNoTracking().ToDictionaryAsync(a => a.Id, ct).ConfigureAwait(false);
-        var written = await LedgerWriter.AddAsync(db, [draft], accounts, clock.UtcNow.UtcDateTime, actor.UserId, ct).ConfigureAwait(false);
+        var written = await LedgerWriter.AddAsync(db, [draft], accounts, clock.UtcNow.UtcDateTime, actor.UserId, ct, canOverrideLocks ? PostingGate.AllowSoftLocked : PostingGate.Normal).ConfigureAwait(false);
         (j.Status, j.ReversedById) = (JournalStatus.Reversed, written[0].Id);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return AccountingResult.Ok(written[0].Id, written[0].Number);

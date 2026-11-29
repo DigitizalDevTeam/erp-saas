@@ -1449,4 +1449,25 @@
   <data name="Sal_Actual" xml:space="preserve"><value>Realizado</value></data>
   <data name="Sal_WholeCompany" xml:space="preserve"><value>Toda a empresa</value></data>
   <data name="Sal_TargetsHint" xml:space="preserve"><value>Vendas líquidas sem IVA: vendas POS e faturas, menos devoluções e notas de crédito. As faturas contam para toda a empresa.</value></data>
+  <data name="Fis_Tab" xml:space="preserve"><value>Exercícios</value></data>
+  <data name="Fis_NewYear" xml:space="preserve"><value>Novo exercício a começar em</value></data>
+  <data name="Fis_Close" xml:space="preserve"><value>Fechar o exercício</value></data>
+  <data name="Fis_Reopen" xml:space="preserve"><value>Reabrir o exercício</value></data>
+  <data name="Fis_Hint" xml:space="preserve"><value>Os meses abertos aceitam lançamentos; os bloqueados só de quem pode corrigir; os fechados nenhum. Fechar o exercício passa o resultado para resultados transitados e cria o exercício seguinte.</value></data>
+  <data name="FisYear_0" xml:space="preserve"><value>Aberto</value></data>
+  <data name="FisYear_1" xml:space="preserve"><value>Fechado</value></data>
+  <data name="Period_0" xml:space="preserve"><value>Aberto</value></data>
+  <data name="Period_1" xml:space="preserve"><value>Bloqueado</value></data>
+  <data name="Period_2" xml:space="preserve"><value>Fechado</value></data>
+  <data name="AccModule_closing" xml:space="preserve"><value>Fecho</value></data>
+  <data name="AccKey_closing_retained_earnings" xml:space="preserve"><value>Resultados transitados (resultado do exercício)</value></data>
+  <data name="Perm_accounting_close" xml:space="preserve"><value>Exercícios: bloquear e fechar meses, fechar e reabrir o exercício</value></data>
+  <data name="Perm_accounting_period_override" xml:space="preserve"><value>Lançar em meses bloqueados (correcções)</value></data>
+  <data name="AccErr_fiscal_overlap" xml:space="preserve"><value>Este exercício sobrepõe-se a outro.</value></data>
+  <data name="AccErr_fiscal_year_closed" xml:space="preserve"><value>O exercício está fechado; reabra-o primeiro.</value></data>
+  <data name="AccErr_fiscal_earlier_open" xml:space="preserve"><value>Feche primeiro o exercício anterior.</value></data>
+  <data name="AccErr_fiscal_later_closed" xml:space="preserve"><value>Um exercício posterior está fechado; reabra-o primeiro.</value></data>
+  <data name="AccErr_ledger_period_locked" xml:space="preserve"><value>Essa data está num mês fechado ou bloqueado.</value></data>
+  <data name="AccErr_ledger_rejected" xml:space="preserve"><value>A contabilidade recusou o lançamento (não equilibra ou usa uma conta-mãe).</value></data>
+  <data name="AccErr_ledger_mapping_missing" xml:space="preserve"><value>Falta uma conta no mapeamento; veja Contabilidade → Mapeamento de contas.</value></data>
 </root>

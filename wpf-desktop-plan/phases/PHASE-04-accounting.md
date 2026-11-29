@@ -3,6 +3,14 @@
 **Goal:** complete books on one ledger, with closing.
 **Spec:** [specs/ACCOUNTING.md](../specs/ACCOUNTING.md). **Size:** M · 8–10 person-weeks.
 
+## Build order
+- [x] **Part 1 — periods and closing:** fiscal years with monthly periods (open / soft lock / closed) enforced on every posting, year-end closing to retained earnings, reopen, opening balances (journal type OPN, already in Phase 2).
+  - `acc_fiscal_year` + `acc_period` (12 months, no overlap). The ledger writer checks every journal date: closed month → refused for everyone (POS, documents, manual); soft-locked → only manual journals of users with `accounting.period_override`. The Hub answers such refusals (and unbalanced / unmapped postings) as a normal failed result, so the PC shows the reason.
+  - Year-end closing (`accounting.close`): one CLS journal on the last day takes every income / expense account (per branch) to zero against retained earnings (new key `closing.retained_earnings`, account 592); all months closed; next year created. Earlier years must be closed first. Reopen (last closed year only): closing journal reversed, months soft-locked. Balance-sheet balances carry forward by themselves (sums from the start).
+  - Accounting page → Fiscal years tab. 1 test (205 in total).
+- [ ] **Part 2 — statements:** balance sheet, P&L, cash flow, receivables / payables ageing (layouts by the account tree, not by name); A4 prints #41–50.
+- [ ] **Part 3 — bank reconciliation, VAT settlement, recurring journals, journal import, budgets; exit test.**
+
 ## Module 13 — Accounting
 - [ ] Chart of accounts screens: tree, translations, postable/control flags, required dimensions
 - [ ] Manual journals, recurring journals, journal import (Excel), reversal

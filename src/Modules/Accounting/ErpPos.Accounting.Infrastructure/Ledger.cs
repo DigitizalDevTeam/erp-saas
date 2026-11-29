@@ -13,6 +13,26 @@ public sealed class MappingMissingException(string key) : InvalidOperationExcept
     public string Key { get; } = key;
 }
 
+/// <summary>Which locked periods a posting may go into.</summary>
+public enum PostingGate
+{
+    /// <summary>Open periods only (documents, POS, ordinary manual journals).</summary>
+    Normal = 0,
+
+    /// <summary>Also soft-locked periods (a user with the period-override permission).</summary>
+    AllowSoftLocked = 1,
+
+    /// <summary>Any period: only the year-end closing itself.</summary>
+    IgnoreLocks = 2,
+}
+
+/// <summary>The date falls in a closed (or soft-locked) period: nothing is saved.</summary>
+public sealed class PeriodLockedException(DateOnly date, PeriodStatus status)
+    : InvalidOperationException($"The period of {date:dd/MM/yyyy} is {(status == PeriodStatus.Closed ? "closed" : "locked")}; nothing can be posted on that date.")
+{
+    public DateOnly Date { get; } = date;
+}
+
 /// <summary>A journal that doesn't balance or uses a wrong account is refused, never plugged (fixes A3).</summary>
 public sealed class JournalRejectedException(string message) : InvalidOperationException(message);
 
@@ -127,7 +147,7 @@ public static class LedgerWriter
     public const string CounterName = "journal";
 
     public static async Task<IReadOnlyList<Journal>> AddAsync(DbContext db, IReadOnlyList<JournalDraft> drafts, IReadOnlyDictionary<Guid, LedgerAccount> accounts,
-        DateTime nowUtc, Guid? userId, CancellationToken ct)
+        DateTime nowUtc, Guid? userId, CancellationToken ct, PostingGate gate = PostingGate.Normal)
     {
         var ready = new List<(JournalDraft Draft, List<DraftLine> Lines)>();
         foreach (var d in drafts)
@@ -159,6 +179,8 @@ public static class LedgerWriter
         {
             return [];
         }
+
+        await CheckPeriodsAsync(db, ready.Select(r => r.Draft.Date).Distinct().ToList(), gate, ct).ConfigureAwait(false);
 
         var first = await ReserveAsync(db, ready.Count, ct).ConfigureAwait(false);
         var written = new List<Journal>();
@@ -194,6 +216,30 @@ public static class LedgerWriter
         }
 
         return written;
+    }
+
+    /// <summary>
+    /// Refuses posting into a closed period, and into a soft-locked one unless the caller may override.
+    /// Dates outside every fiscal year are allowed (no year set up yet).
+    /// </summary>
+    private static async Task CheckPeriodsAsync(DbContext db, List<DateOnly> dates, PostingGate gate, CancellationToken ct)
+    {
+        if (gate == PostingGate.IgnoreLocks || db.Model.FindEntityType(typeof(FiscalPeriod)) is null || dates.Count == 0)
+        {
+            return;
+        }
+
+        var (min, max) = (dates.Min(), dates.Max());
+        var periods = await db.Set<FiscalPeriod>().AsNoTracking().Where(p => p.StartDate <= max && p.EndDate >= min && p.Status != PeriodStatus.Open && !p.IsDeleted)
+            .ToListAsync(ct).ConfigureAwait(false);
+        foreach (var date in dates)
+        {
+            var p = periods.FirstOrDefault(x => x.StartDate <= date && x.EndDate >= date);
+            if (p is { Status: PeriodStatus.Closed } || (p is { Status: PeriodStatus.SoftLocked } && gate != PostingGate.AllowSoftLocked))
+            {
+                throw new PeriodLockedException(date, p.Status);
+            }
+        }
     }
 
     internal static string? Clip(string? s, int max) => s is null ? null : s.Length <= max ? s : s[..max];

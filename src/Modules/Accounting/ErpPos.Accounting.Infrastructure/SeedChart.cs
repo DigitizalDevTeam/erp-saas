@@ -47,6 +47,7 @@ internal static class SeedChart
         new("51", "Capital social", "Share capital", AccountClass.Equity),
         new("59", "Resultados transitados", "Retained earnings", AccountClass.Equity),
         new("591", "Saldos de abertura", "Opening balances", AccountClass.Equity),
+        new("592", "Resultados transitados (exercícios anteriores)", "Retained earnings (prior years)", AccountClass.Equity),
 
         new("6", "Gastos e perdas", "Expenses", AccountClass.Expense),
         new("61", "Custo dos inventários vendidos e consumidos", "Cost of goods sold", AccountClass.Expense),

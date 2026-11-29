@@ -5,6 +5,7 @@ using ErpPos.Identity.Api;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ErpPos.Accounting.Api;
 
@@ -14,6 +15,12 @@ public static class AccountingEndpoints
     private static string Lang => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow);
+
+    /// <summary>The user may post into soft-locked periods (accounting.period_override at the direct level).</summary>
+    private static async Task<bool> CanOverrideAsync(HttpContext http, CancellationToken ct) =>
+        PermissionEndpoints.CurrentUserId(http) is { } user
+        && await http.RequestServices.GetRequiredService<ErpPos.Identity.Application.PermissionService>()
+            .GetModeAsync(user, FiscalPermissions.PeriodOverride, ct).ConfigureAwait(false) == ErpPos.Identity.Contracts.PermissionMode.Direct;
 
     public static IEndpointRouteBuilder MapAccountingEndpoints(this IEndpointRouteBuilder app)
     {
@@ -38,10 +45,24 @@ public static class AccountingEndpoints
         }).RequirePermission(AccountingPermissions.View);
         app.MapGet("/api/v1/accounting/journals/{id:guid}", async (Guid id, AccountingService s, CancellationToken ct) =>
             await s.JournalAsync(id, Lang, ct).ConfigureAwait(false) is { } j ? Results.Ok(j) : Results.NotFound()).RequirePermission(AccountingPermissions.View);
-        app.MapPost(AccountingApi.Journals, async (CreateJournalRequest r, AccountingService s, CancellationToken ct) =>
-            Results.Ok(await s.CreateJournalAsync(r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Journal);
-        app.MapPost("/api/v1/accounting/journals/{id:guid}/reverse", async (Guid id, ReverseJournalRequest r, AccountingService s, CancellationToken ct) =>
-            Results.Ok(await s.ReverseAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Journal);
+        app.MapPost(AccountingApi.Journals, async (CreateJournalRequest r, HttpContext http, AccountingService s, CancellationToken ct) =>
+            Results.Ok(await s.CreateJournalAsync(r, await CanOverrideAsync(http, ct).ConfigureAwait(false), ct).ConfigureAwait(false)))
+            .RequirePermission(AccountingPermissions.Journal);
+        app.MapPost("/api/v1/accounting/journals/{id:guid}/reverse", async (Guid id, ReverseJournalRequest r, HttpContext http, AccountingService s, CancellationToken ct) =>
+            Results.Ok(await s.ReverseAsync(id, r, await CanOverrideAsync(http, ct).ConfigureAwait(false), ct).ConfigureAwait(false)))
+            .RequirePermission(AccountingPermissions.Journal);
+
+        // Fiscal years, periods, closing (Phase 4 part 1).
+        app.MapGet(FiscalApi.Years, async (FiscalService s, CancellationToken ct) =>
+            Results.Ok(await s.YearsAsync(ct).ConfigureAwait(false))).RequireAnyPermission(AccountingPermissions.View, FiscalPermissions.Close);
+        app.MapPost(FiscalApi.Years, async (CreateFiscalYearRequest r, FiscalService s, CancellationToken ct) =>
+            Results.Ok(await s.CreateYearAsync(r, ct).ConfigureAwait(false))).RequirePermission(FiscalPermissions.Close);
+        app.MapPut("/api/v1/accounting/periods/{id:guid}", async (Guid id, SetPeriodStatusRequest r, FiscalService s, CancellationToken ct) =>
+            Results.Ok(await s.SetPeriodAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(FiscalPermissions.Close);
+        app.MapPost("/api/v1/accounting/fiscal-years/{id:guid}/close", async (Guid id, FiscalService s, CancellationToken ct) =>
+            Results.Ok(await s.CloseYearAsync(id, ct).ConfigureAwait(false))).RequirePermission(FiscalPermissions.Close);
+        app.MapPost("/api/v1/accounting/fiscal-years/{id:guid}/reopen", async (Guid id, FiscalService s, CancellationToken ct) =>
+            Results.Ok(await s.ReopenYearAsync(id, ct).ConfigureAwait(false))).RequirePermission(FiscalPermissions.Close);
 
         app.MapGet(AccountingApi.TrialBalance, async (DateOnly? from, DateOnly? to, Guid? branchId, AccountingService s, CancellationToken ct) =>
         {

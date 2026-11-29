@@ -125,6 +125,7 @@ await using (var scope = app.Services.CreateAsyncScope())
 }
 
 app.UseMiddleware<ErpPos.Platform.Hub.Backups.MaintenanceGate>();
+app.UseMiddleware<ErpPos.Platform.Hub.LedgerErrors>();
 app.UseMiddleware<DeviceGate>();
 app.UseAuthentication();
 app.UseAuthorization();
