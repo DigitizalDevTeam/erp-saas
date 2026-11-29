@@ -1354,4 +1354,41 @@
   <data name="PurErr_purchase_paid" xml:space="preserve"><value>Há pagamentos nesta fatura; anule-os primeiro.</value></data>
   <data name="PurErr_purchase_reason" xml:space="preserve"><value>Indique o motivo da anulação.</value></data>
   <data name="PurErr_payment_amount" xml:space="preserve"><value>Indique um valor acima de zero.</value></data>
+  <data name="Nav_SalesDocs" xml:space="preserve"><value>Vendas</value></data>
+  <data name="Perm_sales_view" xml:space="preserve"><value>Ver documentos de venda, recebimentos e extratos</value></data>
+  <data name="Perm_sales_manage" xml:space="preserve"><value>Documentos de venda (rascunho, emitir, converter, anular)</value></data>
+  <data name="Perm_sales_receive" xml:space="preserve"><value>Receber pagamentos de clientes</value></data>
+  <data name="SalDoc_0" xml:space="preserve"><value>Orçamento</value></data>
+  <data name="SalDoc_1" xml:space="preserve"><value>Proforma</value></data>
+  <data name="SalDoc_2" xml:space="preserve"><value>Proposta</value></data>
+  <data name="SalDoc_3" xml:space="preserve"><value>Fatura</value></data>
+  <data name="SalDoc_4" xml:space="preserve"><value>Guia de remessa</value></data>
+  <data name="SalDoc_5" xml:space="preserve"><value>Nota de crédito</value></data>
+  <data name="Sal_TabReceipts" xml:space="preserve"><value>Recebimentos</value></data>
+  <data name="Sal_TabStatements" xml:space="preserve"><value>Extratos</value></data>
+  <data name="Sal_Search" xml:space="preserve"><value>Número ou referência do cliente</value></data>
+  <data name="Sal_CustomerRef" xml:space="preserve"><value>Ref. cliente</value></data>
+  <data name="Sal_Outstanding" xml:space="preserve"><value>Em dívida</value></data>
+  <data name="Sal_Warehouse" xml:space="preserve"><value>Armazém</value></data>
+  <data name="Sal_DeliverNow" xml:space="preserve"><value>Mercadoria sai agora</value></data>
+  <data name="Sal_GoodsBack" xml:space="preserve"><value>Mercadoria volta</value></data>
+  <data name="Sal_UnitPrice" xml:space="preserve"><value>Preço</value></data>
+  <data name="Sal_InclVat" xml:space="preserve"><value>C/ IVA</value></data>
+  <data name="Sal_ProductTax" xml:space="preserve"><value>(imposto do produto)</value></data>
+  <data name="Sal_Lines" xml:space="preserve"><value>Linhas {0} — IVA e totais calculados ao guardar</value></data>
+  <data name="Sal_ReceiveHint" xml:space="preserve"><value>O valor paga primeiro as faturas mais antigas; o excesso fica como crédito do cliente.</value></data>
+  <data name="Sal_Receive" xml:space="preserve"><value>Receber</value></data>
+  <data name="Sal_StatementSummary" xml:space="preserve"><value>Saldo {0} · vencido {1}</value></data>
+  <data name="SalErr_sales_lines" xml:space="preserve"><value>Adicione linhas com produto ou descrição, quantidade acima de zero e preço.</value></data>
+  <data name="SalErr_sales_customer" xml:space="preserve"><value>Escolha um cliente activo.</value></data>
+  <data name="SalErr_sales_warehouse" xml:space="preserve"><value>Escolha o armazém de saída (ou de entrada).</value></data>
+  <data name="SalErr_sales_not_draft" xml:space="preserve"><value>Só um rascunho pode ser alterado ou emitido.</value></data>
+  <data name="SalErr_sales_credit_limit" xml:space="preserve"><value>O limite de crédito do cliente seria ultrapassado.</value></data>
+  <data name="SalErr_sales_convert" xml:space="preserve"><value>Este documento não pode ser convertido nesse tipo.</value></data>
+  <data name="SalErr_sales_delivered" xml:space="preserve"><value>A mercadoria desta fatura já saiu com ela.</value></data>
+  <data name="SalErr_sales_nothing_open" xml:space="preserve"><value>Tudo neste documento já foi seguido.</value></data>
+  <data name="SalErr_sales_used" xml:space="preserve"><value>Foi feito outro documento a partir deste; anule-o primeiro.</value></data>
+  <data name="SalErr_sales_paid" xml:space="preserve"><value>Há recebimentos nesta fatura; anule-os primeiro.</value></data>
+  <data name="SalErr_sales_reason" xml:space="preserve"><value>Indique o motivo da anulação.</value></data>
+  <data name="SalErr_receipt_amount" xml:space="preserve"><value>Indique um valor acima de zero.</value></data>
 </root>

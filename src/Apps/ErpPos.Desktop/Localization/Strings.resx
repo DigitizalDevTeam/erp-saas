@@ -1354,4 +1354,41 @@
   <data name="PurErr_purchase_paid" xml:space="preserve"><value>Payments are allocated to this invoice; void them first.</value></data>
   <data name="PurErr_purchase_reason" xml:space="preserve"><value>Enter why the document is voided.</value></data>
   <data name="PurErr_payment_amount" xml:space="preserve"><value>Enter an amount above zero.</value></data>
+  <data name="Nav_SalesDocs" xml:space="preserve"><value>Sales</value></data>
+  <data name="Perm_sales_view" xml:space="preserve"><value>See sales documents, receipts and statements</value></data>
+  <data name="Perm_sales_manage" xml:space="preserve"><value>Sales documents (draft, issue, convert, void)</value></data>
+  <data name="Perm_sales_receive" xml:space="preserve"><value>Receive customer payments</value></data>
+  <data name="SalDoc_0" xml:space="preserve"><value>Quotation</value></data>
+  <data name="SalDoc_1" xml:space="preserve"><value>Proforma</value></data>
+  <data name="SalDoc_2" xml:space="preserve"><value>Proposal</value></data>
+  <data name="SalDoc_3" xml:space="preserve"><value>Invoice</value></data>
+  <data name="SalDoc_4" xml:space="preserve"><value>Delivery note</value></data>
+  <data name="SalDoc_5" xml:space="preserve"><value>Credit note</value></data>
+  <data name="Sal_TabReceipts" xml:space="preserve"><value>Receipts</value></data>
+  <data name="Sal_TabStatements" xml:space="preserve"><value>Statements</value></data>
+  <data name="Sal_Search" xml:space="preserve"><value>Number or customer reference</value></data>
+  <data name="Sal_CustomerRef" xml:space="preserve"><value>Customer ref.</value></data>
+  <data name="Sal_Outstanding" xml:space="preserve"><value>Owed</value></data>
+  <data name="Sal_Warehouse" xml:space="preserve"><value>Warehouse</value></data>
+  <data name="Sal_DeliverNow" xml:space="preserve"><value>Goods go now</value></data>
+  <data name="Sal_GoodsBack" xml:space="preserve"><value>Goods come back</value></data>
+  <data name="Sal_UnitPrice" xml:space="preserve"><value>Price</value></data>
+  <data name="Sal_InclVat" xml:space="preserve"><value>Incl. VAT</value></data>
+  <data name="Sal_ProductTax" xml:space="preserve"><value>(product's tax)</value></data>
+  <data name="Sal_Lines" xml:space="preserve"><value>Lines {0} — VAT and totals are calculated when saved</value></data>
+  <data name="Sal_ReceiveHint" xml:space="preserve"><value>The amount pays the oldest invoices first; anything over stays as credit for the customer.</value></data>
+  <data name="Sal_Receive" xml:space="preserve"><value>Receive</value></data>
+  <data name="Sal_StatementSummary" xml:space="preserve"><value>Balance {0} · overdue {1}</value></data>
+  <data name="SalErr_sales_lines" xml:space="preserve"><value>Add lines with a product or a description, a quantity above zero and a price.</value></data>
+  <data name="SalErr_sales_customer" xml:space="preserve"><value>Choose an active customer.</value></data>
+  <data name="SalErr_sales_warehouse" xml:space="preserve"><value>Choose the warehouse the goods leave from (or come back to).</value></data>
+  <data name="SalErr_sales_not_draft" xml:space="preserve"><value>Only a draft can be changed or issued.</value></data>
+  <data name="SalErr_sales_credit_limit" xml:space="preserve"><value>The customer's credit limit would be exceeded.</value></data>
+  <data name="SalErr_sales_convert" xml:space="preserve"><value>This document can't be converted to that type.</value></data>
+  <data name="SalErr_sales_delivered" xml:space="preserve"><value>The goods of this invoice already left with it.</value></data>
+  <data name="SalErr_sales_nothing_open" xml:space="preserve"><value>Everything on this document was already taken further.</value></data>
+  <data name="SalErr_sales_used" xml:space="preserve"><value>A later document was made from this one; void that first.</value></data>
+  <data name="SalErr_sales_paid" xml:space="preserve"><value>Receipts are allocated to this invoice; void them first.</value></data>
+  <data name="SalErr_sales_reason" xml:space="preserve"><value>Enter why the document is voided.</value></data>
+  <data name="SalErr_receipt_amount" xml:space="preserve"><value>Enter an amount above zero.</value></data>
 </root>

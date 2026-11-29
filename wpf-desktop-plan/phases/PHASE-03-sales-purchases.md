@@ -23,7 +23,9 @@ Decisions taken: payments go through Treasury (decision 12, one money path, alre
   - Stock: a delivery note takes the goods; an invoice takes them when it delivers now (not for lines that came from a delivery note); a credit note can bring them back against the document they left with (same cost); voids reverse the exact movements.
   - Books (posting hook): invoice → Dr 411 (customer as party) / Cr revenue per line / Cr 4433 per tax code with base; credit note the other way; void reverses; cost of goods from the stock movements. Customer receipts (Treasury kind 13) → Dr bank / Cr 411, allocated to invoices (given or oldest first), credit notes reduce what's owed on their invoice; voiding a receipt reopens. Customer entries of documents now feed the same account the POS uses (balance, overdue, credit limit) — the POS-only rule no longer books them twice.
   - A4 prints for all types (delivery note without prices, signatures) and the customer statement (#10). Permissions `sales.view`, `sales.manage`, `sales.receive`. 3 tests (199 in total). Migration checked on MySQL.
-- [ ] **Part 4 — sales screens + prints** (#1–#10), statements.
+- [x] **Part 4 — sales screens + prints** (#1–#10), statements.
+  - Desktop **Sales** page (Accounting group): documents list + editor (customer, dates, customer reference, warehouse, "goods go now" / "goods come back", lines with product or free text, price with or without VAT, discount, tax or the product's own), Save draft, Issue, Convert, Void, Print. Receipts tab (customer → open invoices → account, amount → Receive; list with void). Statements tab (running balance, overdue, print).
+  - Later: refund slip (#8), shipping label (#2), email from the document (part 6).
 - [ ] **Part 5 — expenses** (categories mapped to accounts, vouchers #20, payments) and other income.
 - [ ] **Part 6 — email outbox, sales targets; exit test.**
 
