@@ -22,8 +22,8 @@ Background: [PLAN.md](../PLAN.md) · [MODULES.md](../MODULES.md) (feature checkl
 
 | Phase | Name | Modules (MODULES.md #) | Go-live result | Size* |
 |-------|------|------------------------|----------------|-------|
-| [0](PHASE-00-foundation.md) | Foundation | Platform, 1 Company setup, 2 Users & roles, 21 Document engine, 20 (employee core) | Server + clients installed, login with user tiles + PIN, live updates, branding, printing works | XL · 12–16 |
-| [1](PHASE-01-products-inventory.md) | Products & inventory | 4 Products, 5 Inventory, warehouses & access | Products and stock managed from any PC | L · 8–12 |
+| [0](PHASE-00-foundation-done.md) | Foundation | Platform, 1 Company setup, 2 Users & roles, 21 Document engine, 20 (employee core) | Server + clients installed, login with user tiles + PIN, live updates, branding, printing works | XL · 12–16 |
+| [1](PHASE-01-products-inventory-done.md) | Products & inventory | 4 Products, 5 Inventory, warehouses & access | Products and stock managed from any PC | L · 8–12 |
 | [2](PHASE-02-retail-pos.md) | Retail POS + go-live core | 10 Retail POS, customers (basic), posting engine + account mapping, VAT report | **First shop goes live** (pilot) | XL · 14–18 |
 | [3](PHASE-03-sales-purchases.md) | Sales & purchases | 6 Sales, 8 Purchases, 9 Expenses | Full trading cycle | L · 12–16 |
 | [4](PHASE-04-accounting.md) | Accounting | 13 Accounting | Complete books, closing | M · 8–10 |
