@@ -54,6 +54,7 @@ ErpPos.Accounting.Infrastructure.AccountingModule.AddAccountingModule(builder.Se
 ErpPos.Purchases.Infrastructure.PurchasesModule.AddPurchasesModule(builder.Services);
 builder.Services.AddHostedService<ErpPos.Platform.Hub.StockCheckScheduler>();
 builder.Services.AddHostedService<ErpPos.Platform.Hub.OutboxSender>();
+builder.Services.AddHostedService<ErpPos.Platform.Hub.RecurringScheduler>();
 // Encryption keys for secrets stored in the database (email password), kept with the Hub data.
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(hubOptions.ResolvedDataDirectory, "keys")))

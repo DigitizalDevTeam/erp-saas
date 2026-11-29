@@ -399,3 +399,103 @@ public sealed class BankStatementLine : Entity, INotAudited
 
     public Guid? MatchedJournalLineId { get; set; }
 }
+
+public enum RecurrenceFrequency
+{
+    Monthly = 0,
+    Quarterly = 1,
+    Yearly = 2,
+}
+
+/// <summary>A journal posted again and again (rent, insurance, depreciation …) until its end date.</summary>
+public sealed class RecurringJournal : Entity
+{
+    private RecurringJournal()
+    {
+    }
+
+    public RecurringJournal(string description, RecurrenceFrequency frequency, DateOnly nextDate)
+    {
+        Description = description;
+        Frequency = frequency;
+        NextDate = nextDate;
+        IsActive = true;
+    }
+
+    public string Description { get; set; } = string.Empty;
+
+    public string? Reference { get; set; }
+
+    public RecurrenceFrequency Frequency { get; set; }
+
+    /// <summary>The date of the next journal to post.</summary>
+    public DateOnly NextDate { get; set; }
+
+    public DateOnly? EndDate { get; set; }
+
+    public Guid? BranchId { get; set; }
+
+    public bool IsActive { get; set; }
+
+    public DateOnly NextAfter(DateOnly date) => Frequency switch
+    {
+        RecurrenceFrequency.Quarterly => date.AddMonths(3),
+        RecurrenceFrequency.Yearly => date.AddYears(1),
+        _ => date.AddMonths(1),
+    };
+}
+
+public sealed class RecurringJournalLine : Entity, INotAudited
+{
+    private RecurringJournalLine()
+    {
+    }
+
+    public RecurringJournalLine(Guid recurringJournalId, int lineNo, Guid accountId, decimal debit, decimal credit)
+    {
+        RecurringJournalId = recurringJournalId;
+        LineNo = lineNo;
+        AccountId = accountId;
+        Debit = debit;
+        Credit = credit;
+    }
+
+    public Guid RecurringJournalId { get; private set; }
+
+    public int LineNo { get; private set; }
+
+    public Guid AccountId { get; private set; }
+
+    public decimal Debit { get; private set; }
+
+    public decimal Credit { get; private set; }
+
+    public string? Description { get; set; }
+}
+
+/// <summary>A monthly budget amount for an income or expense account (optionally per branch).</summary>
+public sealed class BudgetLine : Entity
+{
+    private BudgetLine()
+    {
+    }
+
+    public BudgetLine(Guid accountId, Guid? branchId, int year, int month, decimal amount)
+    {
+        AccountId = accountId;
+        BranchId = branchId;
+        Year = year;
+        Month = month;
+        Amount = amount;
+    }
+
+    public Guid AccountId { get; private set; }
+
+    public Guid? BranchId { get; private set; }
+
+    public int Year { get; private set; }
+
+    public int Month { get; private set; }
+
+    public decimal Amount { get; set; }
+}

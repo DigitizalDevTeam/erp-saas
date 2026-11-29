@@ -12,7 +12,11 @@
   - One report shape for all: balance sheet (assets vs equity + liabilities, the unclosed result of the period shown, ties by construction), P&L (income / expenses by second-level account, closing journals left out, optional previous-period column), cash flow (direct, from the treasury movements: opening, in / out by kind, closing), receivables / payables ageing (not due, 1–30, 31–60, 61–90, > 90; credits pay oldest first; from the customer / supplier accounts), trial balance. Per branch where it applies.
   - One A4 print for every report; journal voucher (#41). Accounting page → Statements tab (kind, dates, branch, compare, show, print); Journals tab → print journal. 1 test (206 in total).
   - Later: configurable report layouts (DRE, management report — Phase 8), indirect cash flow.
-- [ ] **Part 3 — bank reconciliation, VAT settlement, recurring journals, journal import, budgets; exit test.**
+- [x] **Part 3 — bank reconciliation, VAT settlement, recurring journals, journal import, budgets; exit test.**
+  - VAT settlement per month (output and input VAT to 4435, key `vat.settlement`, once per month, not counted by Modelo A). Bank reconciliation: CSV statement import (3 layouts, date format, decimal comma / point), auto-match to the bank account's ledger lines (same amount, ± 5 days), manual match / unmatch, statement vs books difference.
+  - Recurring journals (monthly / quarterly / yearly templates, saved from the manual journal screen; the Hub posts due ones every hour, catching up; a refused one stays due and is reported). Journal import from CSV (date; reference; description; account code; debit; credit — one journal per reference; references already imported are listed as duplicates in red and skipped; each journal checked on its own). Budgets (12 months per income / expense account, budget vs actual without closing journals).
+  - Accounting page: Settle VAT, Bank reconciliation, Recurring journals, Budgets tabs; import button on Manual journal. 3 tests.
+  - **Exit test (2026-11-29):** a year of data → trial balance balances, balance sheet ties (assets = equity + liabilities incl. the unclosed result), bank statement reconciles to zero difference, the year closes to retained earnings (income / expense at zero, next year created) and reopens with the balances back. 208 tests.
 
 ## Module 13 — Accounting
 - [ ] Chart of accounts screens: tree, translations, postable/control flags, required dimensions

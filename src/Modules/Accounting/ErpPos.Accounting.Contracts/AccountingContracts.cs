@@ -344,3 +344,40 @@ public sealed record ReconciliationDto(BankStatementDto Statement, decimal Ledge
 
 /// <param name="JournalLineId">Null to unmatch.</param>
 public sealed record MatchLineRequest(Guid? JournalLineId);
+
+// ---- recurring journals, journal import, budgets (Phase 4 part 3b) ------------------------------------
+
+public static class RecurringApi
+{
+    /// <summary>GET the templates; POST <see cref="SaveRecurringJournalRequest"/>.</summary>
+    public const string Templates = "/api/v1/accounting/recurring";
+
+    public static string Template(Guid id) => $"/api/v1/accounting/recurring/{id}";
+
+    /// <summary>POST: posts every journal that is due (up to today).</summary>
+    public const string RunDue = "/api/v1/accounting/recurring/run";
+
+    /// <summary>POST <see cref="ImportJournalsRequest"/> → <see cref="JournalImportReport"/>.</summary>
+    public const string Import = "/api/v1/accounting/journals/import";
+
+    /// <summary>GET ?year=&amp;branchId= → budget lines; PUT <see cref="SaveBudgetRequest"/>.</summary>
+    public const string Budgets = "/api/v1/accounting/budgets";
+}
+
+/// <param name="Frequency">0 monthly, 1 quarterly, 2 yearly.</param>
+public sealed record SaveRecurringJournalRequest(string Description, string? Reference, int Frequency, DateOnly NextDate, DateOnly? EndDate, Guid? BranchId, bool IsActive,
+    IReadOnlyList<ManualJournalLine> Lines);
+
+public sealed record RecurringJournalDto(Guid Id, string Description, string? Reference, int Frequency, DateOnly NextDate, DateOnly? EndDate, bool IsActive, decimal Total,
+    IReadOnlyList<ManualJournalLine> Lines);
+
+/// <param name="Csv">Columns: date; reference; description; account code; debit; credit — rows with the same reference make one journal.</param>
+public sealed record ImportJournalsRequest(string Csv, string? DateFormat, bool HasHeader = true);
+
+/// <param name="Duplicates">References already imported before (skipped).</param>
+/// <param name="Errors">Journals refused, with the reason.</param>
+public sealed record JournalImportReport(int Rows, int Created, IReadOnlyList<string> Duplicates, IReadOnlyList<string> Errors, IReadOnlyList<string> Numbers);
+
+public sealed record BudgetLineDto(Guid AccountId, string AccountCode, string AccountName, int Month, decimal Amount, decimal Actual);
+
+public sealed record SaveBudgetRequest(Guid AccountId, Guid? BranchId, int Year, IReadOnlyList<decimal> Months);

@@ -1504,4 +1504,20 @@
   <data name="AccErr_vat_settled" xml:space="preserve"><value>This month's VAT is already settled.</value></data>
   <data name="AccErr_vat_nothing" xml:space="preserve"><value>There is no VAT to settle for this month.</value></data>
   <data name="AccKey_vat_settlement" xml:space="preserve"><value>VAT settlement</value></data>
+  <data name="Rec_Tab" xml:space="preserve"><value>Recurring journals</value></data>
+  <data name="Rec_Freq0" xml:space="preserve"><value>Monthly</value></data>
+  <data name="Rec_Freq1" xml:space="preserve"><value>Quarterly</value></data>
+  <data name="Rec_Freq2" xml:space="preserve"><value>Yearly</value></data>
+  <data name="Rec_Frequency" xml:space="preserve"><value>Repeat</value></data>
+  <data name="Rec_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Rec_SaveAs" xml:space="preserve"><value>Save as recurring</value></data>
+  <data name="Rec_Run" xml:space="preserve"><value>Post what is due now</value></data>
+  <data name="Rec_Ran" xml:space="preserve"><value>{0} recurring journal(s) posted.</value></data>
+  <data name="Rec_Hint" xml:space="preserve"><value>Make one on the Manual journal tab (Save as recurring): the date is the first one. The server posts due ones every hour, catching up missed months.</value></data>
+  <data name="Imp_Button" xml:space="preserve"><value>Import journals…</value></data>
+  <data name="Imp_Report" xml:space="preserve"><value>{0} lines read · {1} journals created · {2} duplicates · {3} refused</value></data>
+  <data name="Imp_Duplicate" xml:space="preserve"><value>Already imported: {0}</value></data>
+  <data name="Bud_Tab" xml:space="preserve"><value>Budgets</value></data>
+  <data name="Bud_Budget" xml:space="preserve"><value>Budget</value></data>
+  <data name="AccErr_budget_invalid" xml:space="preserve"><value>Choose an income or expense account and twelve monthly amounts.</value></data>
 </root>

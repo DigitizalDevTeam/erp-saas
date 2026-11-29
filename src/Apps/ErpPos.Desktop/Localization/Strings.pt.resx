@@ -1504,4 +1504,20 @@
   <data name="AccErr_vat_settled" xml:space="preserve"><value>O IVA deste mês já foi apurado.</value></data>
   <data name="AccErr_vat_nothing" xml:space="preserve"><value>Não há IVA para apurar neste mês.</value></data>
   <data name="AccKey_vat_settlement" xml:space="preserve"><value>Apuramento do IVA</value></data>
+  <data name="Rec_Tab" xml:space="preserve"><value>Lançamentos periódicos</value></data>
+  <data name="Rec_Freq0" xml:space="preserve"><value>Mensal</value></data>
+  <data name="Rec_Freq1" xml:space="preserve"><value>Trimestral</value></data>
+  <data name="Rec_Freq2" xml:space="preserve"><value>Anual</value></data>
+  <data name="Rec_Frequency" xml:space="preserve"><value>Repetir</value></data>
+  <data name="Rec_Next" xml:space="preserve"><value>Próximo</value></data>
+  <data name="Rec_SaveAs" xml:space="preserve"><value>Guardar como periódico</value></data>
+  <data name="Rec_Run" xml:space="preserve"><value>Lançar o que está vencido</value></data>
+  <data name="Rec_Ran" xml:space="preserve"><value>{0} lançamento(s) periódico(s) lançado(s).</value></data>
+  <data name="Rec_Hint" xml:space="preserve"><value>Crie no separador Lançamento manual (Guardar como periódico): a data é a primeira. O servidor lança os vencidos a cada hora, incluindo meses em atraso.</value></data>
+  <data name="Imp_Button" xml:space="preserve"><value>Importar lançamentos…</value></data>
+  <data name="Imp_Report" xml:space="preserve"><value>{0} linhas lidas · {1} lançamentos criados · {2} duplicados · {3} recusados</value></data>
+  <data name="Imp_Duplicate" xml:space="preserve"><value>Já importado: {0}</value></data>
+  <data name="Bud_Tab" xml:space="preserve"><value>Orçamentos</value></data>
+  <data name="Bud_Budget" xml:space="preserve"><value>Orçamento</value></data>
+  <data name="AccErr_budget_invalid" xml:space="preserve"><value>Escolha uma conta de rendimentos ou gastos e doze valores mensais.</value></data>
 </root>

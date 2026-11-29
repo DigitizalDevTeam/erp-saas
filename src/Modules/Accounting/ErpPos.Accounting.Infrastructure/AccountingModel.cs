@@ -109,6 +109,30 @@ public sealed class AccountingModel : IModuleModel
             e.HasOne<BankStatement>().WithMany().HasForeignKey(x => x.StatementId).OnDelete(DeleteBehavior.Cascade);
         });
 
+        modelBuilder.Entity<RecurringJournal>(e =>
+        {
+            e.ToTable("acc_recurring");
+            e.HasQueryFilter(x => !x.IsDeleted);
+            e.Property(x => x.Description).HasMaxLength(300).IsRequired();
+            e.Property(x => x.Reference).HasMaxLength(60);
+            e.Property(x => x.Frequency).HasConversion<int>();
+            e.HasIndex(x => new { x.IsActive, x.NextDate });
+        });
+
+        modelBuilder.Entity<RecurringJournalLine>(e =>
+        {
+            e.ToTable("acc_recurring_line");
+            e.HasQueryFilter(x => !x.IsDeleted);
+            e.Property(x => x.Description).HasMaxLength(200);
+            e.HasIndex(x => x.RecurringJournalId);
+        });
+
+        modelBuilder.Entity<BudgetLine>(e =>
+        {
+            e.ToTable("acc_budget");
+            e.HasIndex(x => new { x.Year, x.AccountId, x.BranchId, x.Month });
+        });
+
         modelBuilder.Entity<LedgerCounter>(e =>
         {
             e.ToTable("acc_counter");

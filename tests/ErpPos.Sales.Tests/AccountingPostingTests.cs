@@ -475,6 +475,42 @@ public sealed class AccountingPostingTests : IDisposable
     }
 
     [Fact]
+    public async Task RecurringJournalsCatchUpImportsReportDuplicatesAndBudgetsCompare()
+    {
+        var recurring = new RecurringService(_db, _acc, new SystemClock());
+        var accounts = (await _acc.AccountsAsync("pt")).ToDictionary(a => a.Code, a => a.Id);
+
+        // Rent 5000 a month since two months ago: three journals now, the next one next month.
+        var start = Today.AddMonths(-2);
+        Assert.True((await recurring.SaveTemplateAsync(null, new SaveRecurringJournalRequest("Renda da loja", "RENDA", 0, start, null, null, true,
+            [new ManualJournalLine(accounts["688"], 5000, 0, null, null), new ManualJournalLine(accounts["121"], 0, 5000, null, null)]))).Success);
+        var run = await recurring.RunDueAsync();
+        Assert.Equal((3, 0), (run.Created, run.Errors.Count));
+        Assert.Equal(15000m, Bal("688"));
+        Assert.Equal(start.AddMonths(3), (await recurring.TemplatesAsync())[0].NextDate);
+        Assert.Equal(0, (await recurring.RunDueAsync()).Created); // nothing due again
+
+        // Import: two journals; a wrong one is refused alone; importing again only reports duplicates.
+        var csv = "data;ref;descrição;conta;débito;crédito\n" +
+                  $"{Today:dd/MM/yyyy};IMP-1;Capital;121;1 000,00;\n{Today:dd/MM/yyyy};IMP-1;Capital;51;;1 000,00\n" +
+                  $"{Today:dd/MM/yyyy};IMP-2;Água;688;150;\n{Today:dd/MM/yyyy};IMP-2;Água;121;;150\n" +
+                  $"{Today:dd/MM/yyyy};IMP-3;Errado;688;10;\n{Today:dd/MM/yyyy};IMP-3;Errado;121;;9";
+        var first = await recurring.ImportAsync(new ImportJournalsRequest(csv, null));
+        Assert.Equal((6, 2, 0, 1), (first.Rows, first.Created, first.Duplicates.Count, first.Errors.Count));
+        Assert.StartsWith("IMP-3", first.Errors[0], StringComparison.Ordinal);
+        var again = await recurring.ImportAsync(new ImportJournalsRequest(csv, null));
+        Assert.Equal((0, 2), (again.Created, again.Duplicates.Count));
+        Assert.Equal(15150m, Bal("688"));
+
+        // Budget 6000 a month for rent vs the 5000 actually booked this month.
+        var months = Enumerable.Repeat(6000m, 12).ToList();
+        Assert.True((await recurring.SaveBudgetAsync(new SaveBudgetRequest(accounts["688"], null, Today.Year, months))).Success);
+        Assert.Equal("budget.invalid", (await recurring.SaveBudgetAsync(new SaveBudgetRequest(accounts["121"], null, Today.Year, months))).ErrorCode);
+        var budget = (await recurring.BudgetsAsync(Today.Year, null, "pt")).Single(b => b.Month == Today.Month);
+        Assert.Equal((6000m, 5150m), (budget.Amount, budget.Actual));
+    }
+
+    [Fact]
     public async Task AMappingOverrideSendsACategorysSalesToItsOwnAccount()
     {
         var food = new Category("Restaurante", null);

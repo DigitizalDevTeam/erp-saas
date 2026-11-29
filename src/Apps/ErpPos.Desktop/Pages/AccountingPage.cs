@@ -65,6 +65,7 @@ public sealed partial class AccountingViewModel(IdentityApi api) : ObservableObj
             await LoadTrialBalanceAsync().ConfigureAwait(true);
             await LoadJournalsAsync().ConfigureAwait(true);
             await LoadYearsAsync().ConfigureAwait(true);
+            await LoadRecurringAsync().ConfigureAwait(true);
             if (CanManage)
             {
                 await LoadMappingAsync().ConfigureAwait(true);
@@ -599,6 +600,119 @@ public sealed partial class AccountingViewModel(IdentityApi api) : ObservableObj
         }
     }
 
+    // ---- recurring journals, import, budgets ----------------------------------------------------
+
+    public IReadOnlyList<OptionItem> Frequencies { get; } = [new(null, "Rec_Freq0", 0), new(null, "Rec_Freq1", 1), new(null, "Rec_Freq2", 2)];
+
+    public ObservableCollection<RecurringJournalDto> Recurring { get; } = [];
+
+    public ObservableCollection<string> ImportProblems { get; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? JeFrequency { get; set; }
+
+    [RelayCommand]
+    private async Task LoadRecurringAsync() =>
+        Recurring.ReplaceAll(await api.GetAsync<List<RecurringJournalDto>>(RecurringApi.Templates).ConfigureAwait(true) ?? []);
+
+    [RelayCommand]
+    private async Task SaveAsRecurringAsync()
+    {
+        var lines = JeLines.Where(l => l.Account?.Id is not null && (l.Debit > 0 || l.Credit > 0))
+            .Select(l => new ManualJournalLine(l.Account!.Id!.Value, (decimal)l.Debit, (decimal)l.Credit, l.Description, null)).ToList();
+        var body = new SaveRecurringJournalRequest(JeDescription ?? string.Empty, JeReference, (JeFrequency ?? Frequencies[0]).Value, DateOnly.FromDateTime(JeDate), null,
+            JeBranch?.Id, true, lines);
+        if (await SendAsync(HttpMethod.Post, RecurringApi.Templates, body).ConfigureAwait(true))
+        {
+            NewJournal();
+            await LoadRecurringAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task RunRecurringAsync()
+    {
+        try
+        {
+            var r = await api.SendJsonAsync<JournalImportReport>(HttpMethod.Post, RecurringApi.RunDue, new { }).ConfigureAwait(true);
+            ImportProblems.ReplaceAll(r?.Errors ?? []);
+            Show(string.Format(T.Culture, T["Rec_Ran"], r?.Created ?? 0), error: r is null || r.Errors.Count > 0);
+            await LoadRecurringAsync().ConfigureAwait(true);
+            await LoadJournalsAsync().ConfigureAwait(true);
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ImportJournalsAsync()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "CSV|*.csv;*.txt|*.*|*.*" };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        try
+        {
+            var r = await api.SendJsonAsync<JournalImportReport>(HttpMethod.Post, RecurringApi.Import,
+                new ImportJournalsRequest(await File.ReadAllTextAsync(dialog.FileName).ConfigureAwait(true), StatementDateFormat)).ConfigureAwait(true);
+            if (r is null)
+            {
+                Show(T["Common_Error"], error: true);
+                return;
+            }
+
+            ImportProblems.ReplaceAll([.. r.Duplicates.Select(d => string.Format(T.Culture, T["Imp_Duplicate"], d)), .. r.Errors]);
+            Show(string.Format(T.Culture, T["Imp_Report"], r.Rows, r.Created, r.Duplicates.Count, r.Errors.Count), error: r.Duplicates.Count + r.Errors.Count > 0);
+            await LoadJournalsAsync().ConfigureAwait(true);
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
+    public ObservableCollection<BudgetMonth> BudgetMonths { get; } = [];
+
+    public ObservableCollection<BudgetLineDto> BudgetRows { get; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? BudgetAccount { get; set; }
+
+    [ObservableProperty]
+    public partial double BudgetYear { get; set; } = DateTime.Today.Year;
+
+    [RelayCommand]
+    private async Task LoadBudgetsAsync()
+    {
+        try
+        {
+            var rows = await api.GetAsync<List<BudgetLineDto>>($"{RecurringApi.Budgets}?year={(int)BudgetYear}").ConfigureAwait(true) ?? [];
+            BudgetRows.ReplaceAll(rows);
+            BudgetMonths.ReplaceAll(Enumerable.Range(1, 12).Select(m => new BudgetMonth(m, new DateTime(2000, m, 1).ToString("MMM", T.Culture),
+                (double)(rows.FirstOrDefault(r => r.AccountId == BudgetAccount?.Id && r.Month == m)?.Amount ?? 0))));
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
+    partial void OnBudgetAccountChanged(OptionItem? value) => _ = LoadBudgetsAsync();
+
+    [RelayCommand]
+    private async Task SaveBudgetAsync()
+    {
+        if (BudgetAccount?.Id is { } account && await SendAsync(HttpMethod.Put, RecurringApi.Budgets,
+                new SaveBudgetRequest(account, null, (int)BudgetYear, BudgetMonths.Select(m => (decimal)m.Amount).ToList())).ConfigureAwait(true))
+        {
+            await LoadBudgetsAsync().ConfigureAwait(true);
+        }
+    }
+
     // ---- VAT settlement / bank reconciliation --------------------------------------------------
 
     [RelayCommand]
@@ -919,6 +1033,16 @@ public sealed partial class VatBoxRow(string box, string text, bool isManual, de
 
     [ObservableProperty]
     public partial double? Typed { get; set; }
+}
+
+public sealed partial class BudgetMonth(int month, string name, double amount) : ObservableObject
+{
+    public int Month { get; } = month;
+
+    public string Name { get; } = name;
+
+    [ObservableProperty]
+    public partial double Amount { get; set; } = amount;
 }
 
 public sealed record ReportLine(string Label, System.Windows.Thickness Indent, System.Windows.FontWeight Weight, IReadOnlyList<string> Values)

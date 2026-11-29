@@ -82,6 +82,22 @@ public static class AccountingEndpoints
         app.MapPost("/api/v1/accounting/bank-statement-lines/{id:guid}/match", async (Guid id, MatchLineRequest r, ReconciliationService s, CancellationToken ct) =>
             Results.Ok(await s.MatchAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Journal);
 
+        // Recurring journals, journal import, budgets (Phase 4 part 3b).
+        app.MapGet(RecurringApi.Templates, async (RecurringService s, CancellationToken ct) =>
+            Results.Ok(await s.TemplatesAsync(ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.View);
+        app.MapPost(RecurringApi.Templates, async (SaveRecurringJournalRequest r, RecurringService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveTemplateAsync(null, r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Journal);
+        app.MapPut("/api/v1/accounting/recurring/{id:guid}", async (Guid id, SaveRecurringJournalRequest r, RecurringService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveTemplateAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Journal);
+        app.MapPost(RecurringApi.RunDue, async (RecurringService s, CancellationToken ct) =>
+            Results.Ok(await s.RunDueAsync(ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Journal);
+        app.MapPost(RecurringApi.Import, async (ImportJournalsRequest r, RecurringService s, CancellationToken ct) =>
+            Results.Ok(await s.ImportAsync(r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Journal);
+        app.MapGet(RecurringApi.Budgets, async (int? year, Guid? branchId, RecurringService s, CancellationToken ct) =>
+            Results.Ok(await s.BudgetsAsync(year ?? Today.Year, branchId, Lang, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.View);
+        app.MapPut(RecurringApi.Budgets, async (SaveBudgetRequest r, RecurringService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveBudgetAsync(r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Manage);
+
         // Fiscal years, periods, closing (Phase 4 part 1).
         app.MapGet(FiscalApi.Years, async (FiscalService s, CancellationToken ct) =>
             Results.Ok(await s.YearsAsync(ct).ConfigureAwait(false))).RequireAnyPermission(AccountingPermissions.View, FiscalPermissions.Close);

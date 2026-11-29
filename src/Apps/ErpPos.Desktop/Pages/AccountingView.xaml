@@ -175,13 +175,23 @@
                         </StackPanel>
                     </Grid>
                     <CheckBox DockPanel.Dock="Top" Content="{loc:Loc Acc_Opening}" IsChecked="{Binding JeOpening}" Margin="0,0,0,8" />
-                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
-                        <ui:Button Content="{loc:Loc Acc_AddLine}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddLineCommand}" Margin="0,0,8,0" />
-                        <ui:Button Content="{loc:Loc Acc_Clear}" Icon="{ui:SymbolIcon Dismiss24}" Command="{Binding NewJournalCommand}" Margin="0,0,16,0" />
-                        <TextBlock Text="{Binding JeTotals}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,16,0" />
+                    <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding ImportProblems}" Margin="0,6,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" /></DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <ui:Button Content="{loc:Loc Acc_AddLine}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddLineCommand}" Margin="0,0,8,6" />
+                        <ui:Button Content="{loc:Loc Acc_Clear}" Icon="{ui:SymbolIcon Dismiss24}" Command="{Binding NewJournalCommand}" Margin="0,0,16,6" />
+                        <TextBlock Text="{Binding JeTotals}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,16,6" />
                         <ui:Button Content="{loc:Loc Acc_Post}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Command="{Binding SaveJournalCommand}"
-                                   IsEnabled="{Binding JeBalanced}" />
-                    </StackPanel>
+                                   IsEnabled="{Binding JeBalanced}" Margin="0,0,16,6" />
+                        <ComboBox ItemsSource="{Binding Frequencies}" SelectedItem="{Binding JeFrequency}" DisplayMemberPath="Label" Width="130" Margin="0,0,8,6"
+                                  AutomationProperties.Name="{loc:Loc Rec_Frequency}" ToolTip="{loc:Loc Rec_Frequency}" />
+                        <ui:Button Content="{loc:Loc Rec_SaveAs}" Icon="{ui:SymbolIcon ArrowRepeatAll24}" Command="{Binding SaveAsRecurringCommand}" IsEnabled="{Binding JeBalanced}"
+                                   Margin="0,0,16,6" />
+                        <ui:Button Content="{loc:Loc Imp_Button}" Icon="{ui:SymbolIcon DocumentArrowUp24}" Command="{Binding ImportJournalsCommand}" Margin="0,0,0,6" />
+                    </WrapPanel>
                     <ScrollViewer Style="{StaticResource TableScroll}">
                         <StackPanel>
                             <Border Style="{StaticResource TableHeader}">
@@ -514,6 +524,68 @@
                         </DataGrid>
                     </Grid>
                 </DockPanel>
+            </TabItem>
+
+            <!-- Recurring journals -->
+            <TabItem Header="{loc:Loc Rec_Tab}">
+                <DockPanel Margin="0,12,0,0">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <ui:Button Content="{loc:Loc Rec_Run}" Icon="{ui:SymbolIcon Play24}" Command="{Binding RunRecurringCommand}" Margin="0,0,8,0" IsEnabled="{Binding CanJournal}" />
+                        <ui:Button Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadRecurringCommand}" AutomationProperties.Name="{loc:Loc Trs_Show}" />
+                    </WrapPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Rec_Hint}" Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <DataGrid ItemsSource="{Binding Recurring}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Rec_Tab}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Acc_Description}" Binding="{Binding Description}" Width="2*" />
+                            <DataGridTextColumn Header="{loc:Loc Trs_Reference}" Binding="{Binding Reference}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Rec_Frequency}" Binding="{Binding Frequency, Converter={StaticResource LocPrefix}, ConverterParameter=Rec_Freq}" Width="110" />
+                            <DataGridTextColumn Header="{loc:Loc Rec_Next}" Binding="{Binding NextDate, StringFormat=d}" Width="100" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_Total}" Binding="{Binding Total, StringFormat=N2}" Width="110" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridCheckBoxColumn Header="{loc:Loc Common_Active}" Binding="{Binding IsActive}" Width="70" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Budgets -->
+            <TabItem Header="{loc:Loc Bud_Tab}">
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="330" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Acc_Account}" Margin="0,0,0,4" />
+                        <ComboBox ItemsSource="{Binding PostableAccounts}" SelectedItem="{Binding BudgetAccount}" DisplayMemberPath="Label" IsTextSearchEnabled="True"
+                                  AutomationProperties.Name="{loc:Loc Acc_Account}" />
+                        <TextBlock Text="{loc:Loc Sal_Year}" Margin="0,8,0,4" />
+                        <ui:NumberBox Value="{Binding BudgetYear, UpdateSourceTrigger=PropertyChanged}" Minimum="2000" Maximum="2100" MaxDecimalPlaces="0" AutomationProperties.Name="{loc:Loc Sal_Year}" />
+                        <ItemsControl ItemsSource="{Binding BudgetMonths}" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,1">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="80" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                        <ui:NumberBox Grid.Column="1" Value="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" SpinButtonPlacementMode="Hidden"
+                                                      ClearButtonEnabled="False" AutomationProperties.Name="{Binding Name}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ui:Button Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Margin="0,10,0,0" Command="{Binding SaveBudgetCommand}"
+                                   IsEnabled="{Binding CanManage}" />
+                    </StackPanel>
+                    <DockPanel Grid.Column="2">
+                        <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Trs_Show}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadBudgetsCommand}"
+                                   Margin="0,0,0,8" />
+                        <DataGrid ItemsSource="{Binding BudgetRows}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Bud_Tab}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Loc InvSetup_Code}" Binding="{Binding AccountCode}" Width="70" />
+                                <DataGridTextColumn Header="{loc:Loc Acc_Account}" Binding="{Binding AccountName}" Width="2*" />
+                                <DataGridTextColumn Header="{loc:Loc Sal_Month}" Binding="{Binding Month}" Width="60" />
+                                <DataGridTextColumn Header="{loc:Loc Bud_Budget}" Binding="{Binding Amount, StringFormat=N2}" Width="120" ElementStyle="{StaticResource NumCell}" />
+                                <DataGridTextColumn Header="{loc:Loc Sal_Actual}" Binding="{Binding Actual, StringFormat=N2}" Width="120" ElementStyle="{StaticResource NumCell}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Grid>
             </TabItem>
 
             <!-- Fiscal years and periods -->
