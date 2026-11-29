@@ -76,6 +76,58 @@ public sealed class SalesModel : IModuleModel
 
         modelBuilder.Entity<PosSettings>(e => e.ToTable("pos_settings"));
 
+        modelBuilder.Entity<SalesDocument>(e =>
+        {
+            e.ToTable("sal_document");
+            e.HasQueryFilter(x => !x.IsDeleted); // deleted drafts (deletes are soft)
+            e.Property(x => x.Type).HasConversion<int>();
+            e.Property(x => x.Status).HasConversion<int>();
+            e.Property(x => x.Number).HasMaxLength(30);
+            e.Property(x => x.CustomerReference).HasMaxLength(60);
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.Property(x => x.VoidReason).HasMaxLength(300);
+            e.Ignore(x => x.ReceivableSign);
+            e.HasIndex(x => new { x.Type, x.Status, x.Date });
+            e.HasIndex(x => new { x.CustomerId, x.Date });
+            e.HasIndex(x => x.SourceDocumentId);
+            e.HasIndex(x => x.Number);
+        });
+
+        modelBuilder.Entity<SalesDocLine>(e =>
+        {
+            e.ToTable("sal_document_line");
+            e.HasQueryFilter(x => !x.IsDeleted);
+            e.Property(x => x.Description).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Qty).HasPrecision(19, 6);
+            e.HasIndex(x => x.DocumentId);
+            e.HasIndex(x => x.SourceLineId);
+        });
+
+        modelBuilder.Entity<SalesDocTax>(e =>
+        {
+            e.ToTable("sal_document_tax");
+            e.HasQueryFilter(x => !x.IsDeleted);
+            e.Property(x => x.Code).HasMaxLength(20).IsRequired();
+            e.HasIndex(x => x.DocumentId);
+        });
+
+        modelBuilder.Entity<CustomerReceipt>(e =>
+        {
+            e.ToTable("sal_receipt");
+            e.Property(x => x.Number).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Reference).HasMaxLength(100);
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.HasIndex(x => new { x.CustomerId, x.Date });
+            e.HasIndex(x => x.Number).IsUnique();
+        });
+
+        modelBuilder.Entity<ReceiptAllocation>(e =>
+        {
+            e.ToTable("sal_receipt_allocation");
+            e.HasIndex(x => x.ReceiptId);
+            e.HasIndex(x => x.DocumentId);
+        });
+
         modelBuilder.Entity<Invoice>(e =>
         {
             e.ToTable("sal_invoice");

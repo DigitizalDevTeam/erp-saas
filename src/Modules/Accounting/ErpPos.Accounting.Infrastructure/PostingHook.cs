@@ -63,8 +63,18 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
             .Select(x => (x.Doc, Direction: x.Was == PurchaseDocStatus.Draft && x.Now is PurchaseDocStatus.Open or PurchaseDocStatus.Closed ? 1
                 : x.Was is PurchaseDocStatus.Open or PurchaseDocStatus.Closed && x.Now == PurchaseDocStatus.Voided ? -1 : 0))
             .Where(x => x.Direction != 0).ToList();
-        return new Work(Added<PosSale>(db), Added<PosSaleLine>(db), Added<PosSaleTax>(db), Added<PosPayment>(db), Added<CustomerEntry>(db),
-            Added<MoneyMovement>(db), Added<StockMovement>(db).Where(m => m.TotalCost != 0).ToList(), voided) { Purchases = purchases };
+        // Sales invoices and credit notes the same way.
+        var salesDocs = db.ChangeTracker.Entries<SalesDocument>()
+            .Where(e => e.State == EntityState.Modified && e.Entity.ReceivableSign != 0)
+            .Select(e => (Doc: e.Entity, Was: e.Property(x => x.Status).OriginalValue, Now: e.Entity.Status))
+            .Select(x => (x.Doc, Direction: x.Was == SalesDocStatus.Draft && x.Now is SalesDocStatus.Open or SalesDocStatus.Closed ? 1
+                : x.Was is SalesDocStatus.Open or SalesDocStatus.Closed && x.Now == SalesDocStatus.Voided ? -1 : 0))
+            .Where(x => x.Direction != 0).ToList();
+
+        // Customer entries of sales documents and receipts are booked by their own rules (document, money); only the POS ones here.
+        return new Work(Added<PosSale>(db), Added<PosSaleLine>(db), Added<PosSaleTax>(db), Added<PosPayment>(db),
+            Added<CustomerEntry>(db).Where(e => e.SourceType == Run.PosSource).ToList(),
+            Added<MoneyMovement>(db), Added<StockMovement>(db).Where(m => m.TotalCost != 0).ToList(), voided) { Purchases = purchases, SalesDocs = salesDocs };
     }
 
     private static bool WasCompleted(EntityEntry<PosSale> e) =>
@@ -75,8 +85,10 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
     {
         public List<(PurchaseDocument Doc, int Direction)> Purchases { get; init; } = [];
 
+        public List<(SalesDocument Doc, int Direction)> SalesDocs { get; init; } = [];
+
         public bool IsEmpty => Sales.Count + Lines.Count + Taxes.Count + Payments.Count + CustomerEntries.Count + Money.Count + Stock.Count + Voided.Count
-            + Purchases.Count == 0;
+            + Purchases.Count + SalesDocs.Count == 0;
     }
 
     /// <summary>One save's posting: lookups loaded once, drafts grouped per source document and date.</summary>
@@ -240,6 +252,11 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
                 Purchase(doc, direction);
             }
 
+            foreach (var (doc, direction) in w.SalesDocs)
+            {
+                SalesDoc(doc, direction);
+            }
+
             NetClearing();
         }
 
@@ -249,6 +266,45 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
         private List<PurchaseTax> _purchaseTaxes = [];
         private Dictionary<Guid, (decimal Qty, decimal Net, PurchaseDocType Type)> _purchaseSources = [];
         private Dictionary<Guid, Guid> _paymentVendor = [];
+        private List<SalesDocLine> _salesLines = [];
+        private List<SalesDocTax> _salesTaxes = [];
+        private Dictionary<Guid, Guid> _receiptCustomer = [];
+
+        public const string SalesDocSource = "sal_doc";
+
+        /// <summary>
+        /// A sales invoice issued: Dr the customer's receivable, Cr revenue per line (by product /
+        /// category / branch), Cr VAT output per tax code with its base. A credit note the other way;
+        /// a void reverses. Cost of goods comes with the stock movements (same journal when same day).
+        /// </summary>
+        private void SalesDoc(SalesDocument doc, int direction)
+        {
+            var sign = doc.ReceivableSign * direction;
+            var date = direction > 0 ? doc.Date : DateOnly.FromDateTime(doc.VoidedAtUtc ?? clock.UtcNow.UtcDateTime);
+            var d = Draft(SalesDocSource, doc.Id, date, JournalKind.General, null);
+            d.Kind = JournalKind.General;
+            d.Description = (doc.Type == SalesDocType.CreditNote ? "Credit note" : "Sales invoice") + (direction < 0 ? " (voided)" : string.Empty);
+            d.Reference = doc.Number;
+            d.BranchId ??= doc.BranchId;
+            d.Add(new DraftLine(Map.Resolve(MappingKeys.SalesReceivable, (MappingScopes.Branch, doc.BranchId)), doc.Total * sign)
+            {
+                BranchId = doc.BranchId, PartyType = PartyType.Customer, PartyId = doc.CustomerId,
+            });
+            foreach (var l in _salesLines.Where(l => l.DocumentId == doc.Id))
+            {
+                var revenue = Map.Resolve(MappingKeys.SalesRevenue, (MappingScopes.Product, l.ProductId),
+                    (MappingScopes.Category, l.ProductId is { } p ? _productCategory.GetValueOrDefault(p) : null), (MappingScopes.Branch, doc.BranchId));
+                d.Add(new DraftLine(revenue, -l.NetAmount * sign) { BranchId = doc.BranchId, ProductId = l.ProductId, Description = l.Description, SourceLineId = l.Id });
+            }
+
+            foreach (var t in _salesTaxes.Where(t => t.DocumentId == doc.Id))
+            {
+                d.Add(new DraftLine(Map.Resolve(MappingKeys.SalesVatOutput, (MappingScopes.TaxCode, t.TaxCodeId)), -t.TaxAmount * sign)
+                {
+                    BranchId = doc.BranchId, TaxCodeId = t.TaxCodeId, TaxBase = -t.BaseAmount * sign, Description = t.Code, SourceLineId = t.Id,
+                });
+            }
+        }
 
         public async Task LoadPurchasesAsync(Work w, CancellationToken ct)
         {
@@ -267,6 +323,30 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
                 foreach (var p in await db.Set<Product>().AsNoTracking().Where(p => productIds.Contains(p.Id)).Select(p => new { p.Id, p.CategoryId }).ToListAsync(ct).ConfigureAwait(false))
                 {
                     _productCategory[p.Id] = p.CategoryId;
+                }
+            }
+
+            if (w.SalesDocs.Count > 0)
+            {
+                var ids = w.SalesDocs.Select(p => p.Doc.Id).ToList();
+                _salesLines = await db.Set<SalesDocLine>().AsNoTracking().Where(l => ids.Contains(l.DocumentId)).ToListAsync(ct).ConfigureAwait(false);
+                _salesTaxes = await db.Set<SalesDocTax>().AsNoTracking().Where(t => ids.Contains(t.DocumentId)).ToListAsync(ct).ConfigureAwait(false);
+                var productIds = _salesLines.Where(l => l.ProductId is not null && !_productCategory.ContainsKey(l.ProductId!.Value)).Select(l => l.ProductId!.Value).Distinct().ToList();
+                foreach (var p in await db.Set<Product>().AsNoTracking().Where(p => productIds.Contains(p.Id)).Select(p => new { p.Id, p.CategoryId }).ToListAsync(ct).ConfigureAwait(false))
+                {
+                    _productCategory[p.Id] = p.CategoryId;
+                }
+            }
+
+            var receiptIds = w.Money.Where(m => m.Kind == MoneyKind.CustomerReceipt).Select(m => m.SourceId).Distinct().ToList();
+            if (receiptIds.Count > 0)
+            {
+                _receiptCustomer = db.ChangeTracker.Entries<CustomerReceipt>().Where(e => receiptIds.Contains(e.Entity.Id)).ToDictionary(e => e.Entity.Id, e => e.Entity.CustomerId);
+                var missingReceipts = receiptIds.Where(id => !_receiptCustomer.ContainsKey(id)).ToList();
+                foreach (var r in await db.Set<CustomerReceipt>().AsNoTracking().Where(r => missingReceipts.Contains(r.Id)).Select(r => new { r.Id, r.CustomerId })
+                             .ToListAsync(ct).ConfigureAwait(false))
+                {
+                    _receiptCustomer[r.Id] = r.CustomerId;
                 }
             }
 
@@ -459,6 +539,19 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
             d.Add(new DraftLine(ledger, amount) { BranchId = branch, Description = text, SourceLineId = m.Id });
             if (paired)
             {
+                return;
+            }
+
+            if (m.Kind == MoneyKind.CustomerReceipt)
+            {
+                // Received from (or given back to) a customer: their receivable goes down (or up again).
+                d.Kind = JournalKind.General;
+                d.Description = amount > 0 ? "Customer receipt" : "Customer receipt voided";
+                d.Add(new DraftLine(Map.Resolve(MappingKeys.SalesReceivable, (MappingScopes.Branch, branch)), -amount)
+                {
+                    BranchId = branch, PartyType = PartyType.Customer, PartyId = _receiptCustomer.TryGetValue(m.SourceId, out var c) ? c : null,
+                    Description = m.Reference,
+                });
                 return;
             }
 
