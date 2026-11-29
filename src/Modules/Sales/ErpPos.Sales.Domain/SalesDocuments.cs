@@ -224,3 +224,27 @@ public sealed class ReceiptAllocation : Entity, INotAudited
 
     public decimal Amount { get; private set; }
 }
+
+/// <summary>A monthly sales target (net of VAT) for a branch, or for the whole company when the branch is empty.</summary>
+public sealed class SalesTarget : Entity
+{
+    private SalesTarget()
+    {
+    }
+
+    public SalesTarget(Guid? branchId, int year, int month, decimal amount)
+    {
+        BranchId = branchId;
+        Year = year;
+        Month = month;
+        Amount = amount;
+    }
+
+    public Guid? BranchId { get; private set; }
+
+    public int Year { get; private set; }
+
+    public int Month { get; private set; }
+
+    public decimal Amount { get; set; }
+}

@@ -98,6 +98,8 @@
                                 <ui:Button Content="{loc:Loc Pur_Convert}" Icon="{ui:SymbolIcon ArrowRight24}" Command="{Binding ConvertCommand}" IsEnabled="{Binding CanManage}" />
                             </StackPanel>
                             <ui:Button Content="{loc:Loc Pos_Reprint}" Icon="{ui:SymbolIcon Print24}" Command="{Binding PrintCommand}" Margin="0,0,16,6" />
+                            <ui:TextBox Text="{Binding EmailTo, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Email_To}" Width="200" Margin="0,0,8,6" AutomationProperties.Name="{loc:Loc Email_To}" Visibility="{Binding IsIssued, Converter={StaticResource BoolToVisibility}}" />
+                            <ui:Button Content="{loc:Loc Email_Send}" Icon="{ui:SymbolIcon Mail24}" Command="{Binding EmailDocumentCommand}" Margin="0,0,16,6" Visibility="{Binding IsIssued, Converter={StaticResource BoolToVisibility}}" />
                             <ui:TextBox Text="{Binding VoidReason, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Pur_VoidReason}" Width="200" Margin="0,0,8,6"
                                         Visibility="{Binding IsIssued, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="{loc:Loc Pur_VoidReason}" />
                             <ui:Button Content="{loc:Loc Pur_Void}" Icon="{ui:SymbolIcon DismissCircle24}" Command="{Binding VoidCommand}" Margin="0,0,8,6" IsEnabled="{Binding CanManage}" />
@@ -219,7 +221,9 @@
                     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                         <ComboBox ItemsSource="{Binding CustomerOptions}" SelectedItem="{Binding StatementCustomer}" DisplayMemberPath="Label" IsTextSearchEnabled="True" Width="320"
                                   Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Pos_Customer}" />
-                        <ui:Button Content="{loc:Loc Pos_Reprint}" Icon="{ui:SymbolIcon Print24}" Command="{Binding PrintStatementCommand}" />
+                        <ui:Button Content="{loc:Loc Pos_Reprint}" Icon="{ui:SymbolIcon Print24}" Command="{Binding PrintStatementCommand}" Margin="0,0,16,0" />
+                        <ui:TextBox Text="{Binding EmailTo, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Email_To}" Width="220" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Email_To}" />
+                        <ui:Button Content="{loc:Loc Email_Send}" Icon="{ui:SymbolIcon Mail24}" Command="{Binding EmailStatementCommand}" />
                     </WrapPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding StatementSummary}" FontWeight="SemiBold" Margin="0,0,0,8" />
                     <DataGrid ItemsSource="{Binding StatementRows}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Sal_TabStatements}">
@@ -232,6 +236,55 @@
                             <DataGridTextColumn Header="{loc:Loc Trs_Balance}" Binding="{Binding Balance, StringFormat=N2}" Width="*" ElementStyle="{StaticResource NumCell}" />
                         </DataGrid.Columns>
                     </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="{loc:Loc Sal_TabTargets}">
+                <DockPanel Margin="0,12,0,0">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <TextBlock Text="{loc:Loc Sal_Year}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <ui:NumberBox Value="{Binding TargetYear, UpdateSourceTrigger=PropertyChanged}" Minimum="2000" Maximum="2100" MaxDecimalPlaces="0" Width="110" Margin="0,0,8,0"
+                                      AutomationProperties.Name="{loc:Loc Sal_Year}" />
+                        <ui:Button Content="{loc:Loc Trs_Show}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadTargetsCommand}" />
+                    </WrapPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Sal_TargetsHint}" Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <ScrollViewer Style="{StaticResource TableScroll}">
+                        <StackPanel>
+                            <Border Style="{StaticResource TableHeader}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*" /><ColumnDefinition Width="1.2*" /><ColumnDefinition Width="140" /><ColumnDefinition Width="140" /><ColumnDefinition Width="90" /><ColumnDefinition Width="44" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{loc:Loc Hrm_Branch}" Style="{StaticResource Th}" />
+                                    <TextBlock Grid.Column="1" Text="{loc:Loc Sal_Month}" Style="{StaticResource Th}" />
+                                    <TextBlock Grid.Column="2" Text="{loc:Loc Sal_Target}" Style="{StaticResource Th}" TextAlignment="Right" />
+                                    <TextBlock Grid.Column="3" Text="{loc:Loc Sal_Actual}" Style="{StaticResource Th}" TextAlignment="Right" />
+                                    <TextBlock Grid.Column="4" Text="%" Style="{StaticResource Th}" TextAlignment="Right" />
+                                </Grid>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Targets}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource TableRow}">
+                                            <Grid IsEnabled="{Binding DataContext.CanManage, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="2*" /><ColumnDefinition Width="1.2*" /><ColumnDefinition Width="140" /><ColumnDefinition Width="140" /><ColumnDefinition Width="90" /><ColumnDefinition Width="44" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding Branch}" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="{Binding MonthName}" VerticalAlignment="Center" />
+                                                <ui:NumberBox Grid.Column="2" Value="{Binding Target, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" SpinButtonPlacementMode="Hidden"
+                                                              ClearButtonEnabled="False" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Sal_Target}" />
+                                                <TextBlock Grid.Column="3" Text="{Binding ActualText}" Style="{StaticResource NumCell}" Margin="0,0,8,0" />
+                                                <TextBlock Grid.Column="4" Text="{Binding PercentText}" Style="{StaticResource NumCell}" FontWeight="SemiBold" Margin="0,0,8,0" />
+                                                <ui:Button Grid.Column="5" Icon="{ui:SymbolIcon Save24}" ToolTip="{loc:Loc Common_Save}" AutomationProperties.Name="{loc:Loc Common_Save}"
+                                                           Command="{Binding DataContext.SaveTargetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
                 </DockPanel>
             </TabItem>
         </TabControl>

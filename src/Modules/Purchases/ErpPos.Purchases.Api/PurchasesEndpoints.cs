@@ -47,6 +47,22 @@ public static class PurchasesEndpoints
                     doc.Pages.Select(Convert.ToBase64String).ToList(), doc.RasterDpi))
                 : Results.NotFound()).RequirePermission(PurchasesPermissions.View);
 
+        app.MapPost("/api/v1/purchases/documents/{id:guid}/email", async (Guid id, ErpPos.Settings.Contracts.EmailDocumentRequest r, PurchaseService s, PurchasePrints prints,
+            ErpPos.Settings.Contracts.IEmailOutbox outbox, ErpPos.Platform.Documents.IDocumentBrandingSource branding, CancellationToken ct) =>
+        {
+            var doc = await s.GetAsync(id, ct).ConfigureAwait(false);
+            var pdf = doc is null ? null : await prints.PrintAsync(id, ct).ConfigureAwait(false);
+            if (doc is null || pdf is null || doc.Summary.Number.Length == 0)
+            {
+                return Results.Ok(ErpPos.Settings.Contracts.EmailResult.Fail("email.document", "Only an issued document can be emailed."));
+            }
+
+            var company = (await branding.GetAsync(ct).ConfigureAwait(false)).CompanyName;
+            var body = string.IsNullOrWhiteSpace(r.Message) ? $"Please find attached document {doc.Summary.Number}.\n\n{company}" : r.Message.Trim();
+            return Results.Ok(await outbox.EnqueueAsync(new ErpPos.Settings.Contracts.EmailMessage(r.To, $"{doc.Summary.Number} — {company}", body,
+                $"{doc.Summary.Number.Replace('/', '-')}.pdf", pdf.Pdf, PurchaseService.DocumentSource, id), ct).ConfigureAwait(false));
+        }).RequirePermission(PurchasesPermissions.View);
+
         // Expenses (part 5).
         app.MapGet(ExpensesApi.Categories, async (ExpenseService s, CancellationToken ct) =>
             Results.Ok(await s.CategoriesAsync(ct).ConfigureAwait(false))).RequireAnyPermission(PurchasesPermissions.View, PurchasesPermissions.Manage, "accounting.manage");

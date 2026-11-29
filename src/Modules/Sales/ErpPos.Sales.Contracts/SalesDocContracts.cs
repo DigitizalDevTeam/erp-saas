@@ -78,3 +78,15 @@ public sealed record SalesDocResult(bool Success, string? ErrorCode, string? Err
 
     public static SalesDocResult Fail(string code, string message) => new(false, code, message);
 }
+
+public static class SalesTargetApi
+{
+    /// <summary>GET ?year= → <see cref="SalesTargetRowDto"/> per branch and month; PUT <see cref="SaveSalesTargetRequest"/>.</summary>
+    public const string Targets = "/api/v1/sales/targets";
+}
+
+/// <param name="BranchId">Null = the whole company (POS sales of every branch + sales documents).</param>
+/// <param name="Actual">Net sales (without VAT): POS sales and invoices, minus returns and credit notes.</param>
+public sealed record SalesTargetRowDto(Guid? BranchId, int Year, int Month, decimal Target, decimal Actual, decimal Percent);
+
+public sealed record SaveSalesTargetRequest(Guid? BranchId, int Year, int Month, decimal Amount);

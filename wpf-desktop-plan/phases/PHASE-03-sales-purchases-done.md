@@ -29,7 +29,10 @@ Decisions taken: payments go through Treasury (decision 12, one money path, alre
 - [x] **Part 5 — expenses** (categories mapped to accounts, vouchers #20, payments) and other income.
   - Expense categories; each can have its own account (new mapping key `expenses.expense`, override per category; default 623). Expenses (DSP series): date, category, description, amount, VAT code, supplier, reference; paid now from a treasury account (money out) or owed to the supplier (supplier account + Cr 421). Posting: Dr category account, Dr 4432 (Modelo A box 07), Cr bank / payable; void reverses. Expense voucher A4 (#20). Purchases page → Expenses tab (form, categories, list with print / void). 1 test (200 in total).
   - Other income: Treasury receipts (RT, account 788) cover it for now; income categories like expense ones later if needed.
-- [ ] **Part 6 — email outbox, sales targets; exit test.**
+- [x] **Part 6 — email outbox, sales targets; exit test.**
+  - **Email (Hub outbox):** SMTP settings in Settings → Email (password encrypted at rest with the Hub's data-protection keys, never sent back to PCs), test button, outbox list with status / error / retry. Messages are saved first and sent by the Hub every 30 s with back-off (1, 5, 15, 60 min, then failed). Email buttons on sales documents, statements and purchase documents (PDF attached).
+  - **Sales targets:** monthly target per branch or for the whole company vs actual net sales (POS + invoices − returns − credit notes), Sales page → Targets tab.
+  - **Exit test (2026-11-29):** quotation → proforma → invoice → partial payment → credit note with AR 428, VAT 128 (= Modelo A box 02), stock back, trial balance balanced; PO → goods received (lot) → bill at a different price → payment with GRNI at zero, price variance and AP right (PurchaseTests). 204 tests. Golden-file print tests not done yet (moved to Phase 9).
 
 ## Module 6 — Sales
 - [ ] Customers (full): addresses, contacts, price levels, credit, statements

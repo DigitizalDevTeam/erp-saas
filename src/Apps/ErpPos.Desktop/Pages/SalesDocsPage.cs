@@ -81,6 +81,7 @@ public sealed partial class SalesDocsViewModel(IdentityApi api) : ObservableObje
 
             FilterType ??= TypeFilters[0];
             await LoadDocumentsAsync().ConfigureAwait(true);
+            await LoadTargetsAsync().ConfigureAwait(true);
             if (EditLines.Count == 0)
             {
                 NewDocument();
@@ -450,6 +451,78 @@ public sealed partial class SalesDocsViewModel(IdentityApi api) : ObservableObje
         }
     }
 
+    // ---- email ---------------------------------------------------------------------------------
+
+    [ObservableProperty]
+    public partial string? EmailTo { get; set; }
+
+    [RelayCommand]
+    private Task EmailDocumentAsync() =>
+        Current is null ? Task.CompletedTask : QueueEmailAsync($"{SalesDocApi.Document(Current.Summary.Id)}/email");
+
+    [RelayCommand]
+    private Task EmailStatementAsync() =>
+        StatementCustomer?.Id is { } id ? QueueEmailAsync($"{SalesDocApi.CustomerStatement(id)}/email") : Task.CompletedTask;
+
+    private async Task QueueEmailAsync(string route)
+    {
+        try
+        {
+            var r = await api.SendJsonAsync<EmailResult>(HttpMethod.Post, route, new EmailDocumentRequest(EmailTo ?? string.Empty, null)).ConfigureAwait(true);
+            var key = r is { Success: true } ? "Email_Queued" : "EmailErr_" + (r?.ErrorCode ?? "failed").Replace('.', '_');
+            var text = T[key];
+            Show(text.StartsWith('[') ? r?.ErrorMessage ?? T["Common_Error"] : text, error: r is not { Success: true });
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
+    // ---- targets -------------------------------------------------------------------------------
+
+    public ObservableCollection<SalesTargetRow> Targets { get; } = [];
+
+    [ObservableProperty]
+    public partial double TargetYear { get; set; } = DateTime.Today.Year;
+
+    [RelayCommand]
+    private async Task LoadTargetsAsync()
+    {
+        try
+        {
+            var branches = (await api.ListBranchesAsync().ConfigureAwait(true)).ToDictionary(b => b.Id, b => b.Name);
+            var rows = await api.GetAsync<List<SalesTargetRowDto>>($"{SalesTargetApi.Targets}?year={(int)TargetYear}").ConfigureAwait(true) ?? [];
+            var months = Enumerable.Range(1, 12).ToList();
+            var keys = new List<Guid?> { null };
+            keys.AddRange(branches.Keys.Select(k => (Guid?)k));
+            Targets.ReplaceAll(keys.SelectMany(b => months.Select(m =>
+            {
+                var r = rows.FirstOrDefault(x => x.BranchId == b && x.Month == m);
+                return new SalesTargetRow(b, b is { } id ? branches.GetValueOrDefault(id) ?? "?" : T["Sal_WholeCompany"], (int)TargetYear, m,
+                    new DateTime(2000, m, 1).ToString("MMMM", T.Culture), (double)(r?.Target ?? 0), r?.Actual ?? 0, r?.Percent ?? 0);
+            })));
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveTargetAsync(SalesTargetRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        var r = await api.SendJsonAsync<SalesDocResult>(HttpMethod.Put, SalesTargetApi.Targets, new SaveSalesTargetRequest(row.BranchId, row.Year, row.Month, (decimal)row.Target))
+            .ConfigureAwait(true);
+        Show(r is { Success: true } ? T["Users_Saved"] : r?.ErrorMessage ?? T["Common_Error"], r is not { Success: true });
+        await LoadTargetsAsync().ConfigureAwait(true);
+    }
+
     // ---- shared ------------------------------------------------------------------------------
 
     private async Task<SalesDocResult?> SendAsync(HttpMethod method, string route, object body)
@@ -486,6 +559,27 @@ public sealed record SalesDocRow(Guid Id, string Number, string Type, string Sta
             d.Outstanding == 0 ? string.Empty : PosViewModel.Money(d.Outstanding))
     {
     }
+}
+
+public sealed partial class SalesTargetRow(Guid? branchId, string branch, int year, int month, string monthName, double target, decimal actual, decimal percent)
+    : ObservableObject
+{
+    public Guid? BranchId { get; } = branchId;
+
+    public string Branch { get; } = branch;
+
+    public int Year { get; } = year;
+
+    public int Month { get; } = month;
+
+    public string MonthName { get; } = monthName;
+
+    public string ActualText { get; } = PosViewModel.Money(actual);
+
+    public string PercentText { get; } = percent == 0 ? string.Empty : $"{percent:0.#} %";
+
+    [ObservableProperty]
+    public partial double Target { get; set; } = target;
 }
 
 public sealed partial class SalesEditLine(ObservableCollection<OptionItem> products, ObservableCollection<OptionItem> units, ObservableCollection<OptionItem> taxes)

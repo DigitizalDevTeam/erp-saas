@@ -15,6 +15,7 @@ public static class SalesModule
         services.AddScoped<InvoiceService>();
         services.AddScoped<SalesDocService>();
         services.AddScoped<SalesDocPrints>();
+        services.AddScoped<SalesTargetService>();
         services.AddScoped<PosCatalogService>();
         services.AddScoped<ShiftService>();
         services.AddScoped<ShiftPrints>();

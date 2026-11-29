@@ -48,6 +48,41 @@ public static class SalesDocEndpoints
         app.MapGet("/api/v1/sales/customers/{id:guid}/statement/print", async (Guid id, SalesDocPrints prints, CancellationToken ct) =>
             await prints.StatementAsync(id, ct).ConfigureAwait(false) is { } doc ? Results.Ok(Dto(doc, $"statement-{id:N}")) : Results.NotFound())
             .RequireAnyPermission(SalesDocPermissions.View, SalesPermissions.CustomersView);
+        app.MapGet(SalesTargetApi.Targets, async (int? year, SalesTargetService s, CancellationToken ct) =>
+            Results.Ok(await s.YearAsync(year ?? Today.Year, ct).ConfigureAwait(false))).RequirePermission(SalesDocPermissions.View);
+        app.MapPut(SalesTargetApi.Targets, async (SaveSalesTargetRequest r, SalesTargetService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveAsync(r, ct).ConfigureAwait(false))).RequirePermission(SalesDocPermissions.Manage);
+
+        // Email a document or a statement (PDF attached, sent by the Hub outbox).
+        app.MapPost("/api/v1/sales/documents/{id:guid}/email", async (Guid id, ErpPos.Settings.Contracts.EmailDocumentRequest r, SalesDocService s, SalesDocPrints prints,
+            ErpPos.Settings.Contracts.IEmailOutbox outbox, ErpPos.Platform.Documents.IDocumentBrandingSource branding, CancellationToken ct) =>
+        {
+            var doc = await s.GetAsync(id, ct).ConfigureAwait(false);
+            var pdf = doc is null ? null : await prints.PrintAsync(id, ct).ConfigureAwait(false);
+            if (doc is null || pdf is null || doc.Summary.Number.Length == 0)
+            {
+                return Results.Ok(ErpPos.Settings.Contracts.EmailResult.Fail("email.document", "Only an issued document can be emailed."));
+            }
+
+            var company = (await branding.GetAsync(ct).ConfigureAwait(false)).CompanyName;
+            var body = string.IsNullOrWhiteSpace(r.Message) ? $"Please find attached document {doc.Summary.Number}.\n\n{company}" : r.Message.Trim();
+            return Results.Ok(await outbox.EnqueueAsync(new ErpPos.Settings.Contracts.EmailMessage(r.To, $"{doc.Summary.Number} — {company}", body,
+                $"{doc.Summary.Number.Replace('/', '-')}.pdf", pdf.Pdf, SalesDocService.DocumentSource, id), ct).ConfigureAwait(false));
+        }).RequirePermission(SalesDocPermissions.View);
+        app.MapPost("/api/v1/sales/customers/{id:guid}/statement/email", async (Guid id, ErpPos.Settings.Contracts.EmailDocumentRequest r, SalesDocPrints prints,
+            ErpPos.Settings.Contracts.IEmailOutbox outbox, ErpPos.Platform.Documents.IDocumentBrandingSource branding, CancellationToken ct) =>
+        {
+            var pdf = await prints.StatementAsync(id, ct).ConfigureAwait(false);
+            if (pdf is null)
+            {
+                return Results.NotFound();
+            }
+
+            var company = (await branding.GetAsync(ct).ConfigureAwait(false)).CompanyName;
+            return Results.Ok(await outbox.EnqueueAsync(new ErpPos.Settings.Contracts.EmailMessage(r.To, $"Statement — {company}",
+                string.IsNullOrWhiteSpace(r.Message) ? $"Please find attached your statement.\n\n{company}" : r.Message.Trim(), "statement.pdf", pdf.Pdf, "statement", id), ct)
+                .ConfigureAwait(false));
+        }).RequireAnyPermission(SalesDocPermissions.View, SalesPermissions.CustomersView);
         return app;
     }
 

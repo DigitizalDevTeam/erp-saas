@@ -25,7 +25,7 @@ Background: [PLAN.md](../PLAN.md) · [MODULES.md](../MODULES.md) (feature checkl
 | [0](PHASE-00-foundation-done.md) | Foundation | Platform, 1 Company setup, 2 Users & roles, 21 Document engine, 20 (employee core) | Server + clients installed, login with user tiles + PIN, live updates, branding, printing works | XL · 12–16 |
 | [1](PHASE-01-products-inventory-done.md) | Products & inventory | 4 Products, 5 Inventory, warehouses & access | Products and stock managed from any PC | L · 8–12 |
 | [2](PHASE-02-retail-pos.md) | Retail POS + go-live core | 10 Retail POS, customers (basic), posting engine + account mapping, VAT report | **First shop goes live** (pilot) | XL · 14–18 |
-| [3](PHASE-03-sales-purchases.md) | Sales & purchases | 6 Sales, 8 Purchases, 9 Expenses | Full trading cycle | L · 12–16 |
+| [3](PHASE-03-sales-purchases-done.md) | Sales & purchases | 6 Sales, 8 Purchases, 9 Expenses | Full trading cycle | L · 12–16 |
 | [4](PHASE-04-accounting.md) | Accounting | 13 Accounting | Complete books, closing | M · 8–10 |
 | [5](PHASE-05-restaurant-kitchen.md) | Restaurant & kitchen | 11 Restaurant POS, 12 Kitchen | Restaurant goes live | L · 12–16 |
 | [6](PHASE-06-finance.md) | Finance extensions | 14 Cost centres, 15 Treasury, 16 Fixed assets, 7 Recurring billing | Full finance | XL · 16–22 |

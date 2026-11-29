@@ -101,6 +101,8 @@
                                     <ui:Button Content="{loc:Loc Pur_Convert}" Icon="{ui:SymbolIcon ArrowRight24}" Command="{Binding ConvertCommand}" IsEnabled="{Binding CanManage}" />
                                 </StackPanel>
                                 <ui:Button Content="{loc:Loc Pos_Reprint}" Icon="{ui:SymbolIcon Print24}" Command="{Binding PrintCommand}" Margin="0,0,16,6" />
+                                <ui:TextBox Text="{Binding EmailTo, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Email_To}" Width="200" Margin="0,0,8,6" AutomationProperties.Name="{loc:Loc Email_To}" Visibility="{Binding IsIssued, Converter={StaticResource BoolToVisibility}}" />
+                            <ui:Button Content="{loc:Loc Email_Send}" Icon="{ui:SymbolIcon Mail24}" Command="{Binding EmailDocumentCommand}" Margin="0,0,16,6" Visibility="{Binding IsIssued, Converter={StaticResource BoolToVisibility}}" />
                                 <ui:TextBox Text="{Binding VoidReason, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Pur_VoidReason}" Width="200" Margin="0,0,8,6"
                                             Visibility="{Binding IsIssued, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="{loc:Loc Pur_VoidReason}" />
                                 <ui:Button Content="{loc:Loc Pur_Void}" Icon="{ui:SymbolIcon DismissCircle24}" Command="{Binding VoidCommand}" Margin="0,0,8,6" IsEnabled="{Binding CanManage}" />

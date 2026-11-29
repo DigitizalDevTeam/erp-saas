@@ -121,6 +121,12 @@ public sealed class SalesModel : IModuleModel
             e.HasIndex(x => x.Number).IsUnique();
         });
 
+        modelBuilder.Entity<SalesTarget>(e =>
+        {
+            e.ToTable("sal_target");
+            e.HasIndex(x => new { x.Year, x.Month, x.BranchId });
+        });
+
         modelBuilder.Entity<ReceiptAllocation>(e =>
         {
             e.ToTable("sal_receipt_allocation");

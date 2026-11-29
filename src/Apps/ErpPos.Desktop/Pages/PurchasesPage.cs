@@ -449,6 +449,32 @@ public sealed partial class PurchasesViewModel(IdentityApi api) : ObservableObje
         }
     }
 
+    // ---- email ---------------------------------------------------------------------------------
+
+    [ObservableProperty]
+    public partial string? EmailTo { get; set; }
+
+    [RelayCommand]
+    private async Task EmailDocumentAsync()
+    {
+        if (Current is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var r = await api.SendJsonAsync<EmailResult>(HttpMethod.Post, $"{PurchasesApi.Document(Current.Summary.Id)}/email", new EmailDocumentRequest(EmailTo ?? string.Empty, null))
+                .ConfigureAwait(true);
+            var text = T[r is { Success: true } ? "Email_Queued" : "EmailErr_" + (r?.ErrorCode ?? "failed").Replace('.', '_')];
+            Show(text.StartsWith('[') ? r?.ErrorMessage ?? T["Common_Error"] : text, error: r is not { Success: true });
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
     // ---- expenses ----------------------------------------------------------------------------
 
     public ObservableCollection<ExpenseCategoryRow> CategoryRows { get; } = [];

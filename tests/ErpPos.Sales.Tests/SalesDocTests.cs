@@ -167,6 +167,43 @@ public sealed class SalesDocTests : IDisposable
         Assert.True((await _acc.TrialBalanceAsync(Today.AddDays(-1), Today, null, "en")).Balanced);
     }
 
+    [Fact]
+    public async Task Phase3ExitQuotationProformaInvoicePartialPaymentCreditNote()
+    {
+        // PHASE-03 exit test (sales side): quotation → proforma → invoice → partial payment → credit note, with correct AR, VAT and stock.
+        var cola = await Stocked("Cola", 100, 20, 40);
+        var customer = await Customer();
+        var quote = await Issue(await _docs.SaveDraftAsync(null, new SaveSalesDocumentRequest(0, customer, Today, null, null, null, null, false,
+            [new SalesLineRequest(cola.Id, null, null, 10, null, null)])));
+        var proforma = await _docs.ConvertAsync(quote, new ConvertSalesRequest(1));
+        await Issue(proforma);
+        var invDraft = await _docs.ConvertAsync(proforma.Id!.Value, new ConvertSalesRequest(3));
+        var inv0 = await Doc(invDraft.Id!.Value);
+        Assert.True((await _docs.SaveDraftAsync(inv0.Summary.Id, new SaveSalesDocumentRequest(3, customer, Today, null, _store.Id, null, null, true,
+            [new SalesLineRequest(cola.Id, null, null, 10, null, null, SourceLineId: inv0.Lines[0].SourceLineId)], proforma.Id))).Success);
+        var invoice = await Issue(new SalesDocResult(true, null, null, inv0.Summary.Id));
+        Assert.Equal((10m, 1160m, -1000m, -160m), (OnHand(cola), Bal("411"), Bal("711"), Bal("4433")));
+
+        Assert.True((await _docs.ReceiveAsync(new CreateCustomerReceiptRequest(customer, _bank.Id, null, 500, null, null))).Success);
+        var cn = await _docs.ConvertAsync(invoice, new ConvertSalesRequest(5));
+        var cn0 = await Doc(cn.Id!.Value);
+        Assert.True((await _docs.SaveDraftAsync(cn0.Summary.Id, new SaveSalesDocumentRequest(5, customer, Today, null, _store.Id, null, null, true,
+            [new SalesLineRequest(cola.Id, null, null, 2, null, null, SourceLineId: cn0.Lines[0].SourceLineId)], invoice))).Success);
+        await Issue(new SalesDocResult(true, null, null, cn0.Summary.Id));
+
+        Assert.Equal((12m, 428m, -800m, -128m, 320m), (OnHand(cola), Bal("411"), Bal("711"), Bal("4433"), Bal("611")));
+        Assert.Equal(428m, (await Doc(invoice)).Summary.Outstanding);
+        var vat = new VatService(_db, new PlainBranding());
+        Assert.Equal(128m, (await vat.ModeloAAsync(new Accounting.Contracts.VatReturnRequest(Today.Year, Today.Month, true))).Fields["02"]);
+        Assert.True((await _acc.TrialBalanceAsync(Today.AddDays(-1), Today, null, "en")).Balanced);
+
+        // Targets: actual net sales of the month = 1000 − 200.
+        var targets = new SalesTargetService(_db);
+        Assert.True((await targets.SaveAsync(new SaveSalesTargetRequest(null, Today.Year, Today.Month, 1600))).Success);
+        var row = (await targets.YearAsync(Today.Year)).Single(r => r.BranchId is null && r.Month == Today.Month);
+        Assert.Equal((1600m, 800m, 50m), (row.Target, row.Actual, row.Percent));
+    }
+
     private sealed class PlainBranding : ErpPos.Platform.Documents.IDocumentBrandingSource
     {
         public Task<ErpPos.Platform.Documents.DocumentBranding> GetAsync(CancellationToken cancellationToken = default) =>

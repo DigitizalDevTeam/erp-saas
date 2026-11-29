@@ -1413,4 +1413,40 @@
   <data name="PurErr_expense_who" xml:space="preserve"><value>Escolha a conta de pagamento, ou o fornecedor a quem se deve.</value></data>
   <data name="PurErr_expense_category_name" xml:space="preserve"><value>Indique o nome da categoria.</value></data>
   <data name="PurErr_expense_category_exists" xml:space="preserve"><value>Outra categoria tem este nome.</value></data>
+  <data name="Email_Tab" xml:space="preserve"><value>Email</value></data>
+  <data name="Email_Enabled" xml:space="preserve"><value>Enviar emails pelo ERPPOS</value></data>
+  <data name="Email_Host" xml:space="preserve"><value>Servidor de email (SMTP)</value></data>
+  <data name="Email_Port" xml:space="preserve"><value>Porta</value></data>
+  <data name="Email_Ssl" xml:space="preserve"><value>Ligação segura (SSL / TLS)</value></data>
+  <data name="Email_User" xml:space="preserve"><value>Utilizador</value></data>
+  <data name="Email_Password" xml:space="preserve"><value>Palavra-passe</value></data>
+  <data name="Email_PasswordKept" xml:space="preserve"><value>Guardada — escreva só para a mudar</value></data>
+  <data name="Email_PasswordNone" xml:space="preserve"><value>Sem palavra-passe guardada</value></data>
+  <data name="Email_From" xml:space="preserve"><value>Endereço do remetente</value></data>
+  <data name="Email_FromName" xml:space="preserve"><value>Nome do remetente</value></data>
+  <data name="Email_TestTo" xml:space="preserve"><value>Enviar um teste para</value></data>
+  <data name="Email_SendTest" xml:space="preserve"><value>Enviar teste</value></data>
+  <data name="Email_TestSent" xml:space="preserve"><value>O email de teste foi enviado.</value></data>
+  <data name="Email_Outbox" xml:space="preserve"><value>Caixa de saída</value></data>
+  <data name="Email_To" xml:space="preserve"><value>Email para</value></data>
+  <data name="Email_Subject" xml:space="preserve"><value>Assunto</value></data>
+  <data name="Email_Error" xml:space="preserve"><value>Último erro</value></data>
+  <data name="Email_Retry" xml:space="preserve"><value>Tentar de novo</value></data>
+  <data name="Email_Send" xml:space="preserve"><value>Enviar por email</value></data>
+  <data name="Email_Queued" xml:space="preserve"><value>O email está na caixa de saída e será enviado dentro de momentos.</value></data>
+  <data name="EmailStatus_0" xml:space="preserve"><value>Em espera</value></data>
+  <data name="EmailStatus_1" xml:space="preserve"><value>Enviado</value></data>
+  <data name="EmailStatus_2" xml:space="preserve"><value>Falhou</value></data>
+  <data name="EmailErr_email_disabled" xml:space="preserve"><value>O email não está configurado. Indique o servidor em Definições → Email.</value></data>
+  <data name="EmailErr_email_address" xml:space="preserve"><value>Indique um endereço de email válido.</value></data>
+  <data name="EmailErr_email_settings" xml:space="preserve"><value>Indique o servidor, a porta e um endereço de remetente válido.</value></data>
+  <data name="EmailErr_email_send_failed" xml:space="preserve"><value>O teste não foi enviado:</value></data>
+  <data name="EmailErr_email_document" xml:space="preserve"><value>Só um documento emitido pode ser enviado.</value></data>
+  <data name="Sal_TabTargets" xml:space="preserve"><value>Objetivos</value></data>
+  <data name="Sal_Year" xml:space="preserve"><value>Ano</value></data>
+  <data name="Sal_Month" xml:space="preserve"><value>Mês</value></data>
+  <data name="Sal_Target" xml:space="preserve"><value>Objetivo</value></data>
+  <data name="Sal_Actual" xml:space="preserve"><value>Realizado</value></data>
+  <data name="Sal_WholeCompany" xml:space="preserve"><value>Toda a empresa</value></data>
+  <data name="Sal_TargetsHint" xml:space="preserve"><value>Vendas líquidas sem IVA: vendas POS e faturas, menos devoluções e notas de crédito. As faturas contam para toda a empresa.</value></data>
 </root>

@@ -8,6 +8,7 @@ using ErpPos.Platform.Hub.Setup;
 using ErpPos.Platform.Migrations;
 using ErpPos.Settings.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -52,6 +53,11 @@ ErpPos.Treasury.Infrastructure.TreasuryModule.AddTreasuryModule(builder.Services
 ErpPos.Accounting.Infrastructure.AccountingModule.AddAccountingModule(builder.Services);
 ErpPos.Purchases.Infrastructure.PurchasesModule.AddPurchasesModule(builder.Services);
 builder.Services.AddHostedService<ErpPos.Platform.Hub.StockCheckScheduler>();
+builder.Services.AddHostedService<ErpPos.Platform.Hub.OutboxSender>();
+// Encryption keys for secrets stored in the database (email password), kept with the Hub data.
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(hubOptions.ResolvedDataDirectory, "keys")))
+    .SetApplicationName("ErpPos");
 builder.Services.AddSingleton<ErpPos.Settings.Contracts.IServerPrinterDriver, ErpPos.Platform.Hub.Printing.WindowsPrinterDriver>();
 builder.Services.AddSingleton(new ErpPos.Platform.Data.FileStore(Path.Combine(hubOptions.ResolvedDataDirectory, "files")));
 ErpPos.Platform.Hub.Backups.BackupEndpoints.AddBackups(builder.Services);

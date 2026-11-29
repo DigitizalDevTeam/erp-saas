@@ -27,6 +27,30 @@ public sealed class SettingsModel : IModuleModel
             e.Property(x => x.LogoFile).HasMaxLength(100);
         });
 
+        modelBuilder.Entity<EmailSettings>(e =>
+        {
+            e.ToTable("set_email");
+            e.Property(x => x.Host).HasMaxLength(200);
+            e.Property(x => x.UserName).HasMaxLength(200);
+            e.Property(x => x.ProtectedPassword).HasMaxLength(2000);
+            e.Property(x => x.FromAddress).HasMaxLength(200);
+            e.Property(x => x.FromName).HasMaxLength(150);
+        });
+
+        modelBuilder.Entity<OutboxMessage>(e =>
+        {
+            e.ToTable("set_outbox");
+            e.Property(x => x.To).HasMaxLength(500).IsRequired();
+            e.Property(x => x.Subject).HasMaxLength(300).IsRequired();
+            e.Property(x => x.Body).HasMaxLength(8000).IsRequired();
+            e.Property(x => x.AttachmentName).HasMaxLength(200);
+            e.Property(x => x.Attachment).HasColumnType("longblob");
+            e.Property(x => x.SourceType).HasMaxLength(30);
+            e.Property(x => x.LastError).HasMaxLength(500);
+            e.Property(x => x.Status).HasConversion<int>();
+            e.HasIndex(x => new { x.Status, x.NextAttemptUtc });
+        });
+
         modelBuilder.Entity<TaxCode>(e =>
         {
             e.ToTable("set_tax_code");
