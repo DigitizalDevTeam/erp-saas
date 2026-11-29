@@ -162,6 +162,38 @@ public sealed class PurchaseTests : IDisposable
         Assert.Equal(2, (await Doc(c0.Summary.Id)).Summary.Status);
     }
 
+    [Fact]
+    public async Task ExpensesPaidNowOrOwedPostToTheirCategoryAccount()
+    {
+        var expenses = new ExpenseService(_db, new CashDesk(_db, new FakeNumbering(), new SystemClock(), new TillActor(Guid.NewGuid())), new FakeNumbering(), new Vat16(_vat),
+            new SystemClock(), new NoBranding());
+        var fuel = (await expenses.SaveCategoryAsync(null, new SaveExpenseCategoryRequest("Combustível", true))).Id!.Value;
+        var rent = (await expenses.SaveCategoryAsync(null, new SaveExpenseCategoryRequest("Renda", true))).Id!.Value;
+        var accounts = (await _acc.AccountsAsync("pt")).ToDictionary(a => a.Code, a => a.Id);
+        Assert.True((await _acc.SaveMappingAsync(new Accounting.Contracts.SaveMappingRequest(Accounting.Contracts.MappingKeys.ExpensesExpense,
+            Accounting.Contracts.MappingScopes.ExpenseCategory, rent, accounts["688"]))).Success);
+
+        // Fuel paid now from the bank, with VAT.
+        var paid = await expenses.CreateAsync(new CreateExpenseRequest(Today, fuel, "Gasóleo carrinha", 1000, _vat, null, "REC 12", _bank.Id));
+        Assert.True(paid.Success, paid.ErrorMessage);
+        Assert.Equal((1000m, 160m, -1160m), (Bal("623"), Bal("4432"), Bal("121")));
+
+        // Rent owed to the landlord (on his account), to the overridden account.
+        var landlord = await Vendor();
+        Assert.Equal("expense.who", (await expenses.CreateAsync(new CreateExpenseRequest(Today, rent, "Renda", 5000, null, null, null, null))).ErrorCode);
+        var owed = await expenses.CreateAsync(new CreateExpenseRequest(Today, rent, "Renda Dezembro", 5000, null, landlord, null, null));
+        Assert.Equal((5000m, -5000m), (Bal("688"), Bal("421")));
+        Assert.Equal(5000m, (await _purchases.VendorsAsync(null, false))[0].Balance);
+
+        // Voiding brings the money back and clears the expense.
+        Assert.True((await expenses.VoidAsync(paid.Id!.Value, new VoidPurchaseRequest("Duplicado"))).Success);
+        Assert.Equal((0m, 0m, 0m), (Bal("623"), Bal("4432"), Bal("121")));
+        Assert.True((await expenses.VoidAsync(owed.Id!.Value, new VoidPurchaseRequest("Errado"))).Success);
+        Assert.Equal((0m, 0m), (Bal("688"), Bal("421")));
+        Assert.True((await _acc.TrialBalanceAsync(Today.AddDays(-1), Today, null, "en")).Balanced);
+        Assert.True((await expenses.PrintAsync(paid.Id!.Value))!.Pdf.Length > 1000);
+    }
+
     private sealed class NoBranding : ErpPos.Platform.Documents.IDocumentBrandingSource
     {
         public Task<ErpPos.Platform.Documents.DocumentBranding> GetAsync(CancellationToken cancellationToken = default) =>

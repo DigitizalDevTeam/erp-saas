@@ -308,3 +308,82 @@ public sealed class PaymentAllocation : Entity, INotAudited
 
     public decimal Amount { get; private set; }
 }
+
+/// <summary>What an expense is for (rent, fuel, electricity …); its account comes from the account mapping (per category).</summary>
+public sealed class ExpenseCategory : Entity
+{
+    private ExpenseCategory()
+    {
+    }
+
+    public ExpenseCategory(string name)
+    {
+        Name = name;
+        IsActive = true;
+    }
+
+    public string Name { get; set; } = string.Empty;
+
+    public bool IsActive { get; set; }
+}
+
+public enum ExpenseStatus
+{
+    Posted = 0,
+    Voided = 1,
+}
+
+/// <summary>
+/// A direct expense (PHASE-03 module 9): paid now from a treasury account, or owed to a supplier
+/// (on their account). Numbered DSP; voided, never edited. No project / task fields (D24).
+/// </summary>
+public sealed class Expense : Entity
+{
+    private Expense()
+    {
+    }
+
+    public Expense(string number, DateOnly date, Guid categoryId, string description, decimal netAmount)
+    {
+        Number = number;
+        Date = date;
+        CategoryId = categoryId;
+        Description = description;
+        NetAmount = netAmount;
+    }
+
+    public string Number { get; private set; } = string.Empty;
+
+    public DateOnly Date { get; private set; }
+
+    public Guid CategoryId { get; private set; }
+
+    public string Description { get; private set; } = string.Empty;
+
+    public Guid? BranchId { get; set; }
+
+    /// <summary>Who was paid / is owed (required when not paid now).</summary>
+    public Guid? VendorId { get; set; }
+
+    /// <summary>The supplier's invoice / receipt number.</summary>
+    public string? Reference { get; set; }
+
+    public decimal NetAmount { get; private set; }
+
+    public Guid? TaxCodeId { get; set; }
+
+    public decimal TaxRate { get; set; }
+
+    public decimal TaxAmount { get; set; }
+
+    public decimal Total { get; set; }
+
+    /// <summary>Paid now from this treasury account; null = on the supplier's account.</summary>
+    public Guid? PaidFromAccountId { get; set; }
+
+    public ExpenseStatus Status { get; set; }
+
+    public DateTime? VoidedAtUtc { get; set; }
+
+    public string? VoidReason { get; set; }
+}

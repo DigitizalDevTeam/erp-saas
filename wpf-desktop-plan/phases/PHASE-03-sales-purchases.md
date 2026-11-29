@@ -26,7 +26,9 @@ Decisions taken: payments go through Treasury (decision 12, one money path, alre
 - [x] **Part 4 — sales screens + prints** (#1–#10), statements.
   - Desktop **Sales** page (Accounting group): documents list + editor (customer, dates, customer reference, warehouse, "goods go now" / "goods come back", lines with product or free text, price with or without VAT, discount, tax or the product's own), Save draft, Issue, Convert, Void, Print. Receipts tab (customer → open invoices → account, amount → Receive; list with void). Statements tab (running balance, overdue, print).
   - Later: refund slip (#8), shipping label (#2), email from the document (part 6).
-- [ ] **Part 5 — expenses** (categories mapped to accounts, vouchers #20, payments) and other income.
+- [x] **Part 5 — expenses** (categories mapped to accounts, vouchers #20, payments) and other income.
+  - Expense categories; each can have its own account (new mapping key `expenses.expense`, override per category; default 623). Expenses (DSP series): date, category, description, amount, VAT code, supplier, reference; paid now from a treasury account (money out) or owed to the supplier (supplier account + Cr 421). Posting: Dr category account, Dr 4432 (Modelo A box 07), Cr bank / payable; void reverses. Expense voucher A4 (#20). Purchases page → Expenses tab (form, categories, list with print / void). 1 test (200 in total).
+  - Other income: Treasury receipts (RT, account 788) cover it for now; income categories like expense ones later if needed.
 - [ ] **Part 6 — email outbox, sales targets; exit test.**
 
 ## Module 6 — Sales

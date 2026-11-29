@@ -84,6 +84,27 @@ public sealed class PurchasesModel : IModuleModel
             e.HasIndex(x => x.Number).IsUnique();
         });
 
+        modelBuilder.Entity<ExpenseCategory>(e =>
+        {
+            e.ToTable("pur_expense_category");
+            e.Property(x => x.Name).HasMaxLength(100).IsRequired();
+            e.HasIndex(x => x.Name);
+        });
+
+        modelBuilder.Entity<Expense>(e =>
+        {
+            e.ToTable("pur_expense");
+            e.Property(x => x.Number).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Description).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Reference).HasMaxLength(60);
+            e.Property(x => x.Status).HasConversion<int>();
+            e.Property(x => x.VoidReason).HasMaxLength(300);
+            e.HasIndex(x => x.Date);
+            e.HasIndex(x => x.CategoryId);
+            e.HasIndex(x => x.Number).IsUnique();
+            e.HasOne<ExpenseCategory>().WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.Restrict);
+        });
+
         modelBuilder.Entity<PaymentAllocation>(e =>
         {
             e.ToTable("pur_payment_allocation");

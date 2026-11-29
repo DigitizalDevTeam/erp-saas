@@ -468,6 +468,7 @@ public sealed class AccountingService(ErpPosDbContext db, IClock clock, ICurrent
         await Add<PaymentMethod>(MappingScopes.PaymentMethod, (q, ids) => q.Where(x => ids.Contains(x.Id)).ToDictionaryAsync(x => x.Id, x => x.Name, ct)).ConfigureAwait(false);
         await Add<TaxCode>(MappingScopes.TaxCode, (q, ids) => q.Where(x => ids.Contains(x.Id)).ToDictionaryAsync(x => x.Id, x => x.Code + " " + x.Name, ct)).ConfigureAwait(false);
         await Add<MoneyAccount>(MappingScopes.MoneyAccount, (q, ids) => q.Where(x => ids.Contains(x.Id)).ToDictionaryAsync(x => x.Id, x => x.Code + " " + x.Name, ct)).ConfigureAwait(false);
+        await Add<ErpPos.Purchases.Domain.ExpenseCategory>(MappingScopes.ExpenseCategory, (q, ids) => q.Where(x => ids.Contains(x.Id)).ToDictionaryAsync(x => x.Id, x => x.Name, ct)).ConfigureAwait(false);
         return result;
     }
 

@@ -55,6 +55,7 @@ public static class MappingScopes
     public const string PaymentMethod = "payment_method";
     public const string TaxCode = "tax_code";
     public const string MoneyAccount = "money_account";
+    public const string ExpenseCategory = "expense_category";
 }
 
 /// <summary>A business role that needs an account (ACCOUNTING §3.3), with its seeded default.</summary>
@@ -97,6 +98,7 @@ public static class MappingKeys
     public const string PurchasesExpense = "purchases.expense";
     public const string PurchasesVatInput = "purchases.vat_input";
     public const string PurchasesPriceVariance = "purchases.price_variance";
+    public const string ExpensesExpense = "expenses.expense";
 
     private static readonly string[] ProductScopes = [MappingScopes.Product, MappingScopes.Category, MappingScopes.Branch];
     private static readonly string[] StockScopes = [MappingScopes.Product, MappingScopes.Category, MappingScopes.Warehouse, MappingScopes.Branch];
@@ -135,6 +137,7 @@ public static class MappingKeys
         new(PurchasesExpense, "purchases", "623", ProductScopes),
         new(PurchasesVatInput, "purchases", "4432", [MappingScopes.TaxCode]),
         new(PurchasesPriceVariance, "purchases", "611", StockScopes),
+        new(ExpensesExpense, "expenses", "623", [MappingScopes.ExpenseCategory, MappingScopes.Branch]),
     ];
 
     public static MappingKeyInfo? Find(string code) => All.FirstOrDefault(k => k.Code == code);

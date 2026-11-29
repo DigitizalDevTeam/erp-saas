@@ -1391,4 +1391,26 @@
   <data name="SalErr_sales_paid" xml:space="preserve"><value>Receipts are allocated to this invoice; void them first.</value></data>
   <data name="SalErr_sales_reason" xml:space="preserve"><value>Enter why the document is voided.</value></data>
   <data name="SalErr_receipt_amount" xml:space="preserve"><value>Enter an amount above zero.</value></data>
+  <data name="Exp_Tab" xml:space="preserve"><value>Expenses</value></data>
+  <data name="Exp_New" xml:space="preserve"><value>New expense</value></data>
+  <data name="Exp_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Exp_Categories" xml:space="preserve"><value>Expense categories</value></data>
+  <data name="Exp_Net" xml:space="preserve"><value>Amount (without VAT)</value></data>
+  <data name="Exp_PaidFrom" xml:space="preserve"><value>Paid from</value></data>
+  <data name="Exp_OnAccount" xml:space="preserve"><value>Not paid yet (on the supplier's account)</value></data>
+  <data name="Exp_Voucher" xml:space="preserve"><value>Expense voucher</value></data>
+  <data name="Exp_MappingHint" xml:space="preserve"><value>Each category can go to its own account: Accounting → Account mapping → Expenses.</value></data>
+  <data name="AccModule_expenses" xml:space="preserve"><value>Expenses</value></data>
+  <data name="AccModule_purchases" xml:space="preserve"><value>Purchases</value></data>
+  <data name="AccScope_expense_category" xml:space="preserve"><value>Expense category</value></data>
+  <data name="AccKey_expenses_expense" xml:space="preserve"><value>Expenses (by category)</value></data>
+  <data name="AccKey_purchases_payable" xml:space="preserve"><value>Suppliers (payable)</value></data>
+  <data name="AccKey_purchases_expense" xml:space="preserve"><value>Bought services</value></data>
+  <data name="AccKey_purchases_vat_input" xml:space="preserve"><value>Deductible VAT on purchases</value></data>
+  <data name="AccKey_purchases_price_variance" xml:space="preserve"><value>Purchase price differences</value></data>
+  <data name="PurErr_expense_invalid" xml:space="preserve"><value>Enter what it was for and an amount above zero.</value></data>
+  <data name="PurErr_expense_category" xml:space="preserve"><value>Choose an active category.</value></data>
+  <data name="PurErr_expense_who" xml:space="preserve"><value>Choose the account it was paid from, or the supplier it is owed to.</value></data>
+  <data name="PurErr_expense_category_name" xml:space="preserve"><value>Enter the category name.</value></data>
+  <data name="PurErr_expense_category_exists" xml:space="preserve"><value>Another category has this name.</value></data>
 </root>

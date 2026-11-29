@@ -1391,4 +1391,26 @@
   <data name="SalErr_sales_paid" xml:space="preserve"><value>Há recebimentos nesta fatura; anule-os primeiro.</value></data>
   <data name="SalErr_sales_reason" xml:space="preserve"><value>Indique o motivo da anulação.</value></data>
   <data name="SalErr_receipt_amount" xml:space="preserve"><value>Indique um valor acima de zero.</value></data>
+  <data name="Exp_Tab" xml:space="preserve"><value>Despesas</value></data>
+  <data name="Exp_New" xml:space="preserve"><value>Nova despesa</value></data>
+  <data name="Exp_Category" xml:space="preserve"><value>Categoria</value></data>
+  <data name="Exp_Categories" xml:space="preserve"><value>Categorias de despesa</value></data>
+  <data name="Exp_Net" xml:space="preserve"><value>Valor (sem IVA)</value></data>
+  <data name="Exp_PaidFrom" xml:space="preserve"><value>Pago por</value></data>
+  <data name="Exp_OnAccount" xml:space="preserve"><value>Ainda não pago (na conta do fornecedor)</value></data>
+  <data name="Exp_Voucher" xml:space="preserve"><value>Comprovativo de despesa</value></data>
+  <data name="Exp_MappingHint" xml:space="preserve"><value>Cada categoria pode ir para a sua conta: Contabilidade → Mapeamento de contas → Despesas.</value></data>
+  <data name="AccModule_expenses" xml:space="preserve"><value>Despesas</value></data>
+  <data name="AccModule_purchases" xml:space="preserve"><value>Compras</value></data>
+  <data name="AccScope_expense_category" xml:space="preserve"><value>Categoria de despesa</value></data>
+  <data name="AccKey_expenses_expense" xml:space="preserve"><value>Despesas (por categoria)</value></data>
+  <data name="AccKey_purchases_payable" xml:space="preserve"><value>Fornecedores (a pagar)</value></data>
+  <data name="AccKey_purchases_expense" xml:space="preserve"><value>Serviços comprados</value></data>
+  <data name="AccKey_purchases_vat_input" xml:space="preserve"><value>IVA dedutível nas compras</value></data>
+  <data name="AccKey_purchases_price_variance" xml:space="preserve"><value>Diferenças de preço de compra</value></data>
+  <data name="PurErr_expense_invalid" xml:space="preserve"><value>Indique a que se refere e um valor acima de zero.</value></data>
+  <data name="PurErr_expense_category" xml:space="preserve"><value>Escolha uma categoria activa.</value></data>
+  <data name="PurErr_expense_who" xml:space="preserve"><value>Escolha a conta de pagamento, ou o fornecedor a quem se deve.</value></data>
+  <data name="PurErr_expense_category_name" xml:space="preserve"><value>Indique o nome da categoria.</value></data>
+  <data name="PurErr_expense_category_exists" xml:space="preserve"><value>Outra categoria tem este nome.</value></data>
 </root>

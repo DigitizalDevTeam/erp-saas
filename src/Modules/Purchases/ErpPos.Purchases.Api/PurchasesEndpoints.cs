@@ -47,7 +47,29 @@ public static class PurchasesEndpoints
                     doc.Pages.Select(Convert.ToBase64String).ToList(), doc.RasterDpi))
                 : Results.NotFound()).RequirePermission(PurchasesPermissions.View);
 
-        app.MapGet(PurchasesApi.Payments,async (Guid? vendorId, PurchaseService s, CancellationToken ct) =>
+        // Expenses (part 5).
+        app.MapGet(ExpensesApi.Categories, async (ExpenseService s, CancellationToken ct) =>
+            Results.Ok(await s.CategoriesAsync(ct).ConfigureAwait(false))).RequireAnyPermission(PurchasesPermissions.View, PurchasesPermissions.Manage, "accounting.manage");
+        app.MapPost(ExpensesApi.Categories, async (SaveExpenseCategoryRequest r, ExpenseService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveCategoryAsync(null, r, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Manage);
+        app.MapPut(ExpensesApi.Categories + "/{id:guid}", async (Guid id, SaveExpenseCategoryRequest r, ExpenseService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveCategoryAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Manage);
+        app.MapGet(ExpensesApi.Expenses, async (DateOnly? from, DateOnly? to, Guid? categoryId, ExpenseService s, CancellationToken ct) =>
+        {
+            var end = to ?? Today;
+            return Results.Ok(await s.ListAsync(from ?? end.AddDays(-30), end, categoryId, ct).ConfigureAwait(false));
+        }).RequirePermission(PurchasesPermissions.View);
+        app.MapPost(ExpensesApi.Expenses, async (CreateExpenseRequest r, ExpenseService s, CancellationToken ct) =>
+            Results.Ok(await s.CreateAsync(r, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Pay);
+        app.MapPost("/api/v1/purchases/expenses/{id:guid}/void", async (Guid id, VoidPurchaseRequest r, ExpenseService s, CancellationToken ct) =>
+            Results.Ok(await s.VoidAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Pay);
+        app.MapGet("/api/v1/purchases/expenses/{id:guid}/print", async (Guid id, ExpenseService s, CancellationToken ct) =>
+            await s.PrintAsync(id, ct).ConfigureAwait(false) is { } doc
+                ? Results.Ok(new ErpPos.Settings.Contracts.RenderedDocumentDto($"expense-{id:N}.pdf", Convert.ToBase64String(doc.Pdf),
+                    doc.Pages.Select(Convert.ToBase64String).ToList(), doc.RasterDpi))
+                : Results.NotFound()).RequirePermission(PurchasesPermissions.View);
+
+        app.MapGet(PurchasesApi.Payments, async (Guid? vendorId, PurchaseService s, CancellationToken ct) =>
             Results.Ok(await s.PaymentsAsync(vendorId, ct).ConfigureAwait(false))).RequireAnyPermission(PurchasesPermissions.View, PurchasesPermissions.Pay);
         app.MapPost(PurchasesApi.Payments, async (CreateSupplierPaymentRequest r, PurchaseService s, CancellationToken ct) =>
             Results.Ok(await s.PayAsync(r, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Pay);

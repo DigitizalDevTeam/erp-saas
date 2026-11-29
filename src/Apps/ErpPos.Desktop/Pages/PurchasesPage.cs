@@ -85,6 +85,7 @@ public sealed partial class PurchasesViewModel(IdentityApi api) : ObservableObje
 
             FilterType ??= TypeFilters[0];
             await LoadDocumentsAsync().ConfigureAwait(true);
+            await LoadExpensesAsync().ConfigureAwait(true);
             if (EditLines.Count == 0)
             {
                 NewDocument();
@@ -448,6 +449,127 @@ public sealed partial class PurchasesViewModel(IdentityApi api) : ObservableObje
         }
     }
 
+    // ---- expenses ----------------------------------------------------------------------------
+
+    public ObservableCollection<ExpenseCategoryRow> CategoryRows { get; } = [];
+
+    public ObservableCollection<OptionItem> CategoryOptions { get; } = [];
+
+    public ObservableCollection<OptionItem> PaidFromOptions { get; } = [];
+
+    public ObservableCollection<OptionItem> ExpenseVendorOptions { get; } = [];
+
+    public ObservableCollection<ExpenseDto> Expenses { get; } = [];
+
+    [ObservableProperty]
+    public partial DateTime ExpenseDate { get; set; } = DateTime.Today;
+
+    [ObservableProperty]
+    public partial OptionItem? ExpenseCategory { get; set; }
+
+    [ObservableProperty]
+    public partial string? ExpenseDescription { get; set; }
+
+    [ObservableProperty]
+    public partial double ExpenseAmount { get; set; }
+
+    [ObservableProperty]
+    public partial OptionItem? ExpenseTax { get; set; }
+
+    [ObservableProperty]
+    public partial OptionItem? ExpenseVendor { get; set; }
+
+    [ObservableProperty]
+    public partial OptionItem? ExpensePaidFrom { get; set; }
+
+    [ObservableProperty]
+    public partial string? ExpenseReference { get; set; }
+
+    [ObservableProperty]
+    public partial DateTime ExpensesFrom { get; set; } = DateTime.Today.AddDays(-30);
+
+    [ObservableProperty]
+    public partial DateTime ExpensesTo { get; set; } = DateTime.Today;
+
+    [ObservableProperty]
+    public partial string? ExpenseVoidReason { get; set; }
+
+    [RelayCommand]
+    private async Task LoadExpensesAsync()
+    {
+        try
+        {
+            var categories = await api.GetAsync<List<ExpenseCategoryDto>>(ExpensesApi.Categories).ConfigureAwait(true) ?? [];
+            CategoryRows.ReplaceAll(categories.Select(c => new ExpenseCategoryRow(c.Id, c.Name, c.IsActive)));
+            CategoryOptions.ReplaceAll(categories.Where(c => c.IsActive).Select(c => new OptionItem(c.Id, c.Name)));
+            ExpenseCategory = CategoryOptions.FirstOrDefault(c => c.Id == ExpenseCategory?.Id) ?? CategoryOptions.FirstOrDefault();
+            PaidFromOptions.ReplaceAll([new OptionItem(null, "Exp_OnAccount"), .. MoneyAccounts]);
+            ExpensePaidFrom ??= PaidFromOptions.Count > 1 ? PaidFromOptions[1] : PaidFromOptions[0];
+            ExpenseVendorOptions.ReplaceAll([OptionItem.None(), .. VendorOptions]);
+            ExpenseVendor ??= ExpenseVendorOptions[0];
+            ExpenseTax ??= TaxOptions.FirstOrDefault();
+            Expenses.ReplaceAll(await api.GetAsync<List<ExpenseDto>>($"{ExpensesApi.Expenses}?from={ExpensesFrom:yyyy-MM-dd}&to={ExpensesTo:yyyy-MM-dd}").ConfigureAwait(true) ?? []);
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
+        }
+    }
+
+    [RelayCommand]
+    private void AddCategory() => CategoryRows.Insert(0, new ExpenseCategoryRow(Guid.Empty, string.Empty, true));
+
+    [RelayCommand]
+    private async Task SaveCategoryAsync(ExpenseCategoryRow? row)
+    {
+        if (row is not null && await SendAsync(row.Id == Guid.Empty ? HttpMethod.Post : HttpMethod.Put,
+                row.Id == Guid.Empty ? ExpensesApi.Categories : $"{ExpensesApi.Categories}/{row.Id}", new SaveExpenseCategoryRequest(row.Name ?? string.Empty, row.IsActive))
+                .ConfigureAwait(true) is not null)
+        {
+            await LoadExpensesAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveExpenseAsync()
+    {
+        if (ExpenseCategory?.Id is not { } category)
+        {
+            Show(T["PurErr_expense_category"], error: true);
+            return;
+        }
+
+        var body = new CreateExpenseRequest(DateOnly.FromDateTime(ExpenseDate), category, ExpenseDescription ?? string.Empty, (decimal)ExpenseAmount, ExpenseTax?.Id,
+            ExpenseVendor?.Id, ExpenseReference, ExpensePaidFrom?.Id);
+        if (await SendAsync(HttpMethod.Post, ExpensesApi.Expenses, body).ConfigureAwait(true) is not null)
+        {
+            (ExpenseDescription, ExpenseAmount, ExpenseReference) = (null, 0, null);
+            await LoadExpensesAsync().ConfigureAwait(true);
+            await LoadVendorsOnlyAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task VoidExpenseAsync(ExpenseDto? expense)
+    {
+        if (expense is { Status: 0 } && await SendAsync(HttpMethod.Post, ExpensesApi.Void(expense.Id), new VoidPurchaseRequest(ExpenseVoidReason ?? string.Empty))
+                .ConfigureAwait(true) is not null)
+        {
+            ExpenseVoidReason = null;
+            await LoadExpensesAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task PrintExpenseAsync(ExpenseDto? expense)
+    {
+        if (expense is not null && await Printing.DocumentPreview.ShowAsync(api, ExpensesApi.Print(expense.Id), "Exp_Voucher", PrintSlots.Purchases).ConfigureAwait(true)
+                is { } error)
+        {
+            Show(error, error: true);
+        }
+    }
+
     // ---- shared ------------------------------------------------------------------------------
 
     private async Task<PurchaseResult?> SendAsync(HttpMethod method, string route, object body)
@@ -527,6 +649,17 @@ public sealed partial class PurchaseEditLine(ObservableCollection<OptionItem> pr
     /// <summary>The rate from the tax label "IVA16 (16%)".</summary>
     public decimal TaxRate => Tax?.Text is { } text && text.LastIndexOf('(') is var i and >= 0 && decimal.TryParse(text[(i + 1)..].TrimEnd(')', '%'),
         System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.CurrentCulture, out var rate) ? rate : 0;
+}
+
+public sealed partial class ExpenseCategoryRow(Guid id, string name, bool isActive) : ObservableObject
+{
+    public Guid Id { get; } = id;
+
+    [ObservableProperty]
+    public partial string? Name { get; set; } = name;
+
+    [ObservableProperty]
+    public partial bool IsActive { get; set; } = isActive;
 }
 
 public sealed partial class VendorRow : ObservableObject

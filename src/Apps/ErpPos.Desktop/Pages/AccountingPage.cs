@@ -467,6 +467,7 @@ public sealed partial class AccountingViewModel(IdentityApi api) : ObservableObj
         _scopeChoices[MappingScopes.PaymentMethod] = Opts(await api.GetAsync<List<IdName>>(ErpPos.Sales.Contracts.SalesApi.PaymentMethods).ConfigureAwait(true));
         _scopeChoices[MappingScopes.TaxCode] = Opts(await api.GetAsync<List<IdName>>(ErpPos.Settings.Contracts.SettingsApi.Taxes).ConfigureAwait(true));
         _scopeChoices[MappingScopes.MoneyAccount] = Opts(await api.GetAsync<List<IdName>>(ErpPos.Treasury.Contracts.TreasuryApi.Accounts).ConfigureAwait(true));
+        _scopeChoices[MappingScopes.ExpenseCategory] = Opts(await api.GetAsync<List<IdName>>(ErpPos.Purchases.Contracts.ExpensesApi.Categories).ConfigureAwait(true));
     }
 
     /// <summary>Adds an override row under the key (choose the record and the account, then save).</summary>

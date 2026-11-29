@@ -74,7 +74,14 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
         // Customer entries of sales documents and receipts are booked by their own rules (document, money); only the POS ones here.
         return new Work(Added<PosSale>(db), Added<PosSaleLine>(db), Added<PosSaleTax>(db), Added<PosPayment>(db),
             Added<CustomerEntry>(db).Where(e => e.SourceType == Run.PosSource).ToList(),
-            Added<MoneyMovement>(db), Added<StockMovement>(db).Where(m => m.TotalCost != 0).ToList(), voided) { Purchases = purchases, SalesDocs = salesDocs };
+            Added<MoneyMovement>(db), Added<StockMovement>(db).Where(m => m.TotalCost != 0).ToList(), voided)
+        {
+            Purchases = purchases,
+            SalesDocs = salesDocs,
+            Expenses = [.. Added<Expense>(db).Select(e => (e, 1)), .. db.ChangeTracker.Entries<Expense>()
+                .Where(e => e.State == EntityState.Modified && e.Entity.Status == ExpenseStatus.Voided && e.Property(x => x.Status).OriginalValue == ExpenseStatus.Posted)
+                .Select(e => (e.Entity, -1))],
+        };
     }
 
     private static bool WasCompleted(EntityEntry<PosSale> e) =>
@@ -87,8 +94,10 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
 
         public List<(SalesDocument Doc, int Direction)> SalesDocs { get; init; } = [];
 
+        public List<(Expense Expense, int Direction)> Expenses { get; init; } = [];
+
         public bool IsEmpty => Sales.Count + Lines.Count + Taxes.Count + Payments.Count + CustomerEntries.Count + Money.Count + Stock.Count + Voided.Count
-            + Purchases.Count + SalesDocs.Count == 0;
+            + Purchases.Count + SalesDocs.Count + Expenses.Count == 0;
     }
 
     /// <summary>One save's posting: lookups loaded once, drafts grouped per source document and date.</summary>
@@ -257,6 +266,11 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
                 SalesDoc(doc, direction);
             }
 
+            foreach (var (expense, direction) in w.Expenses)
+            {
+                ExpenseRule(expense, direction);
+            }
+
             NetClearing();
         }
 
@@ -271,6 +285,35 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
         private Dictionary<Guid, Guid> _receiptCustomer = [];
 
         public const string SalesDocSource = "sal_doc";
+        public const string ExpenseSource = "pur_expense";
+
+        /// <summary>
+        /// A direct expense: Dr the category's expense account, Dr VAT input; Cr the supplier's payable
+        /// when not paid now (when paid, the money movement in the same journal is the credit). Void reverses.
+        /// </summary>
+        private void ExpenseRule(Expense e, int direction)
+        {
+            var date = direction > 0 ? e.Date : DateOnly.FromDateTime(e.VoidedAtUtc ?? clock.UtcNow.UtcDateTime);
+            var d = Draft(ExpenseSource, e.Id, date, JournalKind.Purchase, null);
+            (d.Kind, d.Description, d.Reference) = (JournalKind.Purchase, (direction > 0 ? "Expense: " : "Expense voided: ") + e.Description, e.Number);
+            d.Add(new DraftLine(Map.Resolve(MappingKeys.ExpensesExpense, (MappingScopes.ExpenseCategory, e.CategoryId), (MappingScopes.Branch, e.BranchId)),
+                e.NetAmount * direction) { BranchId = e.BranchId, Description = e.Description, SourceLineId = e.Id });
+            if (e.TaxCodeId is { } tax && e.TaxAmount != 0)
+            {
+                d.Add(new DraftLine(Map.Resolve(MappingKeys.PurchasesVatInput, (MappingScopes.TaxCode, tax)), e.TaxAmount * direction)
+                {
+                    BranchId = e.BranchId, TaxCodeId = tax, TaxBase = e.NetAmount * direction, Description = e.Description,
+                });
+            }
+
+            if (e.PaidFromAccountId is null)
+            {
+                d.Add(new DraftLine(Map.Resolve(MappingKeys.PurchasesPayable, (MappingScopes.Branch, e.BranchId)), -e.Total * direction)
+                {
+                    BranchId = e.BranchId, PartyType = PartyType.Vendor, PartyId = e.VendorId,
+                });
+            }
+        }
 
         /// <summary>
         /// A sales invoice issued: Dr the customer's receivable, Cr revenue per line (by product /
@@ -540,6 +583,11 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
             if (paired)
             {
                 return;
+            }
+
+            if (m.SourceType == ExpenseSource)
+            {
+                return; // the expense rule books the other side (expense, VAT) in the same journal
             }
 
             if (m.Kind == MoneyKind.CustomerReceipt)

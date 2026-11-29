@@ -217,6 +217,101 @@
                 </DockPanel>
             </TabItem>
 
+            <!-- Expenses -->
+            <TabItem Header="{loc:Loc Exp_Tab}">
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="400" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ScrollViewer Style="{StaticResource TableScroll}">
+                        <StackPanel IsEnabled="{Binding CanPay}">
+                            <TextBlock Text="{loc:Loc Exp_New}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{loc:Loc Trs_Date}" Margin="0,0,0,4" />
+                                    <DatePicker SelectedDate="{Binding ExpenseDate}" AutomationProperties.Name="{loc:Loc Trs_Date}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{loc:Loc Exp_Category}" Margin="0,0,0,4" />
+                                    <ComboBox ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding ExpenseCategory}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Exp_Category}" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{loc:Loc Acc_Description}" Margin="0,8,0,4" />
+                            <ui:TextBox Text="{Binding ExpenseDescription, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" AutomationProperties.Name="{loc:Loc Acc_Description}" />
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{loc:Loc Exp_Net}" Margin="0,0,0,4" />
+                                    <ui:NumberBox Value="{Binding ExpenseAmount, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" SpinButtonPlacementMode="Hidden"
+                                                  ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc Exp_Net}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{loc:Loc Vat_Tax}" Margin="0,0,0,4" />
+                                    <ComboBox ItemsSource="{Binding TaxOptions}" SelectedItem="{Binding ExpenseTax}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Vat_Tax}" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{loc:Loc Exp_PaidFrom}" Margin="0,8,0,4" />
+                            <ComboBox ItemsSource="{Binding PaidFromOptions}" SelectedItem="{Binding ExpensePaidFrom}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Exp_PaidFrom}" />
+                            <TextBlock Text="{loc:Loc Pur_Vendor}" Margin="0,8,0,4" />
+                            <ComboBox ItemsSource="{Binding ExpenseVendorOptions}" SelectedItem="{Binding ExpenseVendor}" DisplayMemberPath="Label" IsTextSearchEnabled="True"
+                                      AutomationProperties.Name="{loc:Loc Pur_Vendor}" />
+                            <TextBlock Text="{loc:Loc Trs_Reference}" Margin="0,8,0,4" />
+                            <ui:TextBox Text="{Binding ExpenseReference, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" AutomationProperties.Name="{loc:Loc Trs_Reference}" />
+                            <ui:Button Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Margin="0,12,0,0" Command="{Binding SaveExpenseCommand}" />
+
+                            <TextBlock Text="{loc:Loc Exp_Categories}" FontSize="15" FontWeight="SemiBold" Margin="0,20,0,6" />
+                            <ui:Button Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddCategoryCommand}" Margin="0,0,0,6" IsEnabled="{Binding CanManage}" />
+                            <ItemsControl ItemsSource="{Binding CategoryRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="56" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions>
+                                            <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" Margin="0,0,6,0" AutomationProperties.Name="{loc:Loc Exp_Category}" />
+                                            <CheckBox Grid.Column="1" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                            <ui:Button Grid.Column="2" Icon="{ui:SymbolIcon Save24}" ToolTip="{loc:Loc Common_Save}" AutomationProperties.Name="{loc:Loc Common_Save}"
+                                                       Command="{Binding DataContext.SaveCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{loc:Loc Exp_MappingHint}" Opacity="0.7" TextWrapping="Wrap" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </ScrollViewer>
+                    <DockPanel Grid.Column="2">
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <DatePicker SelectedDate="{Binding ExpensesFrom}" Width="140" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Trs_From}" />
+                            <DatePicker SelectedDate="{Binding ExpensesTo}" Width="140" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Trs_To}" />
+                            <ui:Button Content="{loc:Loc Trs_Show}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadExpensesCommand}" Margin="0,0,16,0" />
+                            <ui:TextBox Text="{Binding ExpenseVoidReason, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Pur_VoidReason}" Width="200"
+                                        AutomationProperties.Name="{loc:Loc Pur_VoidReason}" />
+                        </WrapPanel>
+                        <DataGrid ItemsSource="{Binding Expenses}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Exp_Tab}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Loc Trs_Number}" Binding="{Binding Number}" Width="100" />
+                                <DataGridTextColumn Header="{loc:Loc Trs_Date}" Binding="{Binding Date, StringFormat=d}" Width="90" />
+                                <DataGridTextColumn Header="{loc:Loc Exp_Category}" Binding="{Binding Category}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc Acc_Description}" Binding="{Binding Description}" Width="2*" />
+                                <DataGridTextColumn Header="{loc:Loc Pur_Vendor}" Binding="{Binding Vendor}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc Pos_Total}" Binding="{Binding Total, StringFormat=N2}" Width="100" ElementStyle="{StaticResource NumCell}" />
+                                <DataGridTemplateColumn Width="96">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <ui:Button Icon="{ui:SymbolIcon Print24}" Padding="6,2" Margin="0,0,4,0" ToolTip="{loc:Loc Pos_Reprint}" AutomationProperties.Name="{loc:Loc Pos_Reprint}"
+                                                           Command="{Binding DataContext.PrintExpenseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                <ui:Button Icon="{ui:SymbolIcon DismissCircle24}" Padding="6,2" ToolTip="{loc:Loc Pur_Void}" AutomationProperties.Name="{loc:Loc Pur_Void}"
+                                                           Command="{Binding DataContext.VoidExpenseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
             <!-- Supplier payments -->
             <TabItem Header="{loc:Loc Pur_TabPayments}" IsEnabled="{Binding CanPay}">
                 <Grid Margin="0,12,0,0">

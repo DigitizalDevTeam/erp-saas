@@ -86,3 +86,29 @@ public sealed record PurchaseResult(bool Success, string? ErrorCode, string? Err
 
     public static PurchaseResult Fail(string code, string message) => new(false, code, message);
 }
+
+// ---- expenses (Phase 3 part 5) -----------------------------------------------------------------------
+
+public static class ExpensesApi
+{
+    public const string Categories = "/api/v1/purchases/expense-categories";
+
+    /// <summary>GET ?from=&amp;to=&amp;categoryId= ; POST <see cref="CreateExpenseRequest"/>.</summary>
+    public const string Expenses = "/api/v1/purchases/expenses";
+
+    public static string Void(Guid id) => $"/api/v1/purchases/expenses/{id}/void";
+
+    public static string Print(Guid id) => $"/api/v1/purchases/expenses/{id}/print";
+}
+
+public sealed record ExpenseCategoryDto(Guid Id, string Name, bool IsActive);
+
+public sealed record SaveExpenseCategoryRequest(string Name, bool IsActive);
+
+/// <param name="PaidFromAccountId">Paid now from this treasury account; null = owed to <paramref name="VendorId"/>.</param>
+public sealed record CreateExpenseRequest(DateOnly Date, Guid CategoryId, string Description, decimal NetAmount, Guid? TaxCodeId, Guid? VendorId, string? Reference,
+    Guid? PaidFromAccountId);
+
+/// <param name="Status">0 posted, 1 voided.</param>
+public sealed record ExpenseDto(Guid Id, string Number, DateOnly Date, Guid CategoryId, string Category, string Description, Guid? VendorId, string? Vendor,
+    string? Reference, decimal NetAmount, decimal TaxAmount, decimal Total, Guid? PaidFromAccountId, int Status);
