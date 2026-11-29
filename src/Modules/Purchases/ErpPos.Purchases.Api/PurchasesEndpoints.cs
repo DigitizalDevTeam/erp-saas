@@ -41,7 +41,13 @@ public static class PurchasesEndpoints
         app.MapPost("/api/v1/purchases/documents/{id:guid}/void", async (Guid id, VoidPurchaseRequest r, PurchaseService s, CancellationToken ct) =>
             Results.Ok(await s.VoidAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Manage);
 
-        app.MapGet(PurchasesApi.Payments, async (Guid? vendorId, PurchaseService s, CancellationToken ct) =>
+        app.MapGet("/api/v1/purchases/documents/{id:guid}/print", async (Guid id, PurchasePrints prints, CancellationToken ct) =>
+            await prints.PrintAsync(id, ct).ConfigureAwait(false) is { } doc
+                ? Results.Ok(new ErpPos.Settings.Contracts.RenderedDocumentDto($"purchase-{id:N}.pdf", Convert.ToBase64String(doc.Pdf),
+                    doc.Pages.Select(Convert.ToBase64String).ToList(), doc.RasterDpi))
+                : Results.NotFound()).RequirePermission(PurchasesPermissions.View);
+
+        app.MapGet(PurchasesApi.Payments,async (Guid? vendorId, PurchaseService s, CancellationToken ct) =>
             Results.Ok(await s.PaymentsAsync(vendorId, ct).ConfigureAwait(false))).RequireAnyPermission(PurchasesPermissions.View, PurchasesPermissions.Pay);
         app.MapPost(PurchasesApi.Payments, async (CreateSupplierPaymentRequest r, PurchaseService s, CancellationToken ct) =>
             Results.Ok(await s.PayAsync(r, ct).ConfigureAwait(false))).RequirePermission(PurchasesPermissions.Pay);

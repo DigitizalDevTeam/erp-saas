@@ -1293,4 +1293,65 @@
   <data name="PosAudit_discount" xml:space="preserve"><value>Discount over the limit</value></data>
   <data name="PosAudit_credit" xml:space="preserve"><value>Credit over the limit</value></data>
   <data name="PosAudit_negative_stock" xml:space="preserve"><value>Sold without stock</value></data>
+  <data name="Nav_Purchases" xml:space="preserve"><value>Purchases</value></data>
+  <data name="PermModule_purchases" xml:space="preserve"><value>Purchases</value></data>
+  <data name="Perm_purchases_view" xml:space="preserve"><value>See suppliers, purchase documents and payments</value></data>
+  <data name="Perm_purchases_manage" xml:space="preserve"><value>Suppliers and purchase documents (draft, issue, convert, void)</value></data>
+  <data name="Perm_purchases_pay" xml:space="preserve"><value>Pay suppliers</value></data>
+  <data name="PurDoc_0" xml:space="preserve"><value>Purchase quotation</value></data>
+  <data name="PurDoc_1" xml:space="preserve"><value>Purchase proforma</value></data>
+  <data name="PurDoc_2" xml:space="preserve"><value>Purchase order</value></data>
+  <data name="PurDoc_3" xml:space="preserve"><value>Goods received</value></data>
+  <data name="PurDoc_4" xml:space="preserve"><value>Supplier invoice</value></data>
+  <data name="PurDoc_5" xml:space="preserve"><value>Supplier credit note</value></data>
+  <data name="PurDoc_6" xml:space="preserve"><value>Supplier debit note</value></data>
+  <data name="PurStatus_0" xml:space="preserve"><value>Draft</value></data>
+  <data name="PurStatus_1" xml:space="preserve"><value>Open</value></data>
+  <data name="PurStatus_2" xml:space="preserve"><value>Closed</value></data>
+  <data name="PurStatus_3" xml:space="preserve"><value>Voided</value></data>
+  <data name="Pur_TabDocuments" xml:space="preserve"><value>Documents</value></data>
+  <data name="Pur_TabVendors" xml:space="preserve"><value>Suppliers</value></data>
+  <data name="Pur_TabPayments" xml:space="preserve"><value>Payments</value></data>
+  <data name="Pur_New" xml:space="preserve"><value>New document</value></data>
+  <data name="Pur_Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Pur_Search" xml:space="preserve"><value>Number or supplier reference</value></data>
+  <data name="Pur_Vendor" xml:space="preserve"><value>Supplier</value></data>
+  <data name="Pur_Due" xml:space="preserve"><value>Due</value></data>
+  <data name="Pur_SupplierRef" xml:space="preserve"><value>Supplier ref.</value></data>
+  <data name="Pur_Outstanding" xml:space="preserve"><value>To pay</value></data>
+  <data name="Pur_Warehouse" xml:space="preserve"><value>Warehouse the goods go into</value></data>
+  <data name="Pur_Product" xml:space="preserve"><value>Product</value></data>
+  <data name="Pur_FreeText" xml:space="preserve"><value>(free text / service)</value></data>
+  <data name="Pur_Qty" xml:space="preserve"><value>Qty</value></data>
+  <data name="Pur_Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Pur_UnitCost" xml:space="preserve"><value>Unit cost</value></data>
+  <data name="Pur_Discount" xml:space="preserve"><value>Discount</value></data>
+  <data name="Pur_Lot" xml:space="preserve"><value>Lot</value></data>
+  <data name="Pur_Totals" xml:space="preserve"><value>Net {0} · VAT {1} · total {2}</value></data>
+  <data name="Pur_SaveDraft" xml:space="preserve"><value>Save draft</value></data>
+  <data name="Pur_Issue" xml:space="preserve"><value>Issue</value></data>
+  <data name="Pur_ConvertTo" xml:space="preserve"><value>Convert to</value></data>
+  <data name="Pur_Convert" xml:space="preserve"><value>Convert</value></data>
+  <data name="Pur_Converted" xml:space="preserve"><value>A new draft was made from the open quantities.</value></data>
+  <data name="Pur_VoidReason" xml:space="preserve"><value>Why is it voided?</value></data>
+  <data name="Pur_Void" xml:space="preserve"><value>Void</value></data>
+  <data name="Pur_Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Pur_Address" xml:space="preserve"><value>Address</value></data>
+  <data name="Pur_PayDays" xml:space="preserve"><value>Days</value></data>
+  <data name="Pur_Overdue" xml:space="preserve"><value>Overdue</value></data>
+  <data name="Pur_OpenBills" xml:space="preserve"><value>Open invoices</value></data>
+  <data name="Pur_PayHint" xml:space="preserve"><value>The amount pays the oldest invoices first; anything over is an advance to the supplier.</value></data>
+  <data name="Pur_Pay" xml:space="preserve"><value>Pay</value></data>
+  <data name="PurErr_vendor_invalid" xml:space="preserve"><value>Enter the supplier's name.</value></data>
+  <data name="PurErr_vendor_code" xml:space="preserve"><value>Another supplier has this code.</value></data>
+  <data name="PurErr_purchase_lines" xml:space="preserve"><value>Add lines with a product or a description, a quantity above zero and a cost.</value></data>
+  <data name="PurErr_purchase_vendor" xml:space="preserve"><value>Choose an active supplier.</value></data>
+  <data name="PurErr_purchase_warehouse" xml:space="preserve"><value>Choose the warehouse the goods go into.</value></data>
+  <data name="PurErr_purchase_not_draft" xml:space="preserve"><value>Only a draft can be changed or issued.</value></data>
+  <data name="PurErr_purchase_convert" xml:space="preserve"><value>This document can't be converted to that type.</value></data>
+  <data name="PurErr_purchase_nothing_open" xml:space="preserve"><value>Everything on this document was already taken further.</value></data>
+  <data name="PurErr_purchase_used" xml:space="preserve"><value>A later document was made from this one; void that first.</value></data>
+  <data name="PurErr_purchase_paid" xml:space="preserve"><value>Payments are allocated to this invoice; void them first.</value></data>
+  <data name="PurErr_purchase_reason" xml:space="preserve"><value>Enter why the document is voided.</value></data>
+  <data name="PurErr_payment_amount" xml:space="preserve"><value>Enter an amount above zero.</value></data>
 </root>

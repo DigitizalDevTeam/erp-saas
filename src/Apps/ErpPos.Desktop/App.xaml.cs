@@ -88,6 +88,10 @@ public partial class App : Application
                 services.AddSingleton(new NavItem(
                     "Nav_PosSetup", Wpf.Ui.Controls.SymbolRegular.Options24, typeof(Pages.PosSetupViewModel),
                     Order: 20, RequiredPermission: ErpPos.Sales.Contracts.SalesPermissions.Setup, Group: NavGroups.Pos));
+                services.AddTransient<Pages.PurchasesViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Purchases", Wpf.Ui.Controls.SymbolRegular.BoxArrowLeft24, typeof(Pages.PurchasesViewModel),
+                    Order: 20, RequiredPermission: ErpPos.Purchases.Contracts.PurchasesPermissions.View, Group: NavGroups.Accounting));
                 services.AddTransient<Pages.InvoicesViewModel>();
                 services.AddSingleton(new NavItem(
                     "Nav_Invoices", Wpf.Ui.Controls.SymbolRegular.DocumentText24, typeof(Pages.InvoicesViewModel),

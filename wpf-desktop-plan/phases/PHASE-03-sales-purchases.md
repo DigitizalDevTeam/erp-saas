@@ -14,7 +14,10 @@ Decisions taken: payments go through Treasury (decision 12, one money path, alre
   - Modelo A: box 06 = input VAT on stock products, 07 = other, from the ledger (typed values still override). Seed now adds new chart accounts on existing databases (623).
   - Permissions `purchases.view`, `purchases.manage`, `purchases.pay`. 2 end-to-end tests (196 in total). Checked on MySQL: tables, seed, mapping.
   - Later: fixed-asset purchases (box 05, Phase 6), purchase returns of goods on a credit note, landed costs.
-- [ ] **Part 2 — purchases screens + prints** (#12–#19).
+- [x] **Part 2 — purchases screens + prints** (#12–#19).
+  - Desktop **Purchases** page (Accounting group): documents list (type / dates / search) with an editor below — supplier, dates, supplier reference, warehouse for goods received, lines (product or free text, qty, unit, cost, discount, tax, lot), live totals; Save draft, Issue (saves first), Convert to the next type (open quantities), Void (reason), Print. Suppliers tab (editable table with balance and overdue). Payments tab (supplier → open invoices → account, amount, date, reference → Pay; list with void).
+  - One A4 layout for all 7 types (supplier block, lot column on goods received, VAT per rate, totals, signature lines on goods received; drafts / voided marked). EN / PT.
+  - Later: supplier statement print (#10 style), serial entry on goods received lines, golden-file print tests.
 - [ ] **Part 3 — sales documents (server):** customers (full), one sales document model (quotation → proforma → proposal → invoice → delivery note → credit note), state machine, stock on delivery / invoice, customer receipts with allocation, credit notes, posting rules.
 - [ ] **Part 4 — sales screens + prints** (#1–#10), statements.
 - [ ] **Part 5 — expenses** (categories mapped to accounts, vouchers #20, payments) and other income.

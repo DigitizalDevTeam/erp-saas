@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\ErpPos.Purchases.Infrastructure\ErpPos.Purchases.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Identity\ErpPos.Identity.Api\ErpPos.Identity.Api.csproj" />
+    <ProjectReference Include="..\..\Settings\ErpPos.Settings.Contracts\ErpPos.Settings.Contracts.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

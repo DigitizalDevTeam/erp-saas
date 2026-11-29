@@ -130,6 +130,12 @@ public sealed class PurchaseTests : IDisposable
 
         var tb = await _acc.TrialBalanceAsync(Today.AddDays(-1), Today, null, "en");
         Assert.True(tb.Balanced);
+
+        var prints = new PurchasePrints(_db, new NoBranding());
+        foreach (var id in new[] { order, gr, bill })
+        {
+            Assert.True((await prints.PrintAsync(id))!.Pdf.Length > 1000);
+        }
     }
 
     [Fact]

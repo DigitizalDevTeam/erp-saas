@@ -9,6 +9,7 @@ public static class PurchasesModule
     {
         services.AddSingleton<IModuleModel, PurchasesModel>();
         services.AddScoped<PurchaseService>();
+        services.AddScoped<PurchasePrints>();
         return services;
     }
 }

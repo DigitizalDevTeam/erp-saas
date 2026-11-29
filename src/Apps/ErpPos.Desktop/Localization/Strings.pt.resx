@@ -1293,4 +1293,65 @@
   <data name="PosAudit_discount" xml:space="preserve"><value>Desconto acima do limite</value></data>
   <data name="PosAudit_credit" xml:space="preserve"><value>Crédito acima do limite</value></data>
   <data name="PosAudit_negative_stock" xml:space="preserve"><value>Venda sem stock</value></data>
+  <data name="Nav_Purchases" xml:space="preserve"><value>Compras</value></data>
+  <data name="PermModule_purchases" xml:space="preserve"><value>Compras</value></data>
+  <data name="Perm_purchases_view" xml:space="preserve"><value>Ver fornecedores, documentos de compra e pagamentos</value></data>
+  <data name="Perm_purchases_manage" xml:space="preserve"><value>Fornecedores e documentos de compra (rascunho, emitir, converter, anular)</value></data>
+  <data name="Perm_purchases_pay" xml:space="preserve"><value>Pagar a fornecedores</value></data>
+  <data name="PurDoc_0" xml:space="preserve"><value>Pedido de cotação</value></data>
+  <data name="PurDoc_1" xml:space="preserve"><value>Proforma de compra</value></data>
+  <data name="PurDoc_2" xml:space="preserve"><value>Encomenda</value></data>
+  <data name="PurDoc_3" xml:space="preserve"><value>Recepção de mercadoria</value></data>
+  <data name="PurDoc_4" xml:space="preserve"><value>Fatura de fornecedor</value></data>
+  <data name="PurDoc_5" xml:space="preserve"><value>Nota de crédito (fornecedor)</value></data>
+  <data name="PurDoc_6" xml:space="preserve"><value>Nota de débito (fornecedor)</value></data>
+  <data name="PurStatus_0" xml:space="preserve"><value>Rascunho</value></data>
+  <data name="PurStatus_1" xml:space="preserve"><value>Aberto</value></data>
+  <data name="PurStatus_2" xml:space="preserve"><value>Fechado</value></data>
+  <data name="PurStatus_3" xml:space="preserve"><value>Anulado</value></data>
+  <data name="Pur_TabDocuments" xml:space="preserve"><value>Documentos</value></data>
+  <data name="Pur_TabVendors" xml:space="preserve"><value>Fornecedores</value></data>
+  <data name="Pur_TabPayments" xml:space="preserve"><value>Pagamentos</value></data>
+  <data name="Pur_New" xml:space="preserve"><value>Novo documento</value></data>
+  <data name="Pur_Draft" xml:space="preserve"><value>Rascunho</value></data>
+  <data name="Pur_Search" xml:space="preserve"><value>Número ou referência do fornecedor</value></data>
+  <data name="Pur_Vendor" xml:space="preserve"><value>Fornecedor</value></data>
+  <data name="Pur_Due" xml:space="preserve"><value>Vencimento</value></data>
+  <data name="Pur_SupplierRef" xml:space="preserve"><value>Ref. fornecedor</value></data>
+  <data name="Pur_Outstanding" xml:space="preserve"><value>Por pagar</value></data>
+  <data name="Pur_Warehouse" xml:space="preserve"><value>Armazém de entrada</value></data>
+  <data name="Pur_Product" xml:space="preserve"><value>Produto</value></data>
+  <data name="Pur_FreeText" xml:space="preserve"><value>(texto livre / serviço)</value></data>
+  <data name="Pur_Qty" xml:space="preserve"><value>Qtd</value></data>
+  <data name="Pur_Unit" xml:space="preserve"><value>Unidade</value></data>
+  <data name="Pur_UnitCost" xml:space="preserve"><value>Custo unit.</value></data>
+  <data name="Pur_Discount" xml:space="preserve"><value>Desconto</value></data>
+  <data name="Pur_Lot" xml:space="preserve"><value>Lote</value></data>
+  <data name="Pur_Totals" xml:space="preserve"><value>Líquido {0} · IVA {1} · total {2}</value></data>
+  <data name="Pur_SaveDraft" xml:space="preserve"><value>Guardar rascunho</value></data>
+  <data name="Pur_Issue" xml:space="preserve"><value>Emitir</value></data>
+  <data name="Pur_ConvertTo" xml:space="preserve"><value>Converter em</value></data>
+  <data name="Pur_Convert" xml:space="preserve"><value>Converter</value></data>
+  <data name="Pur_Converted" xml:space="preserve"><value>Foi criado um rascunho com as quantidades em aberto.</value></data>
+  <data name="Pur_VoidReason" xml:space="preserve"><value>Motivo da anulação</value></data>
+  <data name="Pur_Void" xml:space="preserve"><value>Anular</value></data>
+  <data name="Pur_Phone" xml:space="preserve"><value>Telefone</value></data>
+  <data name="Pur_Address" xml:space="preserve"><value>Morada</value></data>
+  <data name="Pur_PayDays" xml:space="preserve"><value>Dias</value></data>
+  <data name="Pur_Overdue" xml:space="preserve"><value>Vencido</value></data>
+  <data name="Pur_OpenBills" xml:space="preserve"><value>Faturas em aberto</value></data>
+  <data name="Pur_PayHint" xml:space="preserve"><value>O valor paga primeiro as faturas mais antigas; o excesso fica como adiantamento ao fornecedor.</value></data>
+  <data name="Pur_Pay" xml:space="preserve"><value>Pagar</value></data>
+  <data name="PurErr_vendor_invalid" xml:space="preserve"><value>Indique o nome do fornecedor.</value></data>
+  <data name="PurErr_vendor_code" xml:space="preserve"><value>Outro fornecedor tem este código.</value></data>
+  <data name="PurErr_purchase_lines" xml:space="preserve"><value>Adicione linhas com produto ou descrição, quantidade acima de zero e custo.</value></data>
+  <data name="PurErr_purchase_vendor" xml:space="preserve"><value>Escolha um fornecedor activo.</value></data>
+  <data name="PurErr_purchase_warehouse" xml:space="preserve"><value>Escolha o armazém de entrada.</value></data>
+  <data name="PurErr_purchase_not_draft" xml:space="preserve"><value>Só um rascunho pode ser alterado ou emitido.</value></data>
+  <data name="PurErr_purchase_convert" xml:space="preserve"><value>Este documento não pode ser convertido nesse tipo.</value></data>
+  <data name="PurErr_purchase_nothing_open" xml:space="preserve"><value>Tudo neste documento já foi seguido.</value></data>
+  <data name="PurErr_purchase_used" xml:space="preserve"><value>Foi feito outro documento a partir deste; anule-o primeiro.</value></data>
+  <data name="PurErr_purchase_paid" xml:space="preserve"><value>Há pagamentos nesta fatura; anule-os primeiro.</value></data>
+  <data name="PurErr_purchase_reason" xml:space="preserve"><value>Indique o motivo da anulação.</value></data>
+  <data name="PurErr_payment_amount" xml:space="preserve"><value>Indique um valor acima de zero.</value></data>
 </root>
