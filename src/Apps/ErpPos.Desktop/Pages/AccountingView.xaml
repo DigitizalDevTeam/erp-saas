@@ -190,7 +190,7 @@
                                   AutomationProperties.Name="{loc:Loc Rec_Frequency}" ToolTip="{loc:Loc Rec_Frequency}" />
                         <ui:Button Content="{loc:Loc Rec_SaveAs}" Icon="{ui:SymbolIcon ArrowRepeatAll24}" Command="{Binding SaveAsRecurringCommand}" IsEnabled="{Binding JeBalanced}"
                                    Margin="0,0,16,6" />
-                        <ui:Button Content="{loc:Loc Imp_Button}" Icon="{ui:SymbolIcon DocumentArrowUp24}" Command="{Binding ImportJournalsCommand}" Margin="0,0,0,6" />
+                        <ui:Button Content="{loc:Loc Imp_Button}" Icon="{ui:SymbolIcon ArrowUpload24}" Command="{Binding ImportJournalsCommand}" Margin="0,0,0,6" />
                     </WrapPanel>
                     <ScrollViewer Style="{StaticResource TableScroll}">
                         <StackPanel>
@@ -494,7 +494,7 @@
                                     AutomationProperties.Name="{loc:Loc Bank_DateFormat}" />
                         <ui:NumberBox Value="{Binding StatementClosing, UpdateSourceTrigger=PropertyChanged}" MaxDecimalPlaces="2" SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False"
                                       Width="140" Margin="0,0,8,0" PlaceholderText="{loc:Loc Bank_Closing}" ToolTip="{loc:Loc Bank_Closing}" AutomationProperties.Name="{loc:Loc Bank_Closing}" />
-                        <ui:Button Content="{loc:Loc Bank_Import}" Icon="{ui:SymbolIcon DocumentArrowUp24}" Command="{Binding ImportStatementCommand}" Margin="0,0,8,0" />
+                        <ui:Button Content="{loc:Loc Bank_Import}" Icon="{ui:SymbolIcon ArrowUpload24}" Command="{Binding ImportStatementCommand}" Margin="0,0,8,0" />
                         <ui:Button Content="{loc:Loc Bank_AutoMatch}" Icon="{ui:SymbolIcon LinkMultiple24}" Command="{Binding AutoMatchCommand}" />
                     </WrapPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding ReconcileSummary}" FontWeight="SemiBold" Margin="0,0,0,8" TextWrapping="Wrap" />

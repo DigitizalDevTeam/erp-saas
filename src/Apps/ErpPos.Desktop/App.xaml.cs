@@ -22,6 +22,8 @@ public partial class App : Application
     private static readonly string LogFile = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ErpPos", "logs", "desktop.log");
 
+    private static bool _errorShowing;
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -31,9 +33,25 @@ public partial class App : Application
         {
             WriteLog(args.Exception);
             args.Handled = true;
-            System.Windows.MessageBox.Show(
-                LocalizationManager.Instance["Common_Error"] + "\n\n" + args.Exception.Message,
-                "ERPPOS", MessageBoxButton.OK, MessageBoxImage.Warning);
+
+            // The message box pumps messages, so a page that keeps failing (e.g. while it renders) would stack
+            // one box per failure: show one at a time and only log the repeats.
+            if (_errorShowing)
+            {
+                return;
+            }
+
+            _errorShowing = true;
+            try
+            {
+                System.Windows.MessageBox.Show(
+                    LocalizationManager.Instance["Common_Error"] + "\n\n" + args.Exception.Message,
+                    "ERPPOS", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            finally
+            {
+                _errorShowing = false;
+            }
         };
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {

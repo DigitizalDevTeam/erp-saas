@@ -64,6 +64,7 @@
     <Project Path="src/Platform/ErpPos.SharedKernel/ErpPos.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ErpPos.Desktop.Tests/ErpPos.Desktop.Tests.csproj" />
     <Project Path="tests/ErpPos.Hrm.Tests/ErpPos.Hrm.Tests.csproj" />
     <Project Path="tests/ErpPos.Identity.Tests/ErpPos.Identity.Tests.csproj" />
     <Project Path="tests/ErpPos.Inventory.Tests/ErpPos.Inventory.Tests.csproj" />
