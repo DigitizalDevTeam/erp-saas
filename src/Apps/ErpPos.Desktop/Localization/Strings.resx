@@ -1268,4 +1268,29 @@
   <data name="Vat_Box19" xml:space="preserve"><value>Interest and fines</value></data>
   <data name="Vat_Box20" xml:space="preserve"><value>Total to pay (18 + 19)</value></data>
   <data name="Vat_Box21" xml:space="preserve"><value>Credit to report (17)</value></data>
+  <data name="Nav_Invoices" xml:space="preserve"><value>Invoices</value></data>
+  <data name="Inv_Title" xml:space="preserve"><value>Invoice</value></data>
+  <data name="Inv_Make" xml:space="preserve"><value>Invoice (uses the customer on the cart)</value></data>
+  <data name="Inv_Issued" xml:space="preserve"><value>Invoice {0} issued.</value></data>
+  <data name="Inv_TabInvoices" xml:space="preserve"><value>Invoices</value></data>
+  <data name="Inv_TabAudit" xml:space="preserve"><value>POS audit</value></data>
+  <data name="Inv_Search" xml:space="preserve"><value>Number, customer or NUIT</value></data>
+  <data name="Inv_Hint" xml:space="preserve"><value>Credit sales get an invoice (FT) when made. For a cash sale, choose the customer on the POS cart, then use the invoice button in today's sales (FR).</value></data>
+  <data name="Inv_Sale" xml:space="preserve"><value>POS document</value></data>
+  <data name="Inv_Till" xml:space="preserve"><value>Till</value></data>
+  <data name="Inv_Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="Inv_User" xml:space="preserve"><value>By</value></data>
+  <data name="Inv_Approver" xml:space="preserve"><value>Approved by</value></data>
+  <data name="InvKind_0" xml:space="preserve"><value>Invoice (FT)</value></data>
+  <data name="InvKind_1" xml:space="preserve"><value>Invoice-receipt (FR)</value></data>
+  <data name="InvStatus_0" xml:space="preserve"><value>Issued</value></data>
+  <data name="InvStatus_1" xml:space="preserve"><value>Voided</value></data>
+  <data name="InvErr_invoice_customer" xml:space="preserve"><value>Choose the customer on the cart first (not the walk-in customer).</value></data>
+  <data name="InvErr_invoice_document" xml:space="preserve"><value>Only a completed cash or credit sale can get an invoice.</value></data>
+  <data name="InvErr_invoice_not_found" xml:space="preserve"><value>Sale not found.</value></data>
+  <data name="PosAudit_void" xml:space="preserve"><value>Void</value></data>
+  <data name="PosAudit_return" xml:space="preserve"><value>Return</value></data>
+  <data name="PosAudit_discount" xml:space="preserve"><value>Discount over the limit</value></data>
+  <data name="PosAudit_credit" xml:space="preserve"><value>Credit over the limit</value></data>
+  <data name="PosAudit_negative_stock" xml:space="preserve"><value>Sold without stock</value></data>
 </root>

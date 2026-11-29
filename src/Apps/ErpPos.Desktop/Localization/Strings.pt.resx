@@ -1268,4 +1268,29 @@
   <data name="Vat_Box19" xml:space="preserve"><value>Juros e multas</value></data>
   <data name="Vat_Box20" xml:space="preserve"><value>Total a pagar (18 + 19)</value></data>
   <data name="Vat_Box21" xml:space="preserve"><value>Crédito a reportar (17)</value></data>
+  <data name="Nav_Invoices" xml:space="preserve"><value>Faturas</value></data>
+  <data name="Inv_Title" xml:space="preserve"><value>Fatura</value></data>
+  <data name="Inv_Make" xml:space="preserve"><value>Fatura (usa o cliente do carrinho)</value></data>
+  <data name="Inv_Issued" xml:space="preserve"><value>Fatura {0} emitida.</value></data>
+  <data name="Inv_TabInvoices" xml:space="preserve"><value>Faturas</value></data>
+  <data name="Inv_TabAudit" xml:space="preserve"><value>Auditoria POS</value></data>
+  <data name="Inv_Search" xml:space="preserve"><value>Número, cliente ou NUIT</value></data>
+  <data name="Inv_Hint" xml:space="preserve"><value>As vendas a crédito têm fatura (FT) ao serem feitas. Para uma venda a dinheiro, escolha o cliente no carrinho do POS e use o botão de fatura nas vendas do dia (FR).</value></data>
+  <data name="Inv_Sale" xml:space="preserve"><value>Documento POS</value></data>
+  <data name="Inv_Till" xml:space="preserve"><value>Caixa</value></data>
+  <data name="Inv_Reason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="Inv_User" xml:space="preserve"><value>Por</value></data>
+  <data name="Inv_Approver" xml:space="preserve"><value>Aprovado por</value></data>
+  <data name="InvKind_0" xml:space="preserve"><value>Fatura (FT)</value></data>
+  <data name="InvKind_1" xml:space="preserve"><value>Fatura-recibo (FR)</value></data>
+  <data name="InvStatus_0" xml:space="preserve"><value>Emitida</value></data>
+  <data name="InvStatus_1" xml:space="preserve"><value>Anulada</value></data>
+  <data name="InvErr_invoice_customer" xml:space="preserve"><value>Escolha primeiro o cliente no carrinho (não o consumidor final).</value></data>
+  <data name="InvErr_invoice_document" xml:space="preserve"><value>Só uma venda a dinheiro ou a crédito concluída pode ter fatura.</value></data>
+  <data name="InvErr_invoice_not_found" xml:space="preserve"><value>Venda não encontrada.</value></data>
+  <data name="PosAudit_void" xml:space="preserve"><value>Anulação</value></data>
+  <data name="PosAudit_return" xml:space="preserve"><value>Devolução</value></data>
+  <data name="PosAudit_discount" xml:space="preserve"><value>Desconto acima do limite</value></data>
+  <data name="PosAudit_credit" xml:space="preserve"><value>Crédito acima do limite</value></data>
+  <data name="PosAudit_negative_stock" xml:space="preserve"><value>Venda sem stock</value></data>
 </root>

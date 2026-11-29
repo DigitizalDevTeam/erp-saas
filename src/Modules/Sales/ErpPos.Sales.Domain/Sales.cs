@@ -474,3 +474,79 @@ public sealed class PosSettings : Entity
     /// <summary>The "Consumidor final" customer used when a cash sale names none.</summary>
     public Guid? WalkInCustomerId { get; set; }
 }
+
+/// <summary>Kind of fiscal invoice issued from a POS document.</summary>
+public enum InvoiceKind
+{
+    /// <summary>FT — fatura: from a credit sale, paid later.</summary>
+    Invoice = 0,
+
+    /// <summary>FR — fatura-recibo: from a cash sale, already paid (customer with NUIT asked for it).</summary>
+    InvoiceReceipt = 1,
+}
+
+public enum InvoiceStatus
+{
+    Issued = 0,
+
+    /// <summary>Its POS document was voided.</summary>
+    Voided = 1,
+}
+
+/// <summary>
+/// A named-customer invoice for a POS document (PHASE-02 go-live core). It carries no money or stock
+/// of its own: the POS document already posted those. Customer name, NUIT and address are kept as
+/// they were when issued. One invoice per document.
+/// </summary>
+public sealed class Invoice : Entity
+{
+    private Invoice()
+    {
+    }
+
+    public Invoice(InvoiceKind kind, string number, Guid saleId, Guid customerId, DateOnly date, DateTime issuedAtUtc)
+    {
+        Kind = kind;
+        Number = number;
+        SaleId = saleId;
+        CustomerId = customerId;
+        Date = date;
+        IssuedAtUtc = issuedAtUtc;
+    }
+
+    public InvoiceKind Kind { get; private set; }
+
+    public string Number { get; private set; } = string.Empty;
+
+    public InvoiceStatus Status { get; set; }
+
+    public Guid SaleId { get; private set; }
+
+    public string SaleNumber { get; set; } = string.Empty;
+
+    public Guid BranchId { get; set; }
+
+    public Guid CustomerId { get; private set; }
+
+    public string CustomerName { get; set; } = string.Empty;
+
+    public string? CustomerTaxNumber { get; set; }
+
+    public string? CustomerAddress { get; set; }
+
+    public DateOnly Date { get; private set; }
+
+    public DateOnly? DueDate { get; set; }
+
+    public decimal NetTotal { get; set; }
+
+    public decimal TaxTotal { get; set; }
+
+    public decimal Total { get; set; }
+
+    public DateTime IssuedAtUtc { get; private set; }
+
+    public Guid? IssuedBy { get; set; }
+
+    public DateTime? VoidedAtUtc { get; set; }
+}

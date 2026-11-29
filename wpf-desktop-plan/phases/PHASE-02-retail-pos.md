@@ -48,7 +48,9 @@
 - [ ] **Part 5 — offline till:** local cache (products, prices, users + PIN hashes, managers, costs), sale queue with the till's own series, upload, offline sales review (shortages).
 - [ ] **Part 6 — invoices and VAT:** invoice entity from POS / credit sales, POS → invoice, VAT Modelo A + tax summary from ledger tax lines, POS audit; exit test.
   - [x] **VAT Modelo A + tax summary (#58, #49):** read from the ledger tax lines (tax code + tax base on the VAT output accounts), net of returns and voids, so the return always matches account 4433. Boxes 01–03 calculated (03 = 0 % sales unless typed), 04–10 / 16 / 19 typed until purchases exist, 11–21 same arithmetic as erp-saas. A4 prints, Accounting → VAT return tab. Box wording to confirm with the accountant.
-  - [ ] Invoice entity, POS → invoice, POS audit, exit test.
+  - [x] **Invoices:** FT issued with every credit sale, FR for a cash sale on request (named customer, not walk-in); one per document, customer name / NUIT / address kept as issued; no postings of its own (the sale posted); voided with its sale. A4 print (#1 style) with lines, VAT per rate and due date. POS today's sales → invoice button (customer on the cart); back-office **Invoices** page with re-print.
+  - [x] **POS audit:** voids, returns, discounts / credit / negative stock that needed a manager, with who did and who approved (Invoices page → POS audit).
+  - [ ] Exit test (3 tills, offline 20 sales — needs part 5). Later: credit notes for returns of invoiced sales (Phase 3).
 
 ## Module 10 — Retail POS
 - [ ] POS screen: landscape and narrow layouts, touch + barcode, quick product grid, search, park/recall cart

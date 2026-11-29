@@ -309,6 +309,43 @@ public sealed class AccountingPostingTests : IDisposable
     }
 
     [Fact]
+    public async Task InvoicesComeFromSalesAndAreVoidedWithThem()
+    {
+        var cola = NewProduct("Coca Cola", 116);
+        await Receive(cola, 10, 50);
+        var invoices = new InvoiceService(_db, new FakeNumbering(), new SystemClock(), new TillActor(Guid.NewGuid()), new FakeBranding());
+        var customer = (await _customers.SaveAsync(null, new SaveCustomerRequest(null, "Hotel Polana", "400555666", null, null, "Av. Julius Nyerere", 0, 30, null, true, null))).Id!.Value;
+        var journalsBefore = await _db.Set<Journal>().CountAsync();
+
+        // Cash sale to the walk-in customer: an invoice needs a named customer.
+        var cash = await Sell(cola, 1, [new PosPaymentRequest(await Method("CASH"), 116)]);
+        journalsBefore = await _db.Set<Journal>().CountAsync();
+        Assert.Equal("invoice.customer", (await invoices.IssueAsync(cash.Id!.Value, new IssueInvoiceRequest(null))).ErrorCode);
+        var fr = await invoices.IssueAsync(cash.Id!.Value, new IssueInvoiceRequest(customer));
+        Assert.True(fr.Success, fr.ErrorMessage);
+        Assert.StartsWith("invoice_receipt", fr.Number);
+        Assert.Equal(fr.Id, (await invoices.IssueAsync(cash.Id!.Value, new IssueInvoiceRequest(customer))).Id); // one per sale
+        Assert.Equal(journalsBefore, await _db.Set<Journal>().CountAsync()); // an invoice posts nothing of its own
+
+        var credit = await Sell(cola, 2, [], type: 1, customer: customer);
+        var ft = (await invoices.IssueAsync(credit.Id!.Value, new IssueInvoiceRequest(null)))!;
+        var dto = (await invoices.GetAsync(ft.Id!.Value))!;
+        Assert.Equal((0, "Hotel Polana", "400555666", 232m), (dto.Kind, dto.CustomerName, dto.CustomerTaxNumber, dto.Total));
+        Assert.NotNull(dto.DueDate);
+        Assert.True((await invoices.PrintAsync(ft.Id!.Value, false))!.Pdf.Length > 1000);
+
+        Assert.True((await _sales.VoidAsync(credit.Id!.Value, new VoidSaleRequest("Wrong customer"), Guid.NewGuid())).Success);
+        Assert.Equal(1, (await invoices.GetAsync(ft.Id!.Value))!.Status);
+        Assert.Equal(ft.Id, (await invoices.IssueAsync(credit.Id!.Value, new IssueInvoiceRequest(null))).Id); // the voided one, no new number
+
+        // POS audit: the void with who did it and who approved it.
+        var audit = await invoices.AuditAsync(Today, Today, null, (ids, _) => Task.FromResult<IReadOnlyDictionary<Guid, string>>(ids.ToDictionary(i => i, _ => "Ana")),
+            (ids, _) => Task.FromResult<IReadOnlyDictionary<Guid, Guid>>(ids.ToDictionary(i => i, _ => Guid.NewGuid())));
+        var v = Assert.Single(audit, a => a.Kind == "void");
+        Assert.Equal((credit.Number, "Wrong customer", "Ana"), (v.Number, v.Reason, v.Approver));
+    }
+
+    [Fact]
     public async Task AMappingOverrideSendsACategorysSalesToItsOwnAccount()
     {
         var food = new Category("Restaurante", null);

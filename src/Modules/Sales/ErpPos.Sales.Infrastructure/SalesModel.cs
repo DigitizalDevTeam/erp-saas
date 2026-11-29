@@ -76,6 +76,22 @@ public sealed class SalesModel : IModuleModel
 
         modelBuilder.Entity<PosSettings>(e => e.ToTable("pos_settings"));
 
+        modelBuilder.Entity<Invoice>(e =>
+        {
+            e.ToTable("sal_invoice");
+            e.Property(x => x.Kind).HasConversion<int>();
+            e.Property(x => x.Status).HasConversion<int>();
+            e.Property(x => x.Number).HasMaxLength(30).IsRequired();
+            e.Property(x => x.SaleNumber).HasMaxLength(30).IsRequired();
+            e.Property(x => x.CustomerName).HasMaxLength(150).IsRequired();
+            e.Property(x => x.CustomerTaxNumber).HasMaxLength(30);
+            e.Property(x => x.CustomerAddress).HasMaxLength(300);
+            e.HasIndex(x => x.Number).IsUnique();
+            e.HasIndex(x => x.SaleId).IsUnique();
+            e.HasIndex(x => new { x.CustomerId, x.Date });
+            e.HasIndex(x => x.Date);
+        });
+
         modelBuilder.Entity<DiningArea>(e =>
         {
             e.ToTable("pos_area");

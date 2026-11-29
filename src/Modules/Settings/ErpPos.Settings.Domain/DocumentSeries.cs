@@ -73,6 +73,7 @@ public static class DocumentTypes
     public static IReadOnlyList<(string Type, string Prefix, string Module)> Defaults { get; } =
     [
         ("invoice", "FT", "sales"),
+        ("invoice_receipt", "FR", "sales"),
         ("proforma", "FP", "sales"),
         ("quotation", "OR", "sales"),
         ("proposal", "PR", "sales"),

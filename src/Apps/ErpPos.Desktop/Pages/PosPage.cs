@@ -963,6 +963,41 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     [RelayCommand]
     private Task ReprintAsync(PosSaleSummary? sale) => sale is null ? Task.CompletedTask : PrintReceiptAsync(sale.Id, copy: true);
 
+    /// <summary>
+    /// Invoice for a sale: a credit sale already has its FT (re-printed); a cash sale gets an FR for
+    /// the customer chosen on the cart (the walk-in customer can't get one).
+    /// </summary>
+    [RelayCommand]
+    private async Task InvoiceSaleAsync(PosSaleSummary? sale)
+    {
+        if (sale is null)
+        {
+            return;
+        }
+
+        var t = LocalizationManager.Instance;
+        try
+        {
+            var r = await api.SendJsonAsync<InvoiceResult>(HttpMethod.Post, InvoiceApi.FromSale(sale.Id), new IssueInvoiceRequest(Customer?.Id)).ConfigureAwait(true);
+            if (r is not { Success: true, Id: { } id })
+            {
+                var key = t["InvErr_" + (r?.ErrorCode ?? "failed").Replace('.', '_')];
+                Show(key.StartsWith('[') ? r?.ErrorMessage ?? t["Common_Error"] : key, error: true);
+                return;
+            }
+
+            Show(string.Format(t.Culture, t["Inv_Issued"], r.Number), error: false);
+            if (await Printing.DocumentPreview.ShowAsync(api, InvoiceApi.Print(id), "Inv_Title", ErpPos.Settings.Contracts.PrintSlots.Sales).ConfigureAwait(true) is { } error)
+            {
+                Show(error, error: true);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            Show(t["Server_Unreachable"], error: true);
+        }
+    }
+
     [RelayCommand]
     private async Task VoidSaleAsync(PosSaleSummary? sale)
     {

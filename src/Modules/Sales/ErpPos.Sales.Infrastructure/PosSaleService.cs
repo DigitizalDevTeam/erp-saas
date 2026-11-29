@@ -460,6 +460,7 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
                 }
             }
 
+            await InvoiceService.VoidForSaleAsync(db, sale.Id, clock.UtcNow.UtcDateTime, ct).ConfigureAwait(false);
             (sale.Status, sale.VoidedAtUtc, sale.VoidedBy, sale.VoidReason, sale.VoidApprovalId) =
                 (PosSaleStatus.Voided, clock.UtcNow.UtcDateTime, actor.UserId, r.Reason.Trim(), approvalId);
             return new PosSaleResult(true, null, null, sale.Id, sale.Number, sale.Total);

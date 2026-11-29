@@ -335,6 +335,8 @@
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <ui:Button Icon="{ui:SymbolIcon Print24}" Padding="6,2" Margin="0,0,4,0" ToolTip="{loc:Loc Pos_Reprint}" AutomationProperties.Name="{loc:Loc Pos_Reprint}"
                                                        Command="{Binding DataContext.ReprintCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <ui:Button Icon="{ui:SymbolIcon DocumentText24}" Padding="6,2" Margin="0,0,4,0" ToolTip="{loc:Loc Inv_Make}" AutomationProperties.Name="{loc:Loc Inv_Make}"
+                                                       Command="{Binding DataContext.InvoiceSaleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                             <ui:Button Icon="{ui:SymbolIcon ArrowReply24}" Padding="6,2" Margin="0,0,4,0" ToolTip="{loc:Loc Pos_Return}" AutomationProperties.Name="{loc:Loc Pos_Return}"
                                                        Command="{Binding DataContext.StartReturnCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                                                        Visibility="{Binding DataContext.CanRefund, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
