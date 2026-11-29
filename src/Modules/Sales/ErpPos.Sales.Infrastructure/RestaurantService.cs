@@ -33,7 +33,7 @@ public sealed class RestaurantService(ErpPosDbContext db, SalesSetupService setu
 
     public async Task<IReadOnlyList<DiningTableDto>> TablesAsync(Guid? branchId, CancellationToken ct = default) =>
         await db.Set<DiningTable>().AsNoTracking().Where(t => !t.IsDeleted && (branchId == null || t.BranchId == branchId)).OrderBy(t => t.Sort).ThenBy(t => t.Name)
-            .Select(t => new DiningTableDto(t.Id, t.AreaId, t.BranchId, t.Name, t.Seats, t.Sort, t.IsActive)).ToListAsync(ct).ConfigureAwait(false);
+            .Select(t => new DiningTableDto(t.Id, t.AreaId, t.BranchId, t.Name, t.Seats, t.Sort, t.IsActive, t.PosX, t.PosY, t.Width, t.Height, t.Shape)).ToListAsync(ct).ConfigureAwait(false);
 
     public async Task<SalesResult> SaveAreaAsync(Guid? id, SaveDiningAreaRequest r, CancellationToken ct = default)
     {
@@ -111,7 +111,8 @@ public sealed class RestaurantService(ErpPosDbContext db, SalesSetupService setu
         var tables = (await TablesAsync(b, ct).ConfigureAwait(false)).Where(t => t.IsActive).ToList();
         var orders = await SummariesAsync(db.Set<TableOrder>().Where(o => o.BranchId == b && o.Status == TableOrderStatus.Open), names, ct).ConfigureAwait(false);
         return new FloorDto(b, areas,
-            tables.Select(t => new FloorTableDto(t.Id, t.AreaId, t.Name, t.Seats, orders.Where(o => o.TableId == t.Id).OrderBy(o => o.OpenedAtUtc).ToList())).ToList(),
+            tables.Select(t => new FloorTableDto(t.Id, t.AreaId, t.Name, t.Seats, orders.Where(o => o.TableId == t.Id).OrderBy(o => o.OpenedAtUtc).ToList(), t.PosX, t.PosY,
+                t.Width, t.Height, t.Shape)).ToList(),
             orders.Where(o => o.TableId == null).OrderBy(o => o.OpenedAtUtc).ToList());
     }
 
@@ -184,6 +185,12 @@ public sealed class RestaurantService(ErpPosDbContext db, SalesSetupService setu
             if (order is null)
             {
                 return RestaurantResult.Fail("rest.order", "The order is closed or the table doesn't exist.");
+            }
+
+            // Tables belong to their waiter: someone else needs the permission or a manager's approval.
+            if (!await MayWorkOnAsync(order, r.Approvals, authorize, ct).ConfigureAwait(false))
+            {
+                return new RestaurantResult(false, "approval.required", "This table belongs to another waiter.", ApprovalAction: RestaurantPermissions.TableOthers);
             }
 
             var quoted = await sales.QuoteAsync(new QuoteRequest(null, order.WarehouseId,
@@ -561,6 +568,31 @@ public sealed class RestaurantService(ErpPosDbContext db, SalesSetupService setu
 
     // ---- payment --------------------------------------------------------------------------------
 
+    /// <summary>The order's own waiter (or nobody yet) may always work on it; anyone else needs <see cref="RestaurantPermissions.TableOthers"/> or an approval.</summary>
+    private async Task<bool> MayWorkOnAsync(TableOrder order, IReadOnlyList<ApprovalRef>? approvals, AuthorizeAction authorize, CancellationToken ct) =>
+        order.WaiterId is null || order.WaiterId == actor.UserId
+        || await authorize(RestaurantPermissions.TableOthers, approvals?.FirstOrDefault(a => a.Action == RestaurantPermissions.TableOthers)?.ApprovalId, ct)
+            .ConfigureAwait(false);
+
+    /// <summary>Floor designer: positions, sizes and shapes of tables (only tables that exist).</summary>
+    public async Task<SalesResult> SaveLayoutAsync(SaveTableLayoutRequest r, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(r);
+        var ids = r.Tables.Select(t => t.TableId).ToList();
+        var tables = await db.Set<DiningTable>().Where(t => ids.Contains(t.Id)).ToDictionaryAsync(t => t.Id, ct).ConfigureAwait(false);
+        foreach (var item in r.Tables)
+        {
+            if (tables.TryGetValue(item.TableId, out var t))
+            {
+                (t.PosX, t.PosY, t.Width, t.Height, t.Shape) =
+                    (Math.Max(0, item.PosX), Math.Max(0, item.PosY), Math.Clamp(item.Width, 1, 8), Math.Clamp(item.Height, 1, 8), item.Shape == 1 ? 1 : 0);
+            }
+        }
+
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return new SalesResult(true, null, null);
+    }
+
     /// <summary>Pays a check: a POS sale (#PDV / #CRD / #INT) of its lines, without taking the stock again; the table frees when its last check is paid.</summary>
     public async Task<PosSaleResult> PayAsync(Guid orderId, PayOrderRequest r, AuthorizeAction authorize, CancellationToken ct = default)
     {
@@ -575,6 +607,11 @@ public sealed class RestaurantService(ErpPosDbContext db, SalesSetupService setu
         if (order is not { Status: TableOrderStatus.Open })
         {
             return PosSaleResult.Fail("rest.order", "The order is not open.");
+        }
+
+        if (!await MayWorkOnAsync(order, r.Approvals, authorize, ct).ConfigureAwait(false))
+        {
+            return PosSaleResult.NeedsApproval(RestaurantPermissions.TableOthers, "This table belongs to another waiter.");
         }
 
         var lines = await db.Set<TableOrderLine>().AsNoTracking().Where(l => l.OrderId == orderId && l.Status != OrderLineStatus.Cancelled)

@@ -5,14 +5,14 @@
 
 ## Module 11 — Restaurant POS
 Progress (2026-11-27/28): server (`f40ff63`) and desktop screens (`c5977a1`) for tables, send to production, kitchen screen, table actions, pre-bill and pay. Open items are marked below.
-- [ ] Areas, tables, **floor layout designer**, table status live on all tills — *done: areas, tables, live status; open: layout designer*
-- [ ] Order types: dine-in, takeaway, delivery, kiosk — *done: dine-in, takeaway, delivery; open: kiosk*
-- [ ] Waiter PIN login on shared terminals, switch user, tables owned by the waiter
+- [x] Areas, tables, **floor layout designer**, table status live on all tills — *designer (2026-11-29): POS setup → Floor layout, drag on a 40 px grid, size and round / square; the restaurant floor draws the plan once every table of the area is placed*
+- [x] Order types: dine-in, takeaway, delivery, kiosk
+- [x] Waiter PIN login on shared terminals, switch user, tables owned by the waiter — *login / switch user from Phase 0; another waiter needs `pos.table.others` or a manager approval to send to or pay a table (waiters: with approval; cashiers, managers: yes)*
 - [ ] Order: open / transfer / merge / split, item transfer, prep-time modal — *done: move, join, split lines / part of a line; open: prep-time modal*
 - [x] **Send to production** (new lines only, batch shortage check, zone routing) → **kitchen / bar tickets** (80 mm, zone printer per branch)
 - [ ] **Production screen** (full screen, live, zones, timers, In preparation / Ready, ingredient substitute, sound) — *done: own window per zone, timers, In preparation / Ready; open: ingredient substitute, sound*
 - [x] Line states: pending → in preparation → ready → served / cancelled
-- [ ] **Void sent line / delete sent line / cancel order** with the permission matrix + approval; void ticket to the kitchen — *done: void before / after preparation with approval, cancel order; open: void ticket print*
+- [x] **Void sent line / delete sent line / cancel order** with the permission matrix + approval; void ticket to the kitchen — *80 mm void ticket printed on the kitchen-ticket printer after a void*
 - [x] Pre-payment bill (VAD) and payment (same modal and series as retail)
 - [x] Warehouse picker per line (only on shortage)
 - [ ] Offline restaurant till: quick sale + local kitchen ticket

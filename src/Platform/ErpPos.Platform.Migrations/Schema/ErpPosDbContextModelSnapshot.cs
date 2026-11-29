@@ -6245,6 +6245,10 @@ namespace ErpPos.Platform.Migrations.Schema
                         .HasColumnType("char(36)")
                         .HasColumnName("device_id");
 
+                    b.Property<int>("Height")
+                        .HasColumnType("int")
+                        .HasColumnName("height");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("tinyint(1)")
                         .HasColumnName("is_active");
@@ -6259,9 +6263,21 @@ namespace ErpPos.Platform.Migrations.Schema
                         .HasColumnType("varchar(30)")
                         .HasColumnName("name");
 
+                    b.Property<int?>("PosX")
+                        .HasColumnType("int")
+                        .HasColumnName("pos_x");
+
+                    b.Property<int?>("PosY")
+                        .HasColumnType("int")
+                        .HasColumnName("pos_y");
+
                     b.Property<int>("Seats")
                         .HasColumnType("int")
                         .HasColumnName("seats");
+
+                    b.Property<int>("Shape")
+                        .HasColumnType("int")
+                        .HasColumnName("shape");
 
                     b.Property<int>("Sort")
                         .HasColumnType("int")
@@ -6280,6 +6296,10 @@ namespace ErpPos.Platform.Migrations.Schema
                         .IsConcurrencyToken()
                         .HasColumnType("bigint")
                         .HasColumnName("version");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("int")
+                        .HasColumnName("width");
 
                     b.HasKey("Id")
                         .HasName("pk_pos_table");

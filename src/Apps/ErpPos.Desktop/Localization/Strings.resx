@@ -1520,4 +1520,13 @@
   <data name="Bud_Tab" xml:space="preserve"><value>Budgets</value></data>
   <data name="Bud_Budget" xml:space="preserve"><value>Budget</value></data>
   <data name="AccErr_budget_invalid" xml:space="preserve"><value>Choose an income or expense account and twelve monthly amounts.</value></data>
+  <data name="Rest_Type_3" xml:space="preserve"><value>Kiosk</value></data>
+  <data name="Rest_VoidTicket" xml:space="preserve"><value>Void ticket</value></data>
+  <data name="Floor_Tab" xml:space="preserve"><value>Floor layout</value></data>
+  <data name="Floor_Selected" xml:space="preserve"><value>Table</value></data>
+  <data name="Floor_Width" xml:space="preserve"><value>Width</value></data>
+  <data name="Floor_Height" xml:space="preserve"><value>Depth</value></data>
+  <data name="Floor_Round" xml:space="preserve"><value>Round</value></data>
+  <data name="Floor_Hint" xml:space="preserve"><value>Drag the tables into place (they snap to the grid), set the size and shape of the chosen table, then Save. When every table of an area is placed, the restaurant screen shows this plan.</value></data>
+  <data name="Perm_pos_table_others" xml:space="preserve"><value>Work on another waiter's table (send, pay)</value></data>
 </root>

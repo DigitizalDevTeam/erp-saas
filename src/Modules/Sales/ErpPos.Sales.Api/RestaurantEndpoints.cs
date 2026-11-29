@@ -5,6 +5,7 @@ using ErpPos.Sales.Infrastructure;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 
 namespace ErpPos.Sales.Api;
 
@@ -70,6 +71,15 @@ public static class RestaurantEndpoints
             var doc = order is null ? null : await prints.TicketAsync(id, round, zone, order.Summary.Waiter, ct).ConfigureAwait(false);
             return doc is null ? Results.NotFound() : Results.Ok(SalesEndpoints.Rendered($"ticket-{order!.Summary.Number}-{round}.pdf", doc));
         }).RequirePermission(SalesPermissions.Sell);
+        app.MapGet("/api/v1/restaurant/lines/{id:guid}/void-ticket", async (Guid id, RestaurantPrints prints, ErpPosDbContext db, CancellationToken ct) =>
+        {
+            var line = await db.Set<ErpPos.Sales.Domain.TableOrderLine>().AsNoTracking().FirstOrDefaultAsync(l => l.Id == id, ct).ConfigureAwait(false);
+            var waiter = line?.VoidedBy is { } by ? (await SalesEndpoints.Names(db)([by], ct).ConfigureAwait(false)).GetValueOrDefault(by) : null;
+            var doc = await prints.VoidTicketAsync(id, waiter, ct).ConfigureAwait(false);
+            return doc is null ? Results.NotFound() : Results.Ok(SalesEndpoints.Rendered($"void-{id:N}.pdf", doc));
+        }).RequirePermission(SalesPermissions.Sell);
+        app.MapPut(RestaurantApi.Layout, async (SaveTableLayoutRequest r, RestaurantService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveLayoutAsync(r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Setup);
         app.MapGet("/api/v1/restaurant/orders/{id:guid}/bill", async (Guid id, RestaurantService s, RestaurantPrints prints, ErpPosDbContext db, CancellationToken ct) =>
         {
             var order = await s.OrderAsync(id, SalesEndpoints.Names(db), ct).ConfigureAwait(false);

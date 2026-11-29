@@ -128,6 +128,44 @@ public sealed partial class PosSetupViewModel(IdentityApi api) : ObservableObjec
         : SaveAsync(row.Id == Guid.Empty ? HttpMethod.Post : HttpMethod.Put, row.Id == Guid.Empty ? RestaurantApi.Tables : $"{RestaurantApi.Tables}/{row.Id}",
             new SaveDiningTableRequest(area, row.Name ?? string.Empty, (int)row.Seats, (int)row.Sort, row.IsActive));
 
+    // ---- floor designer --------------------------------------------------------------------------
+
+    public ObservableCollection<LayoutTile> LayoutTiles { get; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? LayoutArea { get; set; }
+
+    [ObservableProperty]
+    public partial LayoutTile? SelectedTile { get; set; }
+
+    partial void OnLayoutAreaChanged(OptionItem? value) => _ = LoadLayoutAsync();
+
+    private async Task LoadLayoutAsync()
+    {
+        if (LayoutArea?.Id is not { } area)
+        {
+            LayoutTiles.Clear();
+            return;
+        }
+
+        var tables = (await api.GetAsync<List<DiningTableDto>>(RestaurantApi.Tables).ConfigureAwait(true) ?? []).Where(t => t.AreaId == area && t.IsActive)
+            .OrderBy(t => t.Sort).ToList();
+        LayoutTiles.ReplaceAll(tables.Select((t, i) => new LayoutTile(t, i)));
+        SelectedTile = LayoutTiles.FirstOrDefault();
+    }
+
+    [RelayCommand]
+    private async Task SaveLayoutAsync()
+    {
+        foreach (var t in LayoutTiles)
+        {
+            t.Snap();
+        }
+
+        await SaveAsync(HttpMethod.Put, RestaurantApi.Layout, new SaveTableLayoutRequest(LayoutTiles.Select(t => t.ToItem()).ToList())).ConfigureAwait(true);
+        await LoadLayoutAsync().ConfigureAwait(true);
+    }
+
     [RelayCommand]
     private Task SaveSettingsAsync() =>
         SaveAsync(HttpMethod.Put, SalesApi.Settings, new PosSettingsDto((decimal)MaxDiscount, WalkIn?.Id));
@@ -282,7 +320,66 @@ public sealed partial class TableRow : ObservableObject
     public partial bool IsActive { get; set; }
 }
 
+/// <summary>A table on the floor designer: dragged in pixels, saved on the 40 px grid.</summary>
+public sealed partial class LayoutTile(DiningTableDto t, int index) : ObservableObject
+{
+    public const double Grid = 40;
+
+    public Guid TableId { get; } = t.Id;
+
+    public string Name { get; } = t.Name;
+
+    // Tables not placed yet start in a row at the top.
+    [ObservableProperty]
+    public partial double Left { get; set; } = (t.PosX ?? (index % 10) * 3) * Grid;
+
+    [ObservableProperty]
+    public partial double Top { get; set; } = (t.PosY ?? (index / 10) * 3) * Grid;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PxWidth), nameof(Corners))]
+    public partial double Units { get; set; } = t.Width;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PxHeight), nameof(Corners))]
+    public partial double UnitsHigh { get; set; } = t.Height;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Corners))]
+    public partial bool IsRound { get; set; } = t.Shape == 1;
+
+    public double PxWidth => Math.Max(1, Units) * Grid - 6;
+
+    public double PxHeight => Math.Max(1, UnitsHigh) * Grid - 6;
+
+    public System.Windows.CornerRadius Corners => IsRound ? new System.Windows.CornerRadius(Math.Min(PxWidth, PxHeight) / 2) : new System.Windows.CornerRadius(8);
+
+    public void Move(double dx, double dy) => (Left, Top) = (Math.Max(0, Left + dx), Math.Max(0, Top + dy));
+
+    /// <summary>Snaps to the grid when the drag ends.</summary>
+    public void Snap() => (Left, Top) = (Math.Round(Left / Grid) * Grid, Math.Round(Top / Grid) * Grid);
+
+    public TableLayoutItem ToItem() =>
+        new(TableId, (int)Math.Round(Left / Grid), (int)Math.Round(Top / Grid), (int)Math.Max(1, Units), (int)Math.Max(1, UnitsHigh), IsRound ? 1 : 0);
+}
+
 public partial class PosSetupView
 {
     public PosSetupView() => InitializeComponent();
+
+    private void OnTableDrag(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
+    {
+        if (sender is System.Windows.FrameworkElement { DataContext: LayoutTile tile })
+        {
+            tile.Move(e.HorizontalChange, e.VerticalChange);
+        }
+    }
+
+    private void OnTableDropped(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
+    {
+        if (sender is System.Windows.FrameworkElement { DataContext: LayoutTile tile })
+        {
+            tile.Snap();
+        }
+    }
 }

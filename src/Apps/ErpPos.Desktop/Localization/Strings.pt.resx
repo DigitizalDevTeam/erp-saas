@@ -1520,4 +1520,13 @@
   <data name="Bud_Tab" xml:space="preserve"><value>Orçamentos</value></data>
   <data name="Bud_Budget" xml:space="preserve"><value>Orçamento</value></data>
   <data name="AccErr_budget_invalid" xml:space="preserve"><value>Escolha uma conta de rendimentos ou gastos e doze valores mensais.</value></data>
+  <data name="Rest_Type_3" xml:space="preserve"><value>Quiosque</value></data>
+  <data name="Rest_VoidTicket" xml:space="preserve"><value>Talão de anulação</value></data>
+  <data name="Floor_Tab" xml:space="preserve"><value>Planta da sala</value></data>
+  <data name="Floor_Selected" xml:space="preserve"><value>Mesa</value></data>
+  <data name="Floor_Width" xml:space="preserve"><value>Largura</value></data>
+  <data name="Floor_Height" xml:space="preserve"><value>Profundidade</value></data>
+  <data name="Floor_Round" xml:space="preserve"><value>Redonda</value></data>
+  <data name="Floor_Hint" xml:space="preserve"><value>Arraste as mesas para o lugar (encaixam na grelha), defina o tamanho e a forma da mesa escolhida e guarde. Quando todas as mesas de uma sala estão colocadas, o ecrã do restaurante mostra esta planta.</value></data>
+  <data name="Perm_pos_table_others" xml:space="preserve"><value>Trabalhar na mesa de outro empregado (enviar, pagar)</value></data>
 </root>

@@ -112,6 +112,7 @@ public static class PermissionCatalogue
         ("pos.refund", "pos", true, Yes, Ask, No, No, No),
         ("pos.table.reopen", "pos", true, Yes, No, No, No, No),
         ("pos.table.transfer", "pos", false, Yes, Yes, Yes, No, No),
+        ("pos.table.others", "pos", true, Yes, Yes, Ask, No, No),
         ("pos.cash.movement", "pos", false, Yes, Yes, No, No, No),
         ("pos.drawer.open", "pos", true, Yes, Ask, No, No, No),
         ("pos.shift.close", "pos", false, Yes, Yes, No, No, No),

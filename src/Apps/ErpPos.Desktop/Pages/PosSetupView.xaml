@@ -201,6 +201,66 @@
             </TabItem>
 
             <!-- Rules -->
+            <!-- Floor designer: drag the tables of an area into place -->
+            <TabItem Header="{loc:Loc Floor_Tab}">
+                <DockPanel Margin="0,12,0,0">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <ComboBox ItemsSource="{Binding AreaOptions}" SelectedItem="{Binding LayoutArea}" DisplayMemberPath="Label" Width="260" Margin="0,0,16,0"
+                                  AutomationProperties.Name="{loc:Loc PosSetup_Area}" />
+                        <TextBlock Text="{loc:Loc Floor_Selected}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <ComboBox ItemsSource="{Binding LayoutTiles}" SelectedItem="{Binding SelectedTile}" DisplayMemberPath="Name" Width="120" Margin="0,0,8,0"
+                                  AutomationProperties.Name="{loc:Loc Floor_Selected}" />
+                        <TextBlock Text="{loc:Loc Floor_Width}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                        <ui:NumberBox Value="{Binding SelectedTile.Units, UpdateSourceTrigger=PropertyChanged}" Minimum="1" Maximum="8" MaxDecimalPlaces="0" Width="80" Margin="0,0,8,0"
+                                      AutomationProperties.Name="{loc:Loc Floor_Width}" />
+                        <TextBlock Text="{loc:Loc Floor_Height}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                        <ui:NumberBox Value="{Binding SelectedTile.UnitsHigh, UpdateSourceTrigger=PropertyChanged}" Minimum="1" Maximum="8" MaxDecimalPlaces="0" Width="80" Margin="0,0,8,0"
+                                      AutomationProperties.Name="{loc:Loc Floor_Height}" />
+                        <CheckBox Content="{loc:Loc Floor_Round}" IsChecked="{Binding SelectedTile.IsRound}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                        <ui:Button Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Command="{Binding SaveLayoutCommand}" />
+                    </WrapPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Floor_Hint}" Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <Border BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6">
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding LayoutTiles}" Width="1600" Height="1000" AutomationProperties.Name="{loc:Loc Floor_Tab}">
+                                <ItemsControl.Background>
+                                    <DrawingBrush TileMode="Tile" Viewport="0,0,40,40" ViewportUnits="Absolute">
+                                        <DrawingBrush.Drawing>
+                                            <GeometryDrawing Geometry="M0,0 L40,0 M0,0 L0,40">
+                                                <GeometryDrawing.Pen><Pen Brush="#22888888" Thickness="1" /></GeometryDrawing.Pen>
+                                            </GeometryDrawing>
+                                        </DrawingBrush.Drawing>
+                                    </DrawingBrush>
+                                </ItemsControl.Background>
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemContainerStyle>
+                                    <Style TargetType="ContentPresenter">
+                                        <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                                        <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                                    </Style>
+                                </ItemsControl.ItemContainerStyle>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Thumb Width="{Binding PxWidth}" Height="{Binding PxHeight}" Cursor="SizeAll" DragDelta="OnTableDrag" DragCompleted="OnTableDropped"
+                                               AutomationProperties.Name="{Binding Name}">
+                                            <Thumb.Template>
+                                                <ControlTemplate TargetType="Thumb">
+                                                    <Border CornerRadius="{Binding Corners}" Background="{DynamicResource AccentFillColorDefaultBrush}" Opacity="0.9">
+                                                        <TextBlock Text="{Binding Name}" Foreground="White" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Thumb.Template>
+                                        </Thumb>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+
             <TabItem Header="{loc:Loc PosSetup_TabRules}">
                 <StackPanel Margin="0,12,0,0" MaxWidth="520" HorizontalAlignment="Left">
                     <TextBlock Text="{loc:Loc PosSetup_MaxDiscount}" Margin="0,0,0,4" />

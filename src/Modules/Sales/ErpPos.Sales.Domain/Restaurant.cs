@@ -51,6 +51,18 @@ public sealed class DiningTable : Entity
 
     public int Sort { get; set; }
 
+    /// <summary>Floor layout: position and size on the area plan (grid units, 1 unit = 40 px); a table not placed yet has none.</summary>
+    public int? PosX { get; set; }
+
+    public int? PosY { get; set; }
+
+    public int Width { get; set; } = 2;
+
+    public int Height { get; set; } = 2;
+
+    /// <summary>0 square, 1 round.</summary>
+    public int Shape { get; set; }
+
     public bool IsActive { get; set; }
 }
 
@@ -59,6 +71,9 @@ public enum OrderType
     DineIn = 0,
     Takeaway = 1,
     Delivery = 2,
+
+    /// <summary>Self-service kiosk order (paid at the counter).</summary>
+    Kiosk = 3,
 }
 
 public enum TableOrderStatus

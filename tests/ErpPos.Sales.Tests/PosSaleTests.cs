@@ -136,6 +136,42 @@ public sealed class PosSaleTests : IDisposable
     private async Task<FloorTableDto> FloorTable(Guid table) => (await _rest.FloorAsync(null, NoNames))!.Tables.Single(t => t.Id == table);
 
     [Fact]
+    public async Task AnotherWaitersTableNeedsApprovalAndVoidsPrintATicket()
+    {
+        var burger = Dish("Hamburguer", 350);
+        await Receive(burger, 10, 120);
+        var table = await Table("Mesa 7");
+        var sent = await Send(table, (burger, 2));
+        Assert.True(sent.Success, sent.ErrorMessage);
+
+        // The table now belongs to another waiter.
+        var order = await _db.Set<TableOrder>().SingleAsync(o => o.Id == sent.OrderId);
+        order.WaiterId = Guid.NewGuid();
+        await _db.SaveChangesAsync();
+        var refused = await Send(table, (burger, 1));
+        Assert.Equal(("approval.required", RestaurantPermissions.TableOthers), (refused.ErrorCode, refused.ApprovalAction));
+        _allowed.Add(RestaurantPermissions.TableOthers);
+        Assert.True((await Send(table, (burger, 1))).Success);
+
+        // Voiding a sent line prints a void ticket for the kitchen.
+        var line = await _db.Set<TableOrderLine>().AsNoTracking().FirstAsync(l => l.OrderId == sent.OrderId);
+        Assert.True((await _rest.VoidLineAsync(line.Id, new VoidLineRequest("Cliente desistiu"), Guid.NewGuid())).Success);
+        var prints = new RestaurantPrints(_db, new PlainBranding());
+        Assert.True((await prints.VoidTicketAsync(line.Id, "Ana"))!.Pdf.Length > 1000);
+
+        // Floor designer: positions saved and returned on the floor.
+        Assert.True((await _rest.SaveLayoutAsync(new SaveTableLayoutRequest([new TableLayoutItem(table, 3, 5, 3, 2, 1)]))).Success);
+        var t = await FloorTable(table);
+        Assert.Equal((3, 5, 3, 2, 1), (t.PosX!.Value, t.PosY!.Value, t.Width, t.Height, t.Shape));
+    }
+
+    private sealed class PlainBranding : ErpPos.Platform.Documents.IDocumentBrandingSource
+    {
+        public Task<ErpPos.Platform.Documents.DocumentBranding> GetAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(new ErpPos.Platform.Documents.DocumentBranding("Loja", null, null, null, null, null, "#1F6FB2", null, null, "pt", "MZN"));
+    }
+
+    [Fact]
     public async Task SendingToTheKitchenTakesStockOnceAndPayingFreesTheTable()
     {
         var burger = Dish("Burger", 250);

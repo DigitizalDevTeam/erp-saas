@@ -42,6 +42,32 @@ public sealed class RestaurantPrints(ErpPosDbContext db, IDocumentBrandingSource
             }));
     }
 
+    /// <summary>Void ticket (#93): tells the kitchen / bar to stop a line it already received.</summary>
+    public async Task<RenderedDocument?> VoidTicketAsync(Guid lineId, string? waiter, CancellationToken ct = default)
+    {
+        var line = await db.Set<TableOrderLine>().AsNoTracking().FirstOrDefaultAsync(l => l.Id == lineId && l.Status == OrderLineStatus.Cancelled, ct).ConfigureAwait(false);
+        var order = line is null ? null : await db.Set<TableOrder>().AsNoTracking().FirstOrDefaultAsync(o => o.Id == line.OrderId, ct).ConfigureAwait(false);
+        if (line is null || order is null)
+        {
+            return null;
+        }
+
+        var table = await TableAsync(order, ct).ConfigureAwait(false);
+        var b = await branding.GetAsync(ct).ConfigureAwait(false);
+        string T(string key) => DocText.Get(key, b.Language);
+        return Layouts.Roll80(b, $"*** {T("voidTicket")} ***", $"{T("order")} {order.Number}", (line.VoidedAtUtc ?? DateTime.UtcNow).ToLocalTime(), c => c.Column(col =>
+        {
+            col.Item().Text(table ?? T("orderType_" + (int)order.Type)).FontSize(16).Bold();
+            col.Item().Text($"{T("round")} {line.Round}   ·   {T("waiter")}: {waiter ?? "—"}").FontSize(8);
+            col.Item().PaddingVertical(3).LineHorizontal(0.5f);
+            col.Item().Text($"{line.Qty.ToString("0.###", CultureInfo.InvariantCulture)} x  {line.Description}").FontSize(13).Bold().Strikethrough();
+            if (line.VoidReason is { } reason)
+            {
+                col.Item().PaddingTop(4).Text($"{T("voidReason")}: {reason}").FontSize(10);
+            }
+        }));
+    }
+
     public async Task<RenderedDocument?> BillAsync(Guid orderId, string? waiter, CancellationToken ct = default)
     {
         var order = await db.Set<TableOrder>().AsNoTracking().FirstOrDefaultAsync(o => o.Id == orderId, ct).ConfigureAwait(false);

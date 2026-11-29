@@ -152,8 +152,20 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
 
     partial void OnAreaChanged(OptionItem? value) => FilterTables();
 
-    private void FilterTables() =>
+    private void FilterTables()
+    {
         Tables.ReplaceAll((_floor?.Tables ?? []).Where(t => Area?.Id is not { } a || t.AreaId == a).Select(t => new TableTile(t)));
+        OnPropertyChanged(nameof(UseLayout));
+        OnPropertyChanged(nameof(LayoutWidth));
+        OnPropertyChanged(nameof(LayoutHeight));
+    }
+
+    /// <summary>Every table of the area was placed in the floor designer: draw the plan instead of a list of tiles.</summary>
+    public bool UseLayout => Tables.Count > 0 && Tables.All(t => t.IsPlaced);
+
+    public double LayoutWidth => Tables.Count == 0 ? 0 : Tables.Max(t => t.Left + t.PxWidth) + 20;
+
+    public double LayoutHeight => Tables.Count == 0 ? 0 : Tables.Max(t => t.Top + t.PxHeight) + 20;
 
     partial void OnCategoryChanged(OptionItem? value) => FilterTiles();
 
@@ -517,6 +529,25 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
         }
     }
 
+    /// <summary>A voided line was already in the kitchen / bar: a void ticket tells them to stop it.</summary>
+    private async Task PrintVoidTicketAsync(Guid lineId)
+    {
+        try
+        {
+            var doc = await api.GetAsync<RenderedDocumentDto>(RestaurantApi.VoidTicket(lineId)).ConfigureAwait(true);
+            if (doc is not null)
+            {
+                await printer.AutoPrintAsync(doc, PrintSlots.KitchenTicket, LocalizationManager.Instance["Rest_VoidTicket"]).ConfigureAwait(true);
+            }
+        }
+#pragma warning disable CA1031 // the void is done; a printer problem only costs the slip (the kitchen screen shows it anyway)
+        catch (Exception e)
+#pragma warning restore CA1031
+        {
+            Show($"{LocalizationManager.Instance["Rest_VoidTicket"]}: {e.Message}", error: true);
+        }
+    }
+
     // ---- line actions ---------------------------------------------------------------------------
 
     [RelayCommand]
@@ -594,6 +625,7 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
                 return;
             }
 
+            await PrintVoidTicketAsync(_voiding.Id).ConfigureAwait(true);
             await LoadOrderAsync(_order.Summary.Id).ConfigureAwait(true);
         }
         catch (HttpRequestException)
@@ -1068,6 +1100,21 @@ public sealed class TableTile(FloorTableDto table)
     public string Name => Table.Name;
 
     public bool IsFree => Table.Orders.Count == 0;
+
+    /// <summary>Floor layout: one grid unit is 40 px.</summary>
+    public const double Grid = 40;
+
+    public bool IsPlaced => Table.PosX is not null && Table.PosY is not null;
+
+    public double Left => (Table.PosX ?? 0) * Grid;
+
+    public double Top => (Table.PosY ?? 0) * Grid;
+
+    public double PxWidth => Math.Max(1, Table.Width) * Grid - 6;
+
+    public double PxHeight => Math.Max(1, Table.Height) * Grid - 6;
+
+    public System.Windows.CornerRadius Corners => Table.Shape == 1 ? new System.Windows.CornerRadius(Math.Min(PxWidth, PxHeight) / 2) : new System.Windows.CornerRadius(10);
 
     public bool HasReady => Table.Orders.Any(o => o.ReadyCount > 0);
 

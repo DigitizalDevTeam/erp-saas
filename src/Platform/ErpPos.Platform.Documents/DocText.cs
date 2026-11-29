@@ -135,6 +135,9 @@ public static class DocText
         ["orderType_0"] = ("Dine-in", "Mesa"),
         ["orderType_1"] = ("Takeaway", "Take-away"),
         ["orderType_2"] = ("Delivery", "Entrega"),
+        ["orderType_3"] = ("Kiosk", "Quiosque"),
+        ["voidTicket"] = ("VOID", "ANULAÇÃO"),
+        ["voidReason"] = ("Reason", "Motivo"),
     };
 
     public static string Get(string key, string language) =>

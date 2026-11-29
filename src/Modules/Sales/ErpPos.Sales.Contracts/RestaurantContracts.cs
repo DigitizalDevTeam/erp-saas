@@ -8,6 +8,11 @@ public static class RestaurantApi
     public const string Areas = "/api/v1/restaurant/areas";
     public const string Tables = "/api/v1/restaurant/tables";
 
+    /// <summary>PUT <see cref="SaveTableLayoutRequest"/>: positions of the tables of an area (floor designer).</summary>
+    public const string Layout = "/api/v1/restaurant/tables/layout";
+
+    public static string VoidTicket(Guid lineId) => $"/api/v1/restaurant/lines/{lineId}/void-ticket";
+
     /// <summary>GET ?branchId= — areas, tables and the open orders on them (this till's branch when not given).</summary>
     public const string Floor = "/api/v1/restaurant/floor";
 
@@ -46,6 +51,9 @@ public static class RestaurantPermissions
 {
     public const string LineVoid = "pos.line.void";
     public const string TableTransfer = "pos.table.transfer";
+
+    /// <summary>Work on another waiter's table (send, pay) — or with a manager approval.</summary>
+    public const string TableOthers = "pos.table.others";
     public const string ProductionScreen = "production.screen";
 }
 
@@ -53,16 +61,20 @@ public sealed record DiningAreaDto(Guid Id, Guid BranchId, string Name, int Sort
 
 public sealed record SaveDiningAreaRequest(Guid BranchId, string Name, int Sort, bool IsActive);
 
-public sealed record DiningTableDto(Guid Id, Guid AreaId, Guid BranchId, string Name, int Seats, int Sort, bool IsActive);
+/// <param name="PosX">Floor layout position (grid units); null = not placed.</param>
+/// <param name="Shape">0 square, 1 round.</param>
+public sealed record DiningTableDto(Guid Id, Guid AreaId, Guid BranchId, string Name, int Seats, int Sort, bool IsActive, int? PosX = null, int? PosY = null,
+    int Width = 2, int Height = 2, int Shape = 0);
 
 public sealed record SaveDiningTableRequest(Guid AreaId, string Name, int Seats, int Sort, bool IsActive);
 
-/// <param name="Type">0 dine-in, 1 takeaway, 2 delivery.</param>
+/// <param name="Type">0 dine-in, 1 takeaway, 2 delivery, 3 kiosk.</param>
 /// <param name="ReadyCount">Lines ready in the kitchen / bar, waiting to be served.</param>
 public sealed record OrderSummaryDto(Guid Id, string Number, int Type, Guid? TableId, string? Table, int Guests, Guid? WaiterId, string? Waiter,
     string? CustomerName, DateTime OpenedAtUtc, decimal Total, int LineCount, int PendingCount, int ReadyCount);
 
-public sealed record FloorTableDto(Guid Id, Guid AreaId, string Name, int Seats, IReadOnlyList<OrderSummaryDto> Orders);
+public sealed record FloorTableDto(Guid Id, Guid AreaId, string Name, int Seats, IReadOnlyList<OrderSummaryDto> Orders, int? PosX = null, int? PosY = null,
+    int Width = 2, int Height = 2, int Shape = 0);
 
 /// <param name="Others">Takeaway and delivery orders (no table).</param>
 public sealed record FloorDto(Guid BranchId, IReadOnlyList<DiningAreaDto> Areas, IReadOnlyList<FloorTableDto> Tables, IReadOnlyList<OrderSummaryDto> Others);
@@ -117,3 +129,7 @@ public sealed record PayOrderRequest(Guid ClientOrderId, int DocumentType, Guid?
 
 public sealed record ProductionLineDto(Guid LineId, Guid OrderId, string OrderNumber, int OrderType, string? Table, string? Waiter, string Description,
     decimal Qty, string? Note, int Zone, int Status, DateTime SentAtUtc, int PrepMinutes, DateTime? StartedAtUtc, DateTime? ReadyAtUtc);
+
+public sealed record TableLayoutItem(Guid TableId, int PosX, int PosY, int Width, int Height, int Shape);
+
+public sealed record SaveTableLayoutRequest(IReadOnlyList<TableLayoutItem> Tables);

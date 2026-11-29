@@ -23,7 +23,7 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
-                            <Border x:Name="Bg" CornerRadius="10" Padding="12,8" BorderThickness="2"
+                            <Border x:Name="Bg" CornerRadius="{Binding Corners}" Padding="12,8" BorderThickness="2"
                                     BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Top" Text="{Binding Name}" FontSize="20" FontWeight="Bold" />
@@ -88,6 +88,7 @@
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <ui:Button Content="{loc:Loc Rest_Type_1}" Icon="{ui:SymbolIcon ShoppingBag24}" Margin="0,0,6,0" Command="{Binding NewTakeawayCommand}" CommandParameter="1" />
                     <ui:Button Content="{loc:Loc Rest_Type_2}" Icon="{ui:SymbolIcon VehicleTruckProfile24}" Margin="0,0,6,0" Command="{Binding NewTakeawayCommand}" CommandParameter="2" />
+                    <ui:Button Content="{loc:Loc Rest_Type_3}" Icon="{ui:SymbolIcon PhoneDesktop24}" Margin="0,0,6,0" Command="{Binding NewTakeawayCommand}" CommandParameter="3" />
                     <ui:Button Content="{loc:Loc Pos_Shift}" Icon="{ui:SymbolIcon Money24}" Margin="0,0,6,0"
                                Command="{Binding DataContext.ShowShiftCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
                     <ui:Button Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadFloorCommand}" ToolTip="{loc:Loc Printers_Refresh}" AutomationProperties.Name="{loc:Loc Printers_Refresh}" />
@@ -138,7 +139,8 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <controls:PlainItemsControl ItemsSource="{Binding Tables}" AutomationProperties.Name="{loc:Loc Rest_Tables}">
+                    <controls:PlainItemsControl ItemsSource="{Binding Tables}" AutomationProperties.Name="{loc:Loc Rest_Tables}"
+                                                Visibility="{Binding UseLayout, Converter={StaticResource InverseBoolToVisibility}}">
                         <controls:PlainItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <WrapPanel />
@@ -151,6 +153,28 @@
                             </DataTemplate>
                         </controls:PlainItemsControl.ItemTemplate>
                     </controls:PlainItemsControl>
+
+                    <!-- The floor plan from the designer (POS setup → Floor layout) -->
+                    <ItemsControl ItemsSource="{Binding Tables}" AutomationProperties.Name="{loc:Loc Rest_Tables}" Width="{Binding LayoutWidth}" Height="{Binding LayoutHeight}"
+                                  HorizontalAlignment="Left" Visibility="{Binding UseLayout, Converter={StaticResource BoolToVisibility}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                                <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource TableTile}" Width="{Binding PxWidth}" Height="{Binding PxHeight}" Margin="0" AutomationProperties.Name="{Binding Name}"
+                                        Command="{Binding DataContext.OpenTableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
             </ScrollViewer>
         </DockPanel>
