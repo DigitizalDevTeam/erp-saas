@@ -84,6 +84,10 @@ public partial class App : Application
                 services.AddSingleton(new NavItem(
                     "Nav_Kitchen", Wpf.Ui.Controls.SymbolRegular.FoodChickenLeg24, typeof(Pages.KitchenLauncherViewModel),
                     Order: 15, RequiredPermission: ErpPos.Sales.Contracts.RestaurantPermissions.ProductionScreen, Group: NavGroups.Pos));
+                services.AddTransient<Pages.ProductionViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Production", Wpf.Ui.Controls.SymbolRegular.FoodPizza24, typeof(Pages.ProductionViewModel),
+                    Order: 16, RequiredPermission: ErpPos.Inventory.Contracts.ProductionPermissions.Manage, Group: NavGroups.Pos));
                 services.AddTransient<Pages.PosSetupViewModel>();
                 services.AddSingleton(new NavItem(
                     "Nav_PosSetup", Wpf.Ui.Controls.SymbolRegular.Options24, typeof(Pages.PosSetupViewModel),

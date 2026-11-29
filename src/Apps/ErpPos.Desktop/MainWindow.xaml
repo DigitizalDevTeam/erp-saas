@@ -37,6 +37,7 @@
         <DataTemplate DataType="{x:Type pages:TreasuryViewModel}"><pages:TreasuryView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:AccountingViewModel}"><pages:AccountingView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:InvoicesViewModel}"><pages:InvoicesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:ProductionViewModel}"><pages:ProductionView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:PurchasesViewModel}"><pages:PurchasesView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:SalesDocsViewModel}"><pages:SalesDocsView /></DataTemplate>
         <DataTemplate DataType="{x:Type login:ChangePinViewModel}"><login:ChangePinView /></DataTemplate>

@@ -491,3 +491,57 @@ public sealed record PosProductDto(Guid Id, string Code, string Name, Guid? Cate
     bool TrackStock, bool HasOptions, IReadOnlyList<PosVariantDto> Variants, IReadOnlyList<PosBarcodeDto> Barcodes);
 
 public sealed record PosCatalogDto(IReadOnlyList<PosCategoryDto> Categories, IReadOnlyList<PosProductDto> Products);
+
+// ---- kitchen production (Phase 5 module 12) ----------------------------------------------------------
+
+public static class ProductionApi
+{
+    /// <summary>GET ?from=&amp;to=&amp;status= ; POST <see cref="CreateProductionOrderRequest"/>.</summary>
+    public const string Orders = "/api/v1/kitchen/production";
+
+    public static string Order(Guid id) => $"/api/v1/kitchen/production/{id}";
+
+    public static string Start(Guid id) => $"/api/v1/kitchen/production/{id}/start";
+
+    public static string Complete(Guid id) => $"/api/v1/kitchen/production/{id}/complete";
+
+    public static string Cancel(Guid id) => $"/api/v1/kitchen/production/{id}/cancel";
+
+    public static string Sheet(Guid id) => $"/api/v1/kitchen/production/{id}/sheet";
+
+    /// <summary>GET ?date= ; PUT <see cref="SaveProductionPlanRequest"/> (replaces the plan of that day and warehouse).</summary>
+    public const string Plans = "/api/v1/kitchen/plans";
+
+    public static string CreateOrders(Guid planId) => $"/api/v1/kitchen/plans/{planId}/orders";
+
+    /// <summary>GET ?from=&amp;to= → production summary per item (A4 with print=true).</summary>
+    public const string Report = "/api/v1/kitchen/report";
+}
+
+public static class ProductionPermissions
+{
+    public const string Manage = "kitchen.production";
+}
+
+public sealed record CreateProductionOrderRequest(Guid ProductId, Guid? VariantId, decimal Qty, Guid WarehouseId, DateOnly? Date, string? Note);
+
+public sealed record CompleteProductionRequest(decimal ProducedQty, string? LotNo, DateOnly? ExpiryDate);
+
+/// <param name="Qty">Base units of the ingredient for this order.</param>
+public sealed record ProductionIngredientDto(Guid ProductId, string Code, string Name, decimal Qty, string Unit, decimal OnHand);
+
+/// <param name="Status">0 planned, 1 started, 2 completed, 3 cancelled.</param>
+public sealed record ProductionOrderDto(Guid Id, string Number, Guid ProductId, string Product, string Unit, decimal PlannedQty, decimal ProducedQty, Guid WarehouseId,
+    string Warehouse, DateOnly Date, int Status, decimal IngredientCost, decimal UnitCost, string? LotNo, DateOnly? ExpiryDate, string? Note,
+    IReadOnlyList<ProductionIngredientDto> Ingredients);
+
+public sealed record ProductionPlanLineDto(Guid ProductId, string Product, decimal PerGuest, decimal Extra, decimal Qty);
+
+public sealed record ProductionPlanDto(Guid Id, DateOnly Date, Guid WarehouseId, int ExpectedGuests, string? Note, IReadOnlyList<ProductionPlanLineDto> Lines,
+    int OrdersCreated);
+
+public sealed record SavePlanLine(Guid ProductId, decimal PerGuest, decimal Extra);
+
+public sealed record SaveProductionPlanRequest(DateOnly Date, Guid WarehouseId, int ExpectedGuests, string? Note, IReadOnlyList<SavePlanLine> Lines);
+
+public sealed record ProductionReportRowDto(Guid ProductId, string Product, int Orders, decimal Planned, decimal Produced, decimal Cost, decimal UnitCost, decimal YieldPct);

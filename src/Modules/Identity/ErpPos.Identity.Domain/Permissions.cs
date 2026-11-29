@@ -119,6 +119,7 @@ public static class PermissionCatalogue
         ("pos.day.close", "pos", false, Yes, No, No, No, No),
         ("pos.receipt.reprint", "pos", false, Yes, Yes, Yes, No, No),
         ("production.screen", "production", false, Yes, No, No, Yes, Yes),
+        ("kitchen.production", "production", false, Yes, No, No, Yes, No),
 
         ("treasury.view", "treasury", false, Yes, No, No, No, No),
         ("treasury.manage", "treasury", false, No, No, No, No, No),

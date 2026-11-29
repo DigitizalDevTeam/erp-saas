@@ -92,6 +92,9 @@ public sealed class AccountingPostingTests : IDisposable
         return _db.Set<JournalLine>().AsNoTracking().Where(l => l.AccountId == id).AsEnumerable().Sum(l => l.Debit - l.Credit);
     }
 
+    private decimal OnHand(Product p) =>
+        _db.Set<StockBalance>().AsNoTracking().Where(b => b.ProductId == p.Id).AsEnumerable().Sum(b => b.QtyOnHand);
+
     private async Task AssertBooksBalance()
     {
         var tb = await _acc.TrialBalanceAsync(Today.AddYears(-1), Today.AddDays(1), null, "en");
@@ -508,6 +511,53 @@ public sealed class AccountingPostingTests : IDisposable
         Assert.Equal("budget.invalid", (await recurring.SaveBudgetAsync(new SaveBudgetRequest(accounts["121"], null, Today.Year, months))).ErrorCode);
         var budget = (await recurring.BudgetsAsync(Today.Year, null, "pt")).Single(b => b.Month == Today.Month);
         Assert.Equal((6000m, 5150m), (budget.Amount, budget.Actual));
+    }
+
+    [Fact]
+    public async Task KitchenProductionTurnsIngredientsIntoAPreparedItemAtTheirCost()
+    {
+        var tomato = NewProduct("Tomate", 0);
+        await Receive(tomato, 10, 20);                                     // 261: 200
+        var sauce = new Product(ProductKind.StockItem, "MOLHO", "Molho de tomate", _un.Id) { TrackStock = true };
+        _db.Add(sauce);
+        var recipe = new Recipe(sauce.Id, Guid.Empty, 1, 10, _un.Id) { Status = RecipeStatus.Approved };
+        _db.AddRange(recipe, new RecipeLine(recipe.Id, tomato.Id, 2, _un.Id) { LossPct = 10 });
+        await _db.SaveChangesAsync();
+        var clock = new SystemClock();
+        var actor = new TillActor(Guid.NewGuid());
+        var stock = new StockService(_db, clock, actor);
+        var production = new ProductionService(_db, stock, new StockGateway(_db, stock, new ConsumptionResolver(_db, new UnitConverter(_db))),
+            new ConsumptionResolver(_db, new UnitConverter(_db)), new UnitConverter(_db), new FakeNumbering(), clock, new FakeBranding());
+
+        // 20 portions of sauce = 2 recipes × 2 tomatoes × 1.1 (loss) = 4.4 tomatoes.
+        var order = await production.CreateAsync(new CreateProductionOrderRequest(sauce.Id, null, 20, _store.Id, null, null));
+        Assert.True(order.Success, order.ErrorMessage);
+        var dto = (await production.GetAsync(order.Id!.Value))!;
+        Assert.Equal(4.4m, Assert.Single(dto.Ingredients).Qty);
+        Assert.True((await production.StartAsync(order.Id!.Value)).Success);
+        Assert.Equal((5.6m, 88m, 112m), (OnHand(tomato), Bal("611"), Bal("261")));
+
+        // 18 came out (90 % yield): the sauce costs 88 ÷ 18; production nets to zero in the books.
+        Assert.True((await production.CompleteAsync(order.Id!.Value, new CompleteProductionRequest(18, null, Today.AddDays(3)))).Success);
+        Assert.Equal((18m, 0m, 200m), (OnHand(sauce), Bal("611"), Bal("261")));
+        var report = Assert.Single(await production.ReportAsync(Today, Today));
+        Assert.Equal((88m, 4.8889m, 90m), (report.Cost, report.UnitCost, report.YieldPct));
+        Assert.True((await production.SheetAsync(order.Id!.Value))!.Pdf.Length > 1000);
+
+        // A cancelled started order gives the tomatoes back.
+        var second = await production.CreateAsync(new CreateProductionOrderRequest(sauce.Id, null, 10, _store.Id, null, null));
+        Assert.True((await production.StartAsync(second.Id!.Value)).Success);
+        Assert.True((await production.CancelAsync(second.Id!.Value)).Success);
+        Assert.Equal(5.6m, OnHand(tomato));
+
+        // Plan: 50 guests × 0.4 + 5 = 25 portions; orders made once.
+        var plan = await production.SavePlanAsync(new SaveProductionPlanRequest(Today.AddDays(1), _store.Id, 50, null, [new SavePlanLine(sauce.Id, 0.4m, 5)]));
+        Assert.True(plan.Success);
+        Assert.True((await production.CreateOrdersAsync(plan.Id!.Value)).Success);
+        Assert.True((await production.CreateOrdersAsync(plan.Id!.Value)).Success);
+        var p = (await production.PlanAsync(Today.AddDays(1), _store.Id))!;
+        Assert.Equal((25m, 1), (p.Lines[0].Qty, p.OrdersCreated));
+        Assert.True((await _acc.TrialBalanceAsync(Today.AddDays(-1), Today, null, "en")).Balanced);
     }
 
     [Fact]

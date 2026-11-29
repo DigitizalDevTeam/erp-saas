@@ -19,11 +19,11 @@ Progress (2026-11-27/28): server (`f40ff63`) and desktop screens (`c5977a1`) for
 - [x] **Not ported:** hotel "charge to room" (D6)
 
 ## Module 12 — Kitchen
-- [ ] Kitchen recipes (shared recipe model; costing; approval)
-- [ ] Production plans (**manual expected guests** instead of hotel occupancy) → production orders (start, requisition, validate, complete, lot usage)
-- [ ] Requisitions, kitchen stock / prepared batches (FEFO), losses
+- [x] Kitchen recipes (shared recipe model; costing; approval) — the Inventory recipe model (draft → approved, loss %, yield)
+- [x] Production plans (**manual expected guests** instead of hotel occupancy) → production orders (start, requisition, validate, complete, lot usage) — Production page; start takes the ingredients (611), complete puts the batch in stock at exactly their cost, lot = order number; cancel gives them back; #72 sheet; report with yield and unit cost
+- [x] Requisitions, kitchen stock / prepared batches (FEFO), losses — transfers to the kitchen store, batches as lots with use-by dates, losses through stock adjustments
 - [ ] Buffet events, daily specials, cost control & alerts, kitchen reports
-- [ ] Unit conversions (shared UoM model)
+- [x] Unit conversions (shared UoM model)
 
 ## Improvements over erp-saas
 SignalR instead of 60-second reloads; the picker only opens on a shortage and is per line; one recipe model; configurable void/delete permissions with a recorded approver.

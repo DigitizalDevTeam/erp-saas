@@ -1529,4 +1529,51 @@
   <data name="Floor_Round" xml:space="preserve"><value>Redonda</value></data>
   <data name="Floor_Hint" xml:space="preserve"><value>Arraste as mesas para o lugar (encaixam na grelha), defina o tamanho e a forma da mesa escolhida e guarde. Quando todas as mesas de uma sala estão colocadas, o ecrã do restaurante mostra esta planta.</value></data>
   <data name="Perm_pos_table_others" xml:space="preserve"><value>Trabalhar na mesa de outro empregado (enviar, pagar)</value></data>
+  <data name="Nav_Production" xml:space="preserve"><value>Produção</value></data>
+  <data name="Perm_kitchen_production" xml:space="preserve"><value>Produção de cozinha (ordens, planos, relatório)</value></data>
+  <data name="Prod_Warehouse" xml:space="preserve"><value>Armazém da cozinha</value></data>
+  <data name="Prod_TabOrders" xml:space="preserve"><value>Ordens de produção</value></data>
+  <data name="Prod_TabPlan" xml:space="preserve"><value>Plano por convidados</value></data>
+  <data name="Prod_TabReport" xml:space="preserve"><value>Relatório</value></data>
+  <data name="Prod_New" xml:space="preserve"><value>Nova ordem</value></data>
+  <data name="Prod_Item" xml:space="preserve"><value>Artigo</value></data>
+  <data name="Prod_Qty" xml:space="preserve"><value>Quantidade</value></data>
+  <data name="Prod_Create" xml:space="preserve"><value>Criar</value></data>
+  <data name="Prod_Planned" xml:space="preserve"><value>Planeado</value></data>
+  <data name="Prod_Produced" xml:space="preserve"><value>Produzido</value></data>
+  <data name="Prod_Cost" xml:space="preserve"><value>Custo</value></data>
+  <data name="Prod_UnitCost" xml:space="preserve"><value>Custo unitário</value></data>
+  <data name="Prod_Start" xml:space="preserve"><value>Iniciar (retirar ingredientes)</value></data>
+  <data name="Prod_Cancel" xml:space="preserve"><value>Anular ordem</value></data>
+  <data name="Prod_Sheet" xml:space="preserve"><value>Folha de produção</value></data>
+  <data name="Prod_Complete" xml:space="preserve"><value>Concluir (para stock)</value></data>
+  <data name="Prod_Lot" xml:space="preserve"><value>Lote</value></data>
+  <data name="Prod_Expiry" xml:space="preserve"><value>Validade</value></data>
+  <data name="Prod_Ingredients" xml:space="preserve"><value>Ingredientes</value></data>
+  <data name="Prod_OnHand" xml:space="preserve"><value>Em stock</value></data>
+  <data name="Prod_Orders" xml:space="preserve"><value>Ordens</value></data>
+  <data name="Prod_Yield" xml:space="preserve"><value>Rendimento %</value></data>
+  <data name="Prod_Status_0" xml:space="preserve"><value>Planeada</value></data>
+  <data name="Prod_Status_1" xml:space="preserve"><value>Iniciada</value></data>
+  <data name="Prod_Status_2" xml:space="preserve"><value>Concluída</value></data>
+  <data name="Prod_Status_3" xml:space="preserve"><value>Anulada</value></data>
+  <data name="Prod_ChooseItem" xml:space="preserve"><value>Escolha o artigo, a quantidade e o armazém da cozinha.</value></data>
+  <data name="Prod_Created" xml:space="preserve"><value>Ordem de produção criada.</value></data>
+  <data name="Prod_Started" xml:space="preserve"><value>Iniciada: os ingredientes saíram do stock.</value></data>
+  <data name="Prod_Completed" xml:space="preserve"><value>Concluída: o artigo está em stock ao custo dos ingredientes.</value></data>
+  <data name="Prod_Cancelled" xml:space="preserve"><value>Ordem anulada.</value></data>
+  <data name="Prod_Guests" xml:space="preserve"><value>Convidados previstos</value></data>
+  <data name="Prod_Note" xml:space="preserve"><value>Nota</value></data>
+  <data name="Prod_AddLine" xml:space="preserve"><value>Adicionar artigo</value></data>
+  <data name="Prod_RemoveLine" xml:space="preserve"><value>Remover</value></data>
+  <data name="Prod_PerGuest" xml:space="preserve"><value>Por convidado</value></data>
+  <data name="Prod_Extra" xml:space="preserve"><value>Extra</value></data>
+  <data name="Prod_Recalc" xml:space="preserve"><value>Recalcular</value></data>
+  <data name="Prod_SavePlan" xml:space="preserve"><value>Guardar plano</value></data>
+  <data name="Prod_MakeOrders" xml:space="preserve"><value>Criar ordens de produção</value></data>
+  <data name="Prod_PlanHint" xml:space="preserve"><value>Quantidade = convidados × por convidado + extra. Criar as ordens gera uma ordem de produção por artigo (apenas uma vez por plano).</value></data>
+  <data name="Prod_PlanNew" xml:space="preserve"><value>Ainda não há plano para este dia.</value></data>
+  <data name="Prod_PlanOrders" xml:space="preserve"><value>{0} ordens de produção criadas a partir deste plano.</value></data>
+  <data name="Prod_PlanSaved" xml:space="preserve"><value>Plano guardado.</value></data>
+  <data name="Prod_PlanOrdersMade" xml:space="preserve"><value>Ordens de produção criadas.</value></data>
 </root>

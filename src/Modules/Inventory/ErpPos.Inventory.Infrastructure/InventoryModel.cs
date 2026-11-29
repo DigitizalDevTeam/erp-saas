@@ -166,6 +166,36 @@ public sealed class InventoryModel : IModuleModel
             e.HasIndex(x => x.ReceiptId);
         });
 
+        modelBuilder.Entity<ProductionOrder>(e =>
+        {
+            e.ToTable("inv_production_order");
+            e.Property(x => x.Number).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Status).HasConversion<int>();
+            e.Property(x => x.PlannedQty).HasPrecision(19, 6);
+            e.Property(x => x.ProducedQty).HasPrecision(19, 6);
+            e.Property(x => x.LotNo).HasMaxLength(40);
+            e.Property(x => x.Note).HasMaxLength(300);
+            e.HasIndex(x => x.Number).IsUnique();
+            e.HasIndex(x => new { x.Date, x.Status });
+            e.HasIndex(x => x.PlanId);
+        });
+
+        modelBuilder.Entity<ProductionPlan>(e =>
+        {
+            e.ToTable("inv_production_plan");
+            e.Property(x => x.Note).HasMaxLength(300);
+            e.HasIndex(x => new { x.Date, x.WarehouseId });
+        });
+
+        modelBuilder.Entity<ProductionPlanLine>(e =>
+        {
+            e.ToTable("inv_production_plan_line");
+            e.HasQueryFilter(x => !x.IsDeleted);
+            e.Property(x => x.PerGuest).HasPrecision(19, 6);
+            e.Property(x => x.Extra).HasPrecision(19, 6);
+            e.HasIndex(x => x.PlanId);
+        });
+
         modelBuilder.Entity<StockAdjustment>(e =>
         {
             e.ToTable("inv_adjustment");

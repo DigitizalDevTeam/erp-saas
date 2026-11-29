@@ -104,6 +104,7 @@ public static class DocumentTypes
         ("stock_adjustment", "AJ", "inventory"),
         ("stock_receipt", "ENT", "inventory"),
         ("stock_count", "CNT", "inventory"),
+        ("production_order", "OP", "inventory"),
         ("customer", "CL", "codes"),
         ("vendor", "FO", "codes"),
         ("employee", "EMP", "codes"),
