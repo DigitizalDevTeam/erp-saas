@@ -36,7 +36,7 @@ public sealed record NavItem(
     public bool IsChild => Parent is not null;
 
     /// <summary>Entries of the POS group are drawn like the erp-saas "POS System" menu: a dot instead of an icon.</summary>
-    public bool IsDotted => Group == NavGroups.Pos && !IsChild;
+    public bool IsDotted => !IsChild;
 
     private bool _isExpanded;
 
@@ -54,6 +54,22 @@ public sealed record NavItem(
         }
     }
 
+    private int _depth;
+
+    /// <summary>Nesting level: 0 directly under the group label, 1 inside a dropdown, 2 inside a dropdown in a dropdown… Set by the shell.</summary>
+    public int Depth
+    {
+        get => _depth;
+        set
+        {
+            if (_depth != value)
+            {
+                _depth = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Depth)));
+            }
+        }
+    }
+
     public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
 
     // Identity = the registration; the open / closed state and the event don't count (the menu list compares entries).
@@ -63,8 +79,8 @@ public sealed record NavItem(
     public override int GetHashCode() => HashCode.Combine(TitleKey, PageType, Tab, Group, Parent);
 
     /// <summary>A sub-menu header (no page of its own).</summary>
-    public static NavItem Header(string titleKey, SymbolRegular icon, string group, int order) =>
-        new(titleKey, icon, typeof(object), Order: order, Group: group, IsHeader: true);
+    public static NavItem Header(string titleKey, SymbolRegular icon, string group, int order, string? parent = null) =>
+        new(titleKey, icon, typeof(object), Order: order, Group: group, Parent: parent, IsHeader: true);
 }
 
 /// <summary>A page a menu entry can open on a given tab or filter (<see cref="NavItem.Tab"/>).</summary>
@@ -79,6 +95,7 @@ public interface INavTarget
 /// </summary>
 public static class NavGroups
 {
+    public const string Dashboard = "dashboard";
     public const string Hrm = "hrm";
     public const string Accounting = "accounting";
     public const string Crm = "crm";
@@ -92,7 +109,8 @@ public static class NavGroups
 
     public static int OrderOf(string? group) => group switch
     {
-        null => 0,
+        null => -1,
+        Dashboard => 0,
         Hrm => 1,
         Accounting => 2,
         Crm => 3,

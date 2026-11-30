@@ -67,3 +67,32 @@ public sealed partial class ProductsViewModel : INavTarget
 {
     public void Go(int tab) => KindFilter = KindFilters.FirstOrDefault(k => k.Value == tab) ?? KindFilters[0];
 }
+
+public sealed partial class AccountingViewModel : INavTarget
+{
+    public void Go(int tab) => SelectedTab = tab;
+}
+
+public sealed partial class EmployeesViewModel : INavTarget
+{
+    [ObservableProperty]
+    public partial int TabIndex { get; set; }
+
+    public void Go(int tab) => TabIndex = tab;
+}
+
+public sealed partial class InventorySetupViewModel : INavTarget
+{
+    [ObservableProperty]
+    public partial int TabIndex { get; set; }
+
+    public void Go(int tab) => TabIndex = tab;
+}
+
+public sealed partial class PurchasesViewModel : INavTarget
+{
+    [ObservableProperty]
+    public partial int TabIndex { get; set; }
+
+    public void Go(int tab) => TabIndex = tab;
+}

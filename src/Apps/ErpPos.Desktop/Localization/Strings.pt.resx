@@ -751,14 +751,14 @@
   <data name="Print_NotAvailable" xml:space="preserve"><value>Este documento não pode ser impresso (não encontrado, ou fora dos seus armazéns).</value></data>
   <data name="Print_TooManyLabels" xml:space="preserve"><value>São mais de {0} etiquetas de uma vez. Reduza as cópias.</value></data>
   <data name="Slot_labels" xml:space="preserve"><value>Etiquetas de produtos (50 × 30 mm)</value></data>
-  <data name="NavGroup_hrm" xml:space="preserve"><value>Recursos humanos</value></data>
-  <data name="NavGroup_accounting" xml:space="preserve"><value>Contabilidade</value></data>
+  <data name="NavGroup_hrm" xml:space="preserve"><value>Sistema de RH</value></data>
+  <data name="NavGroup_accounting" xml:space="preserve"><value>Sistema de contabilidade</value></data>
   <data name="NavGroup_crm" xml:space="preserve"><value>CRM</value></data>
   <data name="NavGroup_projects" xml:space="preserve"><value>Projectos</value></data>
   <data name="NavGroup_users" xml:space="preserve"><value>Gestão de utilizadores</value></data>
-  <data name="NavGroup_products" xml:space="preserve"><value>Produtos e stock</value></data>
+  <data name="NavGroup_products" xml:space="preserve"><value>Sistema de produtos</value></data>
   <data name="NavGroup_pos" xml:space="preserve"><value>Sistema POS</value></data>
-  <data name="NavGroup_expenses" xml:space="preserve"><value>Despesas</value></data>
+  <data name="NavGroup_expenses" xml:space="preserve"><value>Gestão de despesas</value></data>
   <data name="NavGroup_support" xml:space="preserve"><value>Suporte</value></data>
   <data name="NavGroup_settings" xml:space="preserve"><value>Configurações</value></data>
   <data name="Rules_Title" xml:space="preserve"><value>Regras de stock (mínimo / máximo)</value></data>
@@ -1634,4 +1634,58 @@
   <data name="Shifts_NoDay" xml:space="preserve"><value>Sem vendas neste dia.</value></data>
   <data name="Shifts_DayOpen" xml:space="preserve"><value>Dia ainda aberto</value></data>
   <data name="Shifts_DayClosed" xml:space="preserve"><value>Dia fechado</value></data>
+  <data name="NavGroup_dashboard" xml:space="preserve"><value>Painel</value></data>
+  <data name="Nav_DashAccounting" xml:space="preserve"><value>Contabilidade</value></data>
+  <data name="Nav_DashAnalytical" xml:space="preserve"><value>Relatórios analíticos</value></data>
+  <data name="Nav_DashTreasury" xml:space="preserve"><value>Tesouraria</value></data>
+  <data name="Nav_DashProducts" xml:space="preserve"><value>Sistema de produtos</value></data>
+  <data name="Nav_DashHrm" xml:space="preserve"><value>RH</value></data>
+  <data name="Nav_DashPos" xml:space="preserve"><value>POS</value></data>
+  <data name="Nav_Overview" xml:space="preserve"><value>Visão geral</value></data>
+  <data name="Nav_VatReturn" xml:space="preserve"><value>IVA (Modelo A)</value></data>
+  <data name="Nav_TrialBalance" xml:space="preserve"><value>Balancete</value></data>
+  <data name="Nav_AccountStatement" xml:space="preserve"><value>Extracto de conta</value></data>
+  <data name="Nav_ProductStock" xml:space="preserve"><value>Stock de produtos</value></data>
+  <data name="Nav_LedgerSummary" xml:space="preserve"><value>Resumo do razão</value></data>
+  <data name="Nav_BalanceSheet" xml:space="preserve"><value>Balanço</value></data>
+  <data name="Nav_ProfitLoss" xml:space="preserve"><value>Demonstração de resultados</value></data>
+  <data name="Nav_TrsAccounts" xml:space="preserve"><value>Contas</value></data>
+  <data name="Nav_TrsStatement" xml:space="preserve"><value>Extracto</value></data>
+  <data name="Nav_TrsEntries" xml:space="preserve"><value>Recebimentos e pagamentos</value></data>
+  <data name="Nav_Reconciliation" xml:space="preserve"><value>Reconciliação bancária</value></data>
+  <data name="Nav_RecurringJournals" xml:space="preserve"><value>Recorrentes</value></data>
+  <data name="Nav_StoreCheck" xml:space="preserve"><value>Contagem de stock</value></data>
+  <data name="Nav_StockTransfers" xml:space="preserve"><value>Transferências</value></data>
+  <data name="Nav_PosDailyReport" xml:space="preserve"><value>Relatório diário do POS</value></data>
+  <data name="Nav_PosInvoices" xml:space="preserve"><value>Documentos de venda</value></data>
+  <data name="Nav_AccountMapping" xml:space="preserve"><value>Mapeamento de contas</value></data>
+  <data name="Nav_Banking" xml:space="preserve"><value>Bancos</value></data>
+  <data name="Nav_BudgetPlanner" xml:space="preserve"><value>Planeamento orçamental</value></data>
+  <data name="Nav_Categories" xml:space="preserve"><value>Categorias</value></data>
+  <data name="Nav_ChartOfAccounts" xml:space="preserve"><value>Plano de contas</value></data>
+  <data name="Nav_DashAccReports" xml:space="preserve"><value>Relatórios</value></data>
+  <data name="Nav_DashManagement" xml:space="preserve"><value>Relatórios de gestão</value></data>
+  <data name="Nav_DashMonthly" xml:space="preserve"><value>Relatórios mensais</value></data>
+  <data name="Nav_DashPosReports" xml:space="preserve"><value>Relatórios</value></data>
+  <data name="Nav_Departments" xml:space="preserve"><value>Departamentos</value></data>
+  <data name="Nav_DocumentSetup" xml:space="preserve"><value>Tipos de documento</value></data>
+  <data name="Nav_DoubleEntry" xml:space="preserve"><value>Partidas dobradas</value></data>
+  <data name="Nav_EmployeeDocuments" xml:space="preserve"><value>Documentos</value></data>
+  <data name="Nav_Expenses" xml:space="preserve"><value>Despesas</value></data>
+  <data name="Nav_FiscalYears" xml:space="preserve"><value>Fecho do exercício</value></data>
+  <data name="Nav_HrmAdmin" xml:space="preserve"><value>Configuração de RH</value></data>
+  <data name="Nav_JobTitles" xml:space="preserve"><value>Cargos</value></data>
+  <data name="Nav_Journals" xml:space="preserve"><value>Lançamentos</value></data>
+  <data name="Nav_ManualJournal" xml:space="preserve"><value>Lançamento manual</value></data>
+  <data name="Nav_PurchasesMenu" xml:space="preserve"><value>Compras</value></data>
+  <data name="Nav_Revenue" xml:space="preserve"><value>Recebimentos</value></data>
+  <data name="Nav_SalesMenu" xml:space="preserve"><value>Vendas</value></data>
+  <data name="Nav_StockReceipts" xml:space="preserve"><value>Entradas de stock</value></data>
+  <data name="Nav_SupplierPayments" xml:space="preserve"><value>Pagamentos</value></data>
+  <data name="Nav_Suppliers" xml:space="preserve"><value>Fornecedores</value></data>
+  <data name="Nav_Units" xml:space="preserve"><value>Unidades</value></data>
+  <data name="Nav_WarehouseAccess" xml:space="preserve"><value>Acesso a armazéns</value></data>
+  <data name="Nav_WarehouseLoss" xml:space="preserve"><value>Perdas de armazém</value></data>
+  <data name="Nav_Warehouses" xml:space="preserve"><value>Armazéns</value></data>
+  <data name="Nav_Zones" xml:space="preserve"><value>Zonas</value></data>
 </root>
