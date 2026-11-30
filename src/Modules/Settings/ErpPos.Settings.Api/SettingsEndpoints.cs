@@ -76,6 +76,18 @@ public static class SettingsEndpoints
                 doc.Pages.Select(Convert.ToBase64String).ToList(), doc.RasterDpi));
         });
 
+        // Email (Hub outbox).
+        app.MapGet(EmailApi.Settings, async (EmailService s, CancellationToken ct) =>
+            Results.Ok(await s.GetSettingsAsync(ct).ConfigureAwait(false))).RequirePermission(Manage);
+        app.MapPut(EmailApi.Settings, async (SaveEmailSettingsRequest r, EmailService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveSettingsAsync(r, ct).ConfigureAwait(false))).RequirePermission(Manage);
+        app.MapPost(EmailApi.Test, async (SendTestEmailRequest r, EmailService s, CancellationToken ct) =>
+            Results.Ok(await s.TestAsync(r, ct).ConfigureAwait(false))).RequirePermission(Manage);
+        app.MapGet(EmailApi.Outbox, async (int? status, EmailService s, CancellationToken ct) =>
+            Results.Ok(await s.OutboxAsync(status, ct).ConfigureAwait(false))).RequirePermission(Manage);
+        app.MapPost("/api/v1/settings/email/outbox/{id:guid}/retry", async (Guid id, EmailService s, CancellationToken ct) =>
+            Results.Ok(await s.RetryAsync(id, ct).ConfigureAwait(false))).RequirePermission(Manage);
+
         return app;
     }
 }

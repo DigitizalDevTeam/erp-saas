@@ -73,6 +73,7 @@ public static class DocumentTypes
     public static IReadOnlyList<(string Type, string Prefix, string Module)> Defaults { get; } =
     [
         ("invoice", "FT", "sales"),
+        ("invoice_receipt", "FR", "sales"),
         ("proforma", "FP", "sales"),
         ("quotation", "OR", "sales"),
         ("proposal", "PR", "sales"),
@@ -86,6 +87,8 @@ public static class DocumentTypes
         ("goods_received", "GRC", "purchases"),
         ("bill", "FC", "purchases"),
         ("bill_credit_note", "NCF", "purchases"),
+        ("bill_debit_note", "NDF", "purchases"),
+        ("supplier_payment", "PF", "purchases"),
         ("expense", "DSP", "purchases"),
         ("pos_cash_sale", "#PDV", "pos"),
         ("pos_credit_sale", "#CRD", "pos"),
@@ -101,6 +104,7 @@ public static class DocumentTypes
         ("stock_adjustment", "AJ", "inventory"),
         ("stock_receipt", "ENT", "inventory"),
         ("stock_count", "CNT", "inventory"),
+        ("production_order", "OP", "inventory"),
         ("customer", "CL", "codes"),
         ("vendor", "FO", "codes"),
         ("employee", "EMP", "codes"),

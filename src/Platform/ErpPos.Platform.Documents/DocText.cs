@@ -123,6 +123,21 @@ public static class DocText
         ["cashMove_4"] = ("Cash in", "Entrada de caixa"),
         ["cashMove_5"] = ("Cash drop", "Sangria"),
         ["cashMove_6"] = ("Expense", "Despesa"),
+        ["kitchenTicket"] = ("KITCHEN", "COZINHA"),
+        ["barTicket"] = ("BAR", "BAR"),
+        ["order"] = ("Order", "Pedido"),
+        ["round"] = ("Round", "Ronda"),
+        ["waiter"] = ("Waiter", "Empregado"),
+        ["guests"] = ("Guests", "Pessoas"),
+        ["preBill"] = ("Bill", "Consulta de mesa"),
+        ["perGuest"] = ("Per guest", "Por pessoa"),
+        ["notInvoice"] = ("Not a receipt", "Não serve de fatura"),
+        ["orderType_0"] = ("Dine-in", "Mesa"),
+        ["orderType_1"] = ("Takeaway", "Take-away"),
+        ["orderType_2"] = ("Delivery", "Entrega"),
+        ["orderType_3"] = ("Kiosk", "Quiosque"),
+        ["voidTicket"] = ("VOID", "ANULAÇÃO"),
+        ["voidReason"] = ("Reason", "Motivo"),
     };
 
     public static string Get(string key, string language) =>

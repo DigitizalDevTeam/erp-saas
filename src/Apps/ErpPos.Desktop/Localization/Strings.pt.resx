@@ -1045,4 +1045,535 @@
   <data name="Trs_To" xml:space="preserve"><value>Até</value></data>
   <data name="Trs_ToAccount" xml:space="preserve"><value>Para a conta</value></data>
   <data name="Trs_Transfer" xml:space="preserve"><value>Transferência</value></data>
+  <data name="Kds_All" xml:space="preserve"><value>Tudo</value></data>
+  <data name="Kds_Back" xml:space="preserve"><value>Voltar</value></data>
+  <data name="Kds_Bar" xml:space="preserve"><value>Bar</value></data>
+  <data name="Kds_Empty" xml:space="preserve"><value>Nada para preparar.</value></data>
+  <data name="Kds_Hint" xml:space="preserve"><value>Uma janela de ecrã inteiro para o PC da cozinha ou do bar: os pedidos novos aparecem sozinhos; toque em Iniciar e depois em Pronto.</value></data>
+  <data name="Kds_Kitchen" xml:space="preserve"><value>Cozinha</value></data>
+  <data name="Kds_Open" xml:space="preserve"><value>Abrir o ecrã de cozinha</value></data>
+  <data name="Kds_Ready" xml:space="preserve"><value>Pronto</value></data>
+  <data name="Kds_Sound" xml:space="preserve"><value>Som em pedidos novos</value></data>
+  <data name="Kds_Start" xml:space="preserve"><value>Iniciar</value></data>
+  <data name="Kds_Title" xml:space="preserve"><value>Ecrã de cozinha</value></data>
+  <data name="Nav_Kitchen" xml:space="preserve"><value>Ecrã de cozinha</value></data>
+  <data name="PosErr_rest_empty" xml:space="preserve"><value>Adicione pelo menos um produto.</value></data>
+  <data name="PosErr_rest_line" xml:space="preserve"><value>Esta linha não pode ser alterada.</value></data>
+  <data name="PosErr_rest_merge" xml:space="preserve"><value>Não há pedido aberto nessa mesa.</value></data>
+  <data name="PosErr_rest_move" xml:space="preserve"><value>Escolha uma mesa ativa desta filial.</value></data>
+  <data name="PosErr_rest_order" xml:space="preserve"><value>O pedido está fechado ou a mesa não existe.</value></data>
+  <data name="PosErr_rest_split" xml:space="preserve"><value>Verifique as quantidades a mudar.</value></data>
+  <data name="PosErr_rest_split_target" xml:space="preserve"><value>Escolha uma conta aberta ou uma mesa ativa.</value></data>
+  <data name="PosErr_rest_table" xml:space="preserve"><value>Escolha uma mesa.</value></data>
+  <data name="PosErr_rest_void_reason" xml:space="preserve"><value>Indique o motivo.</value></data>
+  <data name="PosErr_table_in_use" xml:space="preserve"><value>A mesa tem um pedido aberto.</value></data>
+  <data name="PosErr_table_name_taken" xml:space="preserve"><value>Outra mesa da filial tem este nome.</value></data>
+  <data name="PosSetup_Area" xml:space="preserve"><value>Zona</value></data>
+  <data name="PosSetup_Areas" xml:space="preserve"><value>Zonas (salas, esplanada…)</value></data>
+  <data name="PosSetup_Seats" xml:space="preserve"><value>Lugares</value></data>
+  <data name="PosSetup_TabTables" xml:space="preserve"><value>Mesas</value></data>
+  <data name="Rest_AllAreas" xml:space="preserve"><value>Todas</value></data>
+  <data name="Rest_Areas" xml:space="preserve"><value>Zonas</value></data>
+  <data name="Rest_Bill" xml:space="preserve"><value>Consulta</value></data>
+  <data name="Rest_CancelOrder" xml:space="preserve"><value>Anular o pedido todo</value></data>
+  <data name="Rest_ChecksN" xml:space="preserve"><value>{0} contas</value></data>
+  <data name="Rest_Customer" xml:space="preserve"><value>Nome do cliente</value></data>
+  <data name="Rest_Edit" xml:space="preserve"><value>Pessoas, empregado, cliente</value></data>
+  <data name="Rest_Free" xml:space="preserve"><value>livre</value></data>
+  <data name="Rest_Guests" xml:space="preserve"><value>Pessoas</value></data>
+  <data name="Rest_GuestsN" xml:space="preserve"><value>{0} pessoas</value></data>
+  <data name="Rest_Join" xml:space="preserve"><value>Juntar</value></data>
+  <data name="Rest_JoinFrom" xml:space="preserve"><value>Juntar a este o pedido da mesa…</value></data>
+  <data name="Rest_Line_0" xml:space="preserve"><value>À espera na cozinha</value></data>
+  <data name="Rest_Line_1" xml:space="preserve"><value>Em preparação</value></data>
+  <data name="Rest_Line_2" xml:space="preserve"><value>PRONTO — servir</value></data>
+  <data name="Rest_Line_3" xml:space="preserve"><value>Servido</value></data>
+  <data name="Rest_Line_4" xml:space="preserve"><value>Anulado</value></data>
+  <data name="Rest_Move" xml:space="preserve"><value>Mudar</value></data>
+  <data name="Rest_MoveTo" xml:space="preserve"><value>Mudar este pedido para a mesa…</value></data>
+  <data name="Rest_NewCheck" xml:space="preserve"><value>Nova conta nesta mesa</value></data>
+  <data name="Rest_NewLines" xml:space="preserve"><value>Novo (ainda não enviado)</value></data>
+  <data name="Rest_NewOrder" xml:space="preserve"><value>Novo pedido</value></data>
+  <data name="Rest_NoTables" xml:space="preserve"><value>Ainda não há mesas. Crie zonas e mesas em Configuração do POS → Mesas.</value></data>
+  <data name="Rest_NoTicketPrinter" xml:space="preserve"><value>Enviado. Não há impressora de talões de cozinha com impressão direta neste PC: o ecrã de cozinha mostra o pedido.</value></data>
+  <data name="Rest_NoteHint" xml:space="preserve"><value>Nota para a cozinha</value></data>
+  <data name="Rest_Order" xml:space="preserve"><value>Pedido</value></data>
+  <data name="Rest_Others" xml:space="preserve"><value>Take-away / entregas</value></data>
+  <data name="Rest_Reason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="Rest_ReasonNeeded" xml:space="preserve"><value>Indique o motivo.</value></data>
+  <data name="Rest_Seats" xml:space="preserve"><value>{0} lugares</value></data>
+  <data name="Rest_Send" xml:space="preserve"><value>Enviar para a cozinha</value></data>
+  <data name="Rest_SendFirst" xml:space="preserve"><value>Envie primeiro as linhas novas (ou retire-as).</value></data>
+  <data name="Rest_Sent" xml:space="preserve"><value>Enviado para produção.</value></data>
+  <data name="Rest_SentLines" xml:space="preserve"><value>Enviado</value></data>
+  <data name="Rest_Serve" xml:space="preserve"><value>Servido</value></data>
+  <data name="Rest_Split" xml:space="preserve"><value>Dividir</value></data>
+  <data name="Rest_SplitDone" xml:space="preserve"><value>Conta dividida.</value></data>
+  <data name="Rest_SplitHint" xml:space="preserve"><value>Quanto de cada linha passa para a outra conta?</value></data>
+  <data name="Rest_SplitNothing" xml:space="preserve"><value>Indique a quantidade em pelo menos uma linha.</value></data>
+  <data name="Rest_SplitTitle" xml:space="preserve"><value>Dividir a conta</value></data>
+  <data name="Rest_SplitTo" xml:space="preserve"><value>Para onde? Uma conta nova nesta mesa, ou outra mesa</value></data>
+  <data name="Rest_Tables" xml:space="preserve"><value>Mesas</value></data>
+  <data name="Rest_Ticket" xml:space="preserve"><value>Talão de cozinha</value></data>
+  <data name="Rest_Type_0" xml:space="preserve"><value>Mesa</value></data>
+  <data name="Rest_Type_1" xml:space="preserve"><value>Take-away</value></data>
+  <data name="Rest_Type_2" xml:space="preserve"><value>Entrega</value></data>
+  <data name="Rest_UnsentLeft" xml:space="preserve"><value>As linhas não enviadas foram descartadas.</value></data>
+  <data name="Rest_VoidHint" xml:space="preserve"><value>Ainda não começado na cozinha: o stock volta. Já preparado: conta como quebra.</value></data>
+  <data name="Rest_VoidLine" xml:space="preserve"><value>Anular linha</value></data>
+  <data name="Rest_Waiter" xml:space="preserve"><value>Empregado</value></data>
+  <data name="Nav_Accounting" xml:space="preserve"><value>Contabilidade</value></data>
+  <data name="PermModule_accounting" xml:space="preserve"><value>Contabilidade</value></data>
+  <data name="Perm_accounting_view" xml:space="preserve"><value>Ver o plano, diários, balancete e razões</value></data>
+  <data name="Perm_accounting_manage" xml:space="preserve"><value>Editar o plano de contas e o mapeamento de contas</value></data>
+  <data name="Perm_accounting_journal" xml:space="preserve"><value>Lançar e estornar lançamentos manuais</value></data>
+  <data name="AccClass_0" xml:space="preserve"><value>Activo</value></data>
+  <data name="AccClass_1" xml:space="preserve"><value>Passivo</value></data>
+  <data name="AccClass_2" xml:space="preserve"><value>Capital próprio</value></data>
+  <data name="AccClass_3" xml:space="preserve"><value>Rendimento</value></data>
+  <data name="AccClass_4" xml:space="preserve"><value>Gasto</value></data>
+  <data name="Acc_TabTrial" xml:space="preserve"><value>Balancete</value></data>
+  <data name="Acc_TabLedger" xml:space="preserve"><value>Razão da conta</value></data>
+  <data name="Acc_TabJournals" xml:space="preserve"><value>Diários</value></data>
+  <data name="Acc_TabNewJournal" xml:space="preserve"><value>Lançamento manual</value></data>
+  <data name="Acc_TabChart" xml:space="preserve"><value>Plano de contas</value></data>
+  <data name="Acc_TabMapping" xml:space="preserve"><value>Mapeamento de contas</value></data>
+  <data name="Acc_TbBalanced" xml:space="preserve"><value>Equilibrado: saldos devedores {0} = saldos credores {1}</value></data>
+  <data name="Acc_TbNotBalanced" xml:space="preserve"><value>NÃO equilibrado: saldos devedores {0}, saldos credores {1}</value></data>
+  <data name="Acc_TbHint" xml:space="preserve"><value>Clique duas vezes numa conta para abrir o razão.</value></data>
+  <data name="Acc_LedgerSummary" xml:space="preserve"><value>Saldo inicial {0} · débito {1} · crédito {2} · saldo final {3}</value></data>
+  <data name="Acc_Account" xml:space="preserve"><value>Conta</value></data>
+  <data name="Acc_OpeningDebit" xml:space="preserve"><value>Saldo inicial D</value></data>
+  <data name="Acc_OpeningCredit" xml:space="preserve"><value>Saldo inicial C</value></data>
+  <data name="Acc_Debit" xml:space="preserve"><value>Débito</value></data>
+  <data name="Acc_Credit" xml:space="preserve"><value>Crédito</value></data>
+  <data name="Acc_ClosingDebit" xml:space="preserve"><value>Saldo final D</value></data>
+  <data name="Acc_ClosingCredit" xml:space="preserve"><value>Saldo final C</value></data>
+  <data name="Acc_Journal" xml:space="preserve"><value>Lançamento</value></data>
+  <data name="Acc_Source" xml:space="preserve"><value>Origem</value></data>
+  <data name="Acc_SourceAll" xml:space="preserve"><value>Todas as origens</value></data>
+  <data name="Acc_SourcePos" xml:space="preserve"><value>POS</value></data>
+  <data name="Acc_SourceStock" xml:space="preserve"><value>Stock</value></data>
+  <data name="Acc_SourceCash" xml:space="preserve"><value>Tesouraria</value></data>
+  <data name="Acc_SourceManual" xml:space="preserve"><value>Manual</value></data>
+  <data name="Acc_SearchJournal" xml:space="preserve"><value>Número, referência ou texto</value></data>
+  <data name="Acc_Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Acc_Lines" xml:space="preserve"><value>Linhas do lançamento</value></data>
+  <data name="Acc_TaxBase" xml:space="preserve"><value>Base tributável</value></data>
+  <data name="Acc_ReverseReason" xml:space="preserve"><value>Motivo do estorno</value></data>
+  <data name="Acc_Reverse" xml:space="preserve"><value>Estornar</value></data>
+  <data name="Acc_Description" xml:space="preserve"><value>Descrição</value></data>
+  <data name="Acc_Opening" xml:space="preserve"><value>Lançamento de saldos iniciais</value></data>
+  <data name="Acc_AddLine" xml:space="preserve"><value>Adicionar linha</value></data>
+  <data name="Acc_RemoveLine" xml:space="preserve"><value>Remover linha</value></data>
+  <data name="Acc_Clear" xml:space="preserve"><value>Limpar</value></data>
+  <data name="Acc_Post" xml:space="preserve"><value>Lançar</value></data>
+  <data name="Acc_JeTotals" xml:space="preserve"><value>Débito {0} · crédito {1} · diferença {2}</value></data>
+  <data name="Acc_Class" xml:space="preserve"><value>Classe</value></data>
+  <data name="Acc_Parent" xml:space="preserve"><value>Conta-mãe</value></data>
+  <data name="Acc_Manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="Acc_Control" xml:space="preserve"><value>Controlo</value></data>
+  <data name="Acc_MappingOk" xml:space="preserve"><value>Todos os usos têm conta e as contas transitórias estão a zero.</value></data>
+  <data name="Acc_MappingHint" xml:space="preserve"><value>Cada uso tem uma conta da empresa. Adicione uma excepção para enviar um produto, categoria, meio de pagamento, imposto, conta de tesouraria, armazém ou filial para outra conta.</value></data>
+  <data name="Acc_MissingKey" xml:space="preserve"><value>Sem conta para: {0}</value></data>
+  <data name="Acc_ClearingNotZero" xml:space="preserve"><value>A conta transitória {0} {1} devia estar a zero mas tem {2}</value></data>
+  <data name="Acc_NoOverrides" xml:space="preserve"><value>Este uso tem só a conta da empresa.</value></data>
+  <data name="Acc_Module" xml:space="preserve"><value>Área</value></data>
+  <data name="Acc_Use" xml:space="preserve"><value>Uso</value></data>
+  <data name="Acc_AppliesTo" xml:space="preserve"><value>Aplica-se a</value></data>
+  <data name="Acc_Company" xml:space="preserve"><value>Toda a empresa</value></data>
+  <data name="Acc_AddOverride" xml:space="preserve"><value>Adicionar excepção</value></data>
+  <data name="Acc_RemoveOverride" xml:space="preserve"><value>Remover excepção</value></data>
+  <data name="AccModule_sales" xml:space="preserve"><value>Vendas</value></data>
+  <data name="AccModule_pos" xml:space="preserve"><value>POS</value></data>
+  <data name="AccModule_treasury" xml:space="preserve"><value>Tesouraria</value></data>
+  <data name="AccModule_inventory" xml:space="preserve"><value>Inventário</value></data>
+  <data name="AccScope_product" xml:space="preserve"><value>Produto</value></data>
+  <data name="AccScope_category" xml:space="preserve"><value>Categoria</value></data>
+  <data name="AccScope_warehouse" xml:space="preserve"><value>Armazém</value></data>
+  <data name="AccScope_branch" xml:space="preserve"><value>Filial</value></data>
+  <data name="AccScope_payment_method" xml:space="preserve"><value>Meio de pagamento</value></data>
+  <data name="AccScope_tax_code" xml:space="preserve"><value>Imposto</value></data>
+  <data name="AccScope_money_account" xml:space="preserve"><value>Conta de tesouraria</value></data>
+  <data name="AccKey_sales_revenue" xml:space="preserve"><value>Vendas (rendimento)</value></data>
+  <data name="AccKey_sales_vat_output" xml:space="preserve"><value>IVA liquidado nas vendas</value></data>
+  <data name="AccKey_sales_receivable" xml:space="preserve"><value>Clientes (a receber)</value></data>
+  <data name="AccKey_pos_sales_clearing" xml:space="preserve"><value>Transitória de vendas POS</value></data>
+  <data name="AccKey_pos_tips_payable" xml:space="preserve"><value>Gorjetas a entregar ao pessoal</value></data>
+  <data name="AccKey_pos_payment_clearing" xml:space="preserve"><value>Pagamentos por cartão / móvel a receber</value></data>
+  <data name="AccKey_pos_cash_over" xml:space="preserve"><value>Sobras de caixa no fecho</value></data>
+  <data name="AccKey_pos_cash_short" xml:space="preserve"><value>Quebras de caixa no fecho</value></data>
+  <data name="AccKey_treasury_drawer" xml:space="preserve"><value>Gavetas das caixas</value></data>
+  <data name="AccKey_treasury_cash" xml:space="preserve"><value>Caixa (cofre)</value></data>
+  <data name="AccKey_treasury_bank" xml:space="preserve"><value>Contas bancárias</value></data>
+  <data name="AccKey_treasury_mobile" xml:space="preserve"><value>Carteiras móveis</value></data>
+  <data name="AccKey_treasury_in_transit" xml:space="preserve"><value>Valores em trânsito</value></data>
+  <data name="AccKey_treasury_drawer_expense" xml:space="preserve"><value>Despesas pagas pela caixa</value></data>
+  <data name="AccKey_treasury_other_receipts" xml:space="preserve"><value>Outros recebimentos</value></data>
+  <data name="AccKey_treasury_other_payments" xml:space="preserve"><value>Outros pagamentos</value></data>
+  <data name="AccKey_treasury_opening" xml:space="preserve"><value>Saldos iniciais de tesouraria</value></data>
+  <data name="AccKey_inventory_asset" xml:space="preserve"><value>Valor do stock</value></data>
+  <data name="AccKey_inventory_in_transit" xml:space="preserve"><value>Stock em trânsito</value></data>
+  <data name="AccKey_inventory_cogs" xml:space="preserve"><value>Custo das mercadorias vendidas</value></data>
+  <data name="AccKey_inventory_internal_use" xml:space="preserve"><value>Consumo interno</value></data>
+  <data name="AccKey_inventory_loss" xml:space="preserve"><value>Perdas de stock</value></data>
+  <data name="AccKey_inventory_count_gain" xml:space="preserve"><value>Sobras na contagem</value></data>
+  <data name="AccKey_inventory_count_loss" xml:space="preserve"><value>Faltas na contagem</value></data>
+  <data name="AccKey_inventory_opening" xml:space="preserve"><value>Stock inicial</value></data>
+  <data name="AccKey_inventory_receipt_clearing" xml:space="preserve"><value>Recepções por facturar</value></data>
+  <data name="AccKey_inventory_production" xml:space="preserve"><value>Produção da cozinha</value></data>
+  <data name="AccErr_account_invalid" xml:space="preserve"><value>Indique o código, o nome e a classe.</value></data>
+  <data name="AccErr_account_code" xml:space="preserve"><value>Outra conta tem este código.</value></data>
+  <data name="AccErr_account_parent" xml:space="preserve"><value>O código de uma subconta começa pelo código da conta-mãe.</value></data>
+  <data name="AccErr_account_not_found" xml:space="preserve"><value>Conta não encontrada.</value></data>
+  <data name="AccErr_account_parent_used" xml:space="preserve"><value>A conta-mãe já tem lançamentos; não pode ter subcontas.</value></data>
+  <data name="AccErr_account_used" xml:space="preserve"><value>A conta tem lançamentos: o código e a classe não podem mudar.</value></data>
+  <data name="AccErr_account_mapped" xml:space="preserve"><value>A conta está no mapeamento; altere primeiro o mapeamento.</value></data>
+  <data name="AccErr_mapping_scope" xml:space="preserve"><value>Escolha a que se aplica a excepção.</value></data>
+  <data name="AccErr_mapping_required" xml:space="preserve"><value>A conta da empresa de um uso pode ser alterada mas não removida.</value></data>
+  <data name="AccErr_mapping_account" xml:space="preserve"><value>Escolha uma conta activa que aceite lançamentos (não uma conta-mãe).</value></data>
+  <data name="AccErr_journal_invalid" xml:space="preserve"><value>Indique a descrição e pelo menos duas linhas.</value></data>
+  <data name="AccErr_journal_line" xml:space="preserve"><value>Cada linha tem débito ou crédito acima de zero, não os dois.</value></data>
+  <data name="AccErr_journal_reason" xml:space="preserve"><value>Indique o motivo do estorno.</value></data>
+  <data name="AccErr_journal_not_found" xml:space="preserve"><value>Lançamento não encontrado.</value></data>
+  <data name="AccErr_journal_document" xml:space="preserve"><value>Este lançamento vem de um documento; anule o documento.</value></data>
+  <data name="AccErr_journal_reversed" xml:space="preserve"><value>Este lançamento já foi estornado (ou é um estorno).</value></data>
+  <data name="Acc_TabVat" xml:space="preserve"><value>Declaração de IVA</value></data>
+  <data name="Vat_Month" xml:space="preserve"><value>Mês</value></data>
+  <data name="Vat_Inside" xml:space="preserve"><value>Entregue dentro do prazo</value></data>
+  <data name="Vat_Calculate" xml:space="preserve"><value>Calcular</value></data>
+  <data name="Vat_PrintModeloA" xml:space="preserve"><value>Imprimir Modelo A</value></data>
+  <data name="Vat_TaxSummary" xml:space="preserve"><value>Resumo de impostos</value></data>
+  <data name="Vat_Tax" xml:space="preserve"><value>IVA</value></data>
+  <data name="Vat_Type" xml:space="preserve"><value>Indicar valor</value></data>
+  <data name="Vat_Hint" xml:space="preserve"><value>Os campos 01–03 vêm do razão. Indique o IVA dedutível e as regularizações e calcule de novo.</value></data>
+  <data name="Vat_Box01" xml:space="preserve"><value>Transmissões e prestações tributáveis (valor tributável)</value></data>
+  <data name="Vat_Box02" xml:space="preserve"><value>Imposto liquidado</value></data>
+  <data name="Vat_Box03" xml:space="preserve"><value>Operações isentas com direito à dedução</value></data>
+  <data name="Vat_Box04" xml:space="preserve"><value>Operações isentas / não tributadas sem direito à dedução</value></data>
+  <data name="Vat_Box05" xml:space="preserve"><value>IVA dedutível – imobilizado</value></data>
+  <data name="Vat_Box06" xml:space="preserve"><value>IVA dedutível – existências</value></data>
+  <data name="Vat_Box07" xml:space="preserve"><value>IVA dedutível – outros bens e serviços</value></data>
+  <data name="Vat_Box08" xml:space="preserve"><value>Regularizações a favor do sujeito passivo</value></data>
+  <data name="Vat_Box09" xml:space="preserve"><value>Outras regularizações a favor do sujeito passivo</value></data>
+  <data name="Vat_Box10" xml:space="preserve"><value>Regularizações a favor do Estado</value></data>
+  <data name="Vat_Box11" xml:space="preserve"><value>Total das operações (01 + 03 + 04)</value></data>
+  <data name="Vat_Box12" xml:space="preserve"><value>Total do imposto dedutível (05 a 09)</value></data>
+  <data name="Vat_Box13" xml:space="preserve"><value>Total do imposto a favor do Estado (02 + 10)</value></data>
+  <data name="Vat_Box14" xml:space="preserve"><value>Imposto a entregar (13 − 12)</value></data>
+  <data name="Vat_Box15" xml:space="preserve"><value>Crédito de imposto (12 − 13)</value></data>
+  <data name="Vat_Box16" xml:space="preserve"><value>Reembolso pedido</value></data>
+  <data name="Vat_Box17" xml:space="preserve"><value>Crédito a transportar (15 − 16)</value></data>
+  <data name="Vat_Box18" xml:space="preserve"><value>Imposto a pagar (14)</value></data>
+  <data name="Vat_Box19" xml:space="preserve"><value>Juros e multas</value></data>
+  <data name="Vat_Box20" xml:space="preserve"><value>Total a pagar (18 + 19)</value></data>
+  <data name="Vat_Box21" xml:space="preserve"><value>Crédito a reportar (17)</value></data>
+  <data name="Nav_Invoices" xml:space="preserve"><value>Faturas</value></data>
+  <data name="Inv_Title" xml:space="preserve"><value>Fatura</value></data>
+  <data name="Inv_Make" xml:space="preserve"><value>Fatura (usa o cliente do carrinho)</value></data>
+  <data name="Inv_Issued" xml:space="preserve"><value>Fatura {0} emitida.</value></data>
+  <data name="Inv_TabInvoices" xml:space="preserve"><value>Faturas</value></data>
+  <data name="Inv_TabAudit" xml:space="preserve"><value>Auditoria POS</value></data>
+  <data name="Inv_Search" xml:space="preserve"><value>Número, cliente ou NUIT</value></data>
+  <data name="Inv_Hint" xml:space="preserve"><value>As vendas a crédito têm fatura (FT) ao serem feitas. Para uma venda a dinheiro, escolha o cliente no carrinho do POS e use o botão de fatura nas vendas do dia (FR).</value></data>
+  <data name="Inv_Sale" xml:space="preserve"><value>Documento POS</value></data>
+  <data name="Inv_Till" xml:space="preserve"><value>Caixa</value></data>
+  <data name="Inv_Reason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="Inv_User" xml:space="preserve"><value>Por</value></data>
+  <data name="Inv_Approver" xml:space="preserve"><value>Aprovado por</value></data>
+  <data name="InvKind_0" xml:space="preserve"><value>Fatura (FT)</value></data>
+  <data name="InvKind_1" xml:space="preserve"><value>Fatura-recibo (FR)</value></data>
+  <data name="InvStatus_0" xml:space="preserve"><value>Emitida</value></data>
+  <data name="InvStatus_1" xml:space="preserve"><value>Anulada</value></data>
+  <data name="InvErr_invoice_customer" xml:space="preserve"><value>Escolha primeiro o cliente no carrinho (não o consumidor final).</value></data>
+  <data name="InvErr_invoice_document" xml:space="preserve"><value>Só uma venda a dinheiro ou a crédito concluída pode ter fatura.</value></data>
+  <data name="InvErr_invoice_not_found" xml:space="preserve"><value>Venda não encontrada.</value></data>
+  <data name="PosAudit_void" xml:space="preserve"><value>Anulação</value></data>
+  <data name="PosAudit_return" xml:space="preserve"><value>Devolução</value></data>
+  <data name="PosAudit_discount" xml:space="preserve"><value>Desconto acima do limite</value></data>
+  <data name="PosAudit_credit" xml:space="preserve"><value>Crédito acima do limite</value></data>
+  <data name="PosAudit_negative_stock" xml:space="preserve"><value>Venda sem stock</value></data>
+  <data name="Nav_Purchases" xml:space="preserve"><value>Compras</value></data>
+  <data name="PermModule_purchases" xml:space="preserve"><value>Compras</value></data>
+  <data name="Perm_purchases_view" xml:space="preserve"><value>Ver fornecedores, documentos de compra e pagamentos</value></data>
+  <data name="Perm_purchases_manage" xml:space="preserve"><value>Fornecedores e documentos de compra (rascunho, emitir, converter, anular)</value></data>
+  <data name="Perm_purchases_pay" xml:space="preserve"><value>Pagar a fornecedores</value></data>
+  <data name="PurDoc_0" xml:space="preserve"><value>Pedido de cotação</value></data>
+  <data name="PurDoc_1" xml:space="preserve"><value>Proforma de compra</value></data>
+  <data name="PurDoc_2" xml:space="preserve"><value>Encomenda</value></data>
+  <data name="PurDoc_3" xml:space="preserve"><value>Recepção de mercadoria</value></data>
+  <data name="PurDoc_4" xml:space="preserve"><value>Fatura de fornecedor</value></data>
+  <data name="PurDoc_5" xml:space="preserve"><value>Nota de crédito (fornecedor)</value></data>
+  <data name="PurDoc_6" xml:space="preserve"><value>Nota de débito (fornecedor)</value></data>
+  <data name="PurStatus_0" xml:space="preserve"><value>Rascunho</value></data>
+  <data name="PurStatus_1" xml:space="preserve"><value>Aberto</value></data>
+  <data name="PurStatus_2" xml:space="preserve"><value>Fechado</value></data>
+  <data name="PurStatus_3" xml:space="preserve"><value>Anulado</value></data>
+  <data name="Pur_TabDocuments" xml:space="preserve"><value>Documentos</value></data>
+  <data name="Pur_TabVendors" xml:space="preserve"><value>Fornecedores</value></data>
+  <data name="Pur_TabPayments" xml:space="preserve"><value>Pagamentos</value></data>
+  <data name="Pur_New" xml:space="preserve"><value>Novo documento</value></data>
+  <data name="Pur_Draft" xml:space="preserve"><value>Rascunho</value></data>
+  <data name="Pur_Search" xml:space="preserve"><value>Número ou referência do fornecedor</value></data>
+  <data name="Pur_Vendor" xml:space="preserve"><value>Fornecedor</value></data>
+  <data name="Pur_Due" xml:space="preserve"><value>Vencimento</value></data>
+  <data name="Pur_SupplierRef" xml:space="preserve"><value>Ref. fornecedor</value></data>
+  <data name="Pur_Outstanding" xml:space="preserve"><value>Por pagar</value></data>
+  <data name="Pur_Warehouse" xml:space="preserve"><value>Armazém de entrada</value></data>
+  <data name="Pur_Product" xml:space="preserve"><value>Produto</value></data>
+  <data name="Pur_FreeText" xml:space="preserve"><value>(texto livre / serviço)</value></data>
+  <data name="Pur_Qty" xml:space="preserve"><value>Qtd</value></data>
+  <data name="Pur_Unit" xml:space="preserve"><value>Unidade</value></data>
+  <data name="Pur_UnitCost" xml:space="preserve"><value>Custo unit.</value></data>
+  <data name="Pur_Discount" xml:space="preserve"><value>Desconto</value></data>
+  <data name="Pur_Lot" xml:space="preserve"><value>Lote</value></data>
+  <data name="Pur_Totals" xml:space="preserve"><value>Líquido {0} · IVA {1} · total {2}</value></data>
+  <data name="Pur_SaveDraft" xml:space="preserve"><value>Guardar rascunho</value></data>
+  <data name="Pur_Issue" xml:space="preserve"><value>Emitir</value></data>
+  <data name="Pur_ConvertTo" xml:space="preserve"><value>Converter em</value></data>
+  <data name="Pur_Convert" xml:space="preserve"><value>Converter</value></data>
+  <data name="Pur_Converted" xml:space="preserve"><value>Foi criado um rascunho com as quantidades em aberto.</value></data>
+  <data name="Pur_VoidReason" xml:space="preserve"><value>Motivo da anulação</value></data>
+  <data name="Pur_Void" xml:space="preserve"><value>Anular</value></data>
+  <data name="Pur_Phone" xml:space="preserve"><value>Telefone</value></data>
+  <data name="Pur_Address" xml:space="preserve"><value>Morada</value></data>
+  <data name="Pur_PayDays" xml:space="preserve"><value>Dias</value></data>
+  <data name="Pur_Overdue" xml:space="preserve"><value>Vencido</value></data>
+  <data name="Pur_OpenBills" xml:space="preserve"><value>Faturas em aberto</value></data>
+  <data name="Pur_PayHint" xml:space="preserve"><value>O valor paga primeiro as faturas mais antigas; o excesso fica como adiantamento ao fornecedor.</value></data>
+  <data name="Pur_Pay" xml:space="preserve"><value>Pagar</value></data>
+  <data name="PurErr_vendor_invalid" xml:space="preserve"><value>Indique o nome do fornecedor.</value></data>
+  <data name="PurErr_vendor_code" xml:space="preserve"><value>Outro fornecedor tem este código.</value></data>
+  <data name="PurErr_purchase_lines" xml:space="preserve"><value>Adicione linhas com produto ou descrição, quantidade acima de zero e custo.</value></data>
+  <data name="PurErr_purchase_vendor" xml:space="preserve"><value>Escolha um fornecedor activo.</value></data>
+  <data name="PurErr_purchase_warehouse" xml:space="preserve"><value>Escolha o armazém de entrada.</value></data>
+  <data name="PurErr_purchase_not_draft" xml:space="preserve"><value>Só um rascunho pode ser alterado ou emitido.</value></data>
+  <data name="PurErr_purchase_convert" xml:space="preserve"><value>Este documento não pode ser convertido nesse tipo.</value></data>
+  <data name="PurErr_purchase_nothing_open" xml:space="preserve"><value>Tudo neste documento já foi seguido.</value></data>
+  <data name="PurErr_purchase_used" xml:space="preserve"><value>Foi feito outro documento a partir deste; anule-o primeiro.</value></data>
+  <data name="PurErr_purchase_paid" xml:space="preserve"><value>Há pagamentos nesta fatura; anule-os primeiro.</value></data>
+  <data name="PurErr_purchase_reason" xml:space="preserve"><value>Indique o motivo da anulação.</value></data>
+  <data name="PurErr_payment_amount" xml:space="preserve"><value>Indique um valor acima de zero.</value></data>
+  <data name="Nav_SalesDocs" xml:space="preserve"><value>Vendas</value></data>
+  <data name="Perm_sales_view" xml:space="preserve"><value>Ver documentos de venda, recebimentos e extratos</value></data>
+  <data name="Perm_sales_manage" xml:space="preserve"><value>Documentos de venda (rascunho, emitir, converter, anular)</value></data>
+  <data name="Perm_sales_receive" xml:space="preserve"><value>Receber pagamentos de clientes</value></data>
+  <data name="SalDoc_0" xml:space="preserve"><value>Orçamento</value></data>
+  <data name="SalDoc_1" xml:space="preserve"><value>Proforma</value></data>
+  <data name="SalDoc_2" xml:space="preserve"><value>Proposta</value></data>
+  <data name="SalDoc_3" xml:space="preserve"><value>Fatura</value></data>
+  <data name="SalDoc_4" xml:space="preserve"><value>Guia de remessa</value></data>
+  <data name="SalDoc_5" xml:space="preserve"><value>Nota de crédito</value></data>
+  <data name="Sal_TabReceipts" xml:space="preserve"><value>Recebimentos</value></data>
+  <data name="Sal_TabStatements" xml:space="preserve"><value>Extratos</value></data>
+  <data name="Sal_Search" xml:space="preserve"><value>Número ou referência do cliente</value></data>
+  <data name="Sal_CustomerRef" xml:space="preserve"><value>Ref. cliente</value></data>
+  <data name="Sal_Outstanding" xml:space="preserve"><value>Em dívida</value></data>
+  <data name="Sal_Warehouse" xml:space="preserve"><value>Armazém</value></data>
+  <data name="Sal_DeliverNow" xml:space="preserve"><value>Mercadoria sai agora</value></data>
+  <data name="Sal_GoodsBack" xml:space="preserve"><value>Mercadoria volta</value></data>
+  <data name="Sal_UnitPrice" xml:space="preserve"><value>Preço</value></data>
+  <data name="Sal_InclVat" xml:space="preserve"><value>C/ IVA</value></data>
+  <data name="Sal_ProductTax" xml:space="preserve"><value>(imposto do produto)</value></data>
+  <data name="Sal_Lines" xml:space="preserve"><value>Linhas {0} — IVA e totais calculados ao guardar</value></data>
+  <data name="Sal_ReceiveHint" xml:space="preserve"><value>O valor paga primeiro as faturas mais antigas; o excesso fica como crédito do cliente.</value></data>
+  <data name="Sal_Receive" xml:space="preserve"><value>Receber</value></data>
+  <data name="Sal_StatementSummary" xml:space="preserve"><value>Saldo {0} · vencido {1}</value></data>
+  <data name="SalErr_sales_lines" xml:space="preserve"><value>Adicione linhas com produto ou descrição, quantidade acima de zero e preço.</value></data>
+  <data name="SalErr_sales_customer" xml:space="preserve"><value>Escolha um cliente activo.</value></data>
+  <data name="SalErr_sales_warehouse" xml:space="preserve"><value>Escolha o armazém de saída (ou de entrada).</value></data>
+  <data name="SalErr_sales_not_draft" xml:space="preserve"><value>Só um rascunho pode ser alterado ou emitido.</value></data>
+  <data name="SalErr_sales_credit_limit" xml:space="preserve"><value>O limite de crédito do cliente seria ultrapassado.</value></data>
+  <data name="SalErr_sales_convert" xml:space="preserve"><value>Este documento não pode ser convertido nesse tipo.</value></data>
+  <data name="SalErr_sales_delivered" xml:space="preserve"><value>A mercadoria desta fatura já saiu com ela.</value></data>
+  <data name="SalErr_sales_nothing_open" xml:space="preserve"><value>Tudo neste documento já foi seguido.</value></data>
+  <data name="SalErr_sales_used" xml:space="preserve"><value>Foi feito outro documento a partir deste; anule-o primeiro.</value></data>
+  <data name="SalErr_sales_paid" xml:space="preserve"><value>Há recebimentos nesta fatura; anule-os primeiro.</value></data>
+  <data name="SalErr_sales_reason" xml:space="preserve"><value>Indique o motivo da anulação.</value></data>
+  <data name="SalErr_receipt_amount" xml:space="preserve"><value>Indique um valor acima de zero.</value></data>
+  <data name="Exp_Tab" xml:space="preserve"><value>Despesas</value></data>
+  <data name="Exp_New" xml:space="preserve"><value>Nova despesa</value></data>
+  <data name="Exp_Category" xml:space="preserve"><value>Categoria</value></data>
+  <data name="Exp_Categories" xml:space="preserve"><value>Categorias de despesa</value></data>
+  <data name="Exp_Net" xml:space="preserve"><value>Valor (sem IVA)</value></data>
+  <data name="Exp_PaidFrom" xml:space="preserve"><value>Pago por</value></data>
+  <data name="Exp_OnAccount" xml:space="preserve"><value>Ainda não pago (na conta do fornecedor)</value></data>
+  <data name="Exp_Voucher" xml:space="preserve"><value>Comprovativo de despesa</value></data>
+  <data name="Exp_MappingHint" xml:space="preserve"><value>Cada categoria pode ir para a sua conta: Contabilidade → Mapeamento de contas → Despesas.</value></data>
+  <data name="AccModule_expenses" xml:space="preserve"><value>Despesas</value></data>
+  <data name="AccModule_purchases" xml:space="preserve"><value>Compras</value></data>
+  <data name="AccScope_expense_category" xml:space="preserve"><value>Categoria de despesa</value></data>
+  <data name="AccKey_expenses_expense" xml:space="preserve"><value>Despesas (por categoria)</value></data>
+  <data name="AccKey_purchases_payable" xml:space="preserve"><value>Fornecedores (a pagar)</value></data>
+  <data name="AccKey_purchases_expense" xml:space="preserve"><value>Serviços comprados</value></data>
+  <data name="AccKey_purchases_vat_input" xml:space="preserve"><value>IVA dedutível nas compras</value></data>
+  <data name="AccKey_purchases_price_variance" xml:space="preserve"><value>Diferenças de preço de compra</value></data>
+  <data name="PurErr_expense_invalid" xml:space="preserve"><value>Indique a que se refere e um valor acima de zero.</value></data>
+  <data name="PurErr_expense_category" xml:space="preserve"><value>Escolha uma categoria activa.</value></data>
+  <data name="PurErr_expense_who" xml:space="preserve"><value>Escolha a conta de pagamento, ou o fornecedor a quem se deve.</value></data>
+  <data name="PurErr_expense_category_name" xml:space="preserve"><value>Indique o nome da categoria.</value></data>
+  <data name="PurErr_expense_category_exists" xml:space="preserve"><value>Outra categoria tem este nome.</value></data>
+  <data name="Email_Tab" xml:space="preserve"><value>Email</value></data>
+  <data name="Email_Enabled" xml:space="preserve"><value>Enviar emails pelo ERPPOS</value></data>
+  <data name="Email_Host" xml:space="preserve"><value>Servidor de email (SMTP)</value></data>
+  <data name="Email_Port" xml:space="preserve"><value>Porta</value></data>
+  <data name="Email_Ssl" xml:space="preserve"><value>Ligação segura (SSL / TLS)</value></data>
+  <data name="Email_User" xml:space="preserve"><value>Utilizador</value></data>
+  <data name="Email_Password" xml:space="preserve"><value>Palavra-passe</value></data>
+  <data name="Email_PasswordKept" xml:space="preserve"><value>Guardada — escreva só para a mudar</value></data>
+  <data name="Email_PasswordNone" xml:space="preserve"><value>Sem palavra-passe guardada</value></data>
+  <data name="Email_From" xml:space="preserve"><value>Endereço do remetente</value></data>
+  <data name="Email_FromName" xml:space="preserve"><value>Nome do remetente</value></data>
+  <data name="Email_TestTo" xml:space="preserve"><value>Enviar um teste para</value></data>
+  <data name="Email_SendTest" xml:space="preserve"><value>Enviar teste</value></data>
+  <data name="Email_TestSent" xml:space="preserve"><value>O email de teste foi enviado.</value></data>
+  <data name="Email_Outbox" xml:space="preserve"><value>Caixa de saída</value></data>
+  <data name="Email_To" xml:space="preserve"><value>Email para</value></data>
+  <data name="Email_Subject" xml:space="preserve"><value>Assunto</value></data>
+  <data name="Email_Error" xml:space="preserve"><value>Último erro</value></data>
+  <data name="Email_Retry" xml:space="preserve"><value>Tentar de novo</value></data>
+  <data name="Email_Send" xml:space="preserve"><value>Enviar por email</value></data>
+  <data name="Email_Queued" xml:space="preserve"><value>O email está na caixa de saída e será enviado dentro de momentos.</value></data>
+  <data name="EmailStatus_0" xml:space="preserve"><value>Em espera</value></data>
+  <data name="EmailStatus_1" xml:space="preserve"><value>Enviado</value></data>
+  <data name="EmailStatus_2" xml:space="preserve"><value>Falhou</value></data>
+  <data name="EmailErr_email_disabled" xml:space="preserve"><value>O email não está configurado. Indique o servidor em Definições → Email.</value></data>
+  <data name="EmailErr_email_address" xml:space="preserve"><value>Indique um endereço de email válido.</value></data>
+  <data name="EmailErr_email_settings" xml:space="preserve"><value>Indique o servidor, a porta e um endereço de remetente válido.</value></data>
+  <data name="EmailErr_email_send_failed" xml:space="preserve"><value>O teste não foi enviado:</value></data>
+  <data name="EmailErr_email_document" xml:space="preserve"><value>Só um documento emitido pode ser enviado.</value></data>
+  <data name="Sal_TabTargets" xml:space="preserve"><value>Objetivos</value></data>
+  <data name="Sal_Year" xml:space="preserve"><value>Ano</value></data>
+  <data name="Sal_Month" xml:space="preserve"><value>Mês</value></data>
+  <data name="Sal_Target" xml:space="preserve"><value>Objetivo</value></data>
+  <data name="Sal_Actual" xml:space="preserve"><value>Realizado</value></data>
+  <data name="Sal_WholeCompany" xml:space="preserve"><value>Toda a empresa</value></data>
+  <data name="Sal_TargetsHint" xml:space="preserve"><value>Vendas líquidas sem IVA: vendas POS e faturas, menos devoluções e notas de crédito. As faturas contam para toda a empresa.</value></data>
+  <data name="Fis_Tab" xml:space="preserve"><value>Exercícios</value></data>
+  <data name="Fis_NewYear" xml:space="preserve"><value>Novo exercício a começar em</value></data>
+  <data name="Fis_Close" xml:space="preserve"><value>Fechar o exercício</value></data>
+  <data name="Fis_Reopen" xml:space="preserve"><value>Reabrir o exercício</value></data>
+  <data name="Fis_Hint" xml:space="preserve"><value>Os meses abertos aceitam lançamentos; os bloqueados só de quem pode corrigir; os fechados nenhum. Fechar o exercício passa o resultado para resultados transitados e cria o exercício seguinte.</value></data>
+  <data name="FisYear_0" xml:space="preserve"><value>Aberto</value></data>
+  <data name="FisYear_1" xml:space="preserve"><value>Fechado</value></data>
+  <data name="Period_0" xml:space="preserve"><value>Aberto</value></data>
+  <data name="Period_1" xml:space="preserve"><value>Bloqueado</value></data>
+  <data name="Period_2" xml:space="preserve"><value>Fechado</value></data>
+  <data name="AccModule_closing" xml:space="preserve"><value>Fecho</value></data>
+  <data name="AccKey_closing_retained_earnings" xml:space="preserve"><value>Resultados transitados (resultado do exercício)</value></data>
+  <data name="Perm_accounting_close" xml:space="preserve"><value>Exercícios: bloquear e fechar meses, fechar e reabrir o exercício</value></data>
+  <data name="Perm_accounting_period_override" xml:space="preserve"><value>Lançar em meses bloqueados (correcções)</value></data>
+  <data name="AccErr_fiscal_overlap" xml:space="preserve"><value>Este exercício sobrepõe-se a outro.</value></data>
+  <data name="AccErr_fiscal_year_closed" xml:space="preserve"><value>O exercício está fechado; reabra-o primeiro.</value></data>
+  <data name="AccErr_fiscal_earlier_open" xml:space="preserve"><value>Feche primeiro o exercício anterior.</value></data>
+  <data name="AccErr_fiscal_later_closed" xml:space="preserve"><value>Um exercício posterior está fechado; reabra-o primeiro.</value></data>
+  <data name="AccErr_ledger_period_locked" xml:space="preserve"><value>Essa data está num mês fechado ou bloqueado.</value></data>
+  <data name="AccErr_ledger_rejected" xml:space="preserve"><value>A contabilidade recusou o lançamento (não equilibra ou usa uma conta-mãe).</value></data>
+  <data name="AccErr_ledger_mapping_missing" xml:space="preserve"><value>Falta uma conta no mapeamento; veja Contabilidade → Mapeamento de contas.</value></data>
+  <data name="Rep_Tab" xml:space="preserve"><value>Demonstrações</value></data>
+  <data name="Rep_balance_sheet" xml:space="preserve"><value>Balanço</value></data>
+  <data name="Rep_pnl" xml:space="preserve"><value>Demonstração de resultados</value></data>
+  <data name="Rep_cash_flow" xml:space="preserve"><value>Fluxos de caixa</value></data>
+  <data name="Rep_ageing_ar" xml:space="preserve"><value>Antiguidade de clientes</value></data>
+  <data name="Rep_ageing_ap" xml:space="preserve"><value>Antiguidade de fornecedores</value></data>
+  <data name="Rep_trial_balance" xml:space="preserve"><value>Balancete</value></data>
+  <data name="Rep_Compare" xml:space="preserve"><value>Comparar com o período anterior</value></data>
+  <data name="Rep_PrintJournal" xml:space="preserve"><value>Imprimir lançamento</value></data>
+  <data name="Vat_Settle" xml:space="preserve"><value>Apurar o IVA do mês</value></data>
+  <data name="Bank_Tab" xml:space="preserve"><value>Reconciliação bancária</value></data>
+  <data name="Bank_Account" xml:space="preserve"><value>Conta bancária (razão)</value></data>
+  <data name="Bank_Statement" xml:space="preserve"><value>Extrato</value></data>
+  <data name="Bank_Preset" xml:space="preserve"><value>Formato do ficheiro</value></data>
+  <data name="Bank_Preset0" xml:space="preserve"><value>Data; descrição; valor</value></data>
+  <data name="Bank_Preset1" xml:space="preserve"><value>Data; descrição; débito; crédito</value></data>
+  <data name="Bank_Preset2" xml:space="preserve"><value>Data; referência; descrição; valor</value></data>
+  <data name="Bank_DateFormat" xml:space="preserve"><value>Formato da data no ficheiro</value></data>
+  <data name="Bank_Closing" xml:space="preserve"><value>Saldo final do extrato</value></data>
+  <data name="Bank_Import" xml:space="preserve"><value>Importar extrato…</value></data>
+  <data name="Bank_AutoMatch" xml:space="preserve"><value>Conciliar automaticamente</value></data>
+  <data name="Bank_Match" xml:space="preserve"><value>Conciliar as duas linhas seleccionadas</value></data>
+  <data name="Bank_Unmatch" xml:space="preserve"><value>Desfazer conciliação</value></data>
+  <data name="Bank_MatchedWith" xml:space="preserve"><value>Conciliado com</value></data>
+  <data name="Bank_OpenLedger" xml:space="preserve"><value>Nos livros, sem extrato</value></data>
+  <data name="Bank_Summary" xml:space="preserve"><value>Extrato {0} · livros {1} · diferença {2} · conciliadas {3} de {4}</value></data>
+  <data name="AccErr_bank_account" xml:space="preserve"><value>Escolha a conta bancária (uma conta que aceite lançamentos).</value></data>
+  <data name="AccErr_bank_file" xml:space="preserve"><value>Uma linha do ficheiro não pode ser lida; verifique o formato e a data.</value></data>
+  <data name="AccErr_bank_empty" xml:space="preserve"><value>O ficheiro não tem linhas.</value></data>
+  <data name="AccErr_bank_match" xml:space="preserve"><value>Escolha uma linha desta conta ainda não conciliada.</value></data>
+  <data name="AccErr_bank_amount" xml:space="preserve"><value>Os valores são diferentes.</value></data>
+  <data name="AccErr_vat_settled" xml:space="preserve"><value>O IVA deste mês já foi apurado.</value></data>
+  <data name="AccErr_vat_nothing" xml:space="preserve"><value>Não há IVA para apurar neste mês.</value></data>
+  <data name="AccKey_vat_settlement" xml:space="preserve"><value>Apuramento do IVA</value></data>
+  <data name="Rec_Tab" xml:space="preserve"><value>Lançamentos periódicos</value></data>
+  <data name="Rec_Freq0" xml:space="preserve"><value>Mensal</value></data>
+  <data name="Rec_Freq1" xml:space="preserve"><value>Trimestral</value></data>
+  <data name="Rec_Freq2" xml:space="preserve"><value>Anual</value></data>
+  <data name="Rec_Frequency" xml:space="preserve"><value>Repetir</value></data>
+  <data name="Rec_Next" xml:space="preserve"><value>Próximo</value></data>
+  <data name="Rec_SaveAs" xml:space="preserve"><value>Guardar como periódico</value></data>
+  <data name="Rec_Run" xml:space="preserve"><value>Lançar o que está vencido</value></data>
+  <data name="Rec_Ran" xml:space="preserve"><value>{0} lançamento(s) periódico(s) lançado(s).</value></data>
+  <data name="Rec_Hint" xml:space="preserve"><value>Crie no separador Lançamento manual (Guardar como periódico): a data é a primeira. O servidor lança os vencidos a cada hora, incluindo meses em atraso.</value></data>
+  <data name="Imp_Button" xml:space="preserve"><value>Importar lançamentos…</value></data>
+  <data name="Imp_Report" xml:space="preserve"><value>{0} linhas lidas · {1} lançamentos criados · {2} duplicados · {3} recusados</value></data>
+  <data name="Imp_Duplicate" xml:space="preserve"><value>Já importado: {0}</value></data>
+  <data name="Bud_Tab" xml:space="preserve"><value>Orçamentos</value></data>
+  <data name="Bud_Budget" xml:space="preserve"><value>Orçamento</value></data>
+  <data name="AccErr_budget_invalid" xml:space="preserve"><value>Escolha uma conta de rendimentos ou gastos e doze valores mensais.</value></data>
+  <data name="Rest_Type_3" xml:space="preserve"><value>Quiosque</value></data>
+  <data name="Rest_VoidTicket" xml:space="preserve"><value>Talão de anulação</value></data>
+  <data name="Floor_Tab" xml:space="preserve"><value>Planta da sala</value></data>
+  <data name="Floor_Selected" xml:space="preserve"><value>Mesa</value></data>
+  <data name="Floor_Width" xml:space="preserve"><value>Largura</value></data>
+  <data name="Floor_Height" xml:space="preserve"><value>Profundidade</value></data>
+  <data name="Floor_Round" xml:space="preserve"><value>Redonda</value></data>
+  <data name="Floor_Hint" xml:space="preserve"><value>Arraste as mesas para o lugar (encaixam na grelha), defina o tamanho e a forma da mesa escolhida e guarde. Quando todas as mesas de uma sala estão colocadas, o ecrã do restaurante mostra esta planta.</value></data>
+  <data name="Perm_pos_table_others" xml:space="preserve"><value>Trabalhar na mesa de outro empregado (enviar, pagar)</value></data>
+  <data name="Nav_Production" xml:space="preserve"><value>Produção</value></data>
+  <data name="Perm_kitchen_production" xml:space="preserve"><value>Produção de cozinha (ordens, planos, relatório)</value></data>
+  <data name="Prod_Warehouse" xml:space="preserve"><value>Armazém da cozinha</value></data>
+  <data name="Prod_TabOrders" xml:space="preserve"><value>Ordens de produção</value></data>
+  <data name="Prod_TabPlan" xml:space="preserve"><value>Plano por convidados</value></data>
+  <data name="Prod_TabReport" xml:space="preserve"><value>Relatório</value></data>
+  <data name="Prod_New" xml:space="preserve"><value>Nova ordem</value></data>
+  <data name="Prod_Item" xml:space="preserve"><value>Artigo</value></data>
+  <data name="Prod_Qty" xml:space="preserve"><value>Quantidade</value></data>
+  <data name="Prod_Create" xml:space="preserve"><value>Criar</value></data>
+  <data name="Prod_Planned" xml:space="preserve"><value>Planeado</value></data>
+  <data name="Prod_Produced" xml:space="preserve"><value>Produzido</value></data>
+  <data name="Prod_Cost" xml:space="preserve"><value>Custo</value></data>
+  <data name="Prod_UnitCost" xml:space="preserve"><value>Custo unitário</value></data>
+  <data name="Prod_Start" xml:space="preserve"><value>Iniciar (retirar ingredientes)</value></data>
+  <data name="Prod_Cancel" xml:space="preserve"><value>Anular ordem</value></data>
+  <data name="Prod_Sheet" xml:space="preserve"><value>Folha de produção</value></data>
+  <data name="Prod_Complete" xml:space="preserve"><value>Concluir (para stock)</value></data>
+  <data name="Prod_Lot" xml:space="preserve"><value>Lote</value></data>
+  <data name="Prod_Expiry" xml:space="preserve"><value>Validade</value></data>
+  <data name="Prod_Ingredients" xml:space="preserve"><value>Ingredientes</value></data>
+  <data name="Prod_OnHand" xml:space="preserve"><value>Em stock</value></data>
+  <data name="Prod_Orders" xml:space="preserve"><value>Ordens</value></data>
+  <data name="Prod_Yield" xml:space="preserve"><value>Rendimento %</value></data>
+  <data name="Prod_Status_0" xml:space="preserve"><value>Planeada</value></data>
+  <data name="Prod_Status_1" xml:space="preserve"><value>Iniciada</value></data>
+  <data name="Prod_Status_2" xml:space="preserve"><value>Concluída</value></data>
+  <data name="Prod_Status_3" xml:space="preserve"><value>Anulada</value></data>
+  <data name="Prod_ChooseItem" xml:space="preserve"><value>Escolha o artigo, a quantidade e o armazém da cozinha.</value></data>
+  <data name="Prod_Created" xml:space="preserve"><value>Ordem de produção criada.</value></data>
+  <data name="Prod_Started" xml:space="preserve"><value>Iniciada: os ingredientes saíram do stock.</value></data>
+  <data name="Prod_Completed" xml:space="preserve"><value>Concluída: o artigo está em stock ao custo dos ingredientes.</value></data>
+  <data name="Prod_Cancelled" xml:space="preserve"><value>Ordem anulada.</value></data>
+  <data name="Prod_Guests" xml:space="preserve"><value>Convidados previstos</value></data>
+  <data name="Prod_Note" xml:space="preserve"><value>Nota</value></data>
+  <data name="Prod_AddLine" xml:space="preserve"><value>Adicionar artigo</value></data>
+  <data name="Prod_RemoveLine" xml:space="preserve"><value>Remover</value></data>
+  <data name="Prod_PerGuest" xml:space="preserve"><value>Por convidado</value></data>
+  <data name="Prod_Extra" xml:space="preserve"><value>Extra</value></data>
+  <data name="Prod_Recalc" xml:space="preserve"><value>Recalcular</value></data>
+  <data name="Prod_SavePlan" xml:space="preserve"><value>Guardar plano</value></data>
+  <data name="Prod_MakeOrders" xml:space="preserve"><value>Criar ordens de produção</value></data>
+  <data name="Prod_PlanHint" xml:space="preserve"><value>Quantidade = convidados × por convidado + extra. Criar as ordens gera uma ordem de produção por artigo (apenas uma vez por plano).</value></data>
+  <data name="Prod_PlanNew" xml:space="preserve"><value>Ainda não há plano para este dia.</value></data>
+  <data name="Prod_PlanOrders" xml:space="preserve"><value>{0} ordens de produção criadas a partir deste plano.</value></data>
+  <data name="Prod_PlanSaved" xml:space="preserve"><value>Plano guardado.</value></data>
+  <data name="Prod_PlanOrdersMade" xml:space="preserve"><value>Ordens de produção criadas.</value></data>
 </root>

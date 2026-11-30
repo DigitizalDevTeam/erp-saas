@@ -144,4 +144,6 @@ public enum MoneyKindCode
     Transfer = 9,
     OverShort = 10,
     FloatAdjust = 11,
+    SupplierPayment = 12,
+    CustomerReceipt = 13,
 }

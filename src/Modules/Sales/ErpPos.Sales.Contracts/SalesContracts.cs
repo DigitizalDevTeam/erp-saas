@@ -199,3 +199,40 @@ public sealed record DayCloseRequest(Guid? BranchId, DateOnly? BusinessDate, str
 
 public sealed record DaySummaryDto(Guid BranchId, string Branch, DateOnly BusinessDate, bool Closed, int SalesCount, decimal SalesTotal, decimal CreditSales,
     decimal Returns, decimal Expected, decimal Counted, decimal Difference, IReadOnlyList<MethodTotal> ByMethod, IReadOnlyList<ShiftReportDto> Shifts);
+
+// ---- invoices and POS audit (Phase 2 part 6) ------------------------------------------------------
+
+public static class InvoiceApi
+{
+    /// <summary>GET ?from=&amp;to=&amp;customerId=&amp;q=</summary>
+    public const string Invoices = "/api/v1/sales/invoices";
+
+    public static string Invoice(Guid id) => $"/api/v1/sales/invoices/{id}";
+
+    public static string Print(Guid id) => $"/api/v1/sales/invoices/{id}/print";
+
+    /// <summary>POST <see cref="IssueInvoiceRequest"/>: invoice for a POS document.</summary>
+    public static string FromSale(Guid saleId) => $"/api/v1/pos/sales/{saleId}/invoice";
+
+    /// <summary>GET ?from=&amp;to=&amp;tillId= — voids, returns and approvals at the POS.</summary>
+    public const string PosAudit = "/api/v1/pos/audit";
+
+    public static string PosAuditQuery(DateOnly from, DateOnly to) => $"{PosAudit}?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}";
+}
+
+/// <param name="CustomerId">For a cash sale: who the invoice is for (not the walk-in customer). A credit sale uses its own customer.</param>
+public sealed record IssueInvoiceRequest(Guid? CustomerId);
+
+/// <param name="Kind">0 invoice (FT), 1 invoice-receipt (FR).</param>
+/// <param name="Status">0 issued, 1 voided.</param>
+public sealed record InvoiceDto(Guid Id, int Kind, string Number, int Status, Guid SaleId, string SaleNumber, Guid CustomerId, string CustomerName,
+    string? CustomerTaxNumber, DateOnly Date, DateOnly? DueDate, decimal NetTotal, decimal TaxTotal, decimal Total);
+
+public sealed record InvoiceResult(bool Success, string? ErrorCode, string? ErrorMessage, Guid? Id = null, string? Number = null)
+{
+    public static InvoiceResult Fail(string code, string message) => new(false, code, message);
+}
+
+/// <param name="Kind">void, return, discount, price, credit, negative_stock.</param>
+public sealed record PosAuditRowDto(DateTime AtUtc, string Kind, Guid SaleId, string Number, Guid TillId, string Till, decimal Amount, string? Reason,
+    Guid? UserId, string? User, Guid? ApprovedBy, string? Approver);

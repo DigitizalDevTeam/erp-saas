@@ -1,3 +1,4 @@
+using ErpPos.SharedKernel;
 using ErpPos.Inventory.Contracts;
 using ErpPos.Inventory.Domain;
 using ErpPos.Platform.Data;
@@ -42,10 +43,14 @@ public sealed class StockGateway(ErpPosDbContext db, StockService stock, Consump
         var avg = await db.Set<StockCost>().AsNoTracking()
             .Where(c => c.WarehouseId == warehouseId && c.ProductId == productId && c.VariantId == (variantId ?? Guid.Empty))
             .Select(c => (decimal?)c.AvgCost).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        // Kitchen / bar: the product's own zone, else its category's (PRODUCTS-INVENTORY §3.5).
+        var zone = p.ProductionZone != ProductionZone.None || p.CategoryId is null ? p.ProductionZone
+            : await db.Set<Category>().AsNoTracking().Where(c => c.Id == p.CategoryId).Select(c => c.ProductionZone).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         var taxes = await db.Set<ProductTax>().AsNoTracking().Where(t => t.ProductId == productId && !t.IsDeleted)
             .Select(t => t.TaxCodeId).ToListAsync(cancellationToken).ConfigureAwait(false);
         return new ProductPricing(p.Id, v?.Id, v?.Code ?? p.Code, v is null ? p.Name : $"{p.Name} · {v.Label}", (int)p.Kind, price, p.PriceIncludesTax,
-            taxes, p.SaleUnitId ?? p.BaseUnitId, avg is > 0 ? avg.Value : v?.CostPrice ?? p.CostPrice, p.TrackStock, p.IsActive && (v?.IsActive ?? true), optionsPrice);
+            taxes, p.SaleUnitId ?? p.BaseUnitId, avg is > 0 ? avg.Value : v?.CostPrice ?? p.CostPrice, p.TrackStock, p.IsActive && (v?.IsActive ?? true), optionsPrice,
+            (int)zone, p.PrepMinutes);
     }
 
     public async Task<SaleStockResult> IssueAsync(SaleStockRequest request, CancellationToken cancellationToken = default)
@@ -70,6 +75,35 @@ public sealed class StockGateway(ErpPosDbContext db, StockService stock, Consump
         return posted.Success
             ? new SaleStockResult(true, null, null, CostByLine(posted.Movements))
             : SaleStockResult.Fail(posted.ErrorCode ?? "stock.failed", posted.ErrorMessage ?? "Stock could not be updated.");
+    }
+
+    public async Task<SaleStockResult> ReceiveAsync(ReceiveStockRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var units = new UnitConverter(db);
+        var lines = new List<StockLine>();
+        var cost = new Dictionary<Guid, decimal>();
+        foreach (var l in request.Lines)
+        {
+            if (l.Qty <= 0 || l.UnitCost < 0)
+            {
+                return SaleStockResult.Fail("stock.qty", "Received quantities must be above zero and costs not negative.");
+            }
+
+            if (await units.ToBaseAsync(l.ProductId, l.UnitId, l.Qty, cancellationToken).ConfigureAwait(false) is not { } baseQty || baseQty <= 0)
+            {
+                return SaleStockResult.Fail("stock.unit", "The unit can't be converted to the product's base unit.");
+            }
+
+            var unitCost = Math.Round(l.UnitCost * l.Qty / baseQty, Money.StoragePrecision);
+            lines.Add(new StockLine(request.WarehouseId, l.ProductId, baseQty, unitCost, l.SourceLineId, string.IsNullOrWhiteSpace(l.LotNo) ? null : l.LotNo.Trim().ToUpperInvariant(),
+                l.ExpiryDate, l.Serials, l.VariantId ?? Guid.Empty));
+            cost[l.SourceLineId] = cost.GetValueOrDefault(l.SourceLineId) + Math.Round(baseQty * unitCost, Money.StoragePrecision);
+        }
+
+        var posted = await stock.PostAsync(new StockPosting(MovementType.PurchaseReceipt, request.SourceType, request.SourceId, request.BusinessDate, lines,
+            Note: request.Note), cancellationToken).ConfigureAwait(false);
+        return posted.Success ? new SaleStockResult(true, null, null, cost) : SaleStockResult.Fail(posted.ErrorCode!, posted.ErrorMessage!);
     }
 
     public async Task<SaleStockResult> ReverseAsync(string sourceType, Guid sourceId, DateOnly businessDate, CancellationToken cancellationToken = default)

@@ -75,6 +75,9 @@ public sealed class StockMovement : Entity, INotAudited
 
     public decimal TotalCost { get; private set; }
 
+    /// <summary>Books a stock-in at an exact total (e.g. a production batch at its ingredient cost), so unit-cost rounding leaves nothing behind.</summary>
+    public void SetExactTotal(decimal total) => TotalCost = Math.Round(total, Money.StoragePrecision);
+
     public MovementType MovementType { get; private set; }
 
     /// <summary>The document that caused it, e.g. "stock_receipt", "pos_sale".</summary>

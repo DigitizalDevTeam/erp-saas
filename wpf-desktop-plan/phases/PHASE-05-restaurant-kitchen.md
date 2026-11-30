@@ -4,25 +4,26 @@
 **Specs:** PLAN §3.2a, [PRODUCTS-INVENTORY](../specs/PRODUCTS-INVENTORY.md) §1.5/§3.7, [LOGIN-POS-SECURITY](../specs/LOGIN-POS-SECURITY.md). **Size:** L · 12–16 person-weeks.
 
 ## Module 11 — Restaurant POS
-- [ ] Areas, tables, **floor layout designer**, table status live on all tills
-- [ ] Order types: dine-in, takeaway, delivery, kiosk
-- [ ] Waiter PIN login on shared terminals, switch user, tables owned by the waiter
-- [ ] Order: open / transfer / merge / split, item transfer, prep-time modal
-- [ ] **Send to production** (new lines only, batch shortage check, zone routing) → **kitchen / bar tickets** (80 mm, zone printer per branch)
-- [ ] **Production screen** (full screen, live, zones, timers, In preparation / Ready, ingredient substitute, sound)
-- [ ] Line states: pending → in preparation → ready → served / cancelled
-- [ ] **Void sent line / delete sent line / cancel order** with the permission matrix + approval; void ticket to the kitchen
-- [ ] Pre-payment bill (VAD) and payment (same modal and series as retail)
-- [ ] Warehouse picker per line (only on shortage)
+Progress (2026-11-27/28): server (`f40ff63`) and desktop screens (`c5977a1`) for tables, send to production, kitchen screen, table actions, pre-bill and pay. Open items are marked below.
+- [x] Areas, tables, **floor layout designer**, table status live on all tills — *designer (2026-11-29): POS setup → Floor layout, drag on a 40 px grid, size and round / square; the restaurant floor draws the plan once every table of the area is placed*
+- [x] Order types: dine-in, takeaway, delivery, kiosk
+- [x] Waiter PIN login on shared terminals, switch user, tables owned by the waiter — *login / switch user from Phase 0; another waiter needs `pos.table.others` or a manager approval to send to or pay a table (waiters: with approval; cashiers, managers: yes)*
+- [ ] Order: open / transfer / merge / split, item transfer, prep-time modal — *done: move, join, split lines / part of a line; open: prep-time modal*
+- [x] **Send to production** (new lines only, batch shortage check, zone routing) → **kitchen / bar tickets** (80 mm, zone printer per branch)
+- [ ] **Production screen** (full screen, live, zones, timers, In preparation / Ready, ingredient substitute, sound) — *done: own window per zone, timers, In preparation / Ready; open: ingredient substitute, sound*
+- [x] Line states: pending → in preparation → ready → served / cancelled
+- [x] **Void sent line / delete sent line / cancel order** with the permission matrix + approval; void ticket to the kitchen — *80 mm void ticket printed on the kitchen-ticket printer after a void*
+- [x] Pre-payment bill (VAD) and payment (same modal and series as retail)
+- [x] Warehouse picker per line (only on shortage)
 - [ ] Offline restaurant till: quick sale + local kitchen ticket
-- [ ] **Not ported:** hotel "charge to room" (D6)
+- [x] **Not ported:** hotel "charge to room" (D6)
 
 ## Module 12 — Kitchen
-- [ ] Kitchen recipes (shared recipe model; costing; approval)
-- [ ] Production plans (**manual expected guests** instead of hotel occupancy) → production orders (start, requisition, validate, complete, lot usage)
-- [ ] Requisitions, kitchen stock / prepared batches (FEFO), losses
+- [x] Kitchen recipes (shared recipe model; costing; approval) — the Inventory recipe model (draft → approved, loss %, yield)
+- [x] Production plans (**manual expected guests** instead of hotel occupancy) → production orders (start, requisition, validate, complete, lot usage) — Production page; start takes the ingredients (611), complete puts the batch in stock at exactly their cost, lot = order number; cancel gives them back; #72 sheet; report with yield and unit cost
+- [x] Requisitions, kitchen stock / prepared batches (FEFO), losses — transfers to the kitchen store, batches as lots with use-by dates, losses through stock adjustments
 - [ ] Buffet events, daily specials, cost control & alerts, kitchen reports
-- [ ] Unit conversions (shared UoM model)
+- [x] Unit conversions (shared UoM model)
 
 ## Improvements over erp-saas
 SignalR instead of 60-second reloads; the picker only opens on a shortage and is per line; one recipe model; configurable void/delete permissions with a recorded approver.

@@ -51,6 +51,9 @@ public static class SettingsModule
         services.AddScoped<IDocumentNumbering, DocumentNumbering>();
         services.AddScoped<ErpPos.Platform.Documents.IDocumentBrandingSource, BrandingSource>();
         services.AddScoped<ErpPos.Platform.Documents.DocumentLanguage>();
+        services.AddSingleton<IMailTransport, SmtpMailTransport>();
+        services.AddScoped<EmailService>();
+        services.AddScoped<IEmailOutbox>(sp => sp.GetRequiredService<EmailService>());
         return services;
     }
 }

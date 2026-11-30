@@ -7,88 +7,17 @@
              xmlns:pages="clr-namespace:ErpPos.Desktop.Pages"
              xmlns:controls="clr-namespace:ErpPos.Desktop.Controls">
     <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="PosStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <shell:InverseBoolConverter x:Key="InverseBool" />
         <shell:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
         <loc:LocPrefixConverter x:Key="LocPrefix" />
         <pages:LocalTimeConverter x:Key="LocalTime" />
 
-        <!-- Product button: name, price; the product's POS colour when it has one. -->
-        <Style x:Key="Tile" TargetType="Button">
-            <Setter Property="Width" Value="156" />
-            <Setter Property="Height" Value="100" />
-            <Setter Property="Margin" Value="0,0,8,8" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bg" CornerRadius="8" Padding="10,8" BorderThickness="1"
-                                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
-                            <DockPanel>
-                                <Border DockPanel.Dock="Top" Height="6" CornerRadius="3" Margin="0,0,0,8" Background="{Binding Color, TargetNullValue={x:Null}}" />
-                                <TextBlock DockPanel.Dock="Bottom" Text="{Binding PriceText}" FontWeight="SemiBold" FontFamily="Consolas" HorizontalAlignment="Right" />
-                                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" FontSize="14" FontWeight="SemiBold" />
-                            </DockPanel>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Category tab (horizontal list item). -->
-        <Style x:Key="Chip" TargetType="ListBoxItem">
-            <Setter Property="Margin" Value="0,0,6,6" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bg" CornerRadius="14" Padding="14,5" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
-                                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
-                            <ContentPresenter />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-                                <Setter Property="Foreground" Value="White" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Panel shown over the screen (payment, options, sales…). -->
-        <Style x:Key="Overlay" TargetType="Grid">
-            <Setter Property="Background" Value="#80000000" />
-        </Style>
-        <!-- Popups: solid background, border and shadow (a Card alone is translucent over the dimmed screen). -->
-        <Style x:Key="OverlayCard" TargetType="Border">
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.35" />
-                </Setter.Value>
-            </Setter>
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Padding" Value="20,16" />
-            <Setter Property="MaxHeight" Value="640" />
-        </Style>
-        <Style x:Key="Big" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
-            <Setter Property="MinHeight" Value="44" />
-            <Setter Property="FontSize" Value="15" />
-        </Style>
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <Grid>
@@ -406,6 +335,8 @@
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <ui:Button Icon="{ui:SymbolIcon Print24}" Padding="6,2" Margin="0,0,4,0" ToolTip="{loc:Loc Pos_Reprint}" AutomationProperties.Name="{loc:Loc Pos_Reprint}"
                                                        Command="{Binding DataContext.ReprintCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <ui:Button Icon="{ui:SymbolIcon DocumentText24}" Padding="6,2" Margin="0,0,4,0" ToolTip="{loc:Loc Inv_Make}" AutomationProperties.Name="{loc:Loc Inv_Make}"
+                                                       Command="{Binding DataContext.InvoiceSaleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                             <ui:Button Icon="{ui:SymbolIcon ArrowReply24}" Padding="6,2" Margin="0,0,4,0" ToolTip="{loc:Loc Pos_Return}" AutomationProperties.Name="{loc:Loc Pos_Return}"
                                                        Command="{Binding DataContext.StartReturnCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                                                        Visibility="{Binding DataContext.CanRefund, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />

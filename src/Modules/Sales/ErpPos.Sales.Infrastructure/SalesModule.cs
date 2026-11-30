@@ -12,9 +12,15 @@ public static class SalesModule
         services.AddScoped<CustomerService>();
         services.AddScoped<PosSaleService>();
         services.AddScoped<PosPrints>();
+        services.AddScoped<InvoiceService>();
+        services.AddScoped<SalesDocService>();
+        services.AddScoped<SalesDocPrints>();
+        services.AddScoped<SalesTargetService>();
         services.AddScoped<PosCatalogService>();
         services.AddScoped<ShiftService>();
         services.AddScoped<ShiftPrints>();
+        services.AddScoped<RestaurantService>();
+        services.AddScoped<RestaurantPrints>();
         return services;
     }
 }

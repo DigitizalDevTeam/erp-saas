@@ -28,6 +28,9 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
 {
     public const string SourceType = "pos_sale";
 
+    /// <summary>Stock taken per restaurant order line (source id = the line id), so lines can move between checks.</summary>
+    public const string PerLineStock = "rest_line";
+
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private static string SeriesFor(PosDocumentType type) => type switch
@@ -98,7 +101,10 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
 
     // ---- sale ---------------------------------------------------------------------------------
 
-    public async Task<PosSaleResult> CreateAsync(CreatePosSaleRequest r, AuthorizeAction authorize, CancellationToken ct = default)
+    public Task<PosSaleResult> CreateAsync(CreatePosSaleRequest r, AuthorizeAction authorize, CancellationToken ct = default) => CreateAsync(r, authorize, null, ct);
+
+    /// <param name="prepaid">Stock already left with another document (a restaurant order sent to the kitchen): the sale keeps those lines' ids and costs.</param>
+    public async Task<PosSaleResult> CreateAsync(CreatePosSaleRequest r, AuthorizeAction authorize, PrepaidStock? prepaid, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(r);
         ArgumentNullException.ThrowIfNull(authorize);
@@ -229,18 +235,25 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
             };
             db.Add(sale);
 
-            var lines = priced.Select((p, i) => new PosSaleLine(sale.Id, i + 1, p.Pricing.ProductId, p.Pricing.VariantId, p.Pricing.Code, Describe(p),
-                p.Request.Qty, p.Pricing.UnitId, p.Request.WarehouseId ?? warehouse.Value)
+            (sale.StockSourceType, sale.StockSourceId) = (prepaid?.SourceType, prepaid?.SourceId);
+            var lines = priced.Select((p, i) =>
             {
-                UnitPrice = p.UnitPrice,
-                PriceIncludesTax = p.Pricing.PriceIncludesTax,
-                OptionsJson = p.Request.Options is { Count: > 0 } || p.Request.Substitutions is { Count: > 0 }
-                    ? JsonSerializer.Serialize(new { options = p.Request.Options, substitutions = p.Request.Substitutions }, Json) : null,
+                var l = prepaid is null
+                    ? new PosSaleLine(sale.Id, i + 1, p.Pricing.ProductId, p.Pricing.VariantId, p.Pricing.Code, Describe(p), p.Request.Qty, p.Pricing.UnitId,
+                        p.Request.WarehouseId ?? warehouse.Value)
+                    : new PosSaleLine(prepaid.LineIds[i], sale.Id, i + 1, p.Pricing.ProductId, p.Pricing.VariantId, p.Pricing.Code, Describe(p), p.Request.Qty,
+                        p.Pricing.UnitId, p.Request.WarehouseId ?? warehouse.Value);
+                l.UnitPrice = p.UnitPrice;
+                l.PriceIncludesTax = p.Pricing.PriceIncludesTax;
+                l.OptionsJson = p.Request.Options is { Count: > 0 } || p.Request.Substitutions is { Count: > 0 }
+                    ? JsonSerializer.Serialize(new { options = p.Request.Options, substitutions = p.Request.Substitutions }, Json) : null;
+                return l;
             }).ToList();
             db.AddRange(lines);
 
             // Stock out (cost per line comes back); short stock asks for a manager unless approved.
-            var issued = await stock.IssueAsync(new SaleStockRequest(SourceType, sale.Id, today, type == PosDocumentType.Internal,
+            var issued = prepaid is not null ? new SaleStockResult(true, null, null, lines.Select((l, i) => (l.Id, prepaid.Costs[i])).ToDictionary(c => c.Id, c => c.Item2))
+                : await stock.IssueAsync(new SaleStockRequest(SourceType, sale.Id, today, type == PosDocumentType.Internal,
                 lines.Select((l, i) => new SaleStockLine(l.Id, l.WarehouseId,
                     new SaleLineRequest(l.ProductId, l.VariantId, l.Qty, priced[i].Request.Options, priced[i].Request.Substitutions))).ToList(),
                 negativeApproval), ct).ConfigureAwait(false);
@@ -419,7 +432,12 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
                 await treasury.ReverseAsync(SourceType, sale.Id, today, open.Id, ct).ConfigureAwait(false);
             }
 
-            var reversed = await stock.ReverseAsync(SourceType, sale.Id, today, ct).ConfigureAwait(false);
+            // A restaurant sale's stock left with its order lines: only the billed lines come back.
+            var reversed = sale.StockSourceType is not null
+                ? await ReturnStockAsync(sale, sale.Id, today,
+                    (await db.Set<PosSaleLine>().AsNoTracking().Where(l => l.SaleId == sale.Id).Select(l => l.Id).ToListAsync(ct).ConfigureAwait(false))
+                        .Select(id => new ReturnStockLine(id, id, 1)).ToList(), ct).ConfigureAwait(false)
+                : await stock.ReverseAsync(SourceType, sale.Id, today, ct).ConfigureAwait(false);
             if (!reversed.Success)
             {
                 return PosSaleResult.Fail(reversed.ErrorCode ?? "stock.failed", reversed.ErrorMessage ?? "Stock could not be reversed.");
@@ -442,6 +460,7 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
                 }
             }
 
+            await InvoiceService.VoidForSaleAsync(db, sale.Id, clock.UtcNow.UtcDateTime, ct).ConfigureAwait(false);
             (sale.Status, sale.VoidedAtUtc, sale.VoidedBy, sale.VoidReason, sale.VoidApprovalId) =
                 (PosSaleStatus.Voided, clock.UtcNow.UtcDateTime, actor.UserId, r.Reason.Trim(), approvalId);
             return new PosSaleResult(true, null, null, sale.Id, sale.Number, sale.Total);
@@ -532,8 +551,8 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
                 db.AddRange(shares.Select(s => new PosSaleTax(ret.Id, l.Id, s.Tax.TaxCodeId, s.Tax.Code, s.Tax.RatePercent, l.NetAmount, s.Amount)));
             }
 
-            var back = await stock.ReturnAsync(SourceType, original.Id, SourceType, ret.Id, today,
-                returnLines.Select(x => new ReturnStockLine(x.Original.Id, x.Line.Id, x.Fraction)).ToList(), ct).ConfigureAwait(false);
+            var back = await ReturnStockAsync(original, ret.Id, today, returnLines.Select(x => new ReturnStockLine(x.Original.Id, x.Line.Id, x.Fraction)).ToList(), ct)
+                .ConfigureAwait(false);
             if (!back.Success)
             {
                 return PosSaleResult.Fail(back.ErrorCode ?? "stock.failed", back.ErrorMessage ?? "Stock could not be returned.");
@@ -602,6 +621,41 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
             ret.Paid = ret.Total;
             return new PosSaleResult(true, null, null, ret.Id, ret.Number, ret.Total);
         }, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Brings back stock of a sale's lines into a return / void document. A restaurant sale's stock
+    /// left line by line (source <see cref="PerLineStock"/>, source id = the line id).
+    /// </summary>
+    private async Task<SaleStockResult> ReturnStockAsync(PosSale original, Guid returnId, DateOnly date, IReadOnlyList<ReturnStockLine> lines, CancellationToken ct)
+    {
+        if (original.StockSourceType != PerLineStock)
+        {
+            return await stock.ReturnAsync(original.StockSourceType ?? SourceType, original.StockSourceId ?? original.Id, SourceType, returnId, date, lines, ct).ConfigureAwait(false);
+        }
+
+        // Sale line id = order line id; that line owns a share of a stock line (itself, or the line it was split from).
+        var ids = lines.Select(l => l.OriginalLineId).ToList();
+        var shares = await db.Set<TableOrderLine>().AsNoTracking().Where(l => ids.Contains(l.Id))
+            .ToDictionaryAsync(l => l.Id, l => (l.StockLineId, l.StockShare), ct).ConfigureAwait(false);
+        var costs = new Dictionary<Guid, decimal>();
+        foreach (var line in lines)
+        {
+            var (stockLine, share) = shares.GetValueOrDefault(line.OriginalLineId, (line.OriginalLineId, 1m));
+            var r = await stock.ReturnAsync(PerLineStock, stockLine, SourceType, returnId, date,
+                [new ReturnStockLine(stockLine, line.ReturnLineId, line.Fraction * share)], ct).ConfigureAwait(false);
+            if (!r.Success)
+            {
+                return r;
+            }
+
+            foreach (var (k, v) in r.CostByLine)
+            {
+                costs[k] = costs.GetValueOrDefault(k) + v;
+            }
+        }
+
+        return new SaleStockResult(true, null, null, costs);
     }
 
     // ---- reading ------------------------------------------------------------------------------
@@ -730,3 +784,6 @@ internal static class SalesTransaction
         }
     }
 }
+
+/// <summary>Stock that already left with another document, per sale line (same order as the request lines).</summary>
+public sealed record PrepaidStock(string SourceType, Guid SourceId, IReadOnlyList<Guid> LineIds, IReadOnlyList<decimal> Costs);

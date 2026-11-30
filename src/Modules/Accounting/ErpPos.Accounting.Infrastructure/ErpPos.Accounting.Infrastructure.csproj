@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\ErpPos.Accounting.Domain\ErpPos.Accounting.Domain.csproj" />
+    <ProjectReference Include="..\ErpPos.Accounting.Contracts\ErpPos.Accounting.Contracts.csproj" />
+    <ProjectReference Include="..\..\Sales\ErpPos.Sales.Domain\ErpPos.Sales.Domain.csproj" />
+    <ProjectReference Include="..\..\Inventory\ErpPos.Inventory.Domain\ErpPos.Inventory.Domain.csproj" />
+    <ProjectReference Include="..\..\Treasury\ErpPos.Treasury.Domain\ErpPos.Treasury.Domain.csproj" />
+    <ProjectReference Include="..\..\Purchases\ErpPos.Purchases.Domain\ErpPos.Purchases.Domain.csproj" />
+    <ProjectReference Include="..\..\Settings\ErpPos.Settings.Domain\ErpPos.Settings.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Platform\ErpPos.Platform.Data\ErpPos.Platform.Data.csproj" />
+    <ProjectReference Include="..\..\..\Platform\ErpPos.Platform.Documents\ErpPos.Platform.Documents.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

@@ -4,6 +4,7 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
     <UserControl.Resources>
+        <loc:LocPrefixConverter x:Key="LocPrefix" />
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <!-- Field: label above input, fixed comfortable width; fields wrap on narrow screens. -->
         <Style x:Key="Field" TargetType="StackPanel">
@@ -370,6 +371,69 @@
                         </ItemsControl>
                     </StackPanel>
                 </ScrollViewer>
+            </TabItem>
+
+            <!-- Email: the company's mail server and the Hub outbox -->
+            <TabItem Header="{loc:Loc Email_Tab}">
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="420" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <CheckBox Content="{loc:Loc Email_Enabled}" IsChecked="{Binding EmailEnabled}" Margin="0,0,0,8" />
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="90" /></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{loc:Loc Email_Host}" Margin="0,0,0,4" />
+                                    <ui:TextBox Text="{Binding SmtpHost, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="smtp.gmail.com" AutomationProperties.Name="{loc:Loc Email_Host}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{loc:Loc Email_Port}" Margin="0,0,0,4" />
+                                    <ui:NumberBox Value="{Binding SmtpPort, UpdateSourceTrigger=PropertyChanged}" Minimum="1" Maximum="65535" MaxDecimalPlaces="0" SpinButtonPlacementMode="Hidden"
+                                                  ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc Email_Port}" />
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox Content="{loc:Loc Email_Ssl}" IsChecked="{Binding SmtpSsl}" Margin="0,8,0,0" />
+                            <TextBlock Text="{loc:Loc Email_User}" Margin="0,8,0,4" />
+                            <ui:TextBox Text="{Binding SmtpUser, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Email_User}" />
+                            <TextBlock Text="{loc:Loc Email_Password}" Margin="0,8,0,4" />
+                            <ui:PasswordBox Password="{Binding SmtpPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{Binding SmtpPasswordHint}"
+                                            AutomationProperties.Name="{loc:Loc Email_Password}" />
+                            <TextBlock Text="{loc:Loc Email_From}" Margin="0,8,0,4" />
+                            <ui:TextBox Text="{Binding EmailFrom, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="loja@empresa.co.mz" AutomationProperties.Name="{loc:Loc Email_From}" />
+                            <TextBlock Text="{loc:Loc Email_FromName}" Margin="0,8,0,4" />
+                            <ui:TextBox Text="{Binding EmailFromName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Email_FromName}" />
+                            <ui:Button Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Margin="0,12,0,0" Command="{Binding SaveEmailCommand}" />
+                            <TextBlock Text="{loc:Loc Email_TestTo}" Margin="0,16,0,4" />
+                            <StackPanel Orientation="Horizontal">
+                                <ui:TextBox Text="{Binding TestTo, UpdateSourceTrigger=PropertyChanged}" Width="280" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Email_TestTo}" />
+                                <ui:Button Content="{loc:Loc Email_SendTest}" Icon="{ui:SymbolIcon Send24}" Command="{Binding TestEmailCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <DockPanel Grid.Column="2">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadEmailCommand}" AutomationProperties.Name="{loc:Loc Trs_Show}" />
+                            <TextBlock Text="{loc:Loc Email_Outbox}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <DataGrid ItemsSource="{Binding Outbox}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Email_Outbox}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Loc Col_Time}" Binding="{Binding CreatedAtUtc, StringFormat=g}" Width="130" />
+                                <DataGridTextColumn Header="{loc:Loc Email_To}" Binding="{Binding To}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc Email_Subject}" Binding="{Binding Subject}" Width="1.5*" />
+                                <DataGridTextColumn Header="{loc:Loc Col_Status}" Binding="{Binding Status, Converter={StaticResource LocPrefix}, ConverterParameter=EmailStatus_}" Width="80" />
+                                <DataGridTextColumn Header="{loc:Loc Email_Error}" Binding="{Binding LastError}" Width="1.5*" />
+                                <DataGridTemplateColumn Width="52">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ui:Button Icon="{ui:SymbolIcon ArrowRepeatAll24}" Padding="6,2" ToolTip="{loc:Loc Email_Retry}" AutomationProperties.Name="{loc:Loc Email_Retry}"
+                                                       Command="{Binding DataContext.RetryEmailCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Grid>
             </TabItem>
         </TabControl>
     </DockPanel>

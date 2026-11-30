@@ -80,6 +80,12 @@ public enum MoneyKind
 
     /// <summary>The float typed at shift open differs from what the drawer held.</summary>
     FloatAdjust = 11,
+
+    /// <summary>Paid to a supplier (Purchases); back in when the payment is voided.</summary>
+    SupplierPayment = 12,
+
+    /// <summary>Received from a customer against invoices (Sales, Phase 3).</summary>
+    CustomerReceipt = 13,
 }
 
 /// <summary>

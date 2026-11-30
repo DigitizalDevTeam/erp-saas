@@ -427,7 +427,7 @@ public sealed record ZoneSourcesDto(Guid BranchId, Guid? KitchenWarehouseId, Gui
 /// <param name="CostPrice">Average cost in the warehouse (falls back to the product cost price).</param>
 /// <param name="OptionsPrice">The part of <see cref="UnitPrice"/> that comes from the chosen options.</param>
 public sealed record ProductPricing(Guid ProductId, Guid? VariantId, string Code, string Name, int Kind, decimal UnitPrice, bool PriceIncludesTax,
-    IReadOnlyList<Guid> TaxCodeIds, Guid UnitId, decimal CostPrice, bool TrackStock, bool IsActive, decimal OptionsPrice = 0);
+    IReadOnlyList<Guid> TaxCodeIds, Guid UnitId, decimal CostPrice, bool TrackStock, bool IsActive, decimal OptionsPrice = 0, int Zone = 0, int? PrepMinutes = null);
 
 /// <summary>One sale line to take from stock (the resolver expands options, kits and recipes).</summary>
 public sealed record SaleStockLine(Guid SourceLineId, Guid WarehouseId, SaleLineRequest Line);
@@ -438,6 +438,13 @@ public sealed record SaleStockRequest(string SourceType, Guid SourceId, DateOnly
 
 /// <summary>A returned quantity of an original sale line.</summary>
 public sealed record ReturnStockLine(Guid OriginalLineId, Guid ReturnLineId, decimal Fraction);
+
+/// <param name="UnitCost">Cost per document unit (<paramref name="UnitId"/>), net of discount and VAT.</param>
+public sealed record ReceiveStockLine(Guid SourceLineId, Guid ProductId, Guid? VariantId, decimal Qty, Guid UnitId, decimal UnitCost, string? LotNo = null,
+    DateOnly? ExpiryDate = null, IReadOnlyList<string>? Serials = null);
+
+public sealed record ReceiveStockRequest(string SourceType, Guid SourceId, Guid WarehouseId, DateOnly BusinessDate, IReadOnlyList<ReceiveStockLine> Lines,
+    string? Note = null);
 
 /// <param name="CostByLine">Cost of goods per source line (positive), at the average cost when it left.</param>
 public sealed record SaleStockResult(bool Success, string? ErrorCode, string? ErrorMessage, IReadOnlyDictionary<Guid, decimal> CostByLine)
@@ -462,6 +469,9 @@ public interface IStockGateway
     /// <summary>Undoes a whole document: the exact movements are reversed (same lots, serials, cost).</summary>
     Task<SaleStockResult> ReverseAsync(string sourceType, Guid sourceId, DateOnly businessDate, CancellationToken cancellationToken = default);
 
+    /// <summary>Goods received from a supplier (the only purchase stock-in): document units converted to base units, lots / serials captured.</summary>
+    Task<SaleStockResult> ReceiveAsync(ReceiveStockRequest request, CancellationToken cancellationToken = default);
+
     /// <summary>Returns part of a document: each original line comes back by the given fraction, same lots and cost.</summary>
     Task<SaleStockResult> ReturnAsync(string originalSourceType, Guid originalSourceId, string returnSourceType, Guid returnId, DateOnly businessDate,
         IReadOnlyList<ReturnStockLine> lines, CancellationToken cancellationToken = default);
@@ -481,3 +491,57 @@ public sealed record PosProductDto(Guid Id, string Code, string Name, Guid? Cate
     bool TrackStock, bool HasOptions, IReadOnlyList<PosVariantDto> Variants, IReadOnlyList<PosBarcodeDto> Barcodes);
 
 public sealed record PosCatalogDto(IReadOnlyList<PosCategoryDto> Categories, IReadOnlyList<PosProductDto> Products);
+
+// ---- kitchen production (Phase 5 module 12) ----------------------------------------------------------
+
+public static class ProductionApi
+{
+    /// <summary>GET ?from=&amp;to=&amp;status= ; POST <see cref="CreateProductionOrderRequest"/>.</summary>
+    public const string Orders = "/api/v1/kitchen/production";
+
+    public static string Order(Guid id) => $"/api/v1/kitchen/production/{id}";
+
+    public static string Start(Guid id) => $"/api/v1/kitchen/production/{id}/start";
+
+    public static string Complete(Guid id) => $"/api/v1/kitchen/production/{id}/complete";
+
+    public static string Cancel(Guid id) => $"/api/v1/kitchen/production/{id}/cancel";
+
+    public static string Sheet(Guid id) => $"/api/v1/kitchen/production/{id}/sheet";
+
+    /// <summary>GET ?date= ; PUT <see cref="SaveProductionPlanRequest"/> (replaces the plan of that day and warehouse).</summary>
+    public const string Plans = "/api/v1/kitchen/plans";
+
+    public static string CreateOrders(Guid planId) => $"/api/v1/kitchen/plans/{planId}/orders";
+
+    /// <summary>GET ?from=&amp;to= → production summary per item (A4 with print=true).</summary>
+    public const string Report = "/api/v1/kitchen/report";
+}
+
+public static class ProductionPermissions
+{
+    public const string Manage = "kitchen.production";
+}
+
+public sealed record CreateProductionOrderRequest(Guid ProductId, Guid? VariantId, decimal Qty, Guid WarehouseId, DateOnly? Date, string? Note);
+
+public sealed record CompleteProductionRequest(decimal ProducedQty, string? LotNo, DateOnly? ExpiryDate);
+
+/// <param name="Qty">Base units of the ingredient for this order.</param>
+public sealed record ProductionIngredientDto(Guid ProductId, string Code, string Name, decimal Qty, string Unit, decimal OnHand);
+
+/// <param name="Status">0 planned, 1 started, 2 completed, 3 cancelled.</param>
+public sealed record ProductionOrderDto(Guid Id, string Number, Guid ProductId, string Product, string Unit, decimal PlannedQty, decimal ProducedQty, Guid WarehouseId,
+    string Warehouse, DateOnly Date, int Status, decimal IngredientCost, decimal UnitCost, string? LotNo, DateOnly? ExpiryDate, string? Note,
+    IReadOnlyList<ProductionIngredientDto> Ingredients);
+
+public sealed record ProductionPlanLineDto(Guid ProductId, string Product, decimal PerGuest, decimal Extra, decimal Qty);
+
+public sealed record ProductionPlanDto(Guid Id, DateOnly Date, Guid WarehouseId, int ExpectedGuests, string? Note, IReadOnlyList<ProductionPlanLineDto> Lines,
+    int OrdersCreated);
+
+public sealed record SavePlanLine(Guid ProductId, decimal PerGuest, decimal Extra);
+
+public sealed record SaveProductionPlanRequest(DateOnly Date, Guid WarehouseId, int ExpectedGuests, string? Note, IReadOnlyList<SavePlanLine> Lines);
+
+public sealed record ProductionReportRowDto(Guid ProductId, string Product, int Orders, decimal Planned, decimal Produced, decimal Cost, decimal UnitCost, decimal YieldPct);

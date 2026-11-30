@@ -71,8 +71,43 @@ public static class SalesEndpoints
         app.MapPost(SalesApi.Quote, async (QuoteRequest r, PosSaleService s, CancellationToken ct) =>
             Results.Ok(await s.QuoteAsync(r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Sell);
 
-        app.MapPost(SalesApi.Sales, async (CreatePosSaleRequest r, HttpContext http, PosSaleService s, CancellationToken ct) =>
-            Results.Ok(await s.CreateAsync(r, Authorizer(http), ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Sell);
+        app.MapPost(SalesApi.Sales, async (CreatePosSaleRequest r, HttpContext http, PosSaleService s, InvoiceService invoices, CancellationToken ct) =>
+        {
+            var result = await s.CreateAsync(r, Authorizer(http), ct).ConfigureAwait(false);
+
+            // A credit sale is invoiced (FT) as it's made; the invoice has its own save after the sale's.
+            if (result is { Success: true, Id: { } saleId } && r.DocumentType == (int)ErpPos.Sales.Domain.PosDocumentType.CreditSale)
+            {
+                await invoices.IssueAsync(saleId, new IssueInvoiceRequest(null), ct).ConfigureAwait(false);
+            }
+
+            return Results.Ok(result);
+        }).RequirePermission(SalesPermissions.Sell);
+
+        // Invoices (FT / FR) and the POS audit.
+        app.MapPost("/api/v1/pos/sales/{id:guid}/invoice", async (Guid id, IssueInvoiceRequest r, InvoiceService s, CancellationToken ct) =>
+            Results.Ok(await s.IssueAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Sell);
+        app.MapGet(InvoiceApi.Invoices, async (DateOnly? from, DateOnly? to, Guid? customerId, string? q, InvoiceService s, CancellationToken ct) =>
+        {
+            var end = to ?? DateOnly.FromDateTime(DateTime.UtcNow);
+            return Results.Ok(await s.ListAsync(from ?? end.AddDays(-30), end, customerId, q, ct).ConfigureAwait(false));
+        }).RequireAnyPermission(SalesPermissions.CustomersView, SalesPermissions.Sell);
+        app.MapGet("/api/v1/sales/invoices/{id:guid}", async (Guid id, InvoiceService s, CancellationToken ct) =>
+            await s.GetAsync(id, ct).ConfigureAwait(false) is { } i ? Results.Ok(i) : Results.NotFound())
+            .RequireAnyPermission(SalesPermissions.CustomersView, SalesPermissions.Sell);
+        app.MapGet("/api/v1/sales/invoices/{id:guid}/print", async (Guid id, bool? copy, InvoiceService s, CancellationToken ct) =>
+            await s.PrintAsync(id, copy ?? false, ct).ConfigureAwait(false) is { } doc
+                ? Results.Ok(new ErpPos.Settings.Contracts.RenderedDocumentDto($"invoice-{id:N}.pdf", Convert.ToBase64String(doc.Pdf),
+                    doc.Pages.Select(Convert.ToBase64String).ToList(), doc.RasterDpi))
+                : Results.NotFound()).RequireAnyPermission(SalesPermissions.CustomersView, SalesPermissions.Sell);
+        app.MapGet(InvoiceApi.PosAudit, async (DateOnly? from, DateOnly? to, Guid? tillId, InvoiceService s, ErpPos.Platform.Data.ErpPosDbContext db,
+            CancellationToken ct) =>
+        {
+            var end = to ?? DateOnly.FromDateTime(DateTime.UtcNow);
+            ApprovalApprovers approvers = async (ids, c) => await db.Set<ErpPos.Identity.Domain.Approval>().AsNoTracking().Where(a => ids.Contains(a.Id))
+                .ToDictionaryAsync(a => a.Id, a => a.ApprovedBy, c).ConfigureAwait(false);
+            return Results.Ok(await s.AuditAsync(from ?? end.AddDays(-7), end, tillId, Names(db), approvers, ct).ConfigureAwait(false));
+        }).RequireAnyPermission(SalesPermissions.DayClose, SalesPermissions.ShiftClose);
         app.MapGet(SalesApi.Sales, async (DateOnly? from, DateOnly? to, Guid? tillId, string? q, PosSaleService s, CancellationToken ct) =>
             Results.Ok(await s.ListAsync(from, to, tillId, q, ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Sell);
         app.MapGet("/api/v1/pos/sales/{id:guid}", async (Guid id, PosSaleService s, CancellationToken ct) =>
@@ -132,21 +167,22 @@ public static class SalesEndpoints
                 ? Results.Ok(Rendered($"EOD-{d.BusinessDate:yyyyMMdd}.pdf", await prints.DayAsync(d, ct).ConfigureAwait(false)))
                 : Results.NotFound()).RequireAnyPermission(SalesPermissions.ShiftClose, SalesPermissions.DayClose);
 
+        app.MapRestaurantEndpoints();
         return app;
     }
 
-    private static ErpPos.Settings.Contracts.RenderedDocumentDto Rendered(string fileName, ErpPos.Platform.Documents.RenderedDocument doc) =>
+    internal static ErpPos.Settings.Contracts.RenderedDocumentDto Rendered(string fileName, ErpPos.Platform.Documents.RenderedDocument doc) =>
         new(fileName, Convert.ToBase64String(doc.Pdf), doc.Pages.Select(Convert.ToBase64String).ToList(), doc.RasterDpi);
 
     /// <summary>User display names for shift reports (Identity users).</summary>
-    private static UserNames Names(ErpPos.Platform.Data.ErpPosDbContext db) => async (ids, ct) =>
+    internal static UserNames Names(ErpPos.Platform.Data.ErpPosDbContext db) => async (ids, ct) =>
         await db.Set<ErpPos.Identity.Domain.User>().AsNoTracking().Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct).ConfigureAwait(false);
 
-    private static Guid? ApprovalOf(HttpContext http) =>
+    internal static Guid? ApprovalOf(HttpContext http) =>
         Guid.TryParse(http.Request.Headers[PermissionEndpoints.ApprovalHeader].ToString(), out var a) ? a : null;
 
     /// <summary>Checks a sensitive action for the logged-in user (Yes, or With approval + a valid approval).</summary>
-    private static AuthorizeAction Authorizer(HttpContext http) => async (action, approvalId, ct) =>
+    internal static AuthorizeAction Authorizer(HttpContext http) => async (action, approvalId, ct) =>
         PermissionEndpoints.CurrentUserId(http) is { } user
         && await http.RequestServices.GetRequiredService<PermissionService>().AuthorizeActionAsync(user, action, approvalId, ct).ConfigureAwait(false);
 }

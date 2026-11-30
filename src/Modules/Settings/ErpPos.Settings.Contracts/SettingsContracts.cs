@@ -112,3 +112,47 @@ public interface IServerPrinterDriver
     /// <summary>Prints page images at their real size. Returns null on success or an error message.</summary>
     Task<string?> PrintAsync(string printerName, string title, IReadOnlyList<byte[]> pagesPng, int rasterDpi, int copies, CancellationToken cancellationToken = default);
 }
+
+// ---- email (Hub outbox) ----------------------------------------------------------------------------
+
+public static class EmailApi
+{
+    public const string Settings = "/api/v1/settings/email";
+
+    /// <summary>POST <see cref="SendTestEmailRequest"/>: queues a test message and sends it at once.</summary>
+    public const string Test = "/api/v1/settings/email/test";
+
+    /// <summary>GET ?status= — recent outbox messages.</summary>
+    public const string Outbox = "/api/v1/settings/email/outbox";
+
+    public static string Retry(Guid id) => $"/api/v1/settings/email/outbox/{id}/retry";
+}
+
+public sealed record EmailSettingsDto(string? Host, int Port, bool UseSsl, string? UserName, bool HasPassword, string? FromAddress, string? FromName, bool IsEnabled);
+
+/// <param name="Password">Null keeps the stored password; empty clears it.</param>
+public sealed record SaveEmailSettingsRequest(string? Host, int Port, bool UseSsl, string? UserName, string? Password, string? FromAddress, string? FromName, bool IsEnabled);
+
+public sealed record SendTestEmailRequest(string To);
+
+/// <param name="Status">0 pending, 1 sent, 2 failed.</param>
+public sealed record OutboxDto(Guid Id, string To, string Subject, string? AttachmentName, int Status, int Attempts, string? LastError, DateTime CreatedAtUtc,
+    DateTime? SentAtUtc, string? SourceType);
+
+/// <summary>Email a document: the PDF is attached; the message is optional.</summary>
+public sealed record EmailDocumentRequest(string To, string? Message);
+
+public sealed record EmailResult(bool Success, string? ErrorCode, string? ErrorMessage, Guid? Id = null)
+{
+    public static EmailResult Fail(string code, string message) => new(false, code, message);
+}
+
+/// <summary>One email to queue.</summary>
+public sealed record EmailMessage(string To, string Subject, string Body, string? AttachmentName = null, byte[]? Attachment = null, string? SourceType = null,
+    Guid? SourceId = null);
+
+/// <summary>Queues emails in the Hub outbox (modules use this; the Hub sends in the background).</summary>
+public interface IEmailOutbox
+{
+    Task<EmailResult> EnqueueAsync(EmailMessage message, CancellationToken cancellationToken = default);
+}

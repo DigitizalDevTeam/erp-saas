@@ -22,6 +22,8 @@ public partial class App : Application
     private static readonly string LogFile = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ErpPos", "logs", "desktop.log");
 
+    private static bool _errorShowing;
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -31,9 +33,25 @@ public partial class App : Application
         {
             WriteLog(args.Exception);
             args.Handled = true;
-            System.Windows.MessageBox.Show(
-                LocalizationManager.Instance["Common_Error"] + "\n\n" + args.Exception.Message,
-                "ERPPOS", MessageBoxButton.OK, MessageBoxImage.Warning);
+
+            // The message box pumps messages, so a page that keeps failing (e.g. while it renders) would stack
+            // one box per failure: show one at a time and only log the repeats.
+            if (_errorShowing)
+            {
+                return;
+            }
+
+            _errorShowing = true;
+            try
+            {
+                System.Windows.MessageBox.Show(
+                    LocalizationManager.Instance["Common_Error"] + "\n\n" + args.Exception.Message,
+                    "ERPPOS", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            finally
+            {
+                _errorShowing = false;
+            }
         };
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {
@@ -71,20 +89,47 @@ public partial class App : Application
                 services.AddTransient<Pages.EmployeesViewModel>();
                 services.AddTransient<Pages.BackupsViewModel>();
                 services.AddTransient<Pages.ProductsViewModel>();
+                services.AddSingleton<Pages.RestaurantViewModel>();
                 services.AddSingleton<Pages.PosViewModel>(); // one per PC: the cart and parked carts survive leaving the page
                 services.AddSingleton<Pages.PosWindowService>();
                 services.AddTransient<Pages.PosLauncherViewModel>();
                 services.AddSingleton(new NavItem(
                     "Nav_Pos", Wpf.Ui.Controls.SymbolRegular.Cart24, typeof(Pages.PosLauncherViewModel),
                     Order: 10, RequiredPermission: ErpPos.Sales.Contracts.SalesPermissions.Sell, Group: NavGroups.Pos));
+                services.AddSingleton<Pages.KitchenViewModel>();
+                services.AddSingleton<Pages.KitchenWindowService>();
+                services.AddTransient<Pages.KitchenLauncherViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Kitchen", Wpf.Ui.Controls.SymbolRegular.FoodChickenLeg24, typeof(Pages.KitchenLauncherViewModel),
+                    Order: 15, RequiredPermission: ErpPos.Sales.Contracts.RestaurantPermissions.ProductionScreen, Group: NavGroups.Pos));
+                services.AddTransient<Pages.ProductionViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Production", Wpf.Ui.Controls.SymbolRegular.FoodPizza24, typeof(Pages.ProductionViewModel),
+                    Order: 16, RequiredPermission: ErpPos.Inventory.Contracts.ProductionPermissions.Manage, Group: NavGroups.Pos));
                 services.AddTransient<Pages.PosSetupViewModel>();
                 services.AddSingleton(new NavItem(
                     "Nav_PosSetup", Wpf.Ui.Controls.SymbolRegular.Options24, typeof(Pages.PosSetupViewModel),
                     Order: 20, RequiredPermission: ErpPos.Sales.Contracts.SalesPermissions.Setup, Group: NavGroups.Pos));
+                services.AddTransient<Pages.SalesDocsViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_SalesDocs", Wpf.Ui.Controls.SymbolRegular.DocumentText24, typeof(Pages.SalesDocsViewModel),
+                    Order: 15, RequiredPermission: ErpPos.Sales.Contracts.SalesDocPermissions.View, Group: NavGroups.Accounting));
+                services.AddTransient<Pages.PurchasesViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Purchases", Wpf.Ui.Controls.SymbolRegular.BoxArrowLeft24, typeof(Pages.PurchasesViewModel),
+                    Order: 20, RequiredPermission: ErpPos.Purchases.Contracts.PurchasesPermissions.View, Group: NavGroups.Accounting));
+                services.AddTransient<Pages.InvoicesViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Invoices", Wpf.Ui.Controls.SymbolRegular.DocumentText24, typeof(Pages.InvoicesViewModel),
+                    Order: 18, RequiredPermission: ErpPos.Sales.Contracts.SalesPermissions.CustomersView, Group: NavGroups.Pos));
                 services.AddTransient<Pages.TreasuryViewModel>();
                 services.AddSingleton(new NavItem(
                     "Nav_Treasury", Wpf.Ui.Controls.SymbolRegular.BuildingBank24, typeof(Pages.TreasuryViewModel),
                     Order: 10, RequiredPermission: ErpPos.Treasury.Contracts.TreasuryPermissions.View, Group: NavGroups.Accounting));
+                services.AddTransient<Pages.AccountingViewModel>();
+                services.AddSingleton(new NavItem(
+                    "Nav_Accounting", Wpf.Ui.Controls.SymbolRegular.BookNumber24, typeof(Pages.AccountingViewModel),
+                    Order: 5, RequiredPermission: ErpPos.Accounting.Contracts.AccountingPermissions.View, Group: NavGroups.Accounting));
                 services.AddTransient<Pages.InventorySetupViewModel>();
                 services.AddTransient<Pages.StockViewModel>();
                 services.AddSingleton(new NavItem(

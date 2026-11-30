@@ -125,7 +125,120 @@ public sealed partial class SettingsViewModel(IdentityApi api) : ObservableObjec
     [ObservableProperty]
     public partial bool TaxActive { get; set; } = true;
 
-    public void OnActivated() => LoadCommand.Execute(null);
+    public void OnActivated()
+    {
+        LoadCommand.Execute(null);
+        LoadEmailCommand.Execute(null);
+    }
+
+    // ---- email (Hub outbox) --------------------------------------------------------------------
+
+    public ObservableCollection<OutboxDto> Outbox { get; } = [];
+
+    [ObservableProperty]
+    public partial string? SmtpHost { get; set; }
+
+    [ObservableProperty]
+    public partial double SmtpPort { get; set; } = 587;
+
+    [ObservableProperty]
+    public partial bool SmtpSsl { get; set; } = true;
+
+    [ObservableProperty]
+    public partial string? SmtpUser { get; set; }
+
+    /// <summary>Typed only to change it; left empty keeps the stored one.</summary>
+    [ObservableProperty]
+    public partial string? SmtpPassword { get; set; }
+
+    [ObservableProperty]
+    public partial string? SmtpPasswordHint { get; set; }
+
+    [ObservableProperty]
+    public partial string? EmailFrom { get; set; }
+
+    [ObservableProperty]
+    public partial string? EmailFromName { get; set; }
+
+    [ObservableProperty]
+    public partial bool EmailEnabled { get; set; }
+
+    [ObservableProperty]
+    public partial string? TestTo { get; set; }
+
+    [RelayCommand]
+    private async Task LoadEmailAsync()
+    {
+        try
+        {
+            var s = await api.GetAsync<EmailSettingsDto>(EmailApi.Settings).ConfigureAwait(true);
+            if (s is not null)
+            {
+                (SmtpHost, SmtpPort, SmtpSsl, SmtpUser, EmailFrom, EmailFromName, EmailEnabled) = (s.Host, s.Port, s.UseSsl, s.UserName, s.FromAddress, s.FromName, s.IsEnabled);
+                SmtpPasswordHint = LocalizationManager.Instance[s.HasPassword ? "Email_PasswordKept" : "Email_PasswordNone"];
+            }
+
+            Outbox.ReplaceAll(await api.GetAsync<List<OutboxDto>>(EmailApi.Outbox).ConfigureAwait(true) ?? []);
+        }
+        catch (HttpRequestException)
+        {
+            Show(LocalizationManager.Instance["Server_Unreachable"], error: true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveEmailAsync()
+    {
+        var body = new SaveEmailSettingsRequest(SmtpHost, (int)SmtpPort, SmtpSsl, SmtpUser, string.IsNullOrEmpty(SmtpPassword) ? null : SmtpPassword, EmailFrom, EmailFromName,
+            EmailEnabled);
+        if (await SendEmailAsync(HttpMethod.Put, EmailApi.Settings, body).ConfigureAwait(true))
+        {
+            SmtpPassword = null;
+            await LoadEmailAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task TestEmailAsync()
+    {
+        if (await SendEmailAsync(HttpMethod.Post, EmailApi.Test, new SendTestEmailRequest(TestTo ?? string.Empty)).ConfigureAwait(true))
+        {
+            Show(LocalizationManager.Instance["Email_TestSent"], error: false);
+        }
+
+        await LoadEmailAsync().ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    private async Task RetryEmailAsync(OutboxDto? message)
+    {
+        if (message is not null && await SendEmailAsync(HttpMethod.Post, EmailApi.Retry(message.Id), new { }).ConfigureAwait(true))
+        {
+            await LoadEmailAsync().ConfigureAwait(true);
+        }
+    }
+
+    private async Task<bool> SendEmailAsync(HttpMethod method, string route, object body)
+    {
+        try
+        {
+            var r = await api.SendJsonAsync<EmailResult>(method, route, body).ConfigureAwait(true);
+            if (r is not { Success: true })
+            {
+                var key = LocalizationManager.Instance["EmailErr_" + (r?.ErrorCode ?? "failed").Replace('.', '_')];
+                Show(key.StartsWith('[') ? r?.ErrorMessage ?? LocalizationManager.Instance["Common_Error"] : $"{key} {r?.ErrorMessage}", error: true);
+                return false;
+            }
+
+            Show(LocalizationManager.Instance["Users_Saved"], error: false);
+            return true;
+        }
+        catch (HttpRequestException)
+        {
+            Show(LocalizationManager.Instance["Server_Unreachable"], error: true);
+            return false;
+        }
+    }
 
     [RelayCommand]
     private async Task LoadAsync()

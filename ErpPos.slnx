@@ -30,6 +30,18 @@
     <Project Path="src/Modules/Sales/ErpPos.Sales.Domain/ErpPos.Sales.Domain.csproj" />
     <Project Path="src/Modules/Sales/ErpPos.Sales.Infrastructure/ErpPos.Sales.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Accounting/">
+    <Project Path="src/Modules/Accounting/ErpPos.Accounting.Api/ErpPos.Accounting.Api.csproj" />
+    <Project Path="src/Modules/Accounting/ErpPos.Accounting.Contracts/ErpPos.Accounting.Contracts.csproj" />
+    <Project Path="src/Modules/Accounting/ErpPos.Accounting.Domain/ErpPos.Accounting.Domain.csproj" />
+    <Project Path="src/Modules/Accounting/ErpPos.Accounting.Infrastructure/ErpPos.Accounting.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Purchases/">
+    <Project Path="src/Modules/Purchases/ErpPos.Purchases.Api/ErpPos.Purchases.Api.csproj" />
+    <Project Path="src/Modules/Purchases/ErpPos.Purchases.Contracts/ErpPos.Purchases.Contracts.csproj" />
+    <Project Path="src/Modules/Purchases/ErpPos.Purchases.Domain/ErpPos.Purchases.Domain.csproj" />
+    <Project Path="src/Modules/Purchases/ErpPos.Purchases.Infrastructure/ErpPos.Purchases.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Treasury/">
     <Project Path="src/Modules/Treasury/ErpPos.Treasury.Api/ErpPos.Treasury.Api.csproj" />
     <Project Path="src/Modules/Treasury/ErpPos.Treasury.Contracts/ErpPos.Treasury.Contracts.csproj" />
@@ -52,6 +64,7 @@
     <Project Path="src/Platform/ErpPos.SharedKernel/ErpPos.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ErpPos.Desktop.Tests/ErpPos.Desktop.Tests.csproj" />
     <Project Path="tests/ErpPos.Hrm.Tests/ErpPos.Hrm.Tests.csproj" />
     <Project Path="tests/ErpPos.Identity.Tests/ErpPos.Identity.Tests.csproj" />
     <Project Path="tests/ErpPos.Inventory.Tests/ErpPos.Inventory.Tests.csproj" />

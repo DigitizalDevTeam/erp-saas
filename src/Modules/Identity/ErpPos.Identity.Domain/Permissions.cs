@@ -112,15 +112,31 @@ public static class PermissionCatalogue
         ("pos.refund", "pos", true, Yes, Ask, No, No, No),
         ("pos.table.reopen", "pos", true, Yes, No, No, No, No),
         ("pos.table.transfer", "pos", false, Yes, Yes, Yes, No, No),
+        ("pos.table.others", "pos", true, Yes, Yes, Ask, No, No),
         ("pos.cash.movement", "pos", false, Yes, Yes, No, No, No),
         ("pos.drawer.open", "pos", true, Yes, Ask, No, No, No),
         ("pos.shift.close", "pos", false, Yes, Yes, No, No, No),
         ("pos.day.close", "pos", false, Yes, No, No, No, No),
         ("pos.receipt.reprint", "pos", false, Yes, Yes, Yes, No, No),
         ("production.screen", "production", false, Yes, No, No, Yes, Yes),
+        ("kitchen.production", "production", false, Yes, No, No, Yes, No),
 
         ("treasury.view", "treasury", false, Yes, No, No, No, No),
         ("treasury.manage", "treasury", false, No, No, No, No, No),
+
+        ("accounting.view", "accounting", false, Yes, No, No, No, No),
+        ("accounting.manage", "accounting", false, No, No, No, No, No),
+        ("accounting.journal", "accounting", false, No, No, No, No, No),
+        ("accounting.close", "accounting", false, No, No, No, No, No),
+        ("accounting.period_override", "accounting", false, No, No, No, No, No),
+
+        ("purchases.view", "purchases", false, Yes, No, No, No, No),
+        ("purchases.manage", "purchases", false, Yes, No, No, No, No),
+        ("purchases.pay", "purchases", false, No, No, No, No, No),
+
+        ("sales.view", "sales", false, Yes, No, No, No, No),
+        ("sales.manage", "sales", false, Yes, No, No, No, No),
+        ("sales.receive", "sales", false, Yes, No, No, No, No),
     ];
 
     public static int DefaultFor(string roleCode, string permissionCode)

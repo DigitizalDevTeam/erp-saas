@@ -1,0 +1,77 @@
+<UserControl x:Class="ErpPos.Desktop.Pages.InvoicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
+    <DockPanel Margin="{StaticResource Page.Padding}">
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" Margin="0,8,0,0" TextWrapping="Wrap">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <TabControl>
+            <TabItem Header="{loc:Loc Inv_TabInvoices}">
+                <DockPanel Margin="0,12,0,0">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <DatePicker SelectedDate="{Binding From}" Width="140" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Trs_From}" />
+                        <DatePicker SelectedDate="{Binding To}" Width="140" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Trs_To}" />
+                        <ui:TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Inv_Search}" Width="240" Margin="0,0,8,0"
+                                    AutomationProperties.Name="{loc:Loc Inv_Search}" />
+                        <ui:Button Content="{loc:Loc Trs_Show}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadCommand}" />
+                    </WrapPanel>
+                    <TextBlock DockPanel.Dock="Bottom" Text="{loc:Loc Inv_Hint}" Opacity="0.7" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <DataGrid ItemsSource="{Binding Invoices}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Inv_TabInvoices}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Trs_Number}" Binding="{Binding Number}" Width="120" />
+                            <DataGridTextColumn Header="{loc:Loc Trs_Date}" Binding="{Binding Date}" Width="96" />
+                            <DataGridTextColumn Header="{loc:Loc PosSetup_Kind}" Binding="{Binding Kind}" Width="120" />
+                            <DataGridTextColumn Header="{loc:Loc Inv_Sale}" Binding="{Binding Sale}" Width="120" />
+                            <DataGridTextColumn Header="{loc:Loc Pos_Customer}" Binding="{Binding Customer}" Width="2*" />
+                            <DataGridTextColumn Header="NUIT" Binding="{Binding TaxNumber}" Width="110" />
+                            <DataGridTextColumn Header="{loc:Loc Pos_Total}" Binding="{Binding Total}" Width="110" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Col_Status}" Binding="{Binding Status}" Width="90" />
+                            <DataGridTemplateColumn Width="52">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ui:Button Icon="{ui:SymbolIcon Print24}" Padding="6,2" ToolTip="{loc:Loc Pos_Reprint}" AutomationProperties.Name="{loc:Loc Pos_Reprint}"
+                                                   Command="{Binding DataContext.PrintCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="{loc:Loc Inv_TabAudit}" IsEnabled="{Binding CanAudit}">
+                <DockPanel Margin="0,12,0,0">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <DatePicker SelectedDate="{Binding AuditFrom}" Width="140" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Trs_From}" />
+                        <DatePicker SelectedDate="{Binding AuditTo}" Width="140" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Trs_To}" />
+                        <ui:Button Content="{loc:Loc Trs_Show}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadAuditCommand}" />
+                    </WrapPanel>
+                    <DataGrid ItemsSource="{Binding Audit}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Inv_TabAudit}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Col_Time}" Binding="{Binding When}" Width="130" />
+                            <DataGridTextColumn Header="{loc:Loc PosSetup_Kind}" Binding="{Binding Kind}" Width="150" />
+                            <DataGridTextColumn Header="{loc:Loc Trs_Number}" Binding="{Binding Number}" Width="120" />
+                            <DataGridTextColumn Header="{loc:Loc Inv_Till}" Binding="{Binding Till}" Width="100" />
+                            <DataGridTextColumn Header="{loc:Loc Pos_Total}" Binding="{Binding Amount}" Width="100" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Inv_Reason}" Binding="{Binding Reason}" Width="2*" />
+                            <DataGridTextColumn Header="{loc:Loc Inv_User}" Binding="{Binding User}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Inv_Approver}" Binding="{Binding Approver}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

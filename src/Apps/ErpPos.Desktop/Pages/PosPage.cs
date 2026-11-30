@@ -21,8 +21,26 @@ namespace ErpPos.Desktop.Pages;
 /// scanners type into the search box and press Enter; weighed items use EAN-13 "2" barcodes. The
 /// server prices and validates every sale; the cart shows the same prices beforehand.
 /// </summary>
-public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approvals, DocumentPrinter printer) : ObservableObject, IPageActivated
+public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approvals, DocumentPrinter printer, RestaurantViewModel restaurant) : ObservableObject, IPageActivated
 {
+    /// <summary>The restaurant screen (tables, kitchen), shown in restaurant mode.</summary>
+    public RestaurantViewModel Restaurant { get; } = restaurant;
+
+    /// <summary>Restaurant mode, unless a shift panel (open / close shift, cash moves, end of day) has to be shown.</summary>
+    public bool ShowRestaurant => Mode?.Value == 1 && !(NeedsShift || IsShowingShift || IsCashMove || IsClosingShift || IsShowingDay);
+
+    public bool ShowRetail => !ShowRestaurant;
+
+    protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e?.PropertyName is nameof(NoPanel) or nameof(Mode))
+        {
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(ShowRestaurant)));
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(ShowRetail)));
+        }
+    }
+
     private PosCatalogDto _catalog = new([], []);
     private TillDto? _till;
     private Guid? _orderWarehouse;
@@ -73,8 +91,18 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     [ObservableProperty]
     public partial string? ModeNote { get; set; }
 
-    partial void OnModeChanged(OptionItem? value) =>
-        ModeNote = value?.Value == 1 ? LocalizationManager.Instance["Pos_RestaurantSoon"] : null;
+    partial void OnModeChanged(OptionItem? value)
+    {
+        ModeNote = null;
+        if (value?.Value == 1)
+        {
+            _ = Restaurant.ActivateAsync();
+        }
+        else
+        {
+            Restaurant.Deactivate();
+        }
+    }
 
     [ObservableProperty]
     public partial string TillName { get; set; } = string.Empty;
@@ -934,6 +962,41 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
 
     [RelayCommand]
     private Task ReprintAsync(PosSaleSummary? sale) => sale is null ? Task.CompletedTask : PrintReceiptAsync(sale.Id, copy: true);
+
+    /// <summary>
+    /// Invoice for a sale: a credit sale already has its FT (re-printed); a cash sale gets an FR for
+    /// the customer chosen on the cart (the walk-in customer can't get one).
+    /// </summary>
+    [RelayCommand]
+    private async Task InvoiceSaleAsync(PosSaleSummary? sale)
+    {
+        if (sale is null)
+        {
+            return;
+        }
+
+        var t = LocalizationManager.Instance;
+        try
+        {
+            var r = await api.SendJsonAsync<InvoiceResult>(HttpMethod.Post, InvoiceApi.FromSale(sale.Id), new IssueInvoiceRequest(Customer?.Id)).ConfigureAwait(true);
+            if (r is not { Success: true, Id: { } id })
+            {
+                var key = t["InvErr_" + (r?.ErrorCode ?? "failed").Replace('.', '_')];
+                Show(key.StartsWith('[') ? r?.ErrorMessage ?? t["Common_Error"] : key, error: true);
+                return;
+            }
+
+            Show(string.Format(t.Culture, t["Inv_Issued"], r.Number), error: false);
+            if (await Printing.DocumentPreview.ShowAsync(api, InvoiceApi.Print(id), "Inv_Title", ErpPos.Settings.Contracts.PrintSlots.Sales).ConfigureAwait(true) is { } error)
+            {
+                Show(error, error: true);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            Show(t["Server_Unreachable"], error: true);
+        }
+    }
 
     [RelayCommand]
     private async Task VoidSaleAsync(PosSaleSummary? sale)
