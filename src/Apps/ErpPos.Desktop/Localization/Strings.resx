@@ -757,7 +757,7 @@
   <data name="NavGroup_projects" xml:space="preserve"><value>Projects</value></data>
   <data name="NavGroup_users" xml:space="preserve"><value>User management</value></data>
   <data name="NavGroup_products" xml:space="preserve"><value>Products &amp; stock</value></data>
-  <data name="NavGroup_pos" xml:space="preserve"><value>POS</value></data>
+  <data name="NavGroup_pos" xml:space="preserve"><value>POS System</value></data>
   <data name="NavGroup_expenses" xml:space="preserve"><value>Expenses</value></data>
   <data name="NavGroup_support" xml:space="preserve"><value>Support</value></data>
   <data name="NavGroup_settings" xml:space="preserve"><value>Settings</value></data>

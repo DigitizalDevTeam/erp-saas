@@ -28,12 +28,39 @@ public sealed record NavItem(
     string? Group = null,
     string? Parent = null,
     int? Tab = null,
-    bool IsHeader = false)
+    bool IsHeader = false) : System.ComponentModel.INotifyPropertyChanged
 {
     /// <summary>Text key of the group label shown above the group (null for the top entries).</summary>
     public string? GroupKey => Group is null ? null : "NavGroup_" + Group;
 
     public bool IsChild => Parent is not null;
+
+    /// <summary>Entries of the POS group are drawn like the erp-saas "POS System" menu: a dot instead of an icon.</summary>
+    public bool IsDotted => Group == NavGroups.Pos && !IsChild;
+
+    private bool _isExpanded;
+
+    /// <summary>A header's sub-menu is open (› closed, ⌄ open). Set by the shell; not part of the entry's identity.</summary>
+    public bool IsExpanded
+    {
+        get => _isExpanded;
+        set
+        {
+            if (_isExpanded != value)
+            {
+                _isExpanded = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(IsExpanded)));
+            }
+        }
+    }
+
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+    // Identity = the registration; the open / closed state and the event don't count (the menu list compares entries).
+    public bool Equals(NavItem? other) =>
+        other is not null && TitleKey == other.TitleKey && PageType == other.PageType && Tab == other.Tab && Group == other.Group && Parent == other.Parent;
+
+    public override int GetHashCode() => HashCode.Combine(TitleKey, PageType, Tab, Group, Parent);
 
     /// <summary>A sub-menu header (no page of its own).</summary>
     public static NavItem Header(string titleKey, SymbolRegular icon, string group, int order) =>

@@ -91,6 +91,7 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
         MainItems.Clear();
         foreach (var item in _permitted.Where(i => i.Parent is null || _expanded.Contains(i.Parent)))
         {
+            item.IsExpanded = item.IsHeader && _expanded.Contains(item.TitleKey);
             MainItems.Add(item);
         }
 

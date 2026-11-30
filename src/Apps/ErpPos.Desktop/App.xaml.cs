@@ -146,7 +146,9 @@ public partial class App : Application
                 Pos("Nav_SalesTargets", Wpf.Ui.Controls.SymbolRegular.Target24, typeof(Pages.SalesDocsViewModel), 60,
                     ErpPos.Sales.Contracts.SalesDocPermissions.View, tab: 3);
                 Pos("Nav_PrintSettings", Wpf.Ui.Controls.SymbolRegular.PrintAdd24, typeof(Pages.SettingsViewModel), 70, null, tab: 4, role: "admin");
-                Pos("Nav_PosSetup", Wpf.Ui.Controls.SymbolRegular.Settings24, typeof(Pages.PosSetupViewModel), 80, setup, tab: 0);
+                // POS setup (payment methods, tills) has no place in the erp-saas POS menu: it sits with the settings.
+                services.AddSingleton(new NavItem("Nav_PosSetup", Wpf.Ui.Controls.SymbolRegular.Options24, typeof(Pages.PosSetupViewModel),
+                    Order: 15, RequiredPermission: setup, Group: NavGroups.Settings, Tab: 0));
 
                 services.AddSingleton(new NavItem(
                     "Nav_SalesDocs", Wpf.Ui.Controls.SymbolRegular.DocumentText24, typeof(Pages.SalesDocsViewModel),

@@ -14,9 +14,11 @@
         <!-- Sub-menu entries (erp-saas ▸ menus) are indented and smaller; a header shows a chevron. -->
         <DataTemplate x:Key="NavItemTemplate" DataType="{x:Type shell:NavItem}">
             <DockPanel x:Name="Row" Height="{StaticResource Row.Compact}" ToolTip="{loc:LocKey TitleKey}" LastChildFill="True">
-                <ui:SymbolIcon x:Name="Chevron" DockPanel.Dock="Right" Symbol="ChevronDown16" FontSize="12" VerticalAlignment="Center" Margin="0,0,4,0"
+                <ui:SymbolIcon x:Name="Chevron" DockPanel.Dock="Right" Symbol="ChevronRight16" FontSize="12" VerticalAlignment="Center" Margin="0,0,4,0"
                                Visibility="Collapsed" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 <StackPanel x:Name="Body" Orientation="Horizontal">
+                    <Ellipse x:Name="Dot" Width="6" Height="6" Margin="10,0,16,0" VerticalAlignment="Center" Visibility="Collapsed"
+                             Fill="{DynamicResource TextFillColorTertiaryBrush}" />
                     <ui:SymbolIcon x:Name="Icon" Symbol="{Binding Icon}" FontSize="18" Margin="4,0,12,0" VerticalAlignment="Center" />
                     <TextBlock x:Name="Label" Text="{loc:LocKey TitleKey}" VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis" MaxWidth="150"
@@ -27,10 +29,23 @@
                 <DataTrigger Binding="{Binding IsHeader}" Value="True">
                     <Setter TargetName="Chevron" Property="Visibility" Value="Visible" />
                 </DataTrigger>
+                <!-- › closed, ⌄ open (erp-saas). -->
+                <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                    <Setter TargetName="Chevron" Property="Symbol" Value="ChevronDown16" />
+                </DataTrigger>
+                <!-- "POS System" entries: a dot instead of the icon, like the erp-saas menu (icons stay in the narrow menu). -->
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsDotted}" Value="True" />
+                        <Condition Binding="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="False" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+                </MultiDataTrigger>
                 <!-- Sub-menu entries: text only, indented, shorter rows (like the erp-saas dropdowns). -->
                 <DataTrigger Binding="{Binding IsChild}" Value="True">
                     <Setter TargetName="Row" Property="Height" Value="24" />
-                    <Setter TargetName="Body" Property="Margin" Value="34,0,0,0" />
+                    <Setter TargetName="Body" Property="Margin" Value="44,0,0,0" />
                     <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="Label" Property="FontSize" Value="13" />
                     <Setter TargetName="Label" Property="MaxWidth" Value="150" />
