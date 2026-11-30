@@ -133,3 +133,101 @@ public sealed partial class RestaurantViewModel
         }
     }
 }
+
+/// <summary>Prep time before sending (erp-saas "Preparation time" modal), split into equal parts, open the drawer.</summary>
+public sealed partial class RestaurantViewModel
+{
+    // ---- preparation time ----------------------------------------------------------------------
+
+    [ObservableProperty]
+    public partial bool IsPrepTime { get; set; }
+
+    /// <summary>Minutes until ready for this round (0 = each product's own time). Past it, the kitchen screen shows the line as late.</summary>
+    [ObservableProperty]
+    public partial double PrepMinutes { get; set; }
+
+    /// <summary>"Send to production": first ask the preparation time, like erp-saas.</summary>
+    [RelayCommand]
+    private void StartSend()
+    {
+        if (New.Count == 0)
+        {
+            return;
+        }
+
+        PrepMinutes = 0;
+        IsPrepTime = true;
+    }
+
+    [RelayCommand]
+    private void CancelPrepTime() => IsPrepTime = false;
+
+    [RelayCommand]
+    private async Task ConfirmSendAsync()
+    {
+        IsPrepTime = false;
+        await SendAsync().ConfigureAwait(true);
+    }
+
+    // ---- split the bill into equal parts -------------------------------------------------------
+
+    [ObservableProperty]
+    public partial double SplitParts { get; set; } = 2;
+
+    /// <summary>
+    /// Splits every line into N equal parts: N − 1 new checks on this table, the rest stays here
+    /// (erp-saas "Split equally"). Each guest then pays their own check.
+    /// </summary>
+    [RelayCommand]
+    private async Task SplitEquallyAsync()
+    {
+        var parts = (int)Math.Round(SplitParts);
+        if (_order is null || parts < 2 || parts > 20)
+        {
+            Show(LocalizationManager.Instance["Rest_SplitPartsRange"], error: true);
+            return;
+        }
+
+        var lines = Sent.Where(l => l.Status != 4).Select(l => (l.Id, Share: Math.Round(l.Qty / parts, 3))).Where(x => x.Share > 0).ToList();
+        if (lines.Count == 0)
+        {
+            Show(LocalizationManager.Instance["Rest_SplitNothing"], error: true);
+            return;
+        }
+
+        IsSplitting = false;
+        var id = _order.Summary.Id;
+        try
+        {
+            for (var i = 1; i < parts; i++)
+            {
+                var r = await api.SendJsonAsync<RestaurantResult>(HttpMethod.Post, RestaurantApi.Split(id),
+                    new SplitOrderRequest(lines.Select(x => new SplitLine(x.Id, x.Share)).ToList(), null, null)).ConfigureAwait(true);
+                if (r is not { Success: true })
+                {
+                    Show(ErrorText(r?.ErrorCode, r?.ErrorMessage), error: true);
+                    break;
+                }
+            }
+
+            Show(string.Format(LocalizationManager.Instance.Culture, LocalizationManager.Instance["Rest_SplitEqualDone"], parts), error: false);
+        }
+        catch (HttpRequestException)
+        {
+            Show(LocalizationManager.Instance["Server_Unreachable"], error: true);
+        }
+
+        await LoadFloorAsync().ConfigureAwait(true);
+        await LoadOrderAsync(id).ConfigureAwait(true);
+    }
+
+    // ---- cash drawer ---------------------------------------------------------------------------
+
+    /// <summary>Opens the cash drawer wired to this PC's receipt printer (erp-saas "Open drawer").</summary>
+    [RelayCommand]
+    private async Task OpenDrawerAsync()
+    {
+        var error = await printer.OpenDrawerAsync().ConfigureAwait(true);
+        Show(error ?? LocalizationManager.Instance["Rest_DrawerOpened"], error: error is not null);
+    }
+}

@@ -1706,4 +1706,15 @@
   <data name="Pos_Subtotal" xml:space="preserve"><value>Sub-total</value></data>
   <data name="Pos_Discount" xml:space="preserve"><value>Discount</value></data>
   <data name="Pos_NoRestaurantBranch" xml:space="preserve"><value>This till's branch is not set up as a restaurant, so the retail POS is shown. Tick "Restaurant" for the branch in Settings → Branches.</value></data>
+  <data name="Rest_OpenDrawer" xml:space="preserve"><value>Open drawer</value></data>
+  <data name="Rest_DrawerOpened" xml:space="preserve"><value>Drawer opened.</value></data>
+  <data name="Print_DrawerNeedsLocal" xml:space="preserve"><value>The cash drawer opens through the receipt printer: set the POS receipt to a printer installed on this PC (Settings → Printers).</value></data>
+  <data name="Rest_SplitEqual" xml:space="preserve"><value>Split equally</value></data>
+  <data name="Rest_SplitParts" xml:space="preserve"><value>Number of guests (one check each)</value></data>
+  <data name="Rest_SplitPartsRange" xml:space="preserve"><value>Choose between 2 and 20 parts.</value></data>
+  <data name="Rest_SplitEqualDone" xml:space="preserve"><value>The bill is split into {0} equal checks.</value></data>
+  <data name="Rest_PrepTitle" xml:space="preserve"><value>Preparation time</value></data>
+  <data name="Rest_PrepMinutes" xml:space="preserve"><value>Minutes until ready</value></data>
+  <data name="Rest_PrepDefault" xml:space="preserve"><value>Product defaults</value></data>
+  <data name="Rest_PrepHint" xml:space="preserve"><value>Leave it at 0 to use each dish's own time. Past it, the kitchen screen marks the order as late.</value></data>
 </root>

@@ -1706,4 +1706,15 @@
   <data name="Pos_Subtotal" xml:space="preserve"><value>Subtotal</value></data>
   <data name="Pos_Discount" xml:space="preserve"><value>Desconto</value></data>
   <data name="Pos_NoRestaurantBranch" xml:space="preserve"><value>A filial desta caixa não está configurada como restaurante, por isso é mostrado o POS de retalho. Marque "Restaurante" na filial em Configurações → Filiais.</value></data>
+  <data name="Rest_OpenDrawer" xml:space="preserve"><value>Abrir gaveta</value></data>
+  <data name="Rest_DrawerOpened" xml:space="preserve"><value>Gaveta aberta.</value></data>
+  <data name="Print_DrawerNeedsLocal" xml:space="preserve"><value>A gaveta abre através da impressora de talões: configure o talão do POS para uma impressora instalada neste PC (Configurações → Impressoras).</value></data>
+  <data name="Rest_SplitEqual" xml:space="preserve"><value>Dividir em partes iguais</value></data>
+  <data name="Rest_SplitParts" xml:space="preserve"><value>Número de pessoas (uma conta cada)</value></data>
+  <data name="Rest_SplitPartsRange" xml:space="preserve"><value>Escolha entre 2 e 20 partes.</value></data>
+  <data name="Rest_SplitEqualDone" xml:space="preserve"><value>A conta foi dividida em {0} contas iguais.</value></data>
+  <data name="Rest_PrepTitle" xml:space="preserve"><value>Tempo de preparação</value></data>
+  <data name="Rest_PrepMinutes" xml:space="preserve"><value>Minutos até estar pronto</value></data>
+  <data name="Rest_PrepDefault" xml:space="preserve"><value>Tempo de cada produto</value></data>
+  <data name="Rest_PrepHint" xml:space="preserve"><value>Deixe 0 para usar o tempo de cada prato. Passado esse tempo, o ecrã da cozinha marca o pedido como atrasado.</value></data>
 </root>

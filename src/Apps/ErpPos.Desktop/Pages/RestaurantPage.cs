@@ -470,7 +470,7 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
             {
                 var request = new SendOrderRequest(_order?.Summary.Id, _order is null ? _tableId : null, _orderType, _order?.Summary.Guests ?? (int)EditGuests,
                     _order is null ? EditCustomer : null, _order is null ? EditPhone : null,
-                    New.Select(n => new SendLine(n.Product.Id, n.Variant?.Id, n.Qty, n.Options, n.OptionsText, n.Note)).ToList(), null, approvalsGiven);
+                    New.Select(n => new SendLine(n.Product.Id, n.Variant?.Id, n.Qty, n.Options, n.OptionsText, n.Note)).ToList(), PrepMinutes is > 0 ? (int)PrepMinutes : null, approvalsGiven);
                 var r = await api.SendJsonAsync<RestaurantResult>(HttpMethod.Post, RestaurantApi.Send, request).ConfigureAwait(true);
                 if (r is { ErrorCode: "approval.required", ApprovalAction: { } action })
                 {

@@ -142,6 +142,23 @@ public sealed class DocumentPrinter(IdentityApi api)
         return true;
     }
 
+    /// <summary>
+    /// Opens the cash drawer wired to the receipt printer (ESC/POS pulse). Works when the POS receipt slot
+    /// is a printer installed on this PC. Returns null on success or an error text.
+    /// </summary>
+    public async Task<string?> OpenDrawerAsync()
+    {
+        var t = LocalizationManager.Instance;
+        var setting = await ResolveAsync(PrintSlots.PosReceipt).ConfigureAwait(true);
+        if (setting is not { Kind: PrintTargetKind.ThisPc, PrinterName: { } printer })
+        {
+            return t["Print_DrawerNeedsLocal"];
+        }
+
+        var error = await Task.Run(() => RawPrinter.Send(printer, RawPrinter.DrawerPulse, "ERPPOS drawer")).ConfigureAwait(true);
+        return error is null ? null : string.Format(t.Culture, t["Print_Failed"], error);
+    }
+
     /// <summary>Prints without any window. Returns null on success or an error text.</summary>
     public async Task<string?> SendAsync(RenderedDocumentDto document, string title, PrintTargetKind kind, string printerName, int copies)
     {

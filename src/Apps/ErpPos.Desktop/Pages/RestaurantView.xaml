@@ -181,22 +181,22 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <ui:Button Content="{loc:Loc Rest_SendProduction}" Icon="{ui:SymbolIcon Send24}" Appearance="Primary" HorizontalAlignment="Stretch" MinHeight="44" Margin="0,0,4,0"
-                                       Command="{Binding SendCommand}" IsEnabled="{Binding HasNew}" />
+                                       Command="{Binding StartSendCommand}" IsEnabled="{Binding HasNew}" />
                             <ui:Button Grid.Column="1" Icon="{ui:SymbolIcon Print24}" MinHeight="44" Margin="0,0,4,0" Command="{Binding KitchenSlipCommand}" IsEnabled="{Binding HasOrder}"
                                        ToolTip="{loc:Loc Rest_KitchenSlip}" AutomationProperties.Name="{loc:Loc Rest_KitchenSlip}" />
                             <ui:Button Grid.Column="2" Content="{loc:Loc Pos_Pay}" Icon="{ui:SymbolIcon Payment24}" Appearance="Success" HorizontalAlignment="Stretch" MinHeight="44"
                                        Command="{Binding StartPayCommand}" IsEnabled="{Binding HasOrder}" />
                         </Grid>
                         <!-- Table tools (erp-saas invoice tools) -->
-                        <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="0,0,0,6">
-                            <ui:Button Content="{loc:Loc Rest_Join}" Icon="{ui:SymbolIcon TableAdd24}" HorizontalAlignment="Stretch" Margin="0,0,4,4" Padding="4" Command="{Binding StartJoinCommand}" IsEnabled="{Binding HasOrder}" />
-                            <ui:Button Content="{loc:Loc Rest_Move}" Icon="{ui:SymbolIcon ArrowMove24}" HorizontalAlignment="Stretch" Margin="0,0,4,4" Padding="4" Command="{Binding StartMoveCommand}" IsEnabled="{Binding HasOrder}" />
-                            <ui:Button Content="{loc:Loc Rest_Transfer}" Icon="{ui:SymbolIcon ArrowSwap24}" HorizontalAlignment="Stretch" Margin="0,0,4,4" Padding="4" Command="{Binding StartSplitCommand}" IsEnabled="{Binding HasOrder}" />
-                            <ui:Button Content="{loc:Loc Rest_Split}" Icon="{ui:SymbolIcon SplitVertical24}" HorizontalAlignment="Stretch" Margin="0,0,0,4" Padding="4" Command="{Binding StartSplitCommand}" IsEnabled="{Binding HasOrder}" />
-                            <ui:Button Content="{loc:Loc Rest_Empty}" Icon="{ui:SymbolIcon Eraser24}" HorizontalAlignment="Stretch" Margin="0,0,4,0" Padding="4" Command="{Binding EmptyNewCommand}" IsEnabled="{Binding HasNew}" />
-                            <ui:Button Content="{loc:Loc Rest_ViewBill}" Icon="{ui:SymbolIcon Receipt24}" HorizontalAlignment="Stretch" Margin="0,0,4,0" Padding="4" Command="{Binding PrintBillCommand}" IsEnabled="{Binding HasOrder}" />
-                            <ui:Button Content="{loc:Loc Rest_Guests}" Icon="{ui:SymbolIcon People24}" HorizontalAlignment="Stretch" Margin="0,0,4,0" Padding="4" Command="{Binding StartEditCommand}" />
-                            <ui:Button Content="{loc:Loc Common_Cancel}" Icon="{ui:SymbolIcon Delete24}" HorizontalAlignment="Stretch" Padding="4" Command="{Binding StartVoidCommand}" IsEnabled="{Binding HasOrder}"
+                        <UniformGrid DockPanel.Dock="Top" Columns="3" Margin="0,0,0,6">
+                            <ui:Button Content="{loc:Loc Rest_Join}" Icon="{ui:SymbolIcon TableAdd24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartJoinCommand}" IsEnabled="{Binding HasOrder}" />
+                            <ui:Button Content="{loc:Loc Rest_Move}" Icon="{ui:SymbolIcon ArrowMove24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartMoveCommand}" IsEnabled="{Binding HasOrder}" />
+                            <ui:Button Content="{loc:Loc Rest_Transfer}" Icon="{ui:SymbolIcon ArrowSwap24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartSplitCommand}" IsEnabled="{Binding HasOrder}" />
+                            <ui:Button Content="{loc:Loc Rest_Split}" Icon="{ui:SymbolIcon SplitVertical24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartSplitCommand}" IsEnabled="{Binding HasOrder}" />
+                            <ui:Button Content="{loc:Loc Rest_Empty}" Icon="{ui:SymbolIcon Eraser24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding EmptyNewCommand}" IsEnabled="{Binding HasNew}" />
+                            <ui:Button Content="{loc:Loc Rest_ViewBill}" Icon="{ui:SymbolIcon Receipt24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding PrintBillCommand}" IsEnabled="{Binding HasOrder}" />
+                            <ui:Button Content="{loc:Loc Rest_OpenDrawer}" Icon="{ui:SymbolIcon Money24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding OpenDrawerCommand}" />
+                            <ui:Button Content="{loc:Loc Common_Cancel}" Icon="{ui:SymbolIcon Delete24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartVoidCommand}" IsEnabled="{Binding HasOrder}"
                                        AutomationProperties.Name="{loc:Loc Rest_CancelOrder}" ToolTip="{loc:Loc Rest_CancelOrder}" />
                         </UniformGrid>
                         <!-- Status legend -->
@@ -485,6 +485,16 @@
             <Border Style="{StaticResource OverlayCard}" Width="560">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Rest_SplitTitle}" FontSize="18" FontWeight="SemiBold" />
+                    <!-- Split equally (erp-saas): every line in N parts, one check per guest -->
+                    <Border DockPanel.Dock="Top" Padding="10,8" Margin="0,8,0,8" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Rest_SplitEqual}" Icon="{ui:SymbolIcon SplitVertical24}" Appearance="Primary" Margin="8,0,0,0"
+                                       Command="{Binding SplitEquallyCommand}" />
+                            <ui:NumberBox DockPanel.Dock="Right" Width="110" Value="{Binding SplitParts, UpdateSourceTrigger=PropertyChanged}" Minimum="2" Maximum="20" MaxDecimalPlaces="0"
+                                          SpinButtonPlacementMode="Inline" ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc Rest_SplitParts}" />
+                            <TextBlock Text="{loc:Loc Rest_SplitParts}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </DockPanel>
+                    </Border>
                     <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Rest_SplitHint}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,10" />
                     <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,12,0,0">
                         <ui:Button Content="{loc:Loc Common_Cancel}" Margin="0,0,4,0" HorizontalAlignment="Stretch" Command="{Binding CancelSplitCommand}" />
@@ -545,6 +555,24 @@
                     <UniformGrid Columns="2" Margin="0,12,0,0">
                         <ui:Button Content="{loc:Loc Common_Back}" Margin="0,0,4,0" HorizontalAlignment="Stretch" Command="{Binding CancelVoidCommand}" />
                         <ui:Button Content="{loc:Loc Pos_Void}" Appearance="Danger" Margin="4,0,0,0" HorizontalAlignment="Stretch" Command="{Binding ConfirmVoidCommand}" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ===== Preparation time, asked before sending (erp-saas) ===== -->
+        <Grid Style="{StaticResource Overlay}" Visibility="{Binding IsPrepTime, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource OverlayCard}" Width="440">
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc Rest_PrepTitle}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <TextBlock Text="{loc:Loc Rest_PrepMinutes}" Margin="0,0,0,4" />
+                    <ui:NumberBox Value="{Binding PrepMinutes, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="480" MaxDecimalPlaces="0"
+                                  PlaceholderText="{loc:Loc Rest_PrepDefault}" AutomationProperties.Name="{loc:Loc Rest_PrepMinutes}" />
+                    <TextBlock Text="{loc:Loc Rest_PrepHint}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,6,0,12" />
+                    <UniformGrid Columns="2">
+                        <ui:Button Content="{loc:Loc Common_Cancel}" Margin="0,0,4,0" HorizontalAlignment="Stretch" Command="{Binding CancelPrepTimeCommand}" />
+                        <ui:Button Content="{loc:Loc Rest_SendProduction}" Icon="{ui:SymbolIcon Send24}" Appearance="Primary" Margin="4,0,0,0" HorizontalAlignment="Stretch"
+                                   Command="{Binding ConfirmSendCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" />
                     </UniformGrid>
                 </StackPanel>
             </Border>
