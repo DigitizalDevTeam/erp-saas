@@ -11,7 +11,7 @@ using ErpPos.Settings.Contracts;
 
 namespace ErpPos.Desktop.Pages;
 
-/// <summary>Products (PRODUCTS-INVENTORY §3.2): searchable list on the left, tabbed form on the right.</summary>
+/// <summary>Products (PRODUCTS-INVENTORY §3.2): full-width list (like erp-saas); add / edit open the tabbed form in its own window.</summary>
 public sealed partial class ProductsViewModel(IdentityApi api) : ObservableObject, IPageActivated
 {
     public ObservableCollection<ProductSummary> Products { get; } = [];
@@ -63,6 +63,21 @@ public sealed partial class ProductsViewModel(IdentityApi api) : ObservableObjec
     [ObservableProperty]
     public partial bool IncludeInactive { get; set; }
 
+    /// <summary>Rows of the full-width list (the summary plus display texts).</summary>
+    public ObservableCollection<ProductRow> Rows { get; } = [];
+
+    /// <summary>Category filter of the list: first entry = all categories.</summary>
+    public ObservableCollection<OptionItem> CategoryFilters { get; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? CategoryFilter { get; set; }
+
+    [ObservableProperty]
+    public partial string? ListSummary { get; set; }
+
+    /// <summary>The page opens the product window when this fires (add or edit).</summary>
+    public event EventHandler? EditorRequested;
+
     [ObservableProperty]
     public partial ProductSummary? Selected { get; set; }
 
@@ -78,6 +93,8 @@ public sealed partial class ProductsViewModel(IdentityApi api) : ObservableObjec
     // ---- form ---------------------------------------------------------------------------------
 
     private Guid? _editingId;
+
+    private readonly Dictionary<Guid, string> _categoryNames = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasOwnStock), nameof(IsDish))]
@@ -192,10 +209,17 @@ public sealed partial class ProductsViewModel(IdentityApi api) : ObservableObjec
 
             CategoryOptions.Clear();
             CategoryOptions.Add(OptionItem.None());
+            var keepCategory = CategoryFilter?.Id;
+            CategoryFilters.Clear();
+            CategoryFilters.Add(new OptionItem(null, "Products_AllCategories"));
             foreach (var c in (await api.GetAsync<List<CategoryDto>>(InventoryApi.Categories).ConfigureAwait(true) ?? []).Where(c => c.IsActive))
             {
                 CategoryOptions.Add(new OptionItem(c.Id, c.Path));
+                CategoryFilters.Add(new OptionItem(c.Id, c.Path));
+                _categoryNames[c.Id] = c.Name;
             }
+
+            CategoryFilter = CategoryFilters.FirstOrDefault(c => c.Id == keepCategory) ?? CategoryFilters[0];
 
             Taxes.Clear();
             foreach (var t in (await api.GetAsync<List<TaxDto>>(SettingsApi.Taxes).ConfigureAwait(true) ?? []).Where(t => t.IsActive))
@@ -233,11 +257,61 @@ public sealed partial class ProductsViewModel(IdentityApi api) : ObservableObjec
             {
                 Selected = again;
             }
+
+            BuildRows();
         }
         catch (HttpRequestException)
         {
             Show(LocalizationManager.Instance["Server_Unreachable"], error: true);
         }
+    }
+
+    /// <summary>Fills the full-width list from the loaded products (category filter, tax names, kind and stock texts).</summary>
+    private void BuildRows()
+    {
+        var t = LocalizationManager.Instance;
+        var category = CategoryFilter?.Id is { } c ? _categoryNames.GetValueOrDefault(c) : null;
+        var taxNames = Taxes.ToDictionary(x => x.Id, x => x.Label);
+        var rows = Products.Where(p => category is null || p.Category == category)
+            .Select(p => new ProductRow(p,
+                string.Join(", ", (p.TaxCodeIds ?? []).Select(id => taxNames.GetValueOrDefault(id) ?? "?")),
+                t["ProductKind_" + p.Kind],
+                p.TrackStock ? p.OnHand.ToString("0.###", t.Culture) : "—",
+                p.ShowOnPos ? t["Common_Yes"] : t["Common_No"],
+                p.TrackStock ? t["Common_Yes"] : t["Common_No"],
+                p.IsActive ? t["Products_Active"] : t["Products_InactiveOne"]))
+            .ToList();
+        Rows.ReplaceAll(rows);
+        ListSummary = string.Format(t.Culture, t["Products_Count"], rows.Count);
+    }
+
+    partial void OnCategoryFilterChanged(OptionItem? value) => BuildRows();
+
+    /// <summary>Opens the product window on this row.</summary>
+    [RelayCommand]
+    private async Task EditAsync(ProductRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        _editingId = null;
+        await OpenAsync(row.Product.Id).ConfigureAwait(true);
+        if (HasForm)
+        {
+            EditorRequested?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>The product window was closed: forget the open product.</summary>
+    public void CloseEditor()
+    {
+        HasForm = false;
+        _editingId = null;
+        Selected = null;
+        Message = null;
+        Composition.Clear();
     }
 
     partial void OnIncludeInactiveChanged(bool value) => SearchProductsCommand.Execute(null);
@@ -326,6 +400,7 @@ public sealed partial class ProductsViewModel(IdentityApi api) : ObservableObjec
         Composition.Kind = Kinds[0].Value;
         HasForm = true;
         Message = null;
+        EditorRequested?.Invoke(this, EventArgs.Empty);
     }
 
     [RelayCommand]
@@ -466,5 +541,59 @@ public sealed partial class BarcodeRow(IReadOnlyList<OptionItem> units) : Observ
 
 public partial class ProductsView
 {
-    public ProductsView() => InitializeComponent();
+    private ProductEditorWindow? _editor;
+
+    public ProductsView()
+    {
+        InitializeComponent();
+        DataContextChanged += (_, e) =>
+        {
+            if (e.OldValue is ProductsViewModel old)
+            {
+                old.EditorRequested -= OnEditorRequested;
+            }
+
+            if (e.NewValue is ProductsViewModel vm)
+            {
+                vm.EditorRequested += OnEditorRequested;
+            }
+        };
+        Unloaded += (_, _) => _editor?.Close();
+    }
+
+    /// <summary>One product window at a time; a second request brings it to the front with the new product.</summary>
+    private void OnEditorRequested(object? sender, EventArgs e)
+    {
+        if (_editor is { IsLoaded: true })
+        {
+            _editor.Activate();
+            return;
+        }
+
+        _editor = new ProductEditorWindow { DataContext = DataContext, Owner = System.Windows.Window.GetWindow(this) };
+        _editor.Closed += (_, _) =>
+        {
+            (DataContext as ProductsViewModel)?.CloseEditor();
+            _editor = null;
+        };
+        _editor.Show();
+    }
+
+    private void OnRowDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (Grid.SelectedItem is ProductRow row && DataContext is ProductsViewModel vm)
+        {
+            vm.EditCommand.Execute(row);
+        }
+    }
 }
+
+public partial class ProductEditorWindow
+{
+    public ProductEditorWindow() => InitializeComponent();
+
+    private void OnClose(object sender, System.Windows.RoutedEventArgs e) => Close();
+}
+
+/// <summary>One row of the products list: the summary plus its display texts.</summary>
+public sealed record ProductRow(ProductSummary Product, string Taxes, string Kind, string OnHand, string ShowOnPos, string TrackStock, string Status);

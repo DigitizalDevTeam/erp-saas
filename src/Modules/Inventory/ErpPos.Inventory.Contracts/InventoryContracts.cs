@@ -71,7 +71,8 @@ public sealed record SaveUserWarehousesRequest(IReadOnlyList<UserWarehouseDto> W
 
 /// <param name="Kind">0 stock item, 1 service, 2 ingredient, 3 kit, 4 composite dish.</param>
 public sealed record ProductSummary(Guid Id, string Code, string Name, int Kind, string? Category, string BaseUnit, decimal SalePrice,
-    bool PriceIncludesTax, bool TrackStock, bool ShowOnPos, bool IsActive, string? PrimaryBarcode, int Tracking = 0, Guid BaseUnitId = default);
+    bool PriceIncludesTax, bool TrackStock, bool ShowOnPos, bool IsActive, string? PrimaryBarcode, int Tracking = 0, Guid BaseUnitId = default,
+    decimal CostPrice = 0, IReadOnlyList<Guid>? TaxCodeIds = null, decimal OnHand = 0);
 
 public sealed record BarcodeDto(Guid? Id, string Value, Guid UnitId, decimal QtyPerUnit);
 

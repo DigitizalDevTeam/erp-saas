@@ -1576,4 +1576,17 @@
   <data name="Prod_PlanOrders" xml:space="preserve"><value>{0} production orders created from this plan.</value></data>
   <data name="Prod_PlanSaved" xml:space="preserve"><value>Plan saved.</value></data>
   <data name="Prod_PlanOrdersMade" xml:space="preserve"><value>Production orders created.</value></data>
+  <data name="Common_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Common_No" xml:space="preserve"><value>No</value></data>
+  <data name="Products_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Products_InactiveOne" xml:space="preserve"><value>Inactive</value></data>
+  <data name="Products_Count" xml:space="preserve"><value>{0} products</value></data>
+  <data name="Products_AllCategories" xml:space="preserve"><value>All categories</value></data>
+  <data name="Products_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Products_EditorTitle" xml:space="preserve"><value>Product</value></data>
+  <data name="Products_PurchasePrice" xml:space="preserve"><value>Purchase price</value></data>
+  <data name="Products_Tax" xml:space="preserve"><value>Tax</value></data>
+  <data name="Products_Qty" xml:space="preserve"><value>Quantity</value></data>
+  <data name="Products_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Products_ListHint" xml:space="preserve"><value>Double-click a row (or the pencil) to edit it in its own window.</value></data>
 </root>

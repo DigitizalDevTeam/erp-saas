@@ -1576,4 +1576,17 @@
   <data name="Prod_PlanOrders" xml:space="preserve"><value>{0} ordens de produção criadas a partir deste plano.</value></data>
   <data name="Prod_PlanSaved" xml:space="preserve"><value>Plano guardado.</value></data>
   <data name="Prod_PlanOrdersMade" xml:space="preserve"><value>Ordens de produção criadas.</value></data>
+  <data name="Common_Yes" xml:space="preserve"><value>Sim</value></data>
+  <data name="Common_No" xml:space="preserve"><value>Não</value></data>
+  <data name="Products_Active" xml:space="preserve"><value>Activo</value></data>
+  <data name="Products_InactiveOne" xml:space="preserve"><value>Inactivo</value></data>
+  <data name="Products_Count" xml:space="preserve"><value>{0} produtos</value></data>
+  <data name="Products_AllCategories" xml:space="preserve"><value>Todas as categorias</value></data>
+  <data name="Products_Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="Products_EditorTitle" xml:space="preserve"><value>Produto</value></data>
+  <data name="Products_PurchasePrice" xml:space="preserve"><value>Preço de compra</value></data>
+  <data name="Products_Tax" xml:space="preserve"><value>Imposto</value></data>
+  <data name="Products_Qty" xml:space="preserve"><value>Quantidade</value></data>
+  <data name="Products_Type" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Products_ListHint" xml:space="preserve"><value>Faça duplo clique numa linha (ou no lápis) para a editar na sua própria janela.</value></data>
 </root>
