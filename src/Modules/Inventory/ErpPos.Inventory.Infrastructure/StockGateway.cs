@@ -119,9 +119,11 @@ public sealed class StockGateway(ErpPosDbContext db, StockService stock, Consump
     {
         ArgumentNullException.ThrowIfNull(lines);
         var originalIds = lines.Select(l => (Guid?)l.OriginalLineId).ToList();
-        var originals = await db.Set<StockMovement>().AsNoTracking()
-            .Where(m => m.SourceType == originalSourceType && m.SourceId == originalSourceId && originalIds.Contains(m.SourceLineId) && m.ReversalOfId == null && m.Qty < 0)
+        // Both directions: an ingredient swapped in the kitchen came partly back already, so only the net quantity returns.
+        var all = await db.Set<StockMovement>().AsNoTracking()
+            .Where(m => m.SourceType == originalSourceType && m.SourceId == originalSourceId && originalIds.Contains(m.SourceLineId) && m.ReversalOfId == null)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var originals = all.Where(m => m.Qty < 0).ToList();
         var lotIds = originals.Where(m => m.LotId != Guid.Empty).Select(m => m.LotId).Distinct().ToList();
         var lots = await db.Set<Lot>().AsNoTracking().Where(l => lotIds.Contains(l.Id)).ToDictionaryAsync(l => l.Id, cancellationToken).ConfigureAwait(false);
         var serialIds = originals.Where(m => m.SerialId != null).Select(m => m.SerialId!.Value).ToList();
@@ -134,7 +136,9 @@ public sealed class StockGateway(ErpPosDbContext db, StockService stock, Consump
             var serialMoves = moved.Where(m => m.SerialId != null).ToList();
             foreach (var group in moved.Where(m => m.SerialId == null).GroupBy(m => (m.WarehouseId, m.ProductId, m.VariantId, m.LotId)))
             {
-                var qty = Math.Round(-group.Sum(m => m.Qty) * r.Fraction, 6);
+                var cameBack = all.Where(m => m.Qty > 0 && m.SourceLineId == r.OriginalLineId && m.SerialId == null && m.WarehouseId == group.Key.WarehouseId
+                                              && m.ProductId == group.Key.ProductId && m.VariantId == group.Key.VariantId && m.LotId == group.Key.LotId).Sum(m => m.Qty);
+                var qty = Math.Round((-group.Sum(m => m.Qty) - cameBack) * r.Fraction, 6);
                 var cost = group.Sum(m => m.TotalCost) / group.Sum(m => m.Qty);
                 if (qty > 0)
                 {
@@ -155,6 +159,65 @@ public sealed class StockGateway(ErpPosDbContext db, StockService stock, Consump
         return posted.Success
             ? new SaleStockResult(true, null, null, CostByLine(posted.Movements, sign: 1))
             : SaleStockResult.Fail(posted.ErrorCode ?? "stock.failed", posted.ErrorMessage ?? "Stock could not be updated.");
+    }
+
+    public async Task<IReadOnlyList<IssuedStockDto>> IssuedAsync(string sourceType, Guid sourceId, CancellationToken cancellationToken = default)
+    {
+        var moves = await db.Set<StockMovement>().AsNoTracking().Where(m => m.SourceType == sourceType && m.SourceId == sourceId)
+            .Select(m => new { m.ProductId, m.WarehouseId, m.Qty }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var net = moves.GroupBy(m => (m.ProductId, m.WarehouseId)).Select(g => (g.Key.ProductId, g.Key.WarehouseId, Qty: -g.Sum(m => m.Qty))).Where(x => x.Qty > 0).ToList();
+        var ids = net.Select(x => x.ProductId).ToList();
+        var products = await db.Set<Product>().AsNoTracking().Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id, cancellationToken).ConfigureAwait(false);
+        var units = await db.Set<Unit>().AsNoTracking().ToDictionaryAsync(u => u.Id, u => u.Symbol, cancellationToken).ConfigureAwait(false);
+        return net.Where(x => products.ContainsKey(x.ProductId)).Select(x =>
+        {
+            var p = products[x.ProductId];
+            return new IssuedStockDto(p.Id, p.Code, p.Name, x.WarehouseId, Math.Round(x.Qty, 6), units.GetValueOrDefault(p.BaseUnitId) ?? "");
+        }).OrderBy(x => x.Name).ToList();
+    }
+
+    public async Task<SaleStockResult> SubstituteAsync(SubstituteStockRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.Qty <= 0 || request.FromProductId == request.ToProductId)
+        {
+            return SaleStockResult.Fail("stock.substitute", "Choose another ingredient and a quantity.");
+        }
+
+        var taken = await db.Set<StockMovement>().AsNoTracking()
+            .Where(m => m.SourceType == request.SourceType && m.SourceId == request.SourceId && m.ProductId == request.FromProductId)
+            .Select(m => new { m.WarehouseId, m.Qty, m.TotalCost }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var out_ = taken.Where(m => m.Qty < 0).ToList();
+        var net = -taken.Sum(m => m.Qty);
+        if (out_.Count == 0 || net + 0.000001m < request.Qty)
+        {
+            return SaleStockResult.Fail("stock.substitute", "That ingredient was not taken for this dish (or not that much).");
+        }
+
+        var substitute = await db.Set<Product>().AsNoTracking().FirstOrDefaultAsync(p => p.Id == request.ToProductId && p.IsActive && p.TrackStock, cancellationToken)
+            .ConfigureAwait(false);
+        if (substitute is null)
+        {
+            return SaleStockResult.Fail("stock.substitute", "The substitute must be a stock product.");
+        }
+
+        // Back at the cost it left with; the substitute leaves at its own average cost (same warehouse).
+        var warehouse = out_[0].WarehouseId;
+        var unitCost = out_.Sum(m => m.TotalCost) / out_.Sum(m => m.Qty);
+        var posted = await stock.PostAsync(new StockPosting(MovementType.PosVoid, request.SourceType, request.SourceId, request.Date,
+            [new StockLine(warehouse, request.FromProductId, request.Qty, Math.Round(unitCost, 6), request.SourceLineId)], request.NegativeApprovalId, "substitute"),
+            cancellationToken).ConfigureAwait(false);
+        if (!posted.Success)
+        {
+            return SaleStockResult.Fail(posted.ErrorCode ?? "stock.failed", posted.ErrorMessage ?? "Stock could not be updated.");
+        }
+
+        var taken2 = await stock.PostAsync(new StockPosting(MovementType.PosSale, request.SourceType, request.SourceId, request.Date,
+            [new StockLine(warehouse, request.ToProductId, -request.Qty, null, request.SourceLineId)], request.NegativeApprovalId, "substitute"), cancellationToken)
+            .ConfigureAwait(false);
+        return taken2.Success
+            ? new SaleStockResult(true, null, null, CostByLine(posted.Movements.Concat(taken2.Movements)))
+            : SaleStockResult.Fail(taken2.ErrorCode ?? "stock.failed", taken2.ErrorMessage ?? "Stock could not be updated.");
     }
 
     /// <summary>Cost per source line, positive (outs are negative in the ledger).</summary>

@@ -103,6 +103,7 @@ public partial class App : Application
                 services.AddTransient<Pages.CostControlViewModel>();
                 services.AddTransient<Pages.DailySpecialsViewModel>();
                 services.AddTransient<Pages.BuffetViewModel>();
+                services.AddTransient<Pages.PrintBarcodeViewModel>();
                 services.AddTransient<Pages.SalesDocsViewModel>();
                 services.AddTransient<Pages.PurchasesViewModel>();
                 services.AddTransient<Pages.InvoicesViewModel>();

@@ -43,6 +43,12 @@ public static class RestaurantApi
 
     public static string VoidLine(Guid lineId) => $"/api/v1/restaurant/lines/{lineId}/void";
 
+    /// <summary>GET what the line took from stock (its ingredients).</summary>
+    public static string LineIngredients(Guid lineId) => $"/api/v1/restaurant/lines/{lineId}/ingredients";
+
+    /// <summary>POST <see cref="SubstituteRequest"/>: use another ingredient (kitchen screen).</summary>
+    public static string Substitute(Guid lineId) => $"/api/v1/restaurant/lines/{lineId}/substitute";
+
     /// <summary>GET ?zone= (1 kitchen, 2 bar, 0 both) — lines being prepared in this branch.</summary>
     public const string Production = "/api/v1/restaurant/production";
 }
@@ -108,6 +114,9 @@ public sealed record RestaurantResult(bool Success, string? ErrorCode, string? E
 public sealed record LineStatusRequest(int Status);
 
 public sealed record VoidLineRequest(string Reason);
+
+/// <summary>Kitchen: use another ingredient for a dish (the first goes back to stock, the substitute is taken instead).</summary>
+public sealed record SubstituteRequest(Guid FromProductId, Guid ToProductId, decimal Qty);
 
 public sealed record UpdateOrderRequest(int Guests, Guid? WaiterId, string? CustomerName, string? CustomerPhone, string? Note);
 

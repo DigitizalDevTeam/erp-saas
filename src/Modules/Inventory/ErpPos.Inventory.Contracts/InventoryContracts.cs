@@ -451,6 +451,16 @@ public sealed record ReceiveStockRequest(string SourceType, Guid SourceId, Guid 
     string? Note = null);
 
 /// <param name="CostByLine">Cost of goods per source line (positive), at the average cost when it left.</param>
+/// <summary>What a source (e.g. one restaurant line) took from stock, net of what came back.</summary>
+public sealed record IssuedStockDto(Guid ProductId, string Code, string Name, Guid WarehouseId, decimal Qty, string Unit);
+
+/// <summary>
+/// Kitchen ingredient substitute: <paramref name="Qty"/> of <paramref name="FromProductId"/> goes back to stock and the same
+/// quantity of <paramref name="ToProductId"/> is taken instead, on the same source (a later void reverses both).
+/// </summary>
+public sealed record SubstituteStockRequest(string SourceType, Guid SourceId, Guid SourceLineId, DateOnly Date, Guid FromProductId, Guid ToProductId, decimal Qty,
+    Guid? NegativeApprovalId = null);
+
 public sealed record SaleStockResult(bool Success, string? ErrorCode, string? ErrorMessage, IReadOnlyDictionary<Guid, decimal> CostByLine)
 {
     public static SaleStockResult Fail(string code, string message) => new(false, code, message, new Dictionary<Guid, decimal>());
@@ -472,6 +482,12 @@ public interface IStockGateway
 
     /// <summary>Undoes a whole document: the exact movements are reversed (same lots, serials, cost).</summary>
     Task<SaleStockResult> ReverseAsync(string sourceType, Guid sourceId, DateOnly businessDate, CancellationToken cancellationToken = default);
+
+    /// <summary>What a source took from stock (ingredients of a dish, the item itself), net of returns and substitutes.</summary>
+    Task<IReadOnlyList<IssuedStockDto>> IssuedAsync(string sourceType, Guid sourceId, CancellationToken cancellationToken = default);
+
+    /// <summary>Swaps an ingredient on a source (kitchen substitute); the cost of the source line moves by the difference.</summary>
+    Task<SaleStockResult> SubstituteAsync(SubstituteStockRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>Goods received from a supplier (the only purchase stock-in): document units converted to base units, lots / serials captured.</summary>
     Task<SaleStockResult> ReceiveAsync(ReceiveStockRequest request, CancellationToken cancellationToken = default);

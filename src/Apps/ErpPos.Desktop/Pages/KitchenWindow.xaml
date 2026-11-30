@@ -106,6 +106,9 @@
                                                         <TextBlock Text="{Binding Note}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource SystemFillColorCautionBrush}" TextWrapping="Wrap" />
                                                         <DockPanel Margin="0,4,0,0">
                                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                                <ui:Button Icon="{ui:SymbolIcon ArrowSwap24}" Padding="8,4" Margin="0,0,6,0" Visibility="{Binding CanReady, Converter={StaticResource BoolToVisibility}}"
+                                                                           ToolTip="{loc:Loc Kds_Substitute}" AutomationProperties.Name="{loc:Loc Kds_Substitute}"
+                                                                           Command="{Binding DataContext.StartSubstituteCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
                                                                 <ui:Button Content="{loc:Loc Kds_Start}" Padding="10,4" Margin="0,0,6,0" Visibility="{Binding CanStart, Converter={StaticResource BoolToVisibility}}"
                                                                            Command="{Binding DataContext.StartLineCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
                                                                 <ui:Button Content="{loc:Loc Kds_Ready}" Padding="10,4" Appearance="Success" Visibility="{Binding CanReady, Converter={StaticResource BoolToVisibility}}"
@@ -139,6 +142,30 @@
                     </controls:PlainItemsControl.ItemTemplate>
                 </controls:PlainItemsControl>
             </ScrollViewer>
+
+            <!-- Ingredient substitute (erp-saas production screen): an ingredient is missing, another is used -->
+            <Grid Background="#88000000" Visibility="{Binding IsSubstituting, Converter={StaticResource BoolToVisibility}}">
+                <Border Width="520" Padding="18" CornerRadius="10" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Background="{DynamicResource ApplicationBackgroundBrush}" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Kds_Substitute}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding SubstituteTitle}" FontSize="15" Margin="0,2,0,12" TextWrapping="Wrap" />
+                        <TextBlock Text="{loc:Loc Kds_SubMissing}" Margin="0,0,0,4" />
+                        <ComboBox ItemsSource="{Binding SubIngredients}" SelectedItem="{Binding SubFrom}" DisplayMemberPath="Label" Margin="0,0,0,10" FontSize="15"
+                                  AutomationProperties.Name="{loc:Loc Kds_SubMissing}" />
+                        <TextBlock Text="{loc:Loc Kds_SubUse}" Margin="0,0,0,4" />
+                        <ComboBox ItemsSource="{Binding SubProducts}" SelectedItem="{Binding SubTo}" DisplayMemberPath="Name" IsEditable="True" IsTextSearchEnabled="True" TextSearch.TextPath="Name"
+                                  Margin="0,0,0,10" FontSize="15" AutomationProperties.Name="{loc:Loc Kds_SubUse}" />
+                        <TextBlock Text="{loc:Loc Prod_Qty}" Margin="0,0,0,4" />
+                        <ui:NumberBox Value="{Binding SubQty, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="3" Margin="0,0,0,14" AutomationProperties.Name="{loc:Loc Prod_Qty}" />
+                        <UniformGrid Columns="2">
+                            <ui:Button Content="{loc:Loc Common_Cancel}" Margin="0,0,4,0" HorizontalAlignment="Stretch" MinHeight="44" Command="{Binding CancelSubstituteCommand}" />
+                            <ui:Button Content="{loc:Loc Kds_SubConfirm}" Icon="{ui:SymbolIcon ArrowSwap24}" Appearance="Primary" Margin="4,0,0,0" HorizontalAlignment="Stretch" MinHeight="44"
+                                       Command="{Binding ConfirmSubstituteCommand}" />
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Grid>
     </DockPanel>
 </ui:FluentWindow>

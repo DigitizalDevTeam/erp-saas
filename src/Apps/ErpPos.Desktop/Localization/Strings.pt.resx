@@ -1805,4 +1805,15 @@
   <data name="BuffetStatus_1" xml:space="preserve"><value>Preparado</value></data>
   <data name="BuffetStatus_2" xml:space="preserve"><value>Concluído</value></data>
   <data name="BuffetStatus_3" xml:space="preserve"><value>Anulado</value></data>
+  <data name="Nav_PrintBarcode" xml:space="preserve"><value>Imprimir códigos de barras</value></data>
+  <data name="Barcode_Add" xml:space="preserve"><value>Adicionar</value></data>
+  <data name="Barcode_Clear" xml:space="preserve"><value>Limpar lista</value></data>
+  <data name="Barcode_Empty" xml:space="preserve"><value>Adicione primeiro os produtos a imprimir.</value></data>
+  <data name="Barcode_Total" xml:space="preserve"><value>{0} produtos · {1} etiquetas</value></data>
+  <data name="Barcode_Hint" xml:space="preserve"><value>As etiquetas usam a impressora de etiquetas deste PC (Configurações → Impressoras → Etiquetas). Um produto com variantes imprime um conjunto por variante a partir da sua ficha.</value></data>
+  <data name="Kds_Substitute" xml:space="preserve"><value>Substituir ingrediente</value></data>
+  <data name="Kds_SubMissing" xml:space="preserve"><value>Ingrediente em falta</value></data>
+  <data name="Kds_SubUse" xml:space="preserve"><value>Usar em vez dele</value></data>
+  <data name="Kds_SubConfirm" xml:space="preserve"><value>Substituir</value></data>
+  <data name="Kds_SubNothing" xml:space="preserve"><value>Este prato não tirou nada do stock, não há nada para substituir.</value></data>
 </root>

@@ -63,6 +63,12 @@ public static class RestaurantEndpoints
             Results.Ok(await s.ProductionAsync(zone ?? 0, SalesEndpoints.Names(db), ct).ConfigureAwait(false)))
             .RequireAnyPermission(RestaurantPermissions.ProductionScreen, SalesPermissions.Sell);
 
+        // ---- kitchen ingredient substitute ----
+        app.MapGet("/api/v1/restaurant/lines/{id:guid}/ingredients", async (Guid id, RestaurantService s, CancellationToken ct) =>
+            Results.Ok(await s.LineIngredientsAsync(id, ct).ConfigureAwait(false))).RequireAnyPermission(RestaurantPermissions.ProductionScreen, SalesPermissions.Sell);
+        app.MapPost("/api/v1/restaurant/lines/{id:guid}/substitute", async (Guid id, SubstituteRequest r, RestaurantService s, CancellationToken ct) =>
+            Results.Ok(await s.SubstituteAsync(id, r, ct).ConfigureAwait(false))).RequireAnyPermission(RestaurantPermissions.ProductionScreen, SalesPermissions.Sell);
+
         // ---- reports (erp-saas Restaurant Reports): managers who close shifts or days ----
         app.MapGet("/api/v1/restaurant/reports/{kind}", async (string kind, DateOnly? from, DateOnly? to, Guid? branchId, RestaurantReportService s, ErpPosDbContext db,
             CancellationToken ct) =>

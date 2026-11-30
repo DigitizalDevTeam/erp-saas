@@ -27,7 +27,7 @@ Background: [PLAN.md](../PLAN.md) · [MODULES.md](../MODULES.md) (feature checkl
 | [2](PHASE-02-retail-pos-done.md) | Retail POS + go-live core | 10 Retail POS, customers (basic), posting engine + account mapping, VAT report | **First shop goes live** (pilot) | XL · 14–18 |
 | [3](PHASE-03-sales-purchases-done.md) | Sales & purchases | 6 Sales, 8 Purchases, 9 Expenses | Full trading cycle | L · 12–16 |
 | [4](PHASE-04-accounting-done.md) | Accounting | 13 Accounting | Complete books, closing | M · 8–10 |
-| [5](PHASE-05-restaurant-kitchen.md) | Restaurant & kitchen | 11 Restaurant POS, 12 Kitchen | Restaurant goes live | L · 12–16 |
+| [5](PHASE-05-restaurant-kitchen-done.md) | Restaurant & kitchen | 11 Restaurant POS, 12 Kitchen | Restaurant goes live | L · 12–16 |
 | [6](PHASE-06-finance.md) | Finance extensions | 14 Cost centres, 15 Treasury, 16 Fixed assets, 7 Recurring billing | Full finance | XL · 16–22 |
 | [7](PHASE-07-hrm-payroll.md) | HRM & payroll | 20 HRM & payroll | Payroll runs and posts | XL · 14–20 |
 | [8](PHASE-08-reports-statutory.md) | Reports & statutory | 17 Management, 18 Tax & statutory, 19 Transport, 3 Dashboard (full) | All reports and tax forms | M · 8–12 |

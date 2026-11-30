@@ -181,6 +181,7 @@ public static class Menu
         Item("Nav_PosShifts", SymbolRegular.Clock24, typeof(PosShiftsViewModel), g5, shifts, tab: 0);
         Item("Nav_EodReport", SymbolRegular.DocumentCheckmark24, typeof(PosShiftsViewModel), g5, shifts, tab: 1);
         Item("Nav_SalesTargets", SymbolRegular.Target24, typeof(SalesDocsViewModel), g5, salesDocs, tab: 3);
+        Item("Nav_PrintBarcode", SymbolRegular.BarcodeScanner24, typeof(PrintBarcodeViewModel), g5, products);
         Item("Nav_PrintSettings", SymbolRegular.PrintAdd24, typeof(SettingsViewModel), g5, null, tab: 4, role: "admin");
 
         // ---- Expense Management ---------------------------------------------------------------

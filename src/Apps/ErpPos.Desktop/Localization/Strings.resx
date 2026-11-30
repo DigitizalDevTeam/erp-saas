@@ -1805,4 +1805,15 @@
   <data name="BuffetStatus_1" xml:space="preserve"><value>Prepared</value></data>
   <data name="BuffetStatus_2" xml:space="preserve"><value>Completed</value></data>
   <data name="BuffetStatus_3" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Nav_PrintBarcode" xml:space="preserve"><value>Print barcode</value></data>
+  <data name="Barcode_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Barcode_Clear" xml:space="preserve"><value>Clear list</value></data>
+  <data name="Barcode_Empty" xml:space="preserve"><value>Add the products to print first.</value></data>
+  <data name="Barcode_Total" xml:space="preserve"><value>{0} products · {1} labels</value></data>
+  <data name="Barcode_Hint" xml:space="preserve"><value>Labels use the label printer of this PC (Settings → Printers → Labels). A product with variants gets one set of labels per variant from its own form.</value></data>
+  <data name="Kds_Substitute" xml:space="preserve"><value>Substitute ingredient</value></data>
+  <data name="Kds_SubMissing" xml:space="preserve"><value>Missing ingredient</value></data>
+  <data name="Kds_SubUse" xml:space="preserve"><value>Use instead</value></data>
+  <data name="Kds_SubConfirm" xml:space="preserve"><value>Substitute</value></data>
+  <data name="Kds_SubNothing" xml:space="preserve"><value>This dish took nothing from stock, so there is nothing to substitute.</value></data>
 </root>

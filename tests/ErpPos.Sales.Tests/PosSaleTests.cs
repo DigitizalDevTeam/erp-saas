@@ -235,6 +235,38 @@ public sealed class PosSaleTests : IDisposable
         Assert.Single(await Run(RestaurantReports.BestSelling));
     }
 
+    [Fact]
+    public async Task TheKitchenCanSwapAMissingIngredientAndAVoidStillReturnsTheRightStock()
+    {
+        var beef = NewProduct("Carne", 0);
+        var chicken = NewProduct("Frango", 0);
+        await Receive(beef, 10, 100);
+        await Receive(chicken, 10, 60);
+        var burger = Dish("Burger", 250);
+        burger.Kind = ProductKind.Composite;
+        burger.TrackStock = false;
+        var recipe = new Recipe(burger.Id, Guid.Empty, 1, 1, _un.Id) { Status = RecipeStatus.Approved };
+        _db.AddRange(recipe, new RecipeLine(recipe.Id, beef.Id, 1, _un.Id));
+        await _db.SaveChangesAsync();
+        var t1 = await Table("1");
+        var sent = await Send(t1, (burger, 2));
+        Assert.True(sent.Success, sent.ErrorMessage);
+        var line = (await _rest.OrderAsync(sent.OrderId!.Value, NoNames))!.Lines.Single();
+        Assert.Equal(("Carne", 2m), (Assert.Single(await _rest.LineIngredientsAsync(line.Id)).Name, (await _rest.LineIngredientsAsync(line.Id))[0].Qty));
+
+        // No beef left in the kitchen: one burger is made with chicken.
+        Assert.True((await _rest.SubstituteAsync(line.Id, new SubstituteRequest(beef.Id, chicken.Id, 1))).Success);
+        Assert.Equal((9m, 9m), (OnHand(beef), OnHand(chicken)));
+        var after = (await _rest.OrderAsync(sent.OrderId!.Value, NoNames))!.Lines.Single();
+        Assert.Contains("Frango", after.Note, StringComparison.Ordinal);
+        Assert.Equal(160m, _db.Set<TableOrderLine>().AsNoTracking().Single(l => l.Id == line.Id).CostAmount); // 100 + 60
+        Assert.Equal("stock.substitute", (await _rest.SubstituteAsync(line.Id, new SubstituteRequest(beef.Id, chicken.Id, 5))).ErrorCode);
+
+        // Voided before cooking: exactly what was taken comes back (1 beef + 1 chicken).
+        Assert.True((await _rest.VoidLineAsync(line.Id, new VoidLineRequest("Guest left"), null)).Success);
+        Assert.Equal((10m, 10m), (OnHand(beef), OnHand(chicken)));
+    }
+
     private sealed class NoCategories : IProductDirectory
     {
         public Task<ProductSummary?> FindByBarcodeAsync(string barcode, CancellationToken cancellationToken = default) => Task.FromResult<ProductSummary?>(null);

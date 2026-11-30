@@ -347,6 +347,55 @@ public sealed class RestaurantService(ErpPosDbContext db, SalesSetupService setu
         }, ct).ConfigureAwait(false);
     }
 
+    /// <summary>What a sent line took from stock (the dish's ingredients), for the kitchen's substitute dialog.</summary>
+    public async Task<IReadOnlyList<IssuedStockDto>> LineIngredientsAsync(Guid lineId, CancellationToken ct = default)
+    {
+        var line = await db.Set<TableOrderLine>().AsNoTracking().FirstOrDefaultAsync(l => l.Id == lineId, ct).ConfigureAwait(false);
+        return line is null ? [] : await stock.IssuedAsync(PosSaleService.PerLineStock, line.StockLineId, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Kitchen ingredient substitute (erp-saas production screen): an ingredient is missing, so another is used.
+    /// The first goes back to stock, the substitute is taken; the line's cost follows; a note tells the waiter.
+    /// </summary>
+    public async Task<RestaurantResult> SubstituteAsync(Guid lineId, SubstituteRequest r, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(r);
+        return await RunAsync(async () =>
+        {
+            var line = await db.Set<TableOrderLine>().FirstOrDefaultAsync(l => l.Id == lineId, ct).ConfigureAwait(false);
+            var order = line is null ? null : await db.Set<TableOrder>().AsNoTracking().FirstOrDefaultAsync(o => o.Id == line.OrderId, ct).ConfigureAwait(false);
+            if (line is null || order is not { Status: TableOrderStatus.Open } || line.Status is not (OrderLineStatus.Pending or OrderLineStatus.InPreparation))
+            {
+                return RestaurantResult.Fail("rest.line", "Only a dish still to be made can change an ingredient.");
+            }
+
+            if (line.StockLineId != line.Id || line.StockShare != 1)
+            {
+                return RestaurantResult.Fail("rest.line", "This line was split from another check; change the ingredient on the original line.");
+            }
+
+            var swapped = await stock.SubstituteAsync(new SubstituteStockRequest(PosSaleService.PerLineStock, line.Id, line.Id, Today, r.FromProductId, r.ToProductId, r.Qty),
+                ct).ConfigureAwait(false);
+            if (!swapped.Success)
+            {
+                return RestaurantResult.Fail(swapped.ErrorCode ?? "stock.failed", swapped.ErrorMessage ?? "Stock could not be updated.");
+            }
+
+            line.CostAmount += swapped.CostByLine.GetValueOrDefault(line.Id);
+            var substitute = await stock.PricingAsync(r.ToProductId, null, null, line.WarehouseId, ct).ConfigureAwait(false);
+            var to = substitute?.Name ?? "?";
+            var note = $"→ {to}";
+            line.Note = string.IsNullOrEmpty(line.Note) ? note : $"{line.Note}; {note}";
+            if (line.Note.Length > 250)
+            {
+                line.Note = line.Note[..250];
+            }
+
+            return RestaurantResult.Ok(order.Id);
+        }, ct).ConfigureAwait(false);
+    }
+
     private async Task<RestaurantResult?> VoidAsync(TableOrderLine line, string reason, Guid? approvalId, CancellationToken ct)
     {
         if (line.Status == OrderLineStatus.Pending)
