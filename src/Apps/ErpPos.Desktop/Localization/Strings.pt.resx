@@ -1782,4 +1782,27 @@
   <data name="Special_ChooseDish" xml:space="preserve"><value>Escolha o prato do menu.</value></data>
   <data name="Special_SpotIncomplete" xml:space="preserve"><value>Indique o nome do prato e pelo menos um ingrediente.</value></data>
   <data name="Special_Hint" xml:space="preserve"><value>Um prato do dia aparece no POS (em ★ Pratos do dia) só na sua data, ao seu preço; o prato do menu não muda. Uma venda tira do stock os ingredientes do prato.</value></data>
+  <data name="Nav_Buffets" xml:space="preserve"><value>Eventos de buffet</value></data>
+  <data name="Buffet_New" xml:space="preserve"><value>Novo buffet</value></data>
+  <data name="Buffet_Covers" xml:space="preserve"><value>Pessoas</value></data>
+  <data name="Buffet_PricePerCover" xml:space="preserve"><value>Preço por pessoa</value></data>
+  <data name="Buffet_Meal" xml:space="preserve"><value>Refeição</value></data>
+  <data name="Buffet_MealHint" xml:space="preserve"><value>Pequeno-almoço, almoço, jantar…</value></data>
+  <data name="Buffet_Prepare" xml:space="preserve"><value>Preparar</value></data>
+  <data name="Buffet_Close" xml:space="preserve"><value>Fechar após o serviço</value></data>
+  <data name="Buffet_AddItem" xml:space="preserve"><value>Adicionar artigo</value></data>
+  <data name="Buffet_Items" xml:space="preserve"><value>Artigos do buffet</value></data>
+  <data name="Buffet_Made" xml:space="preserve"><value>Produzido</value></data>
+  <data name="Buffet_Used" xml:space="preserve"><value>Consumido</value></data>
+  <data name="Buffet_Leftover" xml:space="preserve"><value>Sobra</value></data>
+  <data name="Buffet_Waste" xml:space="preserve"><value>Desperdício</value></data>
+  <data name="Buffet_FoodSafety" xml:space="preserve"><value>Nota de segurança alimentar para as sobras (ex.: guardado a 4 °C)</value></data>
+  <data name="Buffet_Hint" xml:space="preserve"><value>Cobrado por pessoa no POS. Preparar produz os artigos com receita (ordens de produção); os outros são servidos do stock. Após o serviço, consumido + sobra + desperdício tem de dar o preparado: o consumido é o custo do buffet, o desperdício uma perda de cozinha, as sobras ficam em stock.</value></data>
+  <data name="Buffet_Prepared" xml:space="preserve"><value>Preparado: os artigos com receita foram produzidos.</value></data>
+  <data name="Buffet_Cancelled" xml:space="preserve"><value>Buffet anulado.</value></data>
+  <data name="Buffet_Closed" xml:space="preserve"><value>Buffet fechado: consumido e desperdício saíram do stock, as sobras ficaram.</value></data>
+  <data name="BuffetStatus_0" xml:space="preserve"><value>Rascunho</value></data>
+  <data name="BuffetStatus_1" xml:space="preserve"><value>Preparado</value></data>
+  <data name="BuffetStatus_2" xml:space="preserve"><value>Concluído</value></data>
+  <data name="BuffetStatus_3" xml:space="preserve"><value>Anulado</value></data>
 </root>

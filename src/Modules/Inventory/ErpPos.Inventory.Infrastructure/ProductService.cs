@@ -362,6 +362,7 @@ public static class InventoryModule
         services.AddScoped<ProductionService>();
         services.AddScoped<CostControlService>();
         services.AddScoped<DailySpecialService>();
+        services.AddScoped<BuffetService>();
         services.AddScoped<StockRuleService>();
         services.AddScoped<LowStockMonitor>();
         services.AddScoped<IProductDirectory, ProductDirectory>();

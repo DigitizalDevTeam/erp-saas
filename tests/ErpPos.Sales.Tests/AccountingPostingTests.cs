@@ -636,6 +636,51 @@ public sealed class AccountingPostingTests : IDisposable
     }
 
     [Fact]
+    public async Task ABuffetIsMadeForItsCoversAndClosedWithUsedLeftoverAndWaste()
+    {
+        var tomato = NewProduct("Tomate", 0);
+        var bread = NewProduct("Pao", 0);
+        await Receive(tomato, 10, 20);
+        await Receive(bread, 60, 5);
+        var sauce = new Product(ProductKind.StockItem, "MOLHO", "Molho de tomate", _un.Id) { TrackStock = true };
+        _db.Add(sauce);
+        var recipe = new Recipe(sauce.Id, Guid.Empty, 1, 10, _un.Id) { Status = RecipeStatus.Approved };
+        _db.AddRange(recipe, new RecipeLine(recipe.Id, tomato.Id, 2, _un.Id));
+        await _db.SaveChangesAsync();
+        var clock = new SystemClock();
+        var stock = new StockService(_db, clock, new TillActor(Guid.NewGuid()));
+        var units = new UnitConverter(_db);
+        var production = new ProductionService(_db, stock, new StockGateway(_db, stock, new ConsumptionResolver(_db, units)), new ConsumptionResolver(_db, units), units,
+            new FakeNumbering(), clock, new FakeBranding());
+        var buffets = new BuffetService(_db, stock, production, new FakeNumbering(), clock);
+
+        // 50 covers: sauce 0.2 a cover = 10 (made from 2 tomatoes), bread 1 a cover = 50 (served as it is).
+        var saved = await buffets.SaveAsync(null, new SaveBuffetRequest(Today, "Almoço", _store.Id, 50, 500, null,
+            [new SaveBuffetLine(sauce.Id, 0.2m, 0), new SaveBuffetLine(bread.Id, 1, 0)]));
+        Assert.True(saved.Success, saved.ErrorMessage);
+        var id = saved.Id!.Value;
+        Assert.Equal([10m, 50m], (await buffets.GetAsync(id))!.Lines.Select(l => l.PlannedQty));
+        Assert.True((await buffets.PrepareAsync(id)).Success);
+        Assert.Equal((10m, 8m, 60m), (OnHand(sauce), OnHand(tomato), OnHand(bread)));
+        Assert.Equal("buffet.state", (await buffets.CancelAsync(id)).ErrorCode);
+
+        var lines = (await buffets.GetAsync(id))!.Lines;
+        var sauceLine = lines.Single(l => l.ProductId == sauce.Id).Id;
+        var breadLine = lines.Single(l => l.ProductId == bread.Id).Id;
+        Assert.Equal("buffet.reconcile", (await buffets.CloseAsync(id, new CloseBuffetRequest(
+            [new CloseBuffetLine(sauceLine, 7, 2, 0), new CloseBuffetLine(breadLine, 45, 5, 0)], null))).ErrorCode);
+        var closed = await buffets.CloseAsync(id, new CloseBuffetRequest(
+            [new CloseBuffetLine(sauceLine, 7, 2, 1), new CloseBuffetLine(breadLine, 45, 5, 0)], "Molho guardado a 4 °C"));
+        Assert.True(closed.Success, closed.ErrorMessage);
+
+        // Leftovers stay: 2 sauce, 15 bread (5 left + the 10 never taken out).
+        Assert.Equal((2m, 15m), (OnHand(sauce), OnHand(bread)));
+        var dto = (await buffets.GetAsync(id))!;
+        Assert.Equal((2, "Molho guardado a 4 °C"), (dto.Status, dto.FoodSafetyNote));
+        await AssertBooksBalance();
+    }
+
+    [Fact]
     public async Task AMappingOverrideSendsACategorysSalesToItsOwnAccount()
     {
         var food = new Category("Restaurante", null);

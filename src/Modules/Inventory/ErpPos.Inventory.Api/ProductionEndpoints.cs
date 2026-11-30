@@ -57,6 +57,24 @@ public static class ProductionEndpoints
         app.MapPost("/api/v1/kitchen/specials/{id:guid}/cancel", async (Guid id, DailySpecialService s, CancellationToken ct) =>
             Results.Ok(await s.CancelAsync(id, ct).ConfigureAwait(false))).RequirePermission(ProductionPermissions.Manage);
 
+        app.MapGet(BuffetApi.Events, async (DateOnly? from, DateOnly? to, BuffetService s, CancellationToken ct) =>
+        {
+            var end = to ?? DateOnly.FromDateTime(DateTime.Now).AddDays(14);
+            return Results.Ok(await s.ListAsync(from ?? end.AddDays(-45), end, ct).ConfigureAwait(false));
+        }).RequirePermission(ProductionPermissions.Manage);
+        app.MapGet("/api/v1/kitchen/buffets/{id:guid}", async (Guid id, BuffetService s, CancellationToken ct) =>
+            await s.GetAsync(id, ct).ConfigureAwait(false) is { } b ? Results.Ok(b) : Results.NotFound()).RequirePermission(ProductionPermissions.Manage);
+        app.MapPost(BuffetApi.Events, async (SaveBuffetRequest r, BuffetService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveAsync(null, r, ct).ConfigureAwait(false))).RequirePermission(ProductionPermissions.Manage);
+        app.MapPut("/api/v1/kitchen/buffets/{id:guid}", async (Guid id, SaveBuffetRequest r, BuffetService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(ProductionPermissions.Manage);
+        app.MapPost("/api/v1/kitchen/buffets/{id:guid}/prepare", async (Guid id, BuffetService s, CancellationToken ct) =>
+            Results.Ok(await s.PrepareAsync(id, ct).ConfigureAwait(false))).RequirePermission(ProductionPermissions.Manage);
+        app.MapPost("/api/v1/kitchen/buffets/{id:guid}/close", async (Guid id, CloseBuffetRequest r, BuffetService s, CancellationToken ct) =>
+            Results.Ok(await s.CloseAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(ProductionPermissions.Manage);
+        app.MapPost("/api/v1/kitchen/buffets/{id:guid}/cancel", async (Guid id, BuffetService s, CancellationToken ct) =>
+            Results.Ok(await s.CancelAsync(id, ct).ConfigureAwait(false))).RequirePermission(ProductionPermissions.Manage);
+
         app.MapGet(CostControlApi.Dishes, async (string? search, bool? alertsOnly, CostControlService s, CancellationToken ct) =>
             Results.Ok(await s.DishesAsync(search, alertsOnly ?? false, ct).ConfigureAwait(false))).RequirePermission(ProductionPermissions.Manage);
         return app;

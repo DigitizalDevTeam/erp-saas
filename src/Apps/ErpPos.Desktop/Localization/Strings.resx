@@ -1782,4 +1782,27 @@
   <data name="Special_ChooseDish" xml:space="preserve"><value>Choose the menu dish.</value></data>
   <data name="Special_SpotIncomplete" xml:space="preserve"><value>Enter the dish name and at least one ingredient.</value></data>
   <data name="Special_Hint" xml:space="preserve"><value>A plate of the day is on the POS (under ★ Plates of the day) only on its date, at its own price; the menu dish is not changed. A sale takes the dish's ingredients from stock.</value></data>
+  <data name="Nav_Buffets" xml:space="preserve"><value>Buffet events</value></data>
+  <data name="Buffet_New" xml:space="preserve"><value>New buffet</value></data>
+  <data name="Buffet_Covers" xml:space="preserve"><value>Covers</value></data>
+  <data name="Buffet_PricePerCover" xml:space="preserve"><value>Price per cover</value></data>
+  <data name="Buffet_Meal" xml:space="preserve"><value>Meal</value></data>
+  <data name="Buffet_MealHint" xml:space="preserve"><value>Breakfast, lunch, dinner…</value></data>
+  <data name="Buffet_Prepare" xml:space="preserve"><value>Prepare</value></data>
+  <data name="Buffet_Close" xml:space="preserve"><value>Close after service</value></data>
+  <data name="Buffet_AddItem" xml:space="preserve"><value>Add item</value></data>
+  <data name="Buffet_Items" xml:space="preserve"><value>Buffet items</value></data>
+  <data name="Buffet_Made" xml:space="preserve"><value>Made</value></data>
+  <data name="Buffet_Used" xml:space="preserve"><value>Used</value></data>
+  <data name="Buffet_Leftover" xml:space="preserve"><value>Leftover</value></data>
+  <data name="Buffet_Waste" xml:space="preserve"><value>Waste</value></data>
+  <data name="Buffet_FoodSafety" xml:space="preserve"><value>Food safety note for the leftovers (e.g. stored at 4 °C)</value></data>
+  <data name="Buffet_Hint" xml:space="preserve"><value>Charged per cover at the POS. Prepare makes the items with a recipe (production orders); the others are served from stock. After service, used + leftover + waste must equal what was prepared: used is the buffet's cost, waste a kitchen loss, leftovers stay in stock.</value></data>
+  <data name="Buffet_Prepared" xml:space="preserve"><value>Prepared: the items with a recipe were made.</value></data>
+  <data name="Buffet_Cancelled" xml:space="preserve"><value>Buffet cancelled.</value></data>
+  <data name="Buffet_Closed" xml:space="preserve"><value>Buffet closed: used and waste left stock, leftovers stayed.</value></data>
+  <data name="BuffetStatus_0" xml:space="preserve"><value>Draft</value></data>
+  <data name="BuffetStatus_1" xml:space="preserve"><value>Prepared</value></data>
+  <data name="BuffetStatus_2" xml:space="preserve"><value>Completed</value></data>
+  <data name="BuffetStatus_3" xml:space="preserve"><value>Cancelled</value></data>
 </root>

@@ -577,6 +577,42 @@ public sealed record CreateOnTheSpotRequest(DateOnly Date, string Name, decimal 
 public sealed record DailySpecialDto(Guid Id, DateOnly Date, Guid ProductId, string Name, string? Source, int Kind, decimal Price, decimal PlannedQty, int Status,
     string? Note);
 
+// ---- buffet events (erp-saas "Buffet Events") -------------------------------------------------
+
+public static class BuffetApi
+{
+    /// <summary>GET ?from=&amp;to= ; POST <see cref="SaveBuffetRequest"/> (new draft).</summary>
+    public const string Events = "/api/v1/kitchen/buffets";
+
+    /// <summary>GET one event ; PUT <see cref="SaveBuffetRequest"/> (a draft only).</summary>
+    public static string Event(Guid id) => $"/api/v1/kitchen/buffets/{id}";
+
+    public static string Prepare(Guid id) => $"/api/v1/kitchen/buffets/{id}/prepare";
+
+    /// <summary>POST <see cref="CloseBuffetRequest"/>.</summary>
+    public static string Close(Guid id) => $"/api/v1/kitchen/buffets/{id}/close";
+
+    public static string Cancel(Guid id) => $"/api/v1/kitchen/buffets/{id}/cancel";
+}
+
+/// <param name="PerCover">Quantity per cover; 0 = use <paramref name="Qty"/>.</param>
+public sealed record SaveBuffetLine(Guid ProductId, decimal PerCover, decimal Qty);
+
+public sealed record SaveBuffetRequest(DateOnly Date, string? MealService, Guid WarehouseId, int Covers, decimal PricePerCover, string? Note,
+    IReadOnlyList<SaveBuffetLine> Lines);
+
+public sealed record CloseBuffetLine(Guid LineId, decimal Used, decimal Leftover, decimal Waste);
+
+public sealed record CloseBuffetRequest(IReadOnlyList<CloseBuffetLine> Lines, string? FoodSafetyNote);
+
+/// <param name="Made">True when the line is made through a production order (approved recipe); false = served from stock as it is.</param>
+public sealed record BuffetLineDto(Guid Id, Guid ProductId, string Product, string Unit, decimal PerCover, decimal PlannedQty, bool Made, bool IsPrepared,
+    decimal UsedQty, decimal LeftoverQty, decimal WasteQty);
+
+/// <param name="Status">0 draft, 1 prepared, 2 completed, 3 cancelled.</param>
+public sealed record BuffetDto(Guid Id, string Number, DateOnly Date, string? MealService, Guid WarehouseId, string Warehouse, int Covers, decimal PricePerCover,
+    int Status, string? Note, string? FoodSafetyNote, IReadOnlyList<BuffetLineDto> Lines);
+
 // ---- kitchen cost control (erp-saas "Cost Control") -------------------------------------------
 
 public static class CostControlApi
