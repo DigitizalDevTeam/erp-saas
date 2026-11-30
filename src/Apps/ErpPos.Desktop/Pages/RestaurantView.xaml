@@ -82,8 +82,223 @@
     </UserControl.Resources>
 
     <Grid>
-        <!-- ===== Table map ===== -->
-        <DockPanel Margin="{StaticResource Page.Padding}" Visibility="{Binding IsFloor, Converter={StaticResource BoolToVisibility}}">
+        <!-- ===== Restaurant POS, laid out like erp-saas: controls on top, the order on the LEFT, products on the right ===== -->
+        <DockPanel Margin="{StaticResource Page.Padding}">
+            <!-- Top controls: order type, table, checks, guest / customer, shift -->
+            <Border DockPanel.Dock="Top" Padding="12,8" Margin="0,0,0,10" CornerRadius="8" BorderThickness="1"
+                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ui:Button Content="{loc:Loc Pos_Shift}" Icon="{ui:SymbolIcon Money24}" Margin="0,0,6,0"
+                                   Command="{Binding DataContext.ShowShiftCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                        <ui:Button Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadFloorCommand}" ToolTip="{loc:Loc Printers_Refresh}" AutomationProperties.Name="{loc:Loc Printers_Refresh}" />
+                    </StackPanel>
+                    <WrapPanel VerticalAlignment="Center">
+                        <!-- Order type (erp-saas: Dine in / Takeaway / Delivery) -->
+                        <TextBlock Text="{loc:Loc Rest_OrderType}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <ui:Button Content="{loc:Loc Rest_Type_0}" Icon="{ui:SymbolIcon Table24}" Margin="0,0,6,0" Command="{Binding BackToFloorCommand}" />
+                        <ui:Button Content="{loc:Loc Rest_Type_1}" Icon="{ui:SymbolIcon ShoppingBag24}" Margin="0,0,6,0" Command="{Binding NewTakeawayCommand}" CommandParameter="1" />
+                        <ui:Button Content="{loc:Loc Rest_Type_2}" Icon="{ui:SymbolIcon VehicleTruckProfile24}" Margin="0,0,6,0" Command="{Binding NewTakeawayCommand}" CommandParameter="2" />
+                        <ui:Button Content="{loc:Loc Rest_Type_3}" Icon="{ui:SymbolIcon PhoneDesktop24}" Margin="0,0,16,0" Command="{Binding NewTakeawayCommand}" CommandParameter="3" />
+                        <!-- Table: click to choose another (the floor plan) -->
+                        <ui:Button Command="{Binding BackToFloorCommand}" Margin="0,0,8,0" Padding="10,4" ToolTip="{loc:Loc Rest_ChooseTable}" AutomationProperties.Name="{loc:Loc Rest_ChooseTable}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Grid24" Margin="0,0,6,0" />
+                                <TextBlock Text="{Binding OrderTitle}" FontWeight="Bold" FontSize="15" />
+                            </StackPanel>
+                        </ui:Button>
+                        <!-- Checks of this table (after a split) -->
+                        <ItemsControl ItemsSource="{Binding Checks}" VerticalAlignment="Center" Visibility="{Binding HasChecks, Converter={StaticResource BoolToVisibility}}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <ui:Button Margin="0,0,6,0" Padding="10,4" Command="{Binding DataContext.SwitchCheckCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                        <TextBlock><Run Text="#" /><Run Text="{Binding Number, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Total, StringFormat=N2, Mode=OneWay}" /></TextBlock>
+                                    </ui:Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <!-- Guests / waiter / customer -->
+                        <ui:Button Command="{Binding StartEditCommand}" Padding="10,4" Margin="8,0,0,0" ToolTip="{loc:Loc Rest_Edit}" AutomationProperties.Name="{loc:Loc Rest_Edit}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Person24" Margin="0,0,6,0" />
+                                <TextBlock Text="{Binding OrderInfo}" MaxWidth="360" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </ui:Button>
+                    </WrapPanel>
+                </DockPanel>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="470" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Products (right) -->
+                <DockPanel Grid.Column="1" Margin="14,0,0,0">
+                    <ui:TextBox DockPanel.Dock="Top" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Icon="{ui:SymbolIcon Search24}" Margin="0,0,0,8"
+                                PlaceholderText="{loc:Loc Pos_SearchHint}" AutomationProperties.Name="{loc:Loc Pos_SearchHint}" FontSize="15" />
+                    <ListBox DockPanel.Dock="Top" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" DisplayMemberPath="Label"
+                             ItemContainerStyle="{StaticResource Chip}" BorderThickness="0" Background="Transparent" Margin="0,0,0,4"
+                             AutomationProperties.Name="{loc:Loc InvSetup_TabCategories}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                    </ListBox>
+                    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" Style="{StaticResource Msg}" Margin="0,6,0,0" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <controls:PlainItemsControl ItemsSource="{Binding Tiles}" AutomationProperties.Name="{loc:Loc Nav_Products}">
+                            <controls:PlainItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </controls:PlainItemsControl.ItemsPanel>
+                            <controls:PlainItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource Tile}" AutomationProperties.Name="{Binding Name}"
+                                            Command="{Binding DataContext.TapCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </controls:PlainItemsControl.ItemTemplate>
+                        </controls:PlainItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <!-- The order (left) -->
+                <ui:Card Grid.Column="0" Padding="12,10" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <DockPanel>
+                        <!-- Main actions: Send to production, kitchen slip, Pay -->
+                        <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ui:Button Content="{loc:Loc Rest_SendProduction}" Icon="{ui:SymbolIcon Send24}" Appearance="Primary" HorizontalAlignment="Stretch" MinHeight="44" Margin="0,0,4,0"
+                                       Command="{Binding SendCommand}" IsEnabled="{Binding HasNew}" />
+                            <ui:Button Grid.Column="1" Icon="{ui:SymbolIcon Print24}" MinHeight="44" Margin="0,0,4,0" Command="{Binding KitchenSlipCommand}" IsEnabled="{Binding HasOrder}"
+                                       ToolTip="{loc:Loc Rest_KitchenSlip}" AutomationProperties.Name="{loc:Loc Rest_KitchenSlip}" />
+                            <ui:Button Grid.Column="2" Content="{loc:Loc Pos_Pay}" Icon="{ui:SymbolIcon Payment24}" Appearance="Success" HorizontalAlignment="Stretch" MinHeight="44"
+                                       Command="{Binding StartPayCommand}" IsEnabled="{Binding HasOrder}" />
+                        </Grid>
+                        <!-- Table tools (erp-saas invoice tools) -->
+                        <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="0,0,0,6">
+                            <ui:Button Content="{loc:Loc Rest_Join}" Icon="{ui:SymbolIcon TableAdd24}" HorizontalAlignment="Stretch" Margin="0,0,4,4" Padding="4" Command="{Binding StartJoinCommand}" IsEnabled="{Binding HasOrder}" />
+                            <ui:Button Content="{loc:Loc Rest_Move}" Icon="{ui:SymbolIcon ArrowMove24}" HorizontalAlignment="Stretch" Margin="0,0,4,4" Padding="4" Command="{Binding StartMoveCommand}" IsEnabled="{Binding HasOrder}" />
+                            <ui:Button Content="{loc:Loc Rest_Transfer}" Icon="{ui:SymbolIcon ArrowSwap24}" HorizontalAlignment="Stretch" Margin="0,0,4,4" Padding="4" Command="{Binding StartSplitCommand}" IsEnabled="{Binding HasOrder}" />
+                            <ui:Button Content="{loc:Loc Rest_Split}" Icon="{ui:SymbolIcon SplitVertical24}" HorizontalAlignment="Stretch" Margin="0,0,0,4" Padding="4" Command="{Binding StartSplitCommand}" IsEnabled="{Binding HasOrder}" />
+                            <ui:Button Content="{loc:Loc Rest_Empty}" Icon="{ui:SymbolIcon Eraser24}" HorizontalAlignment="Stretch" Margin="0,0,4,0" Padding="4" Command="{Binding EmptyNewCommand}" IsEnabled="{Binding HasNew}" />
+                            <ui:Button Content="{loc:Loc Rest_ViewBill}" Icon="{ui:SymbolIcon Receipt24}" HorizontalAlignment="Stretch" Margin="0,0,4,0" Padding="4" Command="{Binding PrintBillCommand}" IsEnabled="{Binding HasOrder}" />
+                            <ui:Button Content="{loc:Loc Rest_Guests}" Icon="{ui:SymbolIcon People24}" HorizontalAlignment="Stretch" Margin="0,0,4,0" Padding="4" Command="{Binding StartEditCommand}" />
+                            <ui:Button Content="{loc:Loc Common_Cancel}" Icon="{ui:SymbolIcon Delete24}" HorizontalAlignment="Stretch" Padding="4" Command="{Binding StartVoidCommand}" IsEnabled="{Binding HasOrder}"
+                                       AutomationProperties.Name="{loc:Loc Rest_CancelOrder}" ToolTip="{loc:Loc Rest_CancelOrder}" />
+                        </UniformGrid>
+                        <!-- Status legend -->
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="2,0,0,6">
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Loc Rest_LegendSent}" FontSize="{StaticResource Font.Caption}" Margin="0,0,12,0" />
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource SystemFillColorCautionBrush}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Loc Rest_LegendPreparing}" FontSize="{StaticResource Font.Caption}" Margin="0,0,12,0" />
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource SystemFillColorSuccessBrush}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Loc Rest_LegendReady}" FontSize="{StaticResource Font.Caption}" />
+                        </StackPanel>
+
+                        <!-- Sub-total, discount (fixed / %), total -->
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                            <DockPanel Margin="0,0,0,2">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding SubtotalText}" FontFamily="Consolas" />
+                                <TextBlock Text="{loc:Loc Pos_Subtotal}" />
+                            </DockPanel>
+                            <DockPanel Margin="0,0,0,4">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding DiscountText}" FontFamily="Consolas" VerticalAlignment="Center" Width="90" TextAlignment="Right" />
+                                <ui:NumberBox DockPanel.Dock="Right" Value="{Binding DiscountValue, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" Width="110"
+                                              SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc Pos_Discount}" />
+                                <CheckBox DockPanel.Dock="Right" Content="%" IsChecked="{Binding DiscountIsPercent}" Margin="0,0,8,0" MinWidth="0" AutomationProperties.Name="{loc:Loc Rest_DiscountPercent}" />
+                                <TextBlock Text="{loc:Loc Pos_Discount}" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding TotalText}" FontFamily="Consolas" FontSize="24" FontWeight="Bold" />
+                                <TextBlock Text="{loc:Loc Pos_Total}" FontSize="15" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </StackPanel>
+
+                        <Grid>
+                            <TextBlock Text="{loc:Loc Rest_PickTableHint}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="20"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" Visibility="{Binding IsFloor, Converter={StaticResource BoolToVisibility}}" />
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <!-- Sent lines with their kitchen status -->
+                                    <ItemsControl ItemsSource="{Binding Sent}" AutomationProperties.Name="{loc:Loc Rest_SentLines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource TableRow}" Padding="0,4">
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding AmountText}" FontFamily="Consolas" Width="76" TextAlignment="Right" VerticalAlignment="Center" />
+                                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0">
+                                                            <ui:Button Content="{loc:Loc Rest_Serve}" Padding="8,2" Margin="0,0,4,0" Appearance="Success"
+                                                                       Visibility="{Binding CanServe, Converter={StaticResource BoolToVisibility}}"
+                                                                       Command="{Binding DataContext.ServeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                            <ui:Button Icon="{ui:SymbolIcon DismissCircle24}" Padding="6,2" ToolTip="{loc:Loc Rest_VoidLine}" AutomationProperties.Name="{loc:Loc Rest_VoidLine}"
+                                                                       Visibility="{Binding CanVoid, Converter={StaticResource BoolToVisibility}}"
+                                                                       Command="{Binding DataContext.StartVoidCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                        </StackPanel>
+                                                        <StackPanel>
+                                                            <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding QtyText, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" × " /><Run Text="{Binding Description, Mode=OneWay}" /></TextBlock>
+                                                            <TextBlock Text="{Binding NoteText}" FontSize="{StaticResource Font.Caption}" />
+                                                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource LineStatus}" />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <!-- New lines (not sent yet) -->
+                                    <TextBlock Text="{loc:Loc Rest_NewLines}" FontWeight="SemiBold" Margin="0,10,0,4" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                               Visibility="{Binding HasNew, Converter={StaticResource BoolToVisibility}}" />
+                                    <ItemsControl ItemsSource="{Binding New}" AutomationProperties.Name="{loc:Loc Rest_NewLines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource TableRow}" Padding="0,4">
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding AmountText}" FontFamily="Consolas" Width="76" TextAlignment="Right" VerticalAlignment="Center" />
+                                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0">
+                                                            <ui:Button Icon="{ui:SymbolIcon Subtract16}" Padding="6,4" AutomationProperties.Name="{loc:Loc Pos_Less}"
+                                                                       Command="{Binding DataContext.LessCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                            <TextBlock Text="{Binding QtyText}" Width="34" TextAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                                            <ui:Button Icon="{ui:SymbolIcon Add16}" Padding="6,4" AutomationProperties.Name="{loc:Loc Pos_More}"
+                                                                       Command="{Binding DataContext.MoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                        </StackPanel>
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Text="{Binding OptionsText}" FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                            <ui:TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Rest_NoteHint}" Margin="0,2,0,0" Padding="6,2"
+                                                                        FontSize="{StaticResource Font.Caption}" AutomationProperties.Name="{loc:Loc Rest_NoteHint}" />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                    </DockPanel>
+                </ui:Card>
+            </Grid>
+        </DockPanel>
+
+        <!-- ===== Choose a table: the floor plan, over the order screen (erp-saas table picker) ===== -->
+        <Grid Background="#66000000" Visibility="{Binding IsFloor, Converter={StaticResource BoolToVisibility}}">
+            <Border Margin="40,30" Padding="16" CornerRadius="10" Background="{DynamicResource ApplicationBackgroundBrush}"
+                    BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                <DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <ui:Button Content="{loc:Loc Rest_Type_1}" Icon="{ui:SymbolIcon ShoppingBag24}" Margin="0,0,6,0" Command="{Binding NewTakeawayCommand}" CommandParameter="1" />
@@ -177,157 +392,8 @@
                     </ItemsControl>
                 </StackPanel>
             </ScrollViewer>
-        </DockPanel>
-
-        <!-- ===== Order of a table ===== -->
-        <Grid Margin="{StaticResource Page.Padding}" Visibility="{Binding IsOrder, Converter={StaticResource BoolToVisibility}}">
-            <!-- Restaurant: the check on the LEFT, products on the right (the retail POS is the other way round). -->
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="460" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <!-- Products -->
-            <DockPanel Grid.Column="1" Margin="14,0,0,0">
-                <ui:TextBox DockPanel.Dock="Top" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Icon="{ui:SymbolIcon Search24}" Margin="0,0,0,8"
-                            PlaceholderText="{loc:Loc Pos_SearchHint}" AutomationProperties.Name="{loc:Loc Pos_SearchHint}" FontSize="15" />
-                <ListBox DockPanel.Dock="Top" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" DisplayMemberPath="Label"
-                         ItemContainerStyle="{StaticResource Chip}" BorderThickness="0" Background="Transparent" Margin="0,0,0,4"
-                         AutomationProperties.Name="{loc:Loc InvSetup_TabCategories}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                    <ListBox.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel />
-                        </ItemsPanelTemplate>
-                    </ListBox.ItemsPanel>
-                </ListBox>
-                <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" Style="{StaticResource Msg}" Margin="0,6,0,0" />
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <controls:PlainItemsControl ItemsSource="{Binding Tiles}" AutomationProperties.Name="{loc:Loc Nav_Products}">
-                        <controls:PlainItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </controls:PlainItemsControl.ItemsPanel>
-                        <controls:PlainItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Button Style="{StaticResource Tile}" AutomationProperties.Name="{Binding Name}"
-                                        Command="{Binding DataContext.TapCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                            </DataTemplate>
-                        </controls:PlainItemsControl.ItemTemplate>
-                    </controls:PlainItemsControl>
-                </ScrollViewer>
-            </DockPanel>
-
-            <!-- The check -->
-            <ui:Card Grid.Column="0" Padding="14,12" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
-                <DockPanel>
-                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                        <ui:Button DockPanel.Dock="Left" Icon="{ui:SymbolIcon ArrowLeft24}" Margin="0,0,10,0" Command="{Binding BackToFloorCommand}"
-                                   ToolTip="{loc:Loc Rest_Tables}" AutomationProperties.Name="{loc:Loc Rest_Tables}" />
-                        <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon People24}" Command="{Binding StartEditCommand}"
-                                   ToolTip="{loc:Loc Rest_Edit}" AutomationProperties.Name="{loc:Loc Rest_Edit}" />
-                        <StackPanel>
-                            <TextBlock Text="{Binding OrderTitle}" FontSize="20" FontWeight="Bold" />
-                            <TextBlock Text="{Binding OrderInfo}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                    </DockPanel>
-                    <!-- Checks of this table (after a split) -->
-                    <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Checks}" Margin="0,0,0,6" Visibility="{Binding HasChecks, Converter={StaticResource BoolToVisibility}}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <ui:Button Margin="0,0,6,6" Padding="10,4" Command="{Binding DataContext.SwitchCheckCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
-                                    <TextBlock><Run Text="#" /><Run Text="{Binding Number, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Total, StringFormat=N2, Mode=OneWay}" /></TextBlock>
-                                </ui:Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <!-- Totals and actions -->
-                    <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                        <DockPanel Margin="0,0,0,8">
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding TotalText}" FontFamily="Consolas" FontSize="24" FontWeight="Bold" />
-                            <TextBlock Text="{loc:Loc Pos_Total}" FontSize="15" VerticalAlignment="Center" />
-                        </DockPanel>
-                        <UniformGrid Columns="2" Margin="0,0,0,6">
-                            <ui:Button Content="{loc:Loc Rest_Send}" Icon="{ui:SymbolIcon Send24}" Appearance="Primary" Style="{StaticResource Big}" HorizontalAlignment="Stretch" Margin="0,0,3,0"
-                                       Command="{Binding SendCommand}" IsEnabled="{Binding HasNew}" />
-                            <ui:Button Content="{loc:Loc Pos_Pay}" Icon="{ui:SymbolIcon Payment24}" Appearance="Success" Style="{StaticResource Big}" HorizontalAlignment="Stretch" Margin="3,0,0,0"
-                                       Command="{Binding StartPayCommand}" IsEnabled="{Binding HasOrder}" />
-                        </UniformGrid>
-                        <UniformGrid Columns="5" IsEnabled="{Binding HasOrder}">
-                            <ui:Button Content="{loc:Loc Rest_Bill}" Icon="{ui:SymbolIcon Print24}" HorizontalAlignment="Stretch" Margin="0,0,3,0" Padding="4" Command="{Binding PrintBillCommand}" />
-                            <ui:Button Content="{loc:Loc Rest_Move}" Icon="{ui:SymbolIcon ArrowMove24}" HorizontalAlignment="Stretch" Margin="0,0,3,0" Padding="4" Command="{Binding StartMoveCommand}" />
-                            <ui:Button Content="{loc:Loc Rest_Join}" Icon="{ui:SymbolIcon TableAdd24}" HorizontalAlignment="Stretch" Margin="0,0,3,0" Padding="4" Command="{Binding StartJoinCommand}" />
-                            <ui:Button Content="{loc:Loc Rest_Split}" Icon="{ui:SymbolIcon SplitVertical24}" HorizontalAlignment="Stretch" Margin="0,0,3,0" Padding="4" Command="{Binding StartSplitCommand}" />
-                            <ui:Button Content="{loc:Loc Common_Cancel}" Icon="{ui:SymbolIcon Delete24}" HorizontalAlignment="Stretch" Padding="4" Command="{Binding StartVoidCommand}"
-                                       AutomationProperties.Name="{loc:Loc Rest_CancelOrder}" ToolTip="{loc:Loc Rest_CancelOrder}" />
-                        </UniformGrid>
-                    </StackPanel>
-
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel>
-                            <!-- Sent lines with their kitchen status -->
-                            <ItemsControl ItemsSource="{Binding Sent}" AutomationProperties.Name="{loc:Loc Rest_SentLines}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Style="{StaticResource TableRow}" Padding="0,4">
-                                            <DockPanel>
-                                                <TextBlock DockPanel.Dock="Right" Text="{Binding AmountText}" FontFamily="Consolas" Width="76" TextAlignment="Right" VerticalAlignment="Center" />
-                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0">
-                                                    <ui:Button Content="{loc:Loc Rest_Serve}" Padding="8,2" Margin="0,0,4,0" Appearance="Success"
-                                                               Visibility="{Binding CanServe, Converter={StaticResource BoolToVisibility}}"
-                                                               Command="{Binding DataContext.ServeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                                    <ui:Button Icon="{ui:SymbolIcon DismissCircle24}" Padding="6,2" ToolTip="{loc:Loc Rest_VoidLine}" AutomationProperties.Name="{loc:Loc Rest_VoidLine}"
-                                                               Visibility="{Binding CanVoid, Converter={StaticResource BoolToVisibility}}"
-                                                               Command="{Binding DataContext.StartVoidCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                                </StackPanel>
-                                                <StackPanel>
-                                                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding QtyText, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" × " /><Run Text="{Binding Description, Mode=OneWay}" /></TextBlock>
-                                                    <TextBlock Text="{Binding NoteText}" FontSize="{StaticResource Font.Caption}" />
-                                                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource LineStatus}" />
-                                                </StackPanel>
-                                            </DockPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-
-                            <!-- New lines (not sent yet) -->
-                            <TextBlock Text="{loc:Loc Rest_NewLines}" FontWeight="SemiBold" Margin="0,10,0,4" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                                       Visibility="{Binding HasNew, Converter={StaticResource BoolToVisibility}}" />
-                            <ItemsControl ItemsSource="{Binding New}" AutomationProperties.Name="{loc:Loc Rest_NewLines}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Style="{StaticResource TableRow}" Padding="0,4">
-                                            <DockPanel>
-                                                <TextBlock DockPanel.Dock="Right" Text="{Binding AmountText}" FontFamily="Consolas" Width="76" TextAlignment="Right" VerticalAlignment="Center" />
-                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0">
-                                                    <ui:Button Icon="{ui:SymbolIcon Subtract16}" Padding="6,4" AutomationProperties.Name="{loc:Loc Pos_Less}"
-                                                               Command="{Binding DataContext.LessCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                                    <TextBlock Text="{Binding QtyText}" Width="34" TextAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" />
-                                                    <ui:Button Icon="{ui:SymbolIcon Add16}" Padding="6,4" AutomationProperties.Name="{loc:Loc Pos_More}"
-                                                               Command="{Binding DataContext.MoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                                </StackPanel>
-                                                <StackPanel>
-                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding OptionsText}" FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                                    <ui:TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Rest_NoteHint}" Margin="0,2,0,0" Padding="6,2"
-                                                                FontSize="{StaticResource Font.Caption}" AutomationProperties.Name="{loc:Loc Rest_NoteHint}" />
-                                                </StackPanel>
-                                            </DockPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </ScrollViewer>
                 </DockPanel>
-            </ui:Card>
+            </Border>
         </Grid>
 
         <!-- ===== Variants / options ===== -->
@@ -496,6 +562,20 @@
                         <TextBlock DockPanel.Dock="Right" Text="{Binding DueText}" FontFamily="Consolas" FontSize="24" FontWeight="Bold" />
                         <TextBlock Text="{loc:Loc Pos_Due}" VerticalAlignment="Center" FontSize="15" />
                     </DockPanel>
+                    <!-- Document type (cash sale / credit sale / internal use) and customer, like the erp-saas payment -->
+                    <UniformGrid Columns="2" Margin="0,0,0,8">
+                        <StackPanel Margin="0,0,6,0">
+                            <TextBlock Text="{loc:Loc Pos_DocType}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding DocumentTypes}" SelectedItem="{Binding PayDocumentType}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Pos_DocType}" />
+                        </StackPanel>
+                        <StackPanel Margin="6,0,0,0">
+                            <TextBlock Text="{loc:Loc Pos_Customer}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding Customers}" SelectedItem="{Binding PayCustomer}" DisplayMemberPath="Name" IsEditable="True" IsTextSearchEnabled="True"
+                                      TextSearch.TextPath="Name" AutomationProperties.Name="{loc:Loc Pos_Customer}" />
+                        </StackPanel>
+                    </UniformGrid>
+                    <CheckBox Content="{loc:Loc Rest_IssueInvoice}" IsChecked="{Binding IssueInvoice}" Margin="0,0,0,8" Visibility="{Binding NeedsPayment, Converter={StaticResource BoolToVisibility}}" />
+                    <StackPanel Visibility="{Binding NeedsPayment, Converter={StaticResource BoolToVisibility}}">
                     <DockPanel Margin="0,0,0,8">
                         <ui:NumberBox DockPanel.Dock="Right" Width="150" Value="{Binding Tip, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2"
                                       SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc Pos_Tip}" />
@@ -548,6 +628,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <TextBlock Text="{Binding RemainingText}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,8,0,8" />
+                    </StackPanel>
                     <TextBlock Text="{Binding Message}" Style="{StaticResource Msg}" Margin="0,0,0,8" />
                     <ui:Button Content="{loc:Loc Pos_Confirm}" Icon="{ui:SymbolIcon Checkmark24}" Appearance="Primary" Style="{StaticResource Big}" HorizontalAlignment="Stretch"
                                Command="{Binding ConfirmPaymentCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" />

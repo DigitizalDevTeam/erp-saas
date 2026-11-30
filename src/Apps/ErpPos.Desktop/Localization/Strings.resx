@@ -1688,4 +1688,22 @@
   <data name="Nav_WarehouseLoss" xml:space="preserve"><value>Warehouse loss</value></data>
   <data name="Nav_Warehouses" xml:space="preserve"><value>Warehouses</value></data>
   <data name="Nav_Zones" xml:space="preserve"><value>Zones</value></data>
+  <data name="Rest_OrderType" xml:space="preserve"><value>Order type</value></data>
+  <data name="Rest_ChooseTable" xml:space="preserve"><value>Choose table</value></data>
+  <data name="Rest_SendProduction" xml:space="preserve"><value>Send to production</value></data>
+  <data name="Rest_KitchenSlip" xml:space="preserve"><value>Print kitchen slip</value></data>
+  <data name="Rest_Transfer" xml:space="preserve"><value>Transfer items</value></data>
+  <data name="Rest_Empty" xml:space="preserve"><value>Empty cart</value></data>
+  <data name="Rest_ViewBill" xml:space="preserve"><value>View bill</value></data>
+  <data name="Rest_LegendSent" xml:space="preserve"><value>Sent</value></data>
+  <data name="Rest_LegendPreparing" xml:space="preserve"><value>Preparing</value></data>
+  <data name="Rest_LegendReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="Rest_DiscountPercent" xml:space="preserve"><value>Discount in percent</value></data>
+  <data name="Rest_PickTableHint" xml:space="preserve"><value>Choose a table, or start a takeaway, delivery or kiosk order at the top.</value></data>
+  <data name="Rest_NothingSent" xml:space="preserve"><value>Nothing has been sent to the kitchen yet.</value></data>
+  <data name="Rest_CreditNeedsCustomer" xml:space="preserve"><value>A credit sale needs a named customer.</value></data>
+  <data name="Rest_IssueInvoice" xml:space="preserve"><value>Issue an invoice (FR)</value></data>
+  <data name="Pos_Subtotal" xml:space="preserve"><value>Sub-total</value></data>
+  <data name="Pos_Discount" xml:space="preserve"><value>Discount</value></data>
+  <data name="Pos_NoRestaurantBranch" xml:space="preserve"><value>This till's branch is not set up as a restaurant, so the retail POS is shown. Tick "Restaurant" for the branch in Settings → Branches.</value></data>
 </root>

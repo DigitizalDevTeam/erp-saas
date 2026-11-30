@@ -261,6 +261,12 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         }
 
         HasModes = Modes.Count > 1;
+        if (PreferredMode == 1 && !restaurant)
+        {
+            // "Restaurant POS" on a branch that is not a restaurant: say why the retail POS opens.
+            Show(LocalizationManager.Instance["Pos_NoRestaurantBranch"], error: true);
+        }
+
         Mode = Modes.FirstOrDefault(m => m.Value == (PreferredMode ?? Mode?.Value)) ?? Modes[0];
         PreferredMode = null;
     }

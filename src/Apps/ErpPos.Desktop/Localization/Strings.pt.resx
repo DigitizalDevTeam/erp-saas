@@ -1688,4 +1688,22 @@
   <data name="Nav_WarehouseLoss" xml:space="preserve"><value>Perdas de armazém</value></data>
   <data name="Nav_Warehouses" xml:space="preserve"><value>Armazéns</value></data>
   <data name="Nav_Zones" xml:space="preserve"><value>Zonas</value></data>
+  <data name="Rest_OrderType" xml:space="preserve"><value>Tipo de pedido</value></data>
+  <data name="Rest_ChooseTable" xml:space="preserve"><value>Escolher mesa</value></data>
+  <data name="Rest_SendProduction" xml:space="preserve"><value>Enviar para produção</value></data>
+  <data name="Rest_KitchenSlip" xml:space="preserve"><value>Imprimir talão de cozinha</value></data>
+  <data name="Rest_Transfer" xml:space="preserve"><value>Transferir artigos</value></data>
+  <data name="Rest_Empty" xml:space="preserve"><value>Esvaziar</value></data>
+  <data name="Rest_ViewBill" xml:space="preserve"><value>Ver conta</value></data>
+  <data name="Rest_LegendSent" xml:space="preserve"><value>Enviado</value></data>
+  <data name="Rest_LegendPreparing" xml:space="preserve"><value>Em preparação</value></data>
+  <data name="Rest_LegendReady" xml:space="preserve"><value>Pronto</value></data>
+  <data name="Rest_DiscountPercent" xml:space="preserve"><value>Desconto em percentagem</value></data>
+  <data name="Rest_PickTableHint" xml:space="preserve"><value>Escolha uma mesa, ou comece um pedido para levar, entrega ou quiosque no topo.</value></data>
+  <data name="Rest_NothingSent" xml:space="preserve"><value>Ainda nada foi enviado para a cozinha.</value></data>
+  <data name="Rest_CreditNeedsCustomer" xml:space="preserve"><value>Uma venda a crédito precisa de um cliente identificado.</value></data>
+  <data name="Rest_IssueInvoice" xml:space="preserve"><value>Emitir factura-recibo (FR)</value></data>
+  <data name="Pos_Subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Pos_Discount" xml:space="preserve"><value>Desconto</value></data>
+  <data name="Pos_NoRestaurantBranch" xml:space="preserve"><value>A filial desta caixa não está configurada como restaurante, por isso é mostrado o POS de retalho. Marque "Restaurante" na filial em Configurações → Filiais.</value></data>
 </root>
