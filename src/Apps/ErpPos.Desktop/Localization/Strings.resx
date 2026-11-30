@@ -1589,4 +1589,7 @@
   <data name="Products_Qty" xml:space="preserve"><value>Quantity</value></data>
   <data name="Products_Type" xml:space="preserve"><value>Type</value></data>
   <data name="Products_ListHint" xml:space="preserve"><value>Double-click a row (or the pencil) to edit it in its own window.</value></data>
+  <data name="ProdForm_Product" xml:space="preserve"><value>Product details</value></data>
+  <data name="ProdForm_PriceIncludesVat" xml:space="preserve"><value>Price includes VAT?</value></data>
+  <data name="ProdForm_Pos" xml:space="preserve"><value>POS and restaurant</value></data>
 </root>

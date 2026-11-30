@@ -593,6 +593,13 @@ public partial class ProductEditorWindow
     public ProductEditorWindow() => InitializeComponent();
 
     private void OnClose(object sender, System.Windows.RoutedEventArgs e) => Close();
+
+    /// <summary>The form is one long page: the wheel always scrolls it, even over a list or grid inside it.</summary>
+    private void OnBodyWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        Body.ScrollToVerticalOffset(Body.VerticalOffset - e.Delta);
+        e.Handled = true;
+    }
 }
 
 /// <summary>One row of the products list: the summary plus its display texts.</summary>

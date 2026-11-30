@@ -1589,4 +1589,7 @@
   <data name="Products_Qty" xml:space="preserve"><value>Quantidade</value></data>
   <data name="Products_Type" xml:space="preserve"><value>Tipo</value></data>
   <data name="Products_ListHint" xml:space="preserve"><value>Faça duplo clique numa linha (ou no lápis) para a editar na sua própria janela.</value></data>
+  <data name="ProdForm_Product" xml:space="preserve"><value>Detalhes do produto</value></data>
+  <data name="ProdForm_PriceIncludesVat" xml:space="preserve"><value>O preço inclui IVA?</value></data>
+  <data name="ProdForm_Pos" xml:space="preserve"><value>POS e restaurante</value></data>
 </root>
