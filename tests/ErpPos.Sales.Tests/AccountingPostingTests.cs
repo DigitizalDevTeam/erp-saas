@@ -589,6 +589,53 @@ public sealed class AccountingPostingTests : IDisposable
     }
 
     [Fact]
+    public async Task ADailySpecialSellsOnItsDayAtItsPriceAndTakesTheDishIngredients()
+    {
+        var Day = DateOnly.FromDateTime(DateTime.Now); // the shop's date (the POS shows the specials of the server's local day)
+        var tomato = NewProduct("Tomate", 0);
+        var fish = NewProduct("Peixe", 0);
+        await Receive(tomato, 10, 20);
+        await Receive(fish, 5, 100);
+        var sauce = new Product(ProductKind.Composite, "MOLHO", "Molho de tomate", _un.Id) { SalePrice = 50, PriceIncludesTax = true, ShowOnPos = true };
+        _db.AddRange(sauce, new ProductTax(sauce.Id, _vat));
+        var r = new Recipe(sauce.Id, Guid.Empty, 1, 1, _un.Id) { Status = RecipeStatus.Approved };
+        _db.AddRange(r, new RecipeLine(r.Id, tomato.Id, 2, _un.Id));
+        await _db.SaveChangesAsync();
+        var specials = new DailySpecialService(_db, new SystemClock(), new TillActor(Guid.NewGuid()));
+        var directory = new ProductDirectory(new ProductService(_db, new FakeNumbering(), new Vat16(_vat), new SystemClock()), _db);
+
+        // Plate of the day from the menu dish at 34.80 (the menu dish keeps its 50), and boiled fish made up on the spot.
+        var made = await specials.CreateFromDishAsync(new CreateSpecialRequest(Day, sauce.Id, 34.80m, 20, null));
+        Assert.True(made.Success, made.ErrorMessage);
+        var spot = await specials.CreateOnTheSpotAsync(new CreateOnTheSpotRequest(Day, "Peixe cozido", 116, 1, _un.Id, null, 1, [_vat],
+            [new SpecialIngredient(fish.Id, 1, _un.Id)], "Cliente pediu"));
+        Assert.True(spot.Success, spot.ErrorMessage);
+        await specials.CreateFromDishAsync(new CreateSpecialRequest(Day.AddDays(1), sauce.Id, 30, 20, null));
+
+        var list = await specials.ListAsync(Day, Day);
+        Assert.Equal(2, list.Count);
+        var special = list.Single(s => s.Kind == 0);
+        Assert.Equal(("Molho de tomate", "Molho de tomate", 34.80m), (special.Name, special.Source, special.Price));
+
+        // On the POS today: under the specials category; tomorrow's special is not there yet.
+        var catalog = await directory.PosCatalogAsync();
+        var onPos = catalog.Products.Where(p => p.CategoryId == DailySpecialApi.CategoryId).ToList();
+        Assert.Equal(2, onPos.Count);
+        Assert.Equal(DailySpecialApi.CategoryId, catalog.Categories[0].Id);
+        Assert.Contains(catalog.Products, p => p.Id == sauce.Id && p.Price == 50);
+
+        var dish = await _db.Set<Product>().SingleAsync(p => p.Id == special.ProductId);
+        Assert.True((await Sell(dish, 2, [new PosPaymentRequest(await Method("CASH"), 69.60m)])).Success);
+        var boiled = await _db.Set<Product>().SingleAsync(p => p.Name == "Peixe cozido");
+        Assert.True((await Sell(boiled, 1, [new PosPaymentRequest(await Method("CASH"), 116)])).Success);
+        Assert.Equal((6m, 4m), (OnHand(tomato), OnHand(fish)));
+
+        Assert.True((await specials.CancelAsync(special.Id)).Success);
+        Assert.DoesNotContain((await directory.PosCatalogAsync()).Products, p => p.Id == special.ProductId);
+        await AssertBooksBalance();
+    }
+
+    [Fact]
     public async Task AMappingOverrideSendsACategorysSalesToItsOwnAccount()
     {
         var food = new Category("Restaurante", null);

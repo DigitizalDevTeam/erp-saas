@@ -1759,4 +1759,27 @@
   <data name="Band_2" xml:space="preserve"><value>Bom−</value></data>
   <data name="Band_3" xml:space="preserve"><value>Mau</value></data>
   <data name="Band_4" xml:space="preserve"><value>Muito mau</value></data>
+  <data name="Nav_DailySpecials" xml:space="preserve"><value>Pratos do dia</value></data>
+  <data name="Special_Category" xml:space="preserve"><value>★ Pratos do dia</value></data>
+  <data name="SpecialKind_0" xml:space="preserve"><value>Prato do menu</value></data>
+  <data name="SpecialKind_1" xml:space="preserve"><value>Feito na hora</value></data>
+  <data name="Special_Active" xml:space="preserve"><value>Activo</value></data>
+  <data name="Special_Expired" xml:space="preserve"><value>Expirado</value></data>
+  <data name="Special_Cancelled" xml:space="preserve"><value>Anulado</value></data>
+  <data name="Special_PrevWeek" xml:space="preserve"><value>Semana anterior</value></data>
+  <data name="Special_NextWeek" xml:space="preserve"><value>Semana seguinte</value></data>
+  <data name="Special_Portions" xml:space="preserve"><value>Porções</value></data>
+  <data name="Special_Price" xml:space="preserve"><value>Preço especial</value></data>
+  <data name="Special_Dish" xml:space="preserve"><value>Prato do menu</value></data>
+  <data name="Special_FromDish" xml:space="preserve"><value>Prato do dia a partir de um prato do menu</value></data>
+  <data name="Special_Add" xml:space="preserve"><value>Adicionar ao dia</value></data>
+  <data name="Special_OnTheSpot" xml:space="preserve"><value>Prato feito na hora</value></data>
+  <data name="Special_OnTheSpotHint" xml:space="preserve"><value>Para um cliente que pede algo fora do menu (ex.: peixe cozido: peixe, água, sal). Vende-se logo no POS.</value></data>
+  <data name="Special_DishName" xml:space="preserve"><value>Nome do prato</value></data>
+  <data name="Special_AddIngredient" xml:space="preserve"><value>Adicionar ingrediente</value></data>
+  <data name="Special_Create" xml:space="preserve"><value>Criar e vender</value></data>
+  <data name="Special_Cancel" xml:space="preserve"><value>Anular prato do dia</value></data>
+  <data name="Special_ChooseDish" xml:space="preserve"><value>Escolha o prato do menu.</value></data>
+  <data name="Special_SpotIncomplete" xml:space="preserve"><value>Indique o nome do prato e pelo menos um ingrediente.</value></data>
+  <data name="Special_Hint" xml:space="preserve"><value>Um prato do dia aparece no POS (em ★ Pratos do dia) só na sua data, ao seu preço; o prato do menu não muda. Uma venda tira do stock os ingredientes do prato.</value></data>
 </root>

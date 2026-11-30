@@ -231,7 +231,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
             }
 
             var keep = SelectedCategory?.Id;
-            Categories.ReplaceAll([new OptionItem(null, "Pos_AllProducts"), .. _catalog.Categories.Select(c => new OptionItem(c.Id, c.Name))]);
+            Categories.ReplaceAll([new OptionItem(null, "Pos_AllProducts"), .. _catalog.Categories.Select(c => new OptionItem(c.Id, c.Id == DailySpecialApi.CategoryId ? "Special_Category" : c.Name))]);
             SelectedCategory = Categories.FirstOrDefault(c => c.Id == keep) ?? Categories[0];
             await LoadCustomersAsync().ConfigureAwait(true);
             FilterTiles();

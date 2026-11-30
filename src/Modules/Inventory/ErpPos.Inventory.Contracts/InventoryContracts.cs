@@ -548,6 +548,35 @@ public sealed record SavePlanLine(Guid ProductId, decimal PerGuest, decimal Extr
 
 public sealed record SaveProductionPlanRequest(DateOnly Date, Guid WarehouseId, int ExpectedGuests, string? Note, IReadOnlyList<SavePlanLine> Lines);
 
+// ---- daily specials (erp-saas "Daily Specials") -----------------------------------------------
+
+public static class DailySpecialApi
+{
+    /// <summary>GET ?from=&amp;to= ; POST <see cref="CreateSpecialRequest"/> (from a dish) ; specials of a week or a day.</summary>
+    public const string Specials = "/api/v1/kitchen/specials";
+
+    /// <summary>POST <see cref="CreateOnTheSpotRequest"/>: a dish made up for a guest, with its ingredients.</summary>
+    public const string OnTheSpot = "/api/v1/kitchen/specials/on-the-spot";
+
+    public static string Cancel(Guid id) => $"/api/v1/kitchen/specials/{id}/cancel";
+
+    /// <summary>The POS category the day's specials appear under (first on the product bar).</summary>
+    public static readonly Guid CategoryId = new("5bec1a10-0000-4000-8000-000000000001");
+}
+
+public sealed record CreateSpecialRequest(DateOnly Date, Guid SourceProductId, decimal Price, decimal PlannedQty, string? Note);
+
+public sealed record SpecialIngredient(Guid ProductId, decimal Qty, Guid UnitId);
+
+/// <param name="TaxCodeIds">VAT of the dish (usually the standard rate).</param>
+public sealed record CreateOnTheSpotRequest(DateOnly Date, string Name, decimal Price, decimal PlannedQty, Guid BaseUnitId, Guid? CategoryId, int ProductionZone,
+    IReadOnlyList<Guid> TaxCodeIds, IReadOnlyList<SpecialIngredient> Ingredients, string? Note);
+
+/// <param name="Kind">0 from a menu dish, 1 made up on the spot.</param>
+/// <param name="Status">0 active, 1 cancelled.</param>
+public sealed record DailySpecialDto(Guid Id, DateOnly Date, Guid ProductId, string Name, string? Source, int Kind, decimal Price, decimal PlannedQty, int Status,
+    string? Note);
+
 // ---- kitchen cost control (erp-saas "Cost Control") -------------------------------------------
 
 public static class CostControlApi

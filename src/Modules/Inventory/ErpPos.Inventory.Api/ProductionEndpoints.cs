@@ -45,6 +45,18 @@ public static class ProductionEndpoints
         app.MapGet(ProductionApi.Report, async (DateOnly? from, DateOnly? to, ProductionService s, CancellationToken ct) =>
             Results.Ok(await s.ReportAsync(from ?? new DateOnly(Today.Year, Today.Month, 1), to ?? Today, ct).ConfigureAwait(false)))
             .RequirePermission(ProductionPermissions.Manage);
+        app.MapGet(DailySpecialApi.Specials, async (DateOnly? from, DateOnly? to, DailySpecialService s, CancellationToken ct) =>
+        {
+            var start = from ?? DateOnly.FromDateTime(DateTime.Now); // the shop's day, like the POS
+            return Results.Ok(await s.ListAsync(start, to ?? start.AddDays(6), ct).ConfigureAwait(false));
+        }).RequireAnyPermission(ProductionPermissions.Manage, "production.screen");
+        app.MapPost(DailySpecialApi.Specials, async (CreateSpecialRequest r, DailySpecialService s, CancellationToken ct) =>
+            Results.Ok(await s.CreateFromDishAsync(r, ct).ConfigureAwait(false))).RequirePermission(ProductionPermissions.Manage);
+        app.MapPost(DailySpecialApi.OnTheSpot, async (CreateOnTheSpotRequest r, DailySpecialService s, CancellationToken ct) =>
+            Results.Ok(await s.CreateOnTheSpotAsync(r, ct).ConfigureAwait(false))).RequirePermission(ProductionPermissions.Manage);
+        app.MapPost("/api/v1/kitchen/specials/{id:guid}/cancel", async (Guid id, DailySpecialService s, CancellationToken ct) =>
+            Results.Ok(await s.CancelAsync(id, ct).ConfigureAwait(false))).RequirePermission(ProductionPermissions.Manage);
+
         app.MapGet(CostControlApi.Dishes, async (string? search, bool? alertsOnly, CostControlService s, CancellationToken ct) =>
             Results.Ok(await s.DishesAsync(search, alertsOnly ?? false, ct).ConfigureAwait(false))).RequirePermission(ProductionPermissions.Manage);
         return app;

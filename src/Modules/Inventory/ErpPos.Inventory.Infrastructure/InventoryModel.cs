@@ -187,6 +187,15 @@ public sealed class InventoryModel : IModuleModel
             e.HasIndex(x => new { x.Date, x.WarehouseId });
         });
 
+        modelBuilder.Entity<DailySpecial>(e =>
+        {
+            e.ToTable("inv_daily_special");
+            e.Property(x => x.Price).HasPrecision(19, 4);
+            e.Property(x => x.PlannedQty).HasPrecision(19, 6);
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.HasIndex(x => new { x.Date, x.Status });
+        });
+
         modelBuilder.Entity<ProductionPlanLine>(e =>
         {
             e.ToTable("inv_production_plan_line");

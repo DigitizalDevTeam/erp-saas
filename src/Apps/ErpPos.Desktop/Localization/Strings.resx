@@ -1759,4 +1759,27 @@
   <data name="Band_2" xml:space="preserve"><value>Good−</value></data>
   <data name="Band_3" xml:space="preserve"><value>Bad</value></data>
   <data name="Band_4" xml:space="preserve"><value>Very bad</value></data>
+  <data name="Nav_DailySpecials" xml:space="preserve"><value>Daily specials</value></data>
+  <data name="Special_Category" xml:space="preserve"><value>★ Plates of the day</value></data>
+  <data name="SpecialKind_0" xml:space="preserve"><value>Menu dish</value></data>
+  <data name="SpecialKind_1" xml:space="preserve"><value>On the spot</value></data>
+  <data name="Special_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Special_Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Special_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Special_PrevWeek" xml:space="preserve"><value>Previous week</value></data>
+  <data name="Special_NextWeek" xml:space="preserve"><value>Next week</value></data>
+  <data name="Special_Portions" xml:space="preserve"><value>Portions</value></data>
+  <data name="Special_Price" xml:space="preserve"><value>Special price</value></data>
+  <data name="Special_Dish" xml:space="preserve"><value>Menu dish</value></data>
+  <data name="Special_FromDish" xml:space="preserve"><value>Plate of the day from a menu dish</value></data>
+  <data name="Special_Add" xml:space="preserve"><value>Add to the day</value></data>
+  <data name="Special_OnTheSpot" xml:space="preserve"><value>Dish made up on the spot</value></data>
+  <data name="Special_OnTheSpotHint" xml:space="preserve"><value>For a guest who asks for something not on the menu (e.g. boiled fish: fish, water, salt). Sellable at once on the POS.</value></data>
+  <data name="Special_DishName" xml:space="preserve"><value>Dish name</value></data>
+  <data name="Special_AddIngredient" xml:space="preserve"><value>Add ingredient</value></data>
+  <data name="Special_Create" xml:space="preserve"><value>Create and sell</value></data>
+  <data name="Special_Cancel" xml:space="preserve"><value>Cancel special</value></data>
+  <data name="Special_ChooseDish" xml:space="preserve"><value>Choose the menu dish.</value></data>
+  <data name="Special_SpotIncomplete" xml:space="preserve"><value>Enter the dish name and at least one ingredient.</value></data>
+  <data name="Special_Hint" xml:space="preserve"><value>A plate of the day is on the POS (under ★ Plates of the day) only on its date, at its own price; the menu dish is not changed. A sale takes the dish's ingredients from stock.</value></data>
 </root>

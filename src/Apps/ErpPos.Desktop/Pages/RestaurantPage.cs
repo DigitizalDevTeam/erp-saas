@@ -100,7 +100,7 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
         {
             _catalog = await api.GetAsync<PosCatalogDto>(SalesApi.Catalog).ConfigureAwait(true) ?? new([], []);
             var keep = Category?.Id;
-            Categories.ReplaceAll([new OptionItem(null, "Pos_AllProducts"), .. _catalog.Categories.Select(c => new OptionItem(c.Id, c.Name))]);
+            Categories.ReplaceAll([new OptionItem(null, "Pos_AllProducts"), .. _catalog.Categories.Select(c => new OptionItem(c.Id, c.Id == DailySpecialApi.CategoryId ? "Special_Category" : c.Name))]);
             Category = Categories.FirstOrDefault(c => c.Id == keep) ?? Categories[0];
         }
         catch (HttpRequestException)
