@@ -13,7 +13,7 @@
         <!-- Menu entry: icon + label; label hidden in compact mode. -->
         <!-- Sub-menu entries (erp-saas ▸ menus) are indented and smaller; a header shows a chevron. -->
         <DataTemplate x:Key="NavItemTemplate" DataType="{x:Type shell:NavItem}">
-            <DockPanel Height="{StaticResource Row.Compact}" ToolTip="{loc:LocKey TitleKey}" LastChildFill="True">
+            <DockPanel x:Name="Row" Height="{StaticResource Row.Compact}" ToolTip="{loc:LocKey TitleKey}" LastChildFill="True">
                 <ui:SymbolIcon x:Name="Chevron" DockPanel.Dock="Right" Symbol="ChevronDown16" FontSize="12" VerticalAlignment="Center" Margin="0,0,4,0"
                                Visibility="Collapsed" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 <StackPanel x:Name="Body" Orientation="Horizontal">
@@ -27,12 +27,24 @@
                 <DataTrigger Binding="{Binding IsHeader}" Value="True">
                     <Setter TargetName="Chevron" Property="Visibility" Value="Visible" />
                 </DataTrigger>
+                <!-- Sub-menu entries: text only, indented, shorter rows (like the erp-saas dropdowns). -->
                 <DataTrigger Binding="{Binding IsChild}" Value="True">
-                    <Setter TargetName="Body" Property="Margin" Value="18,0,0,0" />
-                    <Setter TargetName="Icon" Property="FontSize" Value="14" />
+                    <Setter TargetName="Row" Property="Height" Value="24" />
+                    <Setter TargetName="Body" Property="Margin" Value="34,0,0,0" />
+                    <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="Label" Property="FontSize" Value="13" />
-                    <Setter TargetName="Label" Property="MaxWidth" Value="140" />
+                    <Setter TargetName="Label" Property="MaxWidth" Value="150" />
                 </DataTrigger>
+                <!-- Narrow menu (icons only): a sub-menu entry keeps a small icon, or it would be blank. -->
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsChild}" Value="True" />
+                        <Condition Binding="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="Body" Property="Margin" Value="0" />
+                    <Setter TargetName="Icon" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Icon" Property="FontSize" Value="14" />
+                </MultiDataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
 
@@ -48,9 +60,13 @@
                             <Border x:Name="Bg" CornerRadius="4" Background="Transparent" Padding="8,2" />
                             <Border x:Name="Bar" Width="3" Height="16" CornerRadius="2" HorizontalAlignment="Left"
                                     Background="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Collapsed" />
-                            <ContentPresenter Margin="8,2" />
+                            <ContentPresenter x:Name="Content" Margin="8,2" />
                         </Grid>
                         <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsChild}" Value="True">
+                                <Setter TargetName="Content" Property="Margin" Value="8,0" />
+                                <Setter TargetName="Bar" Property="Height" Value="12" />
+                            </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
                             </Trigger>
