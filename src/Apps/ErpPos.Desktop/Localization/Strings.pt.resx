@@ -1742,4 +1742,21 @@
   <data name="RRepCol_Cost" xml:space="preserve"><value>Custo</value></data>
   <data name="RRepCol_Profit" xml:space="preserve"><value>Lucro</value></data>
   <data name="RRep_Totals" xml:space="preserve"><value>{0} linhas · valor {1} · custo {2} · lucro {3}</value></data>
+  <data name="Nav_CostControl" xml:space="preserve"><value>Controlo de custos</value></data>
+  <data name="Nav_CostAlerts" xml:space="preserve"><value>Alertas de custo</value></data>
+  <data name="Cost_AlertsOnly" xml:space="preserve"><value>Só alertas (mau / muito mau)</value></data>
+  <data name="Cost_Hint" xml:space="preserve"><value>Custo alimentar = custo da receita de uma porção (ingredientes com a perda, ao custo médio de stock) ÷ preço de venda sem IVA. Faixas: até 28 % excelente, 29–32 bom, 33–36 bom−, 37–41 mau, acima de 41 muito mau. Real = a última ordem de produção.</value></data>
+  <data name="Cost_NetPrice" xml:space="preserve"><value>Preço s/ IVA</value></data>
+  <data name="Cost_Portion" xml:space="preserve"><value>Custo da porção</value></data>
+  <data name="Cost_FoodCost" xml:space="preserve"><value>Custo alim. %</value></data>
+  <data name="Cost_Band" xml:space="preserve"><value>Faixa</value></data>
+  <data name="Cost_Actual" xml:space="preserve"><value>Custo real</value></data>
+  <data name="Cost_ActualPct" xml:space="preserve"><value>Real %</value></data>
+  <data name="Cost_ActualBand" xml:space="preserve"><value>Faixa real</value></data>
+  <data name="Cost_Summary" xml:space="preserve"><value>{0} pratos · {1} alertas</value></data>
+  <data name="Band_0" xml:space="preserve"><value>Excelente</value></data>
+  <data name="Band_1" xml:space="preserve"><value>Bom</value></data>
+  <data name="Band_2" xml:space="preserve"><value>Bom−</value></data>
+  <data name="Band_3" xml:space="preserve"><value>Mau</value></data>
+  <data name="Band_4" xml:space="preserve"><value>Muito mau</value></data>
 </root>

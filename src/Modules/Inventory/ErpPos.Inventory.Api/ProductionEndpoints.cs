@@ -45,6 +45,8 @@ public static class ProductionEndpoints
         app.MapGet(ProductionApi.Report, async (DateOnly? from, DateOnly? to, ProductionService s, CancellationToken ct) =>
             Results.Ok(await s.ReportAsync(from ?? new DateOnly(Today.Year, Today.Month, 1), to ?? Today, ct).ConfigureAwait(false)))
             .RequirePermission(ProductionPermissions.Manage);
+        app.MapGet(CostControlApi.Dishes, async (string? search, bool? alertsOnly, CostControlService s, CancellationToken ct) =>
+            Results.Ok(await s.DishesAsync(search, alertsOnly ?? false, ct).ConfigureAwait(false))).RequirePermission(ProductionPermissions.Manage);
         return app;
     }
 }

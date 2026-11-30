@@ -548,4 +548,41 @@ public sealed record SavePlanLine(Guid ProductId, decimal PerGuest, decimal Extr
 
 public sealed record SaveProductionPlanRequest(DateOnly Date, Guid WarehouseId, int ExpectedGuests, string? Note, IReadOnlyList<SavePlanLine> Lines);
 
+// ---- kitchen cost control (erp-saas "Cost Control") -------------------------------------------
+
+public static class CostControlApi
+{
+    /// <summary>GET ?search=&amp;alertsOnly= → <see cref="DishCostDto"/> per dish with an approved recipe.</summary>
+    public const string Dishes = "/api/v1/kitchen/cost-control";
+}
+
+/// <summary>Food-cost bands (erp-saas): ≤ 28 % excellent, 29–32 good, 33–36 good−, 37–41 bad, over 41 very bad.</summary>
+public static class FoodCostBands
+{
+    public const int Excellent = 0;
+    public const int Good = 1;
+    public const int GoodMinus = 2;
+    public const int Bad = 3;
+    public const int VeryBad = 4;
+
+    public static int Of(decimal pct) => pct switch
+    {
+        <= 28.99m => Excellent,
+        <= 32.99m => Good,
+        <= 36.99m => GoodMinus,
+        <= 41m => Bad,
+        _ => VeryBad,
+    };
+
+    /// <summary>Bad and very bad bands raise an alert.</summary>
+    public static bool IsAlert(int band) => band >= Bad;
+}
+
+/// <param name="NetPrice">Sale price without VAT (what the food cost is measured against).</param>
+/// <param name="PortionCost">Recipe cost of one unit of the dish: ingredients with their loss, at average stock cost.</param>
+/// <param name="ActualUnitCost">Unit cost of the latest completed production order (null when never produced).</param>
+/// <param name="Band">Band of the expected food cost; ActualBand the band of the actual cost.</param>
+public sealed record DishCostDto(Guid ProductId, string Code, string Name, int RecipeVersion, decimal SalePrice, decimal NetPrice, decimal PortionCost,
+    decimal FoodCostPct, int Band, decimal? ActualUnitCost, decimal? ActualPct, int? ActualBand, bool IsAlert);
+
 public sealed record ProductionReportRowDto(Guid ProductId, string Product, int Orders, decimal Planned, decimal Produced, decimal Cost, decimal UnitCost, decimal YieldPct);

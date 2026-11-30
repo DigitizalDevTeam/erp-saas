@@ -561,6 +561,34 @@ public sealed class AccountingPostingTests : IDisposable
     }
 
     [Fact]
+    public async Task CostControlBandsADishByItsFoodCostAndRaisesAnAlert()
+    {
+        var tomato = NewProduct("Tomate", 0);
+        await Receive(tomato, 10, 20);                                     // 20 per tomato
+        // 1 recipe = 10 portions from 2 tomatoes (+10 % loss) = 44 → 4.40 a portion.
+        var sauce = new Product(ProductKind.Composite, "MOLHO", "Molho de tomate", _un.Id) { SalePrice = 17.40m, PriceIncludesTax = true };
+        var soup = new Product(ProductKind.Composite, "SOPA", "Sopa", _un.Id) { SalePrice = 11.60m, PriceIncludesTax = true };
+        _db.AddRange(sauce, soup, new ProductTax(sauce.Id, _vat), new ProductTax(soup.Id, _vat));
+        foreach (var dish in new[] { sauce, soup })
+        {
+            var r = new Recipe(dish.Id, Guid.Empty, 1, 10, _un.Id) { Status = RecipeStatus.Approved };
+            _db.AddRange(r, new RecipeLine(r.Id, tomato.Id, 2, _un.Id) { LossPct = 10 });
+        }
+
+        await _db.SaveChangesAsync();
+        var cost = new CostControlService(_db, new UnitConverter(_db), new Vat16(_vat));
+        var all = await cost.DishesAsync(null, false);
+
+        // Sauce: 17.40 incl. 16 % = 15.00 net → 4.40 / 15 = 29.3 % (good). Soup: 10.00 net → 44 % (very bad, alert).
+        var s = all.Single(d => d.Name == "Molho de tomate");
+        Assert.Equal((15m, 4.4m, 29.3m, FoodCostBands.Good, false), (s.NetPrice, s.PortionCost, s.FoodCostPct, s.Band, s.IsAlert));
+        var p = all.Single(d => d.Name == "Sopa");
+        Assert.Equal((44m, FoodCostBands.VeryBad, true), (p.FoodCostPct, p.Band, p.IsAlert));
+        Assert.Equal("Sopa", Assert.Single(await cost.DishesAsync(null, true)).Name);
+        Assert.Equal("Molho de tomate", Assert.Single(await cost.DishesAsync("molho", false)).Name);
+    }
+
+    [Fact]
     public async Task AMappingOverrideSendsACategorysSalesToItsOwnAccount()
     {
         var food = new Category("Restaurante", null);

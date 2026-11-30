@@ -172,6 +172,8 @@ public static class Menu
         Item("Nav_ProductionPlans", SymbolRegular.CalendarLtr24, typeof(ProductionViewModel), g5, production, "Nav_KitchenProduction", 1);
         Item("Nav_Requisitions", SymbolRegular.ArrowSwap24, typeof(StockViewModel), g5, stock, "Nav_KitchenProduction", 2);
         Item("Nav_Losses", SymbolRegular.Delete24, typeof(StockViewModel), g5, stock, "Nav_KitchenProduction", 4);
+        Item("Nav_CostControl", SymbolRegular.Calculator24, typeof(CostControlViewModel), g5, production, "Nav_KitchenProduction", 0);
+        Item("Nav_CostAlerts", SymbolRegular.Warning24, typeof(CostControlViewModel), g5, production, "Nav_KitchenProduction", 1);
         Item("Nav_KitchenReports", SymbolRegular.DataBarVertical24, typeof(ProductionViewModel), g5, production, "Nav_KitchenProduction", 2);
 
         Item("Nav_PosShifts", SymbolRegular.Clock24, typeof(PosShiftsViewModel), g5, shifts, tab: 0);

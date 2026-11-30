@@ -1742,4 +1742,21 @@
   <data name="RRepCol_Cost" xml:space="preserve"><value>Cost</value></data>
   <data name="RRepCol_Profit" xml:space="preserve"><value>Profit</value></data>
   <data name="RRep_Totals" xml:space="preserve"><value>{0} rows · amount {1} · cost {2} · profit {3}</value></data>
+  <data name="Nav_CostControl" xml:space="preserve"><value>Cost control</value></data>
+  <data name="Nav_CostAlerts" xml:space="preserve"><value>Cost alerts</value></data>
+  <data name="Cost_AlertsOnly" xml:space="preserve"><value>Alerts only (bad / very bad)</value></data>
+  <data name="Cost_Hint" xml:space="preserve"><value>Food cost = recipe cost of one portion (ingredients with their loss, at average stock cost) ÷ sale price without VAT. Bands: up to 28 % excellent, 29–32 good, 33–36 good−, 37–41 bad, over 41 very bad. Actual = the latest production order.</value></data>
+  <data name="Cost_NetPrice" xml:space="preserve"><value>Price w/o VAT</value></data>
+  <data name="Cost_Portion" xml:space="preserve"><value>Portion cost</value></data>
+  <data name="Cost_FoodCost" xml:space="preserve"><value>Food cost %</value></data>
+  <data name="Cost_Band" xml:space="preserve"><value>Band</value></data>
+  <data name="Cost_Actual" xml:space="preserve"><value>Actual cost</value></data>
+  <data name="Cost_ActualPct" xml:space="preserve"><value>Actual %</value></data>
+  <data name="Cost_ActualBand" xml:space="preserve"><value>Actual band</value></data>
+  <data name="Cost_Summary" xml:space="preserve"><value>{0} dishes · {1} alerts</value></data>
+  <data name="Band_0" xml:space="preserve"><value>Excellent</value></data>
+  <data name="Band_1" xml:space="preserve"><value>Good</value></data>
+  <data name="Band_2" xml:space="preserve"><value>Good−</value></data>
+  <data name="Band_3" xml:space="preserve"><value>Bad</value></data>
+  <data name="Band_4" xml:space="preserve"><value>Very bad</value></data>
 </root>

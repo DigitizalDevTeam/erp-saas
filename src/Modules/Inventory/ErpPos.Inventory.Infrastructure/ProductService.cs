@@ -360,6 +360,7 @@ public static class InventoryModule
         services.AddScoped<CompositionService>();
         services.AddScoped<InventoryPrints>();
         services.AddScoped<ProductionService>();
+        services.AddScoped<CostControlService>();
         services.AddScoped<StockRuleService>();
         services.AddScoped<LowStockMonitor>();
         services.AddScoped<IProductDirectory, ProductDirectory>();
