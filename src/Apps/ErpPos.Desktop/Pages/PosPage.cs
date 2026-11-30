@@ -87,6 +87,18 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     [ObservableProperty]
     public partial bool HasModes { get; set; }
 
+    /// <summary>Mode asked for by the menu (0 retail, 1 restaurant), applied when the modes are loaded.</summary>
+    public int? PreferredMode { get; set; }
+
+    /// <summary>Switches to a mode when this branch has it (menu "POS" / "Restaurant POS" with the window already open).</summary>
+    public void UseMode(int mode)
+    {
+        if (Modes.FirstOrDefault(m => m.Value == mode) is { } m)
+        {
+            Mode = m;
+        }
+    }
+
     /// <summary>Shown while the restaurant POS (tables, kitchen) isn't built yet (PHASE-05).</summary>
     [ObservableProperty]
     public partial string? ModeNote { get; set; }
@@ -249,7 +261,8 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         }
 
         HasModes = Modes.Count > 1;
-        Mode = Modes.FirstOrDefault(m => m.Value == Mode?.Value) ?? Modes[0];
+        Mode = Modes.FirstOrDefault(m => m.Value == (PreferredMode ?? Mode?.Value)) ?? Modes[0];
+        PreferredMode = null;
     }
 
     private async Task LoadCustomersAsync()

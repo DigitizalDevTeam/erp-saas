@@ -57,12 +57,47 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
 
     partial void OnSelectedMainItemChanged(NavItem? value)
     {
-        if (value is not null)
+        if (value is null)
         {
-            SelectedFooterItem = null;
-            SelectedItem = value;
+            return;
         }
+
+        if (value.IsHeader)
+        {
+            // A sub-menu header opens / closes its entries; the open page stays selected.
+            if (!_expanded.Remove(value.TitleKey))
+            {
+                _expanded.Add(value.TitleKey);
+            }
+
+            RebuildMenu();
+            return;
+        }
+
+        SelectedFooterItem = null;
+        SelectedItem = value;
     }
+
+    /// <summary>Open sub-menus (by header title key).</summary>
+    private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
+
+    /// <summary>The entries this user may use (headers only when they have an entry).</summary>
+    private List<NavItem> _permitted = [];
+
+    /// <summary>Fills the menu: entries of closed sub-menus are hidden; the open page stays selected.</summary>
+    private void RebuildMenu()
+    {
+        var keep = SelectedItem;
+        MainItems.Clear();
+        foreach (var item in _permitted.Where(i => i.Parent is null || _expanded.Contains(i.Parent)))
+        {
+            MainItems.Add(item);
+        }
+
+        // The open page stays selected; when its sub-menu was just closed, nothing is highlighted.
+        SelectedMainItem = keep is not null && MainItems.Contains(keep) ? keep : null;
+    }
+
 
     partial void OnSelectedFooterItemChanged(NavItem? value)
     {
@@ -85,16 +120,27 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
 
     public void OnActivated()
     {
-        MainItems.Clear();
         FooterItems.Clear();
-        foreach (var item in _allItems.Where(i =>
-                     (i.RequiredRole is null || _api.HasRole(i.RequiredRole))
-                     && (i.RequiredPermission is null || _api.PermissionLevel(i.RequiredPermission) != ErpPos.Identity.Contracts.PermissionMode.None)))
+        var allowed = _allItems.Where(i => !i.IsHeader
+                && (i.RequiredRole is null || _api.HasRole(i.RequiredRole))
+                && (i.RequiredPermission is null || _api.PermissionLevel(i.RequiredPermission) != ErpPos.Identity.Contracts.PermissionMode.None))
+            .ToList();
+        var parents = allowed.Where(i => i.Parent is not null).Select(i => i.Parent!).ToHashSet(StringComparer.Ordinal);
+
+        // Each header followed by its entries (in their own order); headers without a usable entry are left out.
+        _permitted = [];
+        foreach (var item in _allItems.Where(i => i.Parent is null && (i.IsHeader ? parents.Contains(i.TitleKey) : allowed.Contains(i))))
         {
-            MainItems.Add(item);
+            _permitted.Add(item);
+            if (item.IsHeader)
+            {
+                _permitted.AddRange(allowed.Where(c => c.Parent == item.TitleKey).OrderBy(c => c.Order));
+            }
         }
 
-        SelectedMainItem = MainItems.FirstOrDefault();
+        SelectedItem = null;
+        RebuildMenu();
+        SelectedMainItem = MainItems.FirstOrDefault(i => !i.IsHeader);
 
         _live.NotificationsChanged -= OnNotificationsChanged;
         _live.NotificationsChanged += OnNotificationsChanged;
@@ -114,6 +160,11 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
         if (page is IPageActivated activated)
         {
             activated.OnActivated();
+        }
+
+        if (value.Tab is { } tab && page is INavTarget target)
+        {
+            target.Go(tab);
         }
     }
 

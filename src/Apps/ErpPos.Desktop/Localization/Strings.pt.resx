@@ -821,7 +821,7 @@
   <data name="Perm_customers_manage" xml:space="preserve"><value>Adicionar e editar clientes</value></data>
   <data name="Perm_sales_setup_manage" xml:space="preserve"><value>Configuração do POS (meios de pagamento, caixas, preços)</value></data>
   <data name="PermModule_sales" xml:space="preserve"><value>Vendas e clientes</value></data>
-  <data name="Nav_Pos" xml:space="preserve"><value>Ponto de venda</value></data>
+  <data name="Nav_Pos" xml:space="preserve"><value>POS</value></data>
   <data name="Pos_Till" xml:space="preserve"><value>Caixa</value></data>
   <data name="Pos_NoWarehouse" xml:space="preserve"><value>Esta caixa ainda não tem armazém: defina-o na configuração do POS (Caixas).</value></data>
   <data name="Pos_AllProducts" xml:space="preserve"><value>Todos</value></data>
@@ -1592,4 +1592,46 @@
   <data name="ProdForm_Product" xml:space="preserve"><value>Detalhes do produto</value></data>
   <data name="ProdForm_PriceIncludesVat" xml:space="preserve"><value>O preço inclui IVA?</value></data>
   <data name="ProdForm_Pos" xml:space="preserve"><value>POS e restaurante</value></data>
+  <data name="Nav_RetailPos" xml:space="preserve"><value>POS de retalho</value></data>
+  <data name="Nav_PosBalances" xml:space="preserve"><value>Saldos do POS</value></data>
+  <data name="Nav_RestaurantPos" xml:space="preserve"><value>POS de restaurante</value></data>
+  <data name="Nav_RestaurantPosOpen" xml:space="preserve"><value>POS de restaurante</value></data>
+  <data name="Nav_PosAreasTables" xml:space="preserve"><value>Salas e mesas</value></data>
+  <data name="Nav_Layout" xml:space="preserve"><value>Planta</value></data>
+  <data name="Nav_KitchenPrinters" xml:space="preserve"><value>Impressoras de cozinha / bar</value></data>
+  <data name="Nav_DaySummary" xml:space="preserve"><value>Resumo do dia</value></data>
+  <data name="Nav_PosAudit" xml:space="preserve"><value>Registo de auditoria do POS</value></data>
+  <data name="Nav_MinStock" xml:space="preserve"><value>Alerta de stock mínimo</value></data>
+  <data name="Nav_RestaurantSettings" xml:space="preserve"><value>Definições do restaurante</value></data>
+  <data name="Nav_KitchenProduction" xml:space="preserve"><value>Produção de cozinha</value></data>
+  <data name="Nav_Recipes" xml:space="preserve"><value>Receitas</value></data>
+  <data name="Nav_ProductionOrders" xml:space="preserve"><value>Ordens de produção</value></data>
+  <data name="Nav_KitchenStock" xml:space="preserve"><value>Stock da cozinha</value></data>
+  <data name="Nav_ProductionPlans" xml:space="preserve"><value>Planos de produção</value></data>
+  <data name="Nav_Requisitions" xml:space="preserve"><value>Requisições</value></data>
+  <data name="Nav_Losses" xml:space="preserve"><value>Perdas</value></data>
+  <data name="Nav_KitchenReports" xml:space="preserve"><value>Relatórios</value></data>
+  <data name="Nav_PosShifts" xml:space="preserve"><value>Turnos do POS</value></data>
+  <data name="Nav_EodReport" xml:space="preserve"><value>Relatório de fecho do dia</value></data>
+  <data name="Nav_SalesTargets" xml:space="preserve"><value>Metas de vendas por filial</value></data>
+  <data name="Nav_PrintSettings" xml:space="preserve"><value>Definições de impressão</value></data>
+  <data name="Shifts_TabShifts" xml:space="preserve"><value>Turnos</value></data>
+  <data name="Shifts_TabDay" xml:space="preserve"><value>Resumo do dia</value></data>
+  <data name="Shifts_Open" xml:space="preserve"><value>Aberto</value></data>
+  <data name="Shifts_Closed" xml:space="preserve"><value>Fechado</value></data>
+  <data name="Shifts_OpenedBy" xml:space="preserve"><value>Aberto por</value></data>
+  <data name="Shifts_ClosedBy" xml:space="preserve"><value>Fechado por</value></data>
+  <data name="Shifts_Opened" xml:space="preserve"><value>Abertura</value></data>
+  <data name="Shifts_Sales" xml:space="preserve"><value>Vendas</value></data>
+  <data name="Shifts_Expected" xml:space="preserve"><value>Dinheiro esperado</value></data>
+  <data name="Shifts_Counted" xml:space="preserve"><value>Contado</value></data>
+  <data name="Shifts_Difference" xml:space="preserve"><value>Diferença</value></data>
+  <data name="Shifts_Credit" xml:space="preserve"><value>Vendas a crédito</value></data>
+  <data name="Shifts_Returns" xml:space="preserve"><value>Devoluções</value></data>
+  <data name="Shifts_ByMethod" xml:space="preserve"><value>Por método de pagamento</value></data>
+  <data name="Shifts_Method" xml:space="preserve"><value>Método</value></data>
+  <data name="Shifts_Eod" xml:space="preserve"><value>Relatório de fecho do dia</value></data>
+  <data name="Shifts_NoDay" xml:space="preserve"><value>Sem vendas neste dia.</value></data>
+  <data name="Shifts_DayOpen" xml:space="preserve"><value>Dia ainda aberto</value></data>
+  <data name="Shifts_DayClosed" xml:space="preserve"><value>Dia fechado</value></data>
 </root>

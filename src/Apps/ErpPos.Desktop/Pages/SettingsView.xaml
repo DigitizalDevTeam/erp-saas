@@ -36,7 +36,7 @@
             </TextBlock.Style>
         </TextBlock>
 
-        <TabControl>
+        <TabControl SelectedIndex="{Binding TabIndex}">
             <!-- Company & branding -->
             <TabItem Header="{loc:Loc Settings_TabCompany}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">

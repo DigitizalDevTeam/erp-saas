@@ -11,14 +11,29 @@
         <shell:LocKeyConverter x:Key="LocKey" />
 
         <!-- Menu entry: icon + label; label hidden in compact mode. -->
+        <!-- Sub-menu entries (erp-saas ▸ menus) are indented and smaller; a header shows a chevron. -->
         <DataTemplate x:Key="NavItemTemplate" DataType="{x:Type shell:NavItem}">
-            <StackPanel Orientation="Horizontal" Height="{StaticResource Row.Compact}"
-                        ToolTip="{loc:LocKey TitleKey}">
-                <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="18" Margin="4,0,12,0" VerticalAlignment="Center" />
-                <TextBlock Text="{loc:LocKey TitleKey}" VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis" MaxWidth="160"
-                           Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolToVisibility}}" />
-            </StackPanel>
+            <DockPanel Height="{StaticResource Row.Compact}" ToolTip="{loc:LocKey TitleKey}" LastChildFill="True">
+                <ui:SymbolIcon x:Name="Chevron" DockPanel.Dock="Right" Symbol="ChevronDown16" FontSize="12" VerticalAlignment="Center" Margin="0,0,4,0"
+                               Visibility="Collapsed" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <StackPanel x:Name="Body" Orientation="Horizontal">
+                    <ui:SymbolIcon x:Name="Icon" Symbol="{Binding Icon}" FontSize="18" Margin="4,0,12,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Label" Text="{loc:LocKey TitleKey}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" MaxWidth="150"
+                               Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolToVisibility}}" />
+                </StackPanel>
+            </DockPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsHeader}" Value="True">
+                    <Setter TargetName="Chevron" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsChild}" Value="True">
+                    <Setter TargetName="Body" Property="Margin" Value="18,0,0,0" />
+                    <Setter TargetName="Icon" Property="FontSize" Value="14" />
+                    <Setter TargetName="Label" Property="FontSize" Value="13" />
+                    <Setter TargetName="Label" Property="MaxWidth" Value="140" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
 
         <!-- Menu entry container: subtle highlight + accent bar on the left when selected. -->
