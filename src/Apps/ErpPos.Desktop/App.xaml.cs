@@ -99,6 +99,7 @@ public partial class App : Application
                 services.AddTransient<Pages.ProductionViewModel>();
                 services.AddTransient<Pages.PosSetupViewModel>();
                 services.AddTransient<Pages.PosShiftsViewModel>();
+                services.AddTransient<Pages.RestaurantReportsViewModel>();
                 services.AddTransient<Pages.SalesDocsViewModel>();
                 services.AddTransient<Pages.PurchasesViewModel>();
                 services.AddTransient<Pages.InvoicesViewModel>();

@@ -79,6 +79,10 @@ public static class Menu
         Item("Nav_PosDailyReport", Doc, typeof(PosShiftsViewModel), g0, shifts, "Nav_DashPosReports", 0);
         Item("Nav_PosInvoices", Doc, typeof(InvoicesViewModel), g0, posInvoices, "Nav_DashPosReports", 0);
         Item("Nav_KitchenReports", Doc, typeof(ProductionViewModel), g0, production, "Nav_DashPosReports", 2);
+        for (var i = 0; i < ErpPos.Sales.Contracts.RestaurantReports.All.Count; i++)
+        {
+            Item("RRep_" + ErpPos.Sales.Contracts.RestaurantReports.All[i], Doc, typeof(RestaurantReportsViewModel), g0, shifts, "Nav_DashPosReports", i);
+        }
 
         // ---- HRM System -----------------------------------------------------------------------
         const string g1 = NavGroups.Hrm;
@@ -159,6 +163,7 @@ public static class Menu
         Item("Nav_PosAudit", SymbolRegular.History24, typeof(InvoicesViewModel), g5, shifts, "Nav_RestaurantPos", 1);
         Item("Nav_MinStock", SymbolRegular.BoxDismiss24, typeof(StockViewModel), g5, stock, "Nav_RestaurantPos", 5);
         Item("Nav_RestaurantSettings", SymbolRegular.Options24, typeof(PosSetupViewModel), g5, posSetup, "Nav_RestaurantPos", 4);
+        Item("Nav_RestaurantReports", SymbolRegular.DataBarVertical24, typeof(RestaurantReportsViewModel), g5, shifts, "Nav_RestaurantPos", 0);
 
         Header("Nav_KitchenProduction", SymbolRegular.FoodPizza24, g5);
         Item("Nav_Recipes", SymbolRegular.Book24, typeof(ProductsViewModel), g5, products, "Nav_KitchenProduction", 4);

@@ -20,6 +20,7 @@ public static class SalesModule
         services.AddScoped<ShiftService>();
         services.AddScoped<ShiftPrints>();
         services.AddScoped<RestaurantService>();
+        services.AddScoped<RestaurantReportService>();
         services.AddScoped<RestaurantPrints>();
         return services;
     }

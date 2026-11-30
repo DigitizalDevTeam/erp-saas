@@ -1717,4 +1717,29 @@
   <data name="Rest_PrepMinutes" xml:space="preserve"><value>Minutos até estar pronto</value></data>
   <data name="Rest_PrepDefault" xml:space="preserve"><value>Tempo de cada produto</value></data>
   <data name="Rest_PrepHint" xml:space="preserve"><value>Deixe 0 para usar o tempo de cada prato. Passado esse tempo, o ecrã da cozinha marca o pedido como atrasado.</value></data>
+  <data name="Nav_RestaurantReports" xml:space="preserve"><value>Relatórios do restaurante</value></data>
+  <data name="RRep_category" xml:space="preserve"><value>Vendas por categoria</value></data>
+  <data name="RRep_product" xml:space="preserve"><value>Vendas por produto</value></data>
+  <data name="RRep_waiter" xml:space="preserve"><value>Vendas por empregado</value></data>
+  <data name="RRep_cancellations" xml:space="preserve"><value>Anulações</value></data>
+  <data name="RRep_discounts" xml:space="preserve"><value>Descontos</value></data>
+  <data name="RRep_best" xml:space="preserve"><value>Mais vendidos</value></data>
+  <data name="RRep_profit" xml:space="preserve"><value>Lucro bruto</value></data>
+  <data name="RRep_cash" xml:space="preserve"><value>Diferenças de caixa</value></data>
+  <data name="RRepHint_category" xml:space="preserve"><value>Pedidos de restaurante pagos, sem IVA e devoluções, por categoria. O custo é o custo de stock do que foi vendido.</value></data>
+  <data name="RRepHint_product" xml:space="preserve"><value>Pedidos de restaurante pagos, sem IVA e devoluções, por produto.</value></data>
+  <data name="RRepHint_waiter" xml:space="preserve"><value>Pelo empregado do pedido. Detalhe = pessoas servidas; Contagem = pedidos.</value></data>
+  <data name="RRepHint_cancellations" xml:space="preserve"><value>Linhas anuladas depois de enviadas para a cozinha ou bar. Detalhe = motivo e quem anulou.</value></data>
+  <data name="RRepHint_discounts" xml:space="preserve"><value>Vendas do restaurante com desconto. Valor = pago; coluna Custo = desconto; % = desconto sobre a conta bruta.</value></data>
+  <data name="RRepHint_best" xml:space="preserve"><value>Os 20 produtos mais vendidos (por quantidade).</value></data>
+  <data name="RRepHint_profit" xml:space="preserve"><value>Produtos por lucro bruto: vendas líquidas menos custo de stock, com a margem.</value></data>
+  <data name="RRepHint_cash" xml:space="preserve"><value>Turnos fechados com diferença no dinheiro contado. Valor = contado, Custo = esperado, Lucro = diferença (sobra + / falta −).</value></data>
+  <data name="RRepCol_Item" xml:space="preserve"><value>Item</value></data>
+  <data name="RRepCol_Detail" xml:space="preserve"><value>Detalhe</value></data>
+  <data name="RRepCol_Count" xml:space="preserve"><value>Contagem</value></data>
+  <data name="RRepCol_Qty" xml:space="preserve"><value>Qtd</value></data>
+  <data name="RRepCol_Amount" xml:space="preserve"><value>Valor</value></data>
+  <data name="RRepCol_Cost" xml:space="preserve"><value>Custo</value></data>
+  <data name="RRepCol_Profit" xml:space="preserve"><value>Lucro</value></data>
+  <data name="RRep_Totals" xml:space="preserve"><value>{0} linhas · valor {1} · custo {2} · lucro {3}</value></data>
 </root>

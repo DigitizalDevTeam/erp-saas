@@ -334,6 +334,14 @@ public sealed class ProductDirectory(ProductService products, ErpPos.Platform.Da
         products.FindByBarcodeAsync(barcode, cancellationToken);
 
     public Task<PosCatalogDto> PosCatalogAsync(CancellationToken cancellationToken = default) => PosCatalog.BuildAsync(db, cancellationToken);
+
+    public async Task<IReadOnlyDictionary<Guid, string>> CategoryNamesAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken = default)
+    {
+        var rows = await db.Set<Product>().AsNoTracking().Where(p => productIds.Contains(p.Id) && p.CategoryId != null)
+            .Join(db.Set<Category>().AsNoTracking(), p => p.CategoryId, c => c.Id, (p, c) => new { p.Id, c.Name })
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        return rows.ToDictionary(r => r.Id, r => r.Name);
+    }
 }
 
 public static class InventoryModule

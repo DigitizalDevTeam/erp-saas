@@ -1717,4 +1717,29 @@
   <data name="Rest_PrepMinutes" xml:space="preserve"><value>Minutes until ready</value></data>
   <data name="Rest_PrepDefault" xml:space="preserve"><value>Product defaults</value></data>
   <data name="Rest_PrepHint" xml:space="preserve"><value>Leave it at 0 to use each dish's own time. Past it, the kitchen screen marks the order as late.</value></data>
+  <data name="Nav_RestaurantReports" xml:space="preserve"><value>Restaurant reports</value></data>
+  <data name="RRep_category" xml:space="preserve"><value>Sales by category</value></data>
+  <data name="RRep_product" xml:space="preserve"><value>Sales by product</value></data>
+  <data name="RRep_waiter" xml:space="preserve"><value>Sales by waiter</value></data>
+  <data name="RRep_cancellations" xml:space="preserve"><value>Cancellations</value></data>
+  <data name="RRep_discounts" xml:space="preserve"><value>Discounts</value></data>
+  <data name="RRep_best" xml:space="preserve"><value>Best selling</value></data>
+  <data name="RRep_profit" xml:space="preserve"><value>Gross profit</value></data>
+  <data name="RRep_cash" xml:space="preserve"><value>Cash discrepancies</value></data>
+  <data name="RRepHint_category" xml:space="preserve"><value>Paid restaurant orders, net of VAT and returns, by product category. Cost is the stock cost of what was sold.</value></data>
+  <data name="RRepHint_product" xml:space="preserve"><value>Paid restaurant orders, net of VAT and returns, by product.</value></data>
+  <data name="RRepHint_waiter" xml:space="preserve"><value>By the waiter of the order. Detail = guests served; Count = orders.</value></data>
+  <data name="RRepHint_cancellations" xml:space="preserve"><value>Lines voided after they were sent to the kitchen or bar. Detail = reason and who voided it.</value></data>
+  <data name="RRepHint_discounts" xml:space="preserve"><value>Restaurant sales with a discount. Amount = paid; Cost column = discount; % = discount of the gross bill.</value></data>
+  <data name="RRepHint_best" xml:space="preserve"><value>The 20 products sold most (by quantity).</value></data>
+  <data name="RRepHint_profit" xml:space="preserve"><value>Products by gross profit: net sales minus stock cost, with the margin.</value></data>
+  <data name="RRepHint_cash" xml:space="preserve"><value>Closed shifts where the counted cash differs. Amount = counted, Cost = expected, Profit = difference (over + / short −).</value></data>
+  <data name="RRepCol_Item" xml:space="preserve"><value>Item</value></data>
+  <data name="RRepCol_Detail" xml:space="preserve"><value>Detail</value></data>
+  <data name="RRepCol_Count" xml:space="preserve"><value>Count</value></data>
+  <data name="RRepCol_Qty" xml:space="preserve"><value>Qty</value></data>
+  <data name="RRepCol_Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="RRepCol_Cost" xml:space="preserve"><value>Cost</value></data>
+  <data name="RRepCol_Profit" xml:space="preserve"><value>Profit</value></data>
+  <data name="RRep_Totals" xml:space="preserve"><value>{0} rows · amount {1} · cost {2} · profit {3}</value></data>
 </root>

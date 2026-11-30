@@ -152,6 +152,9 @@ public interface IProductDirectory
 
     /// <summary>What the POS shows: categories and products marked "show on POS", with variants and barcodes.</summary>
     Task<PosCatalogDto> PosCatalogAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Category name of each product (reports group sales by it); products without one are left out.</summary>
+    Task<IReadOnlyDictionary<Guid, string>> CategoryNamesAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken = default);
 }
 
 // ---- stock -----------------------------------------------------------------------------------
