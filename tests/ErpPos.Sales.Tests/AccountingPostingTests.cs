@@ -273,11 +273,6 @@ public sealed class AccountingPostingTests : IDisposable
         await AssertBooksBalance();
     }
 
-    private sealed class FakeBranding : ErpPos.Platform.Documents.IDocumentBrandingSource
-    {
-        public Task<ErpPos.Platform.Documents.DocumentBranding> GetAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult(new ErpPos.Platform.Documents.DocumentBranding("Loja Teste", "400000000", "Av. 25 de Setembro", null, null, null, "#1F6FB2", null, null, "pt", "MZN"));
-    }
 
     [Fact]
     public async Task ModeloAComesFromTheLedgerTaxLinesNetOfReturns()
@@ -769,6 +764,33 @@ public sealed class AccountingPostingTests : IDisposable
         Assert.Equal((0m, 6000m, -6000m, -5000m, -1000m), (k.Income, k.Expense, k.Result, k.Budget, k.Variance));
         var s = report.Single(r => r.Code == "LOJA");
         Assert.Equal((100m, 4050m), (s.Income, s.Expense)); // 40 % of the rent + the cola's cost of goods sold
+        await AssertBooksBalance();
+    }
+
+    [Fact]
+    public async Task ExistingAssetsAreImportedWithTheirDepreciationAndPrinted()
+    {
+        var assets = new FixedAssetService(_db, new SystemClock(), new TillActor(Guid.NewGuid()), new FakeNumbering());
+        await assets.EnsureDefaultsAsync();
+        var asOf = new DateOnly(2026, 6, 30);
+        // A van bought for 600 000, 240 000 already depreciated, 24 months left → 15 000 a month; a bad row is reported.
+        var result = await assets.ImportAsync(new ImportAssetsRequest(asOf,
+        [
+            new ImportAssetRow("Carrinha Toyota", "VIAT", "MMA-123", "Garagem", new DateOnly(2024, 6, 1), 600_000, 0, 240_000, 24),
+            new ImportAssetRow("Mesa", "NOPE", null, null, new DateOnly(2025, 1, 1), 5_000, 0, 0, 12),
+        ]));
+        Assert.Equal((1, 1), (result.Imported, result.Errors.Count));
+        Assert.Equal((600_000m, -240_000m, -360_000m), (Bal("324"), Bal("382"), Bal("591")));
+        var van = Assert.Single(await assets.ListAsync(null, null, "Toyota"));
+        Assert.Equal((15_000m, 360_000m, "Garagem", 1), (van.Monthly, van.BookValue, van.Location, van.Status));
+        Assert.True((await assets.RunAsync(new DepreciationRunRequest(new DateOnly(2026, 7, 1)))).Success);
+        Assert.Equal(255_000m, (await assets.GetAsync(van.Id))!.Asset.Accumulated);
+        Assert.Equal(24, (await assets.GetAsync(van.Id))!.Schedule.Count);
+
+        var prints = new AssetPrints(_db, assets, new FakeBranding());
+        Assert.True((await prints.RegisterAsync(new DateOnly(2026, 7, 31))).Pdf.Length > 1000);
+        Assert.True((await prints.ScheduleAsync(van.Id))!.Pdf.Length > 1000);
+        Assert.Single((await prints.TagsAsync([van.Id]))!.Pages);
         await AssertBooksBalance();
     }
 

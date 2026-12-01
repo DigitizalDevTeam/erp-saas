@@ -45,6 +45,19 @@ public static class AssetEndpoints
             Results.Ok(await s.AddEventAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(AssetPermissions.Manage);
         app.MapPost("/api/v1/assets/{id:guid}/dispose", async (Guid id, DisposeAssetRequest r, FixedAssetService s, CancellationToken ct) =>
             Results.Ok(await s.DisposeAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(AssetPermissions.Manage);
+        // ---- prints: #67 register, #68 schedule, #66 asset tags ----
+        static IResult Pdf(ErpPos.Platform.Documents.RenderedDocument? doc, string name) => doc is null
+            ? Results.NotFound()
+            : Results.Ok(new ErpPos.Settings.Contracts.RenderedDocumentDto(name, Convert.ToBase64String(doc.Pdf), doc.Pages.Select(Convert.ToBase64String).ToList(), doc.RasterDpi));
+        app.MapPost(AssetApi.Import, async (ImportAssetsRequest r, FixedAssetService s, CancellationToken ct) =>
+            Results.Ok(await s.ImportAsync(r, ct).ConfigureAwait(false))).RequirePermission(AssetPermissions.Manage);
+        app.MapGet(AssetApi.Register, async (DateOnly? asOf, AssetPrints p, CancellationToken ct) =>
+            Pdf(await p.RegisterAsync(asOf ?? DateOnly.FromDateTime(DateTime.Today), ct).ConfigureAwait(false), "asset-register.pdf")).RequirePermission(AssetPermissions.View);
+        app.MapGet("/api/v1/assets/{id:guid}/schedule", async (Guid id, AssetPrints p, CancellationToken ct) =>
+            Pdf(await p.ScheduleAsync(id, ct).ConfigureAwait(false), $"asset-{id:N}.pdf")).RequirePermission(AssetPermissions.View);
+        app.MapGet("/api/v1/assets/{id:guid}/tag", async (Guid id, AssetPrints p, CancellationToken ct) =>
+            Pdf(await p.TagsAsync([id], ct).ConfigureAwait(false), $"asset-tag-{id:N}.pdf")).RequirePermission(AssetPermissions.View);
+
         // ---- cost centres (PHASE-06 module 14) ----
         app.MapGet(CostCentreApi.Centres, async (CostCentreService s, CancellationToken ct) => Results.Ok(await s.CentresAsync(ct).ConfigureAwait(false)))
             .RequirePermission(AccountingPermissions.View);

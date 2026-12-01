@@ -18,6 +18,7 @@ public static class AccountingModule
         services.AddScoped<FixedAssetService>();
         services.AddScoped<CashForecastService>();
         services.AddScoped<CostCentreService>();
+        services.AddScoped<AssetPrints>();
         return services;
     }
 }

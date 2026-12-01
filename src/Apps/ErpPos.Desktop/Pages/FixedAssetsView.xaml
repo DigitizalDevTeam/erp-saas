@@ -42,6 +42,8 @@
                     </Grid.ColumnDefinitions>
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Asset_Import}" Icon="{ui:SymbolIcon ArrowUpload24}" Margin="8,0,0,0" Command="{Binding ImportCommand}" IsEnabled="{Binding CanManage}" />
+                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Asset_PrintRegister}" Icon="{ui:SymbolIcon Print24}" Margin="8,0,0,0" Command="{Binding PrintRegisterCommand}" />
                             <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Asset_New}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary" Margin="8,0,0,0" Command="{Binding NewCommand}"
                                        IsEnabled="{Binding CanManage}" />
                             <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding StatusFilter}" DisplayMemberPath="Label" Width="150" Margin="8,0,0,0"
@@ -74,6 +76,10 @@
                                 <StackPanel>
                                     <TextBlock FontSize="16" FontWeight="SemiBold"><Run Text="{Binding Number, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding StatusText, Mode=OneWay}" /></TextBlock>
                                     <TextBlock Text="{Binding ValuesText}" Opacity="0.8" TextWrapping="Wrap" />
+                                    <WrapPanel Margin="0,6,0,0">
+                                        <ui:Button Content="{loc:Loc Asset_Schedule}" Icon="{ui:SymbolIcon Print24}" Margin="0,0,6,0" Command="{Binding PrintScheduleCommand}" />
+                                        <ui:Button Content="{loc:Loc Asset_Tag}" Icon="{ui:SymbolIcon Tag24}" Command="{Binding PrintTagCommand}" />
+                                    </WrapPanel>
                                     <StackPanel IsEnabled="{Binding IsDraft}">
                                         <TextBlock Text="{loc:Loc Products_Name}" Style="{StaticResource Lbl}" />
                                         <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Products_Name}" />

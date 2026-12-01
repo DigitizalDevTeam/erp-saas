@@ -44,6 +44,13 @@ public static class TreasuryEndpoints
         app.MapPost("/api/v1/treasury/batches/{id:guid}/cancel", async (Guid id, PaymentsService s, CancellationToken ct) =>
             Results.Ok(await s.CancelBatchAsync(id, ct).ConfigureAwait(false))).RequirePermission(TreasuryPermissions.Manage);
 
+        // Vouchers #63–65 (receipt, payment, transfer) for one treasury movement.
+        app.MapGet("/api/v1/treasury/movements/{id:guid}/voucher", async (Guid id, TreasuryPrints p, CancellationToken ct) =>
+            await p.VoucherAsync(id, ct).ConfigureAwait(false) is { } doc
+                ? Results.Ok(new ErpPos.Settings.Contracts.RenderedDocumentDto($"voucher-{id:N}.pdf", Convert.ToBase64String(doc.Pdf),
+                    doc.Pages.Select(Convert.ToBase64String).ToList(), doc.RasterDpi))
+                : Results.NotFound()).RequirePermission(TreasuryPermissions.View);
+
         app.MapGet(PaymentsApi.Advances, async (bool? open, PaymentsService s, CancellationToken ct) =>
             Results.Ok(await s.AdvancesAsync(open ?? false, ct).ConfigureAwait(false))).RequirePermission(TreasuryPermissions.View);
         app.MapPost(PaymentsApi.Advances, async (CreateAdvanceRequest r, PaymentsService s, CancellationToken ct) =>

@@ -8,6 +8,7 @@ using ErpPos.Desktop.Localization;
 using ErpPos.Desktop.Services;
 using ErpPos.Desktop.Shell;
 using ErpPos.Identity.Contracts;
+using ErpPos.Settings.Contracts;
 
 namespace ErpPos.Desktop.Pages;
 
@@ -347,6 +348,67 @@ public sealed partial class FixedAssetsViewModel(IdentityApi api) : ObservableOb
             Show(string.Format(T.Culture, T["Asset_RunDone"], RunMonth.ToString("MM/yyyy", T.Culture), r.Number), error: false);
             RunMonth = RunMonth.AddMonths(1);
             await LoadAsync().ConfigureAwait(true);
+        }
+    }
+
+    // ---- prints and import ----
+
+    [RelayCommand]
+    private Task PrintRegisterAsync() => PreviewAsync($"{AssetApi.Register}?asOf={DateTime.Today:yyyy-MM-dd}", "Asset_PrintRegister", PrintSlots.Accounting);
+
+    [RelayCommand]
+    private Task PrintScheduleAsync() => _id is { } id ? PreviewAsync(AssetApi.SchedulePrint(id), "Asset_Schedule", PrintSlots.Accounting) : Task.CompletedTask;
+
+    [RelayCommand]
+    private Task PrintTagAsync() => _id is { } id ? PreviewAsync(AssetApi.Tag(id), "Asset_Tag", PrintSlots.Labels) : Task.CompletedTask;
+
+    private async Task PreviewAsync(string route, string titleKey, string slot)
+    {
+        if (await Printing.DocumentPreview.ShowAsync(api, route, titleKey, slot).ConfigureAwait(true) is { } error)
+        {
+            Show(error, error: true);
+        }
+    }
+
+    /// <summary>
+    /// Imports existing assets from a CSV file (; or , separated, header row optional):
+    /// name; category code; serial; location; acquired (yyyy-mm-dd); cost; residual; depreciation done; months left.
+    /// </summary>
+    [RelayCommand]
+    private async Task ImportAsync()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "CSV|*.csv;*.txt", Title = T["Asset_Import"] };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var rows = new List<ImportAssetRow>();
+        var skipped = 0;
+        foreach (var line in await System.IO.File.ReadAllLinesAsync(dialog.FileName).ConfigureAwait(true))
+        {
+            var c = line.Split(line.Contains(';', StringComparison.Ordinal) ? ';' : ',').Select(x => x.Trim().Trim('"')).ToArray();
+            static decimal D(string s) => decimal.TryParse(s.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var v) ? v : -1;
+            if (c.Length < 9 || !DateOnly.TryParse(c[4], CultureInfo.InvariantCulture, out var acquired) || !int.TryParse(c[8], out var months))
+            {
+                skipped++; // the header row, or a line that can't be read
+                continue;
+            }
+
+            rows.Add(new ImportAssetRow(c[0], c[1], c[2].Length == 0 ? null : c[2], c[3].Length == 0 ? null : c[3], acquired, D(c[5]), D(c[6]), D(c[7]), months));
+        }
+
+        try
+        {
+            var r = await api.SendJsonAsync<ImportAssetsResultDto>(HttpMethod.Post, AssetApi.Import, new ImportAssetsRequest(DateOnly.FromDateTime(DateTime.Today), rows))
+                .ConfigureAwait(true);
+            Show(r is null ? T["Common_Error"] : string.Format(T.Culture, T["Asset_Imported"], r.Imported, skipped) + (r.Errors.Count > 0 ? "\n" + string.Join("\n", r.Errors) : string.Empty),
+                r is null || r.Errors.Count > 0);
+            await LoadAsync().ConfigureAwait(true);
+        }
+        catch (HttpRequestException)
+        {
+            Show(T["Server_Unreachable"], error: true);
         }
     }
 

@@ -77,6 +77,8 @@
                                             <ui:NumberBox Value="{Binding ReqAmount, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" AutomationProperties.Name="{loc:Loc Pos_Total}" />
                                         </StackPanel>
                                     </UniformGrid>
+                                    <TextBlock Text="{loc:Loc Cc_TabCentres}" Style="{StaticResource Lbl}" />
+                                    <ComboBox ItemsSource="{Binding CostCentres}" SelectedItem="{Binding ReqCostCentre}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Cc_TabCentres}" />
                                     <TextBlock Text="{loc:Loc PayReq_Reason}" Style="{StaticResource Lbl}" />
                                     <ui:TextBox Text="{Binding ReqReason}" AutomationProperties.Name="{loc:Loc PayReq_Reason}" />
                                     <UniformGrid Columns="2" Margin="0,10,0,0">
@@ -101,6 +103,7 @@
                                     <TextBlock Text="{loc:Loc PayReq_PayAlone}" FontWeight="SemiBold" />
                                     <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding PayAccount}" DisplayMemberPath="Label" Margin="0,6,0,0" AutomationProperties.Name="{loc:Loc PayReq_PayAlone}" />
                                     <ui:Button Content="{loc:Loc PayReq_Pay}" Icon="{ui:SymbolIcon Money24}" Appearance="Primary" HorizontalAlignment="Stretch" Margin="0,8,0,0" Command="{Binding PayRequestCommand}" />
+                                    <ui:Button Content="{loc:Loc PayReq_Voucher}" Icon="{ui:SymbolIcon Print24}" HorizontalAlignment="Stretch" Margin="0,6,0,0" Command="{Binding PrintVoucherCommand}" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>

@@ -32,6 +32,11 @@ public sealed partial class PaymentsViewModel(IdentityApi api) : ObservableObjec
 
     public ObservableCollection<OptionItem> Accounts { get; } = [];
 
+    public ObservableCollection<OptionItem> CostCentres { get; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? ReqCostCentre { get; set; }
+
     public bool CanApprove => api.PermissionLevel(TreasuryPermissions.Approve) != PermissionMode.None;
 
     public bool CanManage => api.PermissionLevel(TreasuryPermissions.Manage) != PermissionMode.None;
@@ -131,6 +136,7 @@ public sealed partial class PaymentsViewModel(IdentityApi api) : ObservableObjec
         _requestId = r.Id;
         (ReqDate, ReqDue, ReqPayee, ReqCategory, ReqAmount, ReqReason) =
             (r.Date.ToDateTime(TimeOnly.MinValue), r.DueDate?.ToDateTime(TimeOnly.MinValue), r.Payee, r.Category, (double)r.Amount, r.Reason);
+        ReqCostCentre = CostCentres.FirstOrDefault(c => c.Id == r.CostCentreId) ?? CostCentres.FirstOrDefault();
     }
 
     partial void OnSelectedWeekChanged(CashForecastWeekDto? value) => WeekItems.ReplaceAll(value?.Items ?? []);
@@ -155,6 +161,8 @@ public sealed partial class PaymentsViewModel(IdentityApi api) : ObservableObjec
                 PayAccount ??= Accounts.FirstOrDefault();
                 BatchAccount ??= Accounts.FirstOrDefault();
                 AdvAccount ??= Accounts.FirstOrDefault();
+                CostCentres.ReplaceAll([OptionItem.None(), .. (await api.GetAsync<List<CostCentreDto>>(CostCentreApi.Centres).ConfigureAwait(true) ?? [])
+                    .Where(c => c.IsActive).Select(c => new OptionItem(c.Id, $"{c.Code} {c.Name}"))]);
             }
 
             Requests.ReplaceAll((await api.GetAsync<List<PaymentRequestDto>>(PaymentsApi.Requests).ConfigureAwait(true) ?? [])
@@ -179,13 +187,14 @@ public sealed partial class PaymentsViewModel(IdentityApi api) : ObservableObjec
     {
         (_requestId, SelectedRequest) = (null, null);
         (ReqDate, ReqDue, ReqPayee, ReqCategory, ReqAmount, ReqReason) = (DateTime.Today, null, null, null, 0, null);
+        ReqCostCentre = CostCentres.FirstOrDefault();
     }
 
     [RelayCommand]
     private async Task SaveRequestAsync()
     {
         var body = new SavePaymentRequestRequest(DateOnly.FromDateTime(ReqDate), ReqDue is { } d ? DateOnly.FromDateTime(d) : null, ReqPayee ?? string.Empty, ReqCategory,
-            (decimal)ReqAmount, ReqReason, null);
+            (decimal)ReqAmount, ReqReason, null, ReqCostCentre?.Id);
         if (await SendAsync(_requestId is null ? HttpMethod.Post : HttpMethod.Put, _requestId is { } id ? PaymentsApi.Request(id) : PaymentsApi.Requests, body).ConfigureAwait(true)
             is { Success: true, Id: { } newId })
         {
@@ -208,6 +217,22 @@ public sealed partial class PaymentsViewModel(IdentityApi api) : ObservableObjec
 
     [RelayCommand]
     private Task PayRequestAsync() => PayAccount?.Id is { } account ? Act(id => PaymentsApi.PayRequest(id), new PayRequestRequest(account, null)) : Task.CompletedTask;
+
+    /// <summary>Payment voucher (#64) of the selected paid request.</summary>
+    [RelayCommand]
+    private async Task PrintVoucherAsync()
+    {
+        if (SelectedRequest?.Request.MovementId is not { } movement)
+        {
+            Show(T["PayReq_NotPaid"], error: true);
+            return;
+        }
+
+        if (await Printing.DocumentPreview.ShowAsync(api, PaymentsApi.Voucher(movement), "PayReq_Voucher", ErpPos.Settings.Contracts.PrintSlots.Accounting).ConfigureAwait(true) is { } error)
+        {
+            Show(error, error: true);
+        }
+    }
 
     private async Task Act(Func<Guid, string> route, object body)
     {

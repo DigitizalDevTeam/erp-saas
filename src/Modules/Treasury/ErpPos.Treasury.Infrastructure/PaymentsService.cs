@@ -39,7 +39,7 @@ public sealed class PaymentsService(ErpPosDbContext db, IDocumentNumbering numbe
         var moves = await db.Set<MoneyMovement>().AsNoTracking().Where(m => moveIds.Contains(m.Id)).ToDictionaryAsync(m => m.Id, m => m.Number, ct).ConfigureAwait(false);
         return list.Select(r => new PaymentRequestDto(r.Id, r.Number, r.Date, r.DueDate, r.Payee, r.Category, r.Amount, r.Reason, r.AccountId, (int)r.Status,
             r.RequestedBy is { } a ? who.GetValueOrDefault(a) : null, r.DecidedBy is { } d ? who.GetValueOrDefault(d) : null, r.DecisionNote,
-            r.BatchId is { } b ? batches.GetValueOrDefault(b) : null, r.MovementId is { } m ? moves.GetValueOrDefault(m) : null)).ToList();
+            r.BatchId is { } b ? batches.GetValueOrDefault(b) : null, r.MovementId is { } m ? moves.GetValueOrDefault(m) : null, r.MovementId, r.CostCentreId)).ToList();
     }
 
     public async Task<TreasuryResult> SaveRequestAsync(Guid? id, SavePaymentRequestRequest r, CancellationToken ct = default)
@@ -72,6 +72,7 @@ public sealed class PaymentsService(ErpPosDbContext db, IDocumentNumbering numbe
 
         (req.Date, req.DueDate, req.Payee, req.Category, req.Amount, req.Reason, req.AccountId) =
             (r.Date, r.DueDate, r.Payee.Trim(), Clean(r.Category, 60), Math.Round(r.Amount, 2), Clean(r.Reason, 500), r.AccountId);
+        req.CostCentreId = r.CostCentreId;
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return TreasuryResult.Ok(req.Id, req.Number);
     }
@@ -256,6 +257,7 @@ public sealed class PaymentsService(ErpPosDbContext db, IDocumentNumbering numbe
                 Category = req.Category,
                 Reference = req.Number,
                 Note = req.Reason,
+                CostCentreId = req.CostCentreId,
                 UserId = actor.UserId,
             };
             db.Add(movement);

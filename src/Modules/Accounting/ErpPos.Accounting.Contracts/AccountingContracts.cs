@@ -226,10 +226,16 @@ public static class AssetApi
     /// <summary>GET ?id= : the asset tag (label with number and QR-like code text).</summary>
     public static string Tag(Guid id) => $"/api/v1/assets/{id}/tag";
 
+    /// <summary>GET: the depreciation schedule of one asset (A4 #68).</summary>
+    public static string SchedulePrint(Guid id) => $"/api/v1/assets/{id}/schedule";
+
+    /// <summary>POST <see cref="ImportAssetsRequest"/>: existing assets with their depreciation to date.</summary>
+    public const string Import = "/api/v1/assets/import";
+
     /// <summary>GET the runs ; POST <see cref="DepreciationRunRequest"/> (one month).</summary>
     public const string Runs = "/api/v1/assets/depreciation";
 
-    /// <summary>GET ?asOf= : register with cost, accumulated and book value per asset (A4 with print=true).</summary>
+    /// <summary>GET ?asOf= : the asset register (A4 #67) as a rendered document.</summary>
     public const string Register = "/api/v1/assets/register";
 }
 
@@ -260,6 +266,17 @@ public sealed record DisposeAssetRequest(DateOnly Date, decimal Amount, Guid? Re
 
 /// <param name="Period">Any day of the month to depreciate.</param>
 public sealed record DepreciationRunRequest(DateOnly Period);
+
+/// <summary>One existing asset to bring in (erp-saas Import Assets).</summary>
+/// <param name="Accumulated">Depreciation already done before the import date.</param>
+/// <param name="MonthsLeft">Months of life still to depreciate from the month after the import date.</param>
+public sealed record ImportAssetRow(string Name, string CategoryCode, string? SerialNo, string? Location, DateOnly AcquiredOn, decimal Cost, decimal Residual, decimal Accumulated,
+    int MonthsLeft);
+
+/// <param name="AsOf">Import date: the opening balance is posted on it, depreciation goes on from the next month.</param>
+public sealed record ImportAssetsRequest(DateOnly AsOf, IReadOnlyList<ImportAssetRow> Rows);
+
+public sealed record ImportAssetsResultDto(int Imported, IReadOnlyList<string> Errors);
 
 /// <param name="Status">0 draft, 1 active, 2 disposed.</param>
 public sealed record AssetDto(Guid Id, string Number, string Name, Guid CategoryId, string Category, string? SerialNo, Guid? LocationId, string? Location, Guid? EmployeeId,

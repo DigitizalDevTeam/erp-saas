@@ -1994,4 +1994,10 @@
   <data name="Cc_Result" xml:space="preserve"><value>Result</value></data>
   <data name="Cc_Budget" xml:space="preserve"><value>Budget</value></data>
   <data name="Cc_Variance" xml:space="preserve"><value>Variance</value></data>
+  <data name="Asset_PrintRegister" xml:space="preserve"><value>Print register</value></data>
+  <data name="Asset_Tag" xml:space="preserve"><value>Asset tag</value></data>
+  <data name="Asset_Import" xml:space="preserve"><value>Import assets (CSV)</value></data>
+  <data name="Asset_Imported" xml:space="preserve"><value>{0} assets imported ({1} lines skipped: header or unreadable).</value></data>
+  <data name="PayReq_Voucher" xml:space="preserve"><value>Print payment voucher</value></data>
+  <data name="PayReq_NotPaid" xml:space="preserve"><value>Choose a paid request.</value></data>
 </root>

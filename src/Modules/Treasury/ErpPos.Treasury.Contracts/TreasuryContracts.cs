@@ -46,7 +46,7 @@ public sealed record AccountStatementDto(MoneyAccountDto Account, DateOnly From,
 
 /// <summary>A receipt or a payment on one account.</summary>
 public sealed record CreateMoneyEntryRequest(Guid AccountId, DateOnly? BusinessDate, decimal Amount, string? Counterparty, string? Category,
-    string? Reference, string? Note);
+    string? Reference, string? Note, Guid? CostCentreId = null);
 
 public sealed record CreateTransferRequest(Guid FromAccountId, Guid ToAccountId, DateOnly? BusinessDate, decimal Amount, string? Reference, string? Note);
 
@@ -83,9 +83,13 @@ public static class PaymentsApi
 
     /// <summary>POST <see cref="SettleAdvanceRequest"/>.</summary>
     public static string Settle(Guid id) => $"/api/v1/treasury/advances/{id}/settle";
+
+    /// <summary>GET: the voucher of a treasury movement (receipt, payment or transfer; #63–65).</summary>
+    public static string Voucher(Guid movementId) => $"/api/v1/treasury/movements/{movementId}/voucher";
 }
 
-public sealed record SavePaymentRequestRequest(DateOnly Date, DateOnly? DueDate, string Payee, string? Category, decimal Amount, string? Reason, Guid? AccountId);
+public sealed record SavePaymentRequestRequest(DateOnly Date, DateOnly? DueDate, string Payee, string? Category, decimal Amount, string? Reason, Guid? AccountId,
+    Guid? CostCentreId = null);
 
 public sealed record DecisionRequest(bool Approve, string? Note);
 
@@ -96,7 +100,8 @@ public sealed record CreateBatchRequest(DateOnly Date, Guid AccountId, IReadOnly
 
 /// <param name="Status">0 draft, 1 submitted, 2 approved, 3 rejected, 4 paid, 5 cancelled.</param>
 public sealed record PaymentRequestDto(Guid Id, string Number, DateOnly Date, DateOnly? DueDate, string Payee, string? Category, decimal Amount, string? Reason,
-    Guid? AccountId, int Status, string? RequestedBy, string? DecidedBy, string? DecisionNote, string? Batch, string? PaymentNumber);
+    Guid? AccountId, int Status, string? RequestedBy, string? DecidedBy, string? DecisionNote, string? Batch, string? PaymentNumber, Guid? MovementId = null,
+    Guid? CostCentreId = null);
 
 /// <param name="Status">0 draft, 1 approved, 2 paid, 3 cancelled.</param>
 public sealed record PaymentBatchDto(Guid Id, string Number, DateOnly Date, Guid AccountId, string Account, int Status, decimal Total, int Requests, string? Note,

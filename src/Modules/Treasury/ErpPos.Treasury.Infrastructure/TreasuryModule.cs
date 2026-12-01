@@ -13,6 +13,7 @@ public static class TreasuryModule
         services.AddScoped<ITreasuryGateway>(sp => sp.GetRequiredService<CashDesk>());
         services.AddScoped<TreasuryService>();
         services.AddScoped<PaymentsService>();
+        services.AddScoped<TreasuryPrints>();
         return services;
     }
 }

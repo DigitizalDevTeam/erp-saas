@@ -124,9 +124,12 @@ public sealed class FixedAsset : Entity
 
     public string? Note { get; set; }
 
+    /// <summary>Depreciation already done before the asset came into ERPPOS (an imported asset); its life is then the months left.</summary>
+    public decimal OpeningAccumulated { get; set; }
+
     public decimal BookValue => Cost - Accumulated;
 
-    public decimal MonthlyDepreciation => LifeMonths <= 0 ? 0 : Math.Round((Cost - ResidualValue) / LifeMonths, 2);
+    public decimal MonthlyDepreciation => LifeMonths <= 0 ? 0 : Math.Round((Cost - ResidualValue - OpeningAccumulated) / LifeMonths, 2);
 }
 
 /// <summary>One month of depreciation of one asset, posted by a run.</summary>

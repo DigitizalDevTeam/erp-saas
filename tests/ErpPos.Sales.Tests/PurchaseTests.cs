@@ -1,3 +1,4 @@
+using ErpPos.Accounting.Contracts;
 using ErpPos.Accounting.Domain;
 using ErpPos.Accounting.Infrastructure;
 using ErpPos.Inventory.Domain;
@@ -123,6 +124,28 @@ public sealed class PurchaseTests : IDisposable
     }
 
     private delegate Task<IReadOnlyDictionary<Guid, string>> NoNames(IReadOnlyCollection<Guid> ids, CancellationToken ct);
+
+    [Fact]
+    public async Task APaymentCarriesItsCostCentreToTheExpenseAndPrintsAVoucher()
+    {
+        var clock = new SystemClock();
+        var centre = (await new CostCentreService(_db, clock, new TillActor(Guid.NewGuid())).SaveCentreAsync(null,
+            new SaveCostCentreRequest("COZ", "Cozinha", null, null, null, true))).Id!.Value;
+        var asker = new PaymentsService(_db, new FakeNumbering(), clock, new TillActor(Guid.NewGuid()));
+        var manager = new PaymentsService(_db, new FakeNumbering(), clock, new TillActor(Guid.NewGuid()));
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var id = (await asker.SaveRequestAsync(null, new SavePaymentRequestRequest(today, null, "Gás Moz", "Gás", 2500, null, null, centre))).Id!.Value;
+        await asker.SubmitAsync(id);
+        await manager.DecideAsync(id, new DecisionRequest(true, null));
+        Assert.True((await manager.PayRequestAsync(id, new PayRequestRequest(_bank.Id, today))).Success);
+
+        var expense = _db.Set<LedgerAccount>().Single(a => a.Code == "688").Id;
+        Assert.Equal(2500m, _db.Set<JournalLine>().AsNoTracking().Where(l => l.AccountId == expense && l.CostCentreId == centre).AsEnumerable().Sum(l => l.Debit - l.Credit));
+        var request = (await manager.RequestsAsync(null, (_, _) => Task.FromResult<IReadOnlyDictionary<Guid, string>>(new Dictionary<Guid, string>()))).Single();
+        Assert.Equal(centre, request.CostCentreId);
+        var voucher = await new TreasuryPrints(_db, new FakeBranding()).VoucherAsync(request.MovementId!.Value);
+        Assert.True(voucher!.Pdf.Length > 1000);
+    }
 
     [Fact]
     public async Task OrderReceiveBillPayKeepsStockGrniPayableAndVatRight()

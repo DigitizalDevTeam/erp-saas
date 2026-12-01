@@ -169,7 +169,7 @@ public sealed class FixedAssetService(ErpPosDbContext db, IClock clock, ICurrent
     private static List<AssetScheduleRowDto> Schedule(FixedAsset a, IReadOnlyList<AssetDepreciation> posted)
     {
         var rows = new List<AssetScheduleRowDto>();
-        var accumulated = 0m;
+        var accumulated = a.OpeningAccumulated;
         var depreciable = a.Cost - a.ResidualValue;
         var postedByPeriod = posted.ToDictionary(p => p.Period, p => p.Amount);
         for (var i = 0; i < a.LifeMonths && accumulated < depreciable; i++)
@@ -264,6 +264,99 @@ public sealed class FixedAssetService(ErpPosDbContext db, IClock clock, ICurrent
         (a.Status, a.CreditAccountId, a.AcquisitionJournalId) = (AssetStatus.Active, creditId, written[0].Id);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return AccountingResult.Ok(a.Id, written[0].Number);
+    }
+
+    /// <summary>
+    /// Brings in existing assets (erp-saas Import Assets): each becomes an active asset with its depreciation to date,
+    /// and one opening journal posts them (Dr 32x cost / Cr 38x accumulated / Cr 591 opening balances for the book value).
+    /// Depreciation goes on from the month after the import date over the months left. Bad rows are reported, not imported.
+    /// </summary>
+    public async Task<ImportAssetsResultDto> ImportAsync(ImportAssetsRequest r, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(r);
+        var categories = await db.Set<AssetCategory>().AsNoTracking().Where(c => c.IsActive).ToDictionaryAsync(c => c.Code, StringComparer.OrdinalIgnoreCase, ct)
+            .ConfigureAwait(false);
+        var locations = await db.Set<AssetLocation>().ToListAsync(ct).ConfigureAwait(false);
+        var accounts = await db.Set<LedgerAccount>().AsNoTracking().ToDictionaryAsync(x => x.Id, ct).ConfigureAwait(false);
+        var opening = accounts.Values.FirstOrDefault(x => x.Code == "591");
+        if (opening is null)
+        {
+            return new ImportAssetsResultDto(0, ["Account 591 (opening balances) is missing."]);
+        }
+
+        var errors = new List<string>();
+        var batchId = Ids.New();
+        var draft = new JournalDraft(JournalKind.Opening, r.AsOf, "Activos fixos – saldos de abertura", Source, batchId);
+        var start = new DateOnly(r.AsOf.Year, r.AsOf.Month, 1).AddMonths(1);
+        var imported = 0;
+        for (var i = 0; i < r.Rows.Count; i++)
+        {
+            var row = r.Rows[i];
+            var line = $"#{i + 1} {row.Name}";
+            if (string.IsNullOrWhiteSpace(row.Name) || row.Cost <= 0 || row.Residual < 0 || row.Accumulated < 0 || row.Accumulated + row.Residual > row.Cost || row.MonthsLeft < 0
+                || row.AcquiredOn > r.AsOf)
+            {
+                errors.Add($"{line}: name, cost, residual, depreciation done (≤ cost − residual), months left and an acquisition date up to the import date are needed.");
+                continue;
+            }
+
+            if (!categories.TryGetValue(row.CategoryCode.Trim(), out var category))
+            {
+                errors.Add($"{line}: unknown category {row.CategoryCode}.");
+                continue;
+            }
+
+            Guid? locationId = null;
+            if (!string.IsNullOrWhiteSpace(row.Location))
+            {
+                var location = locations.FirstOrDefault(l => string.Equals(l.Name, row.Location.Trim(), StringComparison.OrdinalIgnoreCase));
+                if (location is null)
+                {
+                    location = new AssetLocation(row.Location.Trim());
+                    db.Add(location);
+                    locations.Add(location);
+                }
+
+                locationId = location.Id;
+            }
+
+            var asset = new FixedAsset(await numbering.NextAsync(Series, r.AsOf, null, ct).ConfigureAwait(false), row.Name.Trim(), category.Id)
+            {
+                SerialNo = Clean(row.SerialNo),
+                LocationId = locationId,
+                AcquiredOn = row.AcquiredOn,
+                Cost = Math.Round(row.Cost, 2),
+                ResidualValue = Math.Round(row.Residual, 2),
+                OpeningAccumulated = Math.Round(row.Accumulated, 2),
+                Accumulated = Math.Round(row.Accumulated, 2),
+                LifeMonths = Math.Max(row.MonthsLeft, 1),
+                DepreciationStart = start,
+                Status = AssetStatus.Active,
+                CreditAccountId = opening.Id,
+                AcquisitionJournalId = null,
+                Note = "Importado",
+            };
+            db.Add(asset);
+            var template = new DraftLine(Guid.Empty, 0) { Description = $"{asset.Number} {asset.Name}" };
+            draft.Add(template with { AccountId = category.AssetAccountId, Amount = asset.Cost });
+            draft.Add(template with { AccountId = category.AccumulatedAccountId, Amount = -asset.Accumulated });
+            draft.Add(template with { AccountId = opening.Id, Amount = -(asset.Cost - asset.Accumulated) });
+            imported++;
+        }
+
+        if (imported == 0)
+        {
+            return new ImportAssetsResultDto(0, errors);
+        }
+
+        var written = await LedgerWriter.AddAsync(db, [draft], accounts, clock.UtcNow.UtcDateTime, actor.UserId, ct).ConfigureAwait(false);
+        foreach (var e in db.ChangeTracker.Entries<FixedAsset>().Where(x => x.State == EntityState.Added))
+        {
+            e.Entity.AcquisitionJournalId = written[0].Id;
+        }
+
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return new ImportAssetsResultDto(imported, errors);
     }
 
     // ---- depreciation --------------------------------------------------------------------------

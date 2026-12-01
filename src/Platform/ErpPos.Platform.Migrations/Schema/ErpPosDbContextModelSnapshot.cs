@@ -1434,6 +1434,11 @@ namespace ErpPos.Platform.Migrations.Schema
                         .HasColumnType("varchar(30)")
                         .HasColumnName("number");
 
+                    b.Property<decimal>("OpeningAccumulated")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("opening_accumulated");
+
                     b.Property<decimal>("ResidualValue")
                         .HasPrecision(19, 4)
                         .HasColumnType("decimal(19,4)")
@@ -10912,6 +10917,10 @@ namespace ErpPos.Platform.Migrations.Schema
                         .HasColumnType("char(36)")
                         .HasColumnName("company_id");
 
+                    b.Property<Guid?>("CostCentreId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("cost_centre_id");
+
                     b.Property<string>("Counterparty")
                         .HasMaxLength(150)
                         .HasColumnType("varchar(150)")
@@ -11138,6 +11147,10 @@ namespace ErpPos.Platform.Migrations.Schema
                     b.Property<Guid>("CompanyId")
                         .HasColumnType("char(36)")
                         .HasColumnName("company_id");
+
+                    b.Property<Guid?>("CostCentreId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("cost_centre_id");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasPrecision(6)

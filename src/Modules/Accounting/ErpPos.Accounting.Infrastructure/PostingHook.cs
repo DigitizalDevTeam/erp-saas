@@ -641,7 +641,7 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
             };
             d.Add(new DraftLine(Map.Resolve(counterKey, (MappingScopes.Branch, branch)), -amount)
             {
-                BranchId = branch, Description = m.Counterparty ?? m.Category ?? m.Note,
+                BranchId = branch, CostCentreId = m.CostCentreId, Description = m.Counterparty ?? m.Category ?? m.Note,
             });
         }
 

@@ -41,6 +41,9 @@ public sealed class PaymentRequest : Entity
 
     public string? Category { get; set; }
 
+    /// <summary>Cost centre the expense belongs to (carried onto the payment).</summary>
+    public Guid? CostCentreId { get; set; }
+
     public decimal Amount { get; set; }
 
     public string? Reason { get; set; }

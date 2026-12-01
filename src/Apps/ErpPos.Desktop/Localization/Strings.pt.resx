@@ -1994,4 +1994,10 @@
   <data name="Cc_Result" xml:space="preserve"><value>Resultado</value></data>
   <data name="Cc_Budget" xml:space="preserve"><value>Orçamento</value></data>
   <data name="Cc_Variance" xml:space="preserve"><value>Desvio</value></data>
+  <data name="Asset_PrintRegister" xml:space="preserve"><value>Imprimir registo</value></data>
+  <data name="Asset_Tag" xml:space="preserve"><value>Etiqueta do activo</value></data>
+  <data name="Asset_Import" xml:space="preserve"><value>Importar activos (CSV)</value></data>
+  <data name="Asset_Imported" xml:space="preserve"><value>{0} activos importados ({1} linhas ignoradas: cabeçalho ou ilegíveis).</value></data>
+  <data name="PayReq_Voucher" xml:space="preserve"><value>Imprimir comprovativo</value></data>
+  <data name="PayReq_NotPaid" xml:space="preserve"><value>Escolha um pedido pago.</value></data>
 </root>

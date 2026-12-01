@@ -149,6 +149,9 @@ public sealed class MoneyMovement : Entity
 
     public string? Category { get; set; }
 
+    /// <summary>Cost centre of the other side (the expense or income booked against this money), when given.</summary>
+    public Guid? CostCentreId { get; set; }
+
     public string? Note { get; set; }
 
     public Guid? UserId { get; set; }
