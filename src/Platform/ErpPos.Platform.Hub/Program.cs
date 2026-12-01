@@ -162,6 +162,7 @@ ErpPos.Inventory.Api.ProductionEndpoints.MapProductionEndpoints(app);
 ErpPos.Sales.Api.SalesEndpoints.MapSalesEndpoints(app);
 ErpPos.Sales.Api.SalesDocEndpoints.MapSalesDocEndpoints(app);
 ErpPos.Treasury.Api.TreasuryEndpoints.MapTreasuryEndpoints(app);
+ErpPos.Treasury.Api.TreasuryEndpoints.MapPaymentEndpoints(app);
 ErpPos.Accounting.Api.AccountingEndpoints.MapAccountingEndpoints(app);
 ErpPos.Accounting.Api.AssetEndpoints.MapAssetEndpoints(app);
 ErpPos.Purchases.Api.PurchasesEndpoints.MapPurchasesEndpoints(app);

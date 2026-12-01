@@ -16,6 +16,7 @@ public static class AccountingModule
         services.AddScoped<ReconciliationService>();
         services.AddScoped<RecurringService>();
         services.AddScoped<FixedAssetService>();
+        services.AddScoped<CashForecastService>();
         return services;
     }
 }

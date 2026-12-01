@@ -83,6 +83,9 @@ public static class MappingKeys
     public const string TreasuryDrawerExpense = "treasury.drawer_expense";
     public const string TreasuryOtherReceipts = "treasury.other_receipts";
     public const string TreasuryOtherPayments = "treasury.other_payments";
+
+    /// <summary>Advances to employees until they are settled (expenses justified or cash returned).</summary>
+    public const string TreasuryStaffAdvance = "treasury.staff_advance";
     public const string TreasuryOpening = "treasury.opening";
     public const string InventoryAsset = "inventory.asset";
     public const string InventoryInTransit = "inventory.in_transit";
@@ -124,6 +127,7 @@ public static class MappingKeys
         new(TreasuryDrawerExpense, "treasury", "621", BranchOnly),
         new(TreasuryOtherReceipts, "treasury", "788", BranchOnly),
         new(TreasuryOtherPayments, "treasury", "688", BranchOnly),
+        new(TreasuryStaffAdvance, "treasury", "452", BranchOnly, MustBeZero: false),
         new(TreasuryOpening, "treasury", "591", []),
         new(InventoryAsset, "inventory", "261", StockScopes),
         new(InventoryInTransit, "inventory", "262", BranchOnly, MustBeZero: false),
@@ -270,6 +274,22 @@ public sealed record AssetEventDto(Guid Id, DateOnly Date, int Kind, string? Loc
 public sealed record AssetDetailDto(AssetDto Asset, IReadOnlyList<AssetScheduleRowDto> Schedule, IReadOnlyList<AssetEventDto> Events);
 
 public sealed record DepreciationRunDto(Guid Id, DateOnly Period, int AssetCount, decimal Total, string? JournalNumber);
+
+// ---- cash-flow forecast (erp-saas Treasury → Cash Flow) ---------------------------------------
+
+public static class CashForecastApi
+{
+    /// <summary>GET ?weeks= : money now, then week by week what comes in and goes out.</summary>
+    public const string Forecast = "/api/v1/treasury/forecast";
+}
+
+/// <param name="Alert">The week ends below zero.</param>
+public sealed record CashForecastWeekDto(DateOnly WeekStart, decimal Opening, decimal In, decimal Out, decimal Closing, bool Alert, IReadOnlyList<CashForecastItemDto> Items);
+
+/// <param name="Kind">0 customer invoice, 1 billing contract, 2 supplier bill, 3 payment request.</param>
+public sealed record CashForecastItemDto(DateOnly Date, int Kind, string Reference, string Party, decimal Amount);
+
+public sealed record CashForecastDto(decimal MoneyNow, IReadOnlyList<CashForecastWeekDto> Weeks);
 
 public sealed record AccountingResult(bool Success, string? ErrorCode, string? ErrorMessage, Guid? Id = null, string? Number = null)
 {

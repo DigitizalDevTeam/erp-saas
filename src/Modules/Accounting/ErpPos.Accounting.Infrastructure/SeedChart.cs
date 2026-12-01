@@ -52,6 +52,7 @@ internal static class SeedChart
         new("4435", "IVA apuramento", "VAT settlement", AccountClass.Liability),
         new("45", "Outros devedores e credores", "Other debtors and creditors", AccountClass.Liability),
         new("451", "Gorjetas a entregar ao pessoal", "Tips owed to staff", AccountClass.Liability),
+        new("452", "Adiantamentos ao pessoal", "Staff advances", AccountClass.Asset),
         new("459", "Transitória – vendas POS", "POS sales clearing", AccountClass.Liability),
 
         new("5", "Capital próprio", "Equity", AccountClass.Equity),

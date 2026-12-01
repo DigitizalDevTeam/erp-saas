@@ -78,6 +78,7 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
         {
             Purchases = purchases,
             SalesDocs = salesDocs,
+            Settlements = Added<AdvanceSettlement>(db).Where(s => s.Expenses != 0).ToList(),
             Expenses = [.. Added<Expense>(db).Select(e => (e, 1)), .. db.ChangeTracker.Entries<Expense>()
                 .Where(e => e.State == EntityState.Modified && e.Entity.Status == ExpenseStatus.Voided && e.Property(x => x.Status).OriginalValue == ExpenseStatus.Posted)
                 .Select(e => (e.Entity, -1))],
@@ -96,8 +97,10 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
 
         public List<(Expense Expense, int Direction)> Expenses { get; init; } = [];
 
+        public List<AdvanceSettlement> Settlements { get; init; } = [];
+
         public bool IsEmpty => Sales.Count + Lines.Count + Taxes.Count + Payments.Count + CustomerEntries.Count + Money.Count + Stock.Count + Voided.Count
-            + Purchases.Count + SalesDocs.Count + Expenses.Count == 0;
+            + Purchases.Count + SalesDocs.Count + Expenses.Count + Settlements.Count == 0;
     }
 
     /// <summary>One save's posting: lookups loaded once, drafts grouped per source document and date.</summary>
@@ -269,6 +272,15 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
             foreach (var (expense, direction) in w.Expenses)
             {
                 ExpenseRule(expense, direction);
+            }
+
+            // Expenses justified against a staff advance: the advance goes down, the expense is booked.
+            foreach (var s in w.Settlements)
+            {
+                var d = Draft("staff_advance", s.AdvanceId, s.Date, JournalKind.Treasury, null);
+                d.Description = "Advance settled";
+                d.Pair(Map.Resolve(MappingKeys.TreasuryOtherPayments), Map.Resolve(MappingKeys.TreasuryStaffAdvance), s.Expenses,
+                    new DraftLine(Guid.Empty, 0) { Description = s.Note });
             }
 
             NetClearing();
@@ -624,6 +636,7 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
                 MoneyKind.Receipt => MappingKeys.TreasuryOtherReceipts,
                 MoneyKind.Payment => MappingKeys.TreasuryOtherPayments,
                 MoneyKind.Opening => MappingKeys.TreasuryOpening,
+                MoneyKind.StaffAdvance or MoneyKind.AdvanceReturn => MappingKeys.TreasuryStaffAdvance,
                 _ => amount > 0 ? MappingKeys.PosCashOver : MappingKeys.PosCashShort, // over / short, float adjustment
             };
             d.Add(new DraftLine(Map.Resolve(counterKey, (MappingScopes.Branch, branch)), -amount)

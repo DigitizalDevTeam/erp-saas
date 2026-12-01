@@ -1905,4 +1905,57 @@
   <data name="BillingStatus_0" xml:space="preserve"><value>Active</value></data>
   <data name="BillingStatus_1" xml:space="preserve"><value>Paused</value></data>
   <data name="BillingStatus_2" xml:space="preserve"><value>Ended</value></data>
+  <data name="Nav_PaymentRequests" xml:space="preserve"><value>Payment requests</value></data>
+  <data name="Nav_PaymentBatches" xml:space="preserve"><value>Payment batches</value></data>
+  <data name="Nav_Advances" xml:space="preserve"><value>Advances</value></data>
+  <data name="Nav_CashFlow" xml:space="preserve"><value>Cash flow</value></data>
+  <data name="Perm_treasury_approve" xml:space="preserve"><value>Approve or reject payment requests and batches</value></data>
+  <data name="PayReq_Tab" xml:space="preserve"><value>Payment requests</value></data>
+  <data name="PayReq_New" xml:space="preserve"><value>New request</value></data>
+  <data name="PayReq_Payee" xml:space="preserve"><value>Pay to</value></data>
+  <data name="PayReq_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="PayReq_Due" xml:space="preserve"><value>Wanted by</value></data>
+  <data name="PayReq_Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="PayReq_Submit" xml:space="preserve"><value>Submit for approval</value></data>
+  <data name="PayReq_Cancel" xml:space="preserve"><value>Cancel request</value></data>
+  <data name="PayReq_Decision" xml:space="preserve"><value>Approve or reject</value></data>
+  <data name="PayReq_DecisionHint" xml:space="preserve"><value>Note (required to reject)</value></data>
+  <data name="PayReq_Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="PayReq_Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="PayReq_PayAlone" xml:space="preserve"><value>Pay this approved request now from</value></data>
+  <data name="PayReq_Pay" xml:space="preserve"><value>Pay</value></data>
+  <data name="PayReq_Batch" xml:space="preserve"><value>Batch</value></data>
+  <data name="PayReq_DecidedBy" xml:space="preserve"><value>Approved by</value></data>
+  <data name="PayReqStatus_0" xml:space="preserve"><value>Draft</value></data>
+  <data name="PayReqStatus_1" xml:space="preserve"><value>Submitted</value></data>
+  <data name="PayReqStatus_2" xml:space="preserve"><value>Approved</value></data>
+  <data name="PayReqStatus_3" xml:space="preserve"><value>Rejected</value></data>
+  <data name="PayReqStatus_4" xml:space="preserve"><value>Paid</value></data>
+  <data name="PayReqStatus_5" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Batch_Tab" xml:space="preserve"><value>Payment batches</value></data>
+  <data name="Batch_Account" xml:space="preserve"><value>Paid from</value></data>
+  <data name="Batch_Create" xml:space="preserve"><value>Batch the approved requests</value></data>
+  <data name="Batch_Approve" xml:space="preserve"><value>Approve batch</value></data>
+  <data name="Batch_Pay" xml:space="preserve"><value>Pay batch</value></data>
+  <data name="Batch_Requests" xml:space="preserve"><value>Requests</value></data>
+  <data name="Batch_NothingApproved" xml:space="preserve"><value>There are no approved requests outside a batch.</value></data>
+  <data name="Batch_Hint" xml:space="preserve"><value>A batch holds approved requests; once approved it is paid in one go from its account (one treasury payment per request). Status: 0 draft, 1 approved, 2 paid, 3 cancelled.</value></data>
+  <data name="Adv_Tab" xml:space="preserve"><value>Advances</value></data>
+  <data name="Adv_New" xml:space="preserve"><value>New advance (paid now)</value></data>
+  <data name="Adv_Person" xml:space="preserve"><value>Person</value></data>
+  <data name="Adv_Purpose" xml:space="preserve"><value>Purpose</value></data>
+  <data name="Adv_Pay" xml:space="preserve"><value>Pay advance</value></data>
+  <data name="Adv_Settle" xml:space="preserve"><value>Settle the selected advance</value></data>
+  <data name="Adv_Justified" xml:space="preserve"><value>Expenses justified</value></data>
+  <data name="Adv_Returned" xml:space="preserve"><value>Cash returned</value></data>
+  <data name="Adv_Open" xml:space="preserve"><value>Still open</value></data>
+  <data name="Forecast_Tab" xml:space="preserve"><value>Cash flow</value></data>
+  <data name="Forecast_Summary" xml:space="preserve"><value>Money now {0} · {1} weeks below zero</value></data>
+  <data name="Forecast_Hint" xml:space="preserve"><value>Expected in: open customer invoices (by due date) and billing contracts. Expected out: open supplier bills and payment requests not yet paid. Overdue amounts fall in this week; weeks ending below zero are red.</value></data>
+  <data name="Forecast_Week" xml:space="preserve"><value>Week of</value></data>
+  <data name="Forecast_Opening" xml:space="preserve"><value>Opening</value></data>
+  <data name="Forecast_In" xml:space="preserve"><value>In</value></data>
+  <data name="Forecast_Out" xml:space="preserve"><value>Out</value></data>
+  <data name="Forecast_Closing" xml:space="preserve"><value>Closing</value></data>
+  <data name="Forecast_Items" xml:space="preserve"><value>Items of the week</value></data>
 </root>

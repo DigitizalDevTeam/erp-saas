@@ -123,6 +123,7 @@ public static class PermissionCatalogue
 
         ("treasury.view", "treasury", false, Yes, No, No, No, No),
         ("treasury.manage", "treasury", false, No, No, No, No, No),
+        ("treasury.approve", "treasury", false, No, No, No, No, No),
 
         ("accounting.view", "accounting", false, Yes, No, No, No, No),
         ("accounting.manage", "accounting", false, No, No, No, No, No),

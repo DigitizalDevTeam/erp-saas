@@ -1905,4 +1905,57 @@
   <data name="BillingStatus_0" xml:space="preserve"><value>Activo</value></data>
   <data name="BillingStatus_1" xml:space="preserve"><value>Suspenso</value></data>
   <data name="BillingStatus_2" xml:space="preserve"><value>Terminado</value></data>
+  <data name="Nav_PaymentRequests" xml:space="preserve"><value>Pedidos de pagamento</value></data>
+  <data name="Nav_PaymentBatches" xml:space="preserve"><value>Lotes de pagamento</value></data>
+  <data name="Nav_Advances" xml:space="preserve"><value>Adiantamentos</value></data>
+  <data name="Nav_CashFlow" xml:space="preserve"><value>Fluxo de caixa</value></data>
+  <data name="Perm_treasury_approve" xml:space="preserve"><value>Aprovar ou rejeitar pedidos e lotes de pagamento</value></data>
+  <data name="PayReq_Tab" xml:space="preserve"><value>Pedidos de pagamento</value></data>
+  <data name="PayReq_New" xml:space="preserve"><value>Novo pedido</value></data>
+  <data name="PayReq_Payee" xml:space="preserve"><value>Pagar a</value></data>
+  <data name="PayReq_Category" xml:space="preserve"><value>Categoria</value></data>
+  <data name="PayReq_Due" xml:space="preserve"><value>Pretendido até</value></data>
+  <data name="PayReq_Reason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="PayReq_Submit" xml:space="preserve"><value>Enviar para aprovação</value></data>
+  <data name="PayReq_Cancel" xml:space="preserve"><value>Anular pedido</value></data>
+  <data name="PayReq_Decision" xml:space="preserve"><value>Aprovar ou rejeitar</value></data>
+  <data name="PayReq_DecisionHint" xml:space="preserve"><value>Nota (obrigatória para rejeitar)</value></data>
+  <data name="PayReq_Approve" xml:space="preserve"><value>Aprovar</value></data>
+  <data name="PayReq_Reject" xml:space="preserve"><value>Rejeitar</value></data>
+  <data name="PayReq_PayAlone" xml:space="preserve"><value>Pagar já este pedido aprovado a partir de</value></data>
+  <data name="PayReq_Pay" xml:space="preserve"><value>Pagar</value></data>
+  <data name="PayReq_Batch" xml:space="preserve"><value>Lote</value></data>
+  <data name="PayReq_DecidedBy" xml:space="preserve"><value>Aprovado por</value></data>
+  <data name="PayReqStatus_0" xml:space="preserve"><value>Rascunho</value></data>
+  <data name="PayReqStatus_1" xml:space="preserve"><value>Enviado</value></data>
+  <data name="PayReqStatus_2" xml:space="preserve"><value>Aprovado</value></data>
+  <data name="PayReqStatus_3" xml:space="preserve"><value>Rejeitado</value></data>
+  <data name="PayReqStatus_4" xml:space="preserve"><value>Pago</value></data>
+  <data name="PayReqStatus_5" xml:space="preserve"><value>Anulado</value></data>
+  <data name="Batch_Tab" xml:space="preserve"><value>Lotes de pagamento</value></data>
+  <data name="Batch_Account" xml:space="preserve"><value>Pago a partir de</value></data>
+  <data name="Batch_Create" xml:space="preserve"><value>Criar lote com os pedidos aprovados</value></data>
+  <data name="Batch_Approve" xml:space="preserve"><value>Aprovar lote</value></data>
+  <data name="Batch_Pay" xml:space="preserve"><value>Pagar lote</value></data>
+  <data name="Batch_Requests" xml:space="preserve"><value>Pedidos</value></data>
+  <data name="Batch_NothingApproved" xml:space="preserve"><value>Não há pedidos aprovados fora de um lote.</value></data>
+  <data name="Batch_Hint" xml:space="preserve"><value>Um lote junta pedidos aprovados; depois de aprovado é pago de uma vez a partir da sua conta (um pagamento de tesouraria por pedido). Estado: 0 rascunho, 1 aprovado, 2 pago, 3 anulado.</value></data>
+  <data name="Adv_Tab" xml:space="preserve"><value>Adiantamentos</value></data>
+  <data name="Adv_New" xml:space="preserve"><value>Novo adiantamento (pago já)</value></data>
+  <data name="Adv_Person" xml:space="preserve"><value>Pessoa</value></data>
+  <data name="Adv_Purpose" xml:space="preserve"><value>Finalidade</value></data>
+  <data name="Adv_Pay" xml:space="preserve"><value>Pagar adiantamento</value></data>
+  <data name="Adv_Settle" xml:space="preserve"><value>Regularizar o adiantamento seleccionado</value></data>
+  <data name="Adv_Justified" xml:space="preserve"><value>Despesas justificadas</value></data>
+  <data name="Adv_Returned" xml:space="preserve"><value>Dinheiro devolvido</value></data>
+  <data name="Adv_Open" xml:space="preserve"><value>Em aberto</value></data>
+  <data name="Forecast_Tab" xml:space="preserve"><value>Fluxo de caixa</value></data>
+  <data name="Forecast_Summary" xml:space="preserve"><value>Dinheiro agora {0} · {1} semanas abaixo de zero</value></data>
+  <data name="Forecast_Hint" xml:space="preserve"><value>Entradas previstas: facturas de clientes em aberto (por vencimento) e contratos de facturação. Saídas previstas: facturas de fornecedores em aberto e pedidos de pagamento por pagar. Valores vencidos caem nesta semana; semanas abaixo de zero a vermelho.</value></data>
+  <data name="Forecast_Week" xml:space="preserve"><value>Semana de</value></data>
+  <data name="Forecast_Opening" xml:space="preserve"><value>Inicial</value></data>
+  <data name="Forecast_In" xml:space="preserve"><value>Entradas</value></data>
+  <data name="Forecast_Out" xml:space="preserve"><value>Saídas</value></data>
+  <data name="Forecast_Closing" xml:space="preserve"><value>Final</value></data>
+  <data name="Forecast_Items" xml:space="preserve"><value>Movimentos da semana</value></data>
 </root>

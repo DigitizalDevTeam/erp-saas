@@ -45,6 +45,9 @@ public static class AssetEndpoints
             Results.Ok(await s.AddEventAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(AssetPermissions.Manage);
         app.MapPost("/api/v1/assets/{id:guid}/dispose", async (Guid id, DisposeAssetRequest r, FixedAssetService s, CancellationToken ct) =>
             Results.Ok(await s.DisposeAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(AssetPermissions.Manage);
+        // Cash-flow forecast (treasury module, computed from the documents this module can see).
+        app.MapGet(CashForecastApi.Forecast, async (int? weeks, CashForecastService s, CancellationToken ct) =>
+            Results.Ok(await s.ForecastAsync(weeks ?? 8, ct).ConfigureAwait(false))).RequirePermission("treasury.view");
         return app;
     }
 }

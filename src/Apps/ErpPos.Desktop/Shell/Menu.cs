@@ -62,6 +62,10 @@ public static class Menu
         Item("Nav_TrsAccounts", Doc, typeof(TreasuryViewModel), g0, trs, "Nav_DashTreasury", 0);
         Item("Nav_TrsStatement", Doc, typeof(TreasuryViewModel), g0, trs, "Nav_DashTreasury", 1);
         Item("Nav_TrsEntries", Doc, typeof(TreasuryViewModel), g0, trs, "Nav_DashTreasury", 2);
+        Item("Nav_PaymentRequests", Doc, typeof(PaymentsViewModel), g0, trs, "Nav_DashTreasury", 0);
+        Item("Nav_PaymentBatches", Doc, typeof(PaymentsViewModel), g0, trs, "Nav_DashTreasury", 1);
+        Item("Nav_Advances", Doc, typeof(PaymentsViewModel), g0, trs, "Nav_DashTreasury", 2);
+        Item("Nav_CashFlow", Doc, typeof(PaymentsViewModel), g0, trs, "Nav_DashTreasury", 3);
         Item("Nav_Reconciliation", Doc, typeof(AccountingViewModel), g0, acc, "Nav_DashTreasury", 8);
         Item("Nav_RecurringJournals", Doc, typeof(AccountingViewModel), g0, acc, "Nav_DashTreasury", 9);
 

@@ -86,6 +86,12 @@ public enum MoneyKind
 
     /// <summary>Received from a customer against invoices (Sales, Phase 3).</summary>
     CustomerReceipt = 13,
+
+    /// <summary>Advance paid to an employee (staff advances account until settled).</summary>
+    StaffAdvance = 14,
+
+    /// <summary>Unused part of an advance given back.</summary>
+    AdvanceReturn = 15,
 }
 
 /// <summary>

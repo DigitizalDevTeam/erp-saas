@@ -46,6 +46,7 @@
         <DataTemplate DataType="{x:Type pages:PrintBarcodeViewModel}"><pages:PrintBarcodeView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:FixedAssetsViewModel}"><pages:FixedAssetsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:BillingContractsViewModel}"><pages:BillingContractsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:PaymentsViewModel}"><pages:PaymentsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:PurchasesViewModel}"><pages:PurchasesView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:SalesDocsViewModel}"><pages:SalesDocsView /></DataTemplate>
         <DataTemplate DataType="{x:Type login:ChangePinViewModel}"><login:ChangePinView /></DataTemplate>
