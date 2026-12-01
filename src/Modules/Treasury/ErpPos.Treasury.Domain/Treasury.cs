@@ -92,6 +92,15 @@ public enum MoneyKind
 
     /// <summary>Unused part of an advance given back.</summary>
     AdvanceReturn = 15,
+
+    /// <summary>Net pay to an employee (payroll net payable goes down).</summary>
+    PayrollPayment = 16,
+
+    /// <summary>IRPS withheld paid to the state.</summary>
+    IrpsPayment = 17,
+
+    /// <summary>INSS contributions paid to the state.</summary>
+    InssPayment = 18,
 }
 
 /// <summary>

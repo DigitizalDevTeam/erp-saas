@@ -87,6 +87,8 @@ public partial class App : Application
                 services.AddTransient<Pages.SettingsViewModel>();
                 services.AddTransient<Pages.AuditViewModel>();
                 services.AddTransient<Pages.EmployeesViewModel>();
+                services.AddTransient<Pages.PayrollViewModel>();
+                services.AddTransient<Pages.TimeViewModel>();
                 services.AddTransient<Pages.BackupsViewModel>();
                 services.AddTransient<Pages.ProductsViewModel>();
                 services.AddSingleton<Pages.RestaurantViewModel>();

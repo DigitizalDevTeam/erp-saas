@@ -25,6 +25,7 @@
     <ProjectReference Include="..\..\src\Modules\Treasury\ErpPos.Treasury.Infrastructure\ErpPos.Treasury.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Accounting\ErpPos.Accounting.Infrastructure\ErpPos.Accounting.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Purchases\ErpPos.Purchases.Infrastructure\ErpPos.Purchases.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Hrm\ErpPos.Hrm.Infrastructure\ErpPos.Hrm.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

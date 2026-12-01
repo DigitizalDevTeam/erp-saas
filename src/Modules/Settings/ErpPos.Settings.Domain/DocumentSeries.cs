@@ -111,6 +111,7 @@ public static class DocumentTypes
         ("payment_request", "PDP", "treasury"),
         ("payment_batch", "PB", "treasury"),
         ("staff_advance", "AD", "treasury"),
+        ("payroll_run", "FP", "hrm"),
         ("customer", "CL", "codes"),
         ("vendor", "FO", "codes"),
         ("employee", "EMP", "codes"),

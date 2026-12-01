@@ -2000,4 +2000,469 @@
   <data name="Asset_Imported" xml:space="preserve"><value>{0} activos importados ({1} linhas ignoradas: cabeçalho ou ilegíveis).</value></data>
   <data name="PayReq_Voucher" xml:space="preserve"><value>Imprimir comprovativo</value></data>
   <data name="PayReq_NotPaid" xml:space="preserve"><value>Escolha um pedido pago.</value></data>
+  <data name="Nav_Payroll" xml:space="preserve">
+    <value>Salários</value>
+  </data>
+  <data name="Nav_SetSalary" xml:space="preserve">
+    <value>Definir salário</value>
+  </data>
+  <data name="Nav_Payslips" xml:space="preserve">
+    <value>Recibos de vencimento</value>
+  </data>
+  <data name="Nav_PayrollTax" xml:space="preserve">
+    <value>Impostos sobre salários (IRPS / INSS)</value>
+  </data>
+  <data name="Nav_PayrollSettings" xml:space="preserve">
+    <value>Configuração de salários</value>
+  </data>
+  <data name="Pay_Title" xml:space="preserve">
+    <value>Folha de salários</value>
+  </data>
+  <data name="Pay_Payslip" xml:space="preserve">
+    <value>Recibo de vencimento</value>
+  </data>
+  <data name="Pay_TabRuns" xml:space="preserve">
+    <value>Processamento</value>
+  </data>
+  <data name="Pay_TabSalary" xml:space="preserve">
+    <value>Definir salário</value>
+  </data>
+  <data name="Pay_TabTax" xml:space="preserve">
+    <value>Relatório IRPS / INSS</value>
+  </data>
+  <data name="Pay_TabSettings" xml:space="preserve">
+    <value>Configuração</value>
+  </data>
+  <data name="Pay_Generate" xml:space="preserve">
+    <value>Processar salários</value>
+  </data>
+  <data name="Pay_Month" xml:space="preserve">
+    <value>Mês</value>
+  </data>
+  <data name="Pay_Hint" xml:space="preserve">
+    <value>Processe o mês, confira os recibos, recalcule depois de alterar salários e aprove: a aprovação lança os salários na contabilidade. Pague os salários e o IRPS / INSS a partir de uma conta bancária ou caixa.</value>
+  </data>
+  <data name="Pay_Recalculate" xml:space="preserve">
+    <value>Recalcular</value>
+  </data>
+  <data name="Pay_Approve" xml:space="preserve">
+    <value>Aprovar</value>
+  </data>
+  <data name="Pay_Delete" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="Pay_Reopen" xml:space="preserve">
+    <value>Reabrir</value>
+  </data>
+  <data name="Pay_PrintAll" xml:space="preserve">
+    <value>Imprimir folha</value>
+  </data>
+  <data name="Pay_PrintPayslip" xml:space="preserve">
+    <value>Imprimir recibo</value>
+  </data>
+  <data name="Pay_PayFrom" xml:space="preserve">
+    <value>Pagar a partir de</value>
+  </data>
+  <data name="Pay_PayDate" xml:space="preserve">
+    <value>Data de pagamento</value>
+  </data>
+  <data name="Pay_PaySalaries" xml:space="preserve">
+    <value>Pagar salários</value>
+  </data>
+  <data name="Pay_PayIrps" xml:space="preserve">
+    <value>Pagar IRPS</value>
+  </data>
+  <data name="Pay_PayInss" xml:space="preserve">
+    <value>Pagar INSS</value>
+  </data>
+  <data name="Pay_Summary" xml:space="preserve">
+    <value>{0} funcionários · ilíquido {1} · INSS {2} · IRPS {3} · líquido {4} · pago {5}</value>
+  </data>
+  <data name="Pay_IrpsPaid" xml:space="preserve">
+    <value>IRPS pago</value>
+  </data>
+  <data name="Pay_InssPaid" xml:space="preserve">
+    <value>INSS pago</value>
+  </data>
+  <data name="Pay_ChooseAccount" xml:space="preserve">
+    <value>Escolha a conta de pagamento.</value>
+  </data>
+  <data name="Pay_ChooseEmployee" xml:space="preserve">
+    <value>Escolha um funcionário.</value>
+  </data>
+  <data name="Pay_Basic" xml:space="preserve">
+    <value>Base</value>
+  </data>
+  <data name="Pay_Gross" xml:space="preserve">
+    <value>Ilíquido</value>
+  </data>
+  <data name="Pay_Loans" xml:space="preserve">
+    <value>Empréstimos</value>
+  </data>
+  <data name="Pay_Deductions" xml:space="preserve">
+    <value>Descontos</value>
+  </data>
+  <data name="Pay_Net" xml:space="preserve">
+    <value>Líquido</value>
+  </data>
+  <data name="Pay_InssCompany" xml:space="preserve">
+    <value>INSS entidade</value>
+  </data>
+  <data name="Pay_IrpsCompany" xml:space="preserve">
+    <value>IRPS entidade</value>
+  </data>
+  <data name="Pay_Paid" xml:space="preserve">
+    <value>Pago</value>
+  </data>
+  <data name="Pay_BasicSalary" xml:space="preserve">
+    <value>Salário base</value>
+  </data>
+  <data name="Pay_InssCompanyPaysAll" xml:space="preserve">
+    <value>A empresa paga o INSS deste funcionário</value>
+  </data>
+  <data name="Pay_Items" xml:space="preserve">
+    <value>Subsídios, comissões, outros pagamentos, descontos e horas extra</value>
+  </data>
+  <data name="Pay_ItemsHint" xml:space="preserve">
+    <value>Os valores são fixos ou uma percentagem do salário base. Horas extra = dias × horas × valor. Indique um mês para aplicar o item só nesse mês.</value>
+  </data>
+  <data name="Pay_AddItem" xml:space="preserve">
+    <value>Adicionar item</value>
+  </data>
+  <data name="Pay_AddLoan" xml:space="preserve">
+    <value>Adicionar empréstimo</value>
+  </data>
+  <data name="Pay_Kind" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="Pay_ItemName" xml:space="preserve">
+    <value>Descrição</value>
+  </data>
+  <data name="Pay_Amount" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="Pay_Percent" xml:space="preserve">
+    <value>Percentagem do salário</value>
+  </data>
+  <data name="Pay_Days" xml:space="preserve">
+    <value>Dias</value>
+  </data>
+  <data name="Pay_Hours" xml:space="preserve">
+    <value>Horas</value>
+  </data>
+  <data name="Pay_Rate" xml:space="preserve">
+    <value>Valor/hora</value>
+  </data>
+  <data name="Pay_OnlyMonth" xml:space="preserve">
+    <value>Só neste mês (vazio = todos os meses)</value>
+  </data>
+  <data name="Pay_LoanName" xml:space="preserve">
+    <value>Empréstimo</value>
+  </data>
+  <data name="Pay_Installment" xml:space="preserve">
+    <value>Prestação mensal</value>
+  </data>
+  <data name="Pay_FirstMonth" xml:space="preserve">
+    <value>Primeiro mês</value>
+  </data>
+  <data name="Pay_Repaid" xml:space="preserve">
+    <value>Já reembolsado</value>
+  </data>
+  <data name="Pay_Dependants" xml:space="preserve">
+    <value>Dependentes para IRPS: {0} (definidos no funcionário)</value>
+  </data>
+  <data name="Pay_Show" xml:space="preserve">
+    <value>Mostrar</value>
+  </data>
+  <data name="Pay_Print" xml:space="preserve">
+    <value>Imprimir</value>
+  </data>
+  <data name="Pay_TaxTotals" xml:space="preserve">
+    <value>Ilíquido {0} · IRPS a entregar {1} · INSS a entregar {2}</value>
+  </data>
+  <data name="Pay_InssNo" xml:space="preserve">
+    <value>N.º INSS</value>
+  </data>
+  <data name="Pay_Dep" xml:space="preserve">
+    <value>Dep.</value>
+  </data>
+  <data name="Pay_InssBase" xml:space="preserve">
+    <value>Base INSS</value>
+  </data>
+  <data name="Pay_Burden" xml:space="preserve">
+    <value>Quem paga o INSS e o IRPS</value>
+  </data>
+  <data name="Pay_InssEmployeePct" xml:space="preserve">
+    <value>INSS trabalhador %</value>
+  </data>
+  <data name="Pay_InssEmployerPct" xml:space="preserve">
+    <value>INSS entidade %</value>
+  </data>
+  <data name="Pay_SettingsHint" xml:space="preserve">
+    <value>A tabela de IRPS é a oficial (Lei 20/2013, desde 2014). O INSS é calculado sobre o salário depois de empréstimos e descontos, como no erp-saas.</value>
+  </data>
+  <data name="Pay_IrpsTable" xml:space="preserve">
+    <value>Tabela de retenção de IRPS (parcela por dependentes)</value>
+  </data>
+  <data name="Pay_From" xml:space="preserve">
+    <value>Salário desde</value>
+  </data>
+  <data name="Pay_Coefficient" xml:space="preserve">
+    <value>Coeficiente</value>
+  </data>
+  <data name="PayBurden_0" xml:space="preserve">
+    <value>O trabalhador paga INSS e IRPS</value>
+  </data>
+  <data name="PayBurden_1" xml:space="preserve">
+    <value>A empresa paga o INSS do trabalhador</value>
+  </data>
+  <data name="PayBurden_2" xml:space="preserve">
+    <value>A empresa paga INSS e IRPS</value>
+  </data>
+  <data name="PayStatus_0" xml:space="preserve">
+    <value>Rascunho</value>
+  </data>
+  <data name="PayStatus_1" xml:space="preserve">
+    <value>Aprovado</value>
+  </data>
+  <data name="PayStatus_2" xml:space="preserve">
+    <value>Pago</value>
+  </data>
+  <data name="Nav_Timesheet" xml:space="preserve">
+    <value>Assiduidade</value>
+  </data>
+  <data name="Nav_Attendance" xml:space="preserve">
+    <value>Presenças</value>
+  </data>
+  <data name="Nav_BiometricImport" xml:space="preserve">
+    <value>Importar biométrico</value>
+  </data>
+  <data name="Nav_Schedules" xml:space="preserve">
+    <value>Horários de trabalho</value>
+  </data>
+  <data name="Nav_LeaveMenu" xml:space="preserve">
+    <value>Licenças</value>
+  </data>
+  <data name="Nav_ManageLeave" xml:space="preserve">
+    <value>Gerir licenças</value>
+  </data>
+  <data name="Nav_LeaveBalances" xml:space="preserve">
+    <value>Saldos de licenças</value>
+  </data>
+  <data name="Nav_HolidaysSetup" xml:space="preserve">
+    <value>Feriados e tipos de licença</value>
+  </data>
+  <data name="Nav_AttendanceReport" xml:space="preserve">
+    <value>Relatório de assiduidade</value>
+  </data>
+  <data name="Time_TabAttendance" xml:space="preserve">
+    <value>Presenças</value>
+  </data>
+  <data name="Time_TabLeave" xml:space="preserve">
+    <value>Pedidos de licença</value>
+  </data>
+  <data name="Time_TabBalances" xml:space="preserve">
+    <value>Saldos de licenças</value>
+  </data>
+  <data name="Time_TabReport" xml:space="preserve">
+    <value>Relatório mensal</value>
+  </data>
+  <data name="Time_TabBiometric" xml:space="preserve">
+    <value>Importar biométrico</value>
+  </data>
+  <data name="Time_TabSchedules" xml:space="preserve">
+    <value>Horários</value>
+  </data>
+  <data name="Time_TabSetup" xml:space="preserve">
+    <value>Feriados e tipos de licença</value>
+  </data>
+  <data name="Time_Year" xml:space="preserve">
+    <value>Ano</value>
+  </data>
+  <data name="Time_CompanyHours" xml:space="preserve">
+    <value>Horário da empresa</value>
+  </data>
+  <data name="Time_Start" xml:space="preserve">
+    <value>Início (HH:mm)</value>
+  </data>
+  <data name="Time_End" xml:space="preserve">
+    <value>Fim (HH:mm)</value>
+  </data>
+  <data name="Time_ScheduleType" xml:space="preserve">
+    <value>Horário</value>
+  </data>
+  <data name="Time_Grace" xml:space="preserve">
+    <value>Minutos de tolerância</value>
+  </data>
+  <data name="Time_OwnHours" xml:space="preserve">
+    <value>Horário próprio (vazio = horário da empresa)</value>
+  </data>
+  <data name="Time_Roster" xml:space="preserve">
+    <value>Turnos semanais</value>
+  </data>
+  <data name="Time_ShiftCode" xml:space="preserve">
+    <value>Código do turno</value>
+  </data>
+  <data name="Time_Holidays" xml:space="preserve">
+    <value>Feriados</value>
+  </data>
+  <data name="Time_LeaveTypes" xml:space="preserve">
+    <value>Tipos de licença</value>
+  </data>
+  <data name="Time_Occasion" xml:space="preserve">
+    <value>Ocasião</value>
+  </data>
+  <data name="Time_New" xml:space="preserve">
+    <value>Novo</value>
+  </data>
+  <data name="WorkSched_0" xml:space="preserve">
+    <value>Horário fixo</value>
+  </data>
+  <data name="WorkSched_1" xml:space="preserve">
+    <value>Turnos semanais</value>
+  </data>
+  <data name="WorkSched_2" xml:space="preserve">
+    <value>Flexível</value>
+  </data>
+  <data name="AttStatus_0" xml:space="preserve">
+    <value>Presente</value>
+  </data>
+  <data name="AttStatus_1" xml:space="preserve">
+    <value>Falta</value>
+  </data>
+  <data name="AttStatus_2" xml:space="preserve">
+    <value>Licença</value>
+  </data>
+  <data name="AttStatus_3" xml:space="preserve">
+    <value>Feriado</value>
+  </data>
+  <data name="AttStatus_4" xml:space="preserve">
+    <value>Meio dia</value>
+  </data>
+  <data name="Att_Date" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="Att_ClockIn" xml:space="preserve">
+    <value>Registar entrada</value>
+  </data>
+  <data name="Att_ClockOut" xml:space="preserve">
+    <value>Registar saída</value>
+  </data>
+  <data name="Att_ClockedIn" xml:space="preserve">
+    <value>Entrada registada.</value>
+  </data>
+  <data name="Att_ClockedOut" xml:space="preserve">
+    <value>Saída registada.</value>
+  </data>
+  <data name="Att_MarkAllPresent" xml:space="preserve">
+    <value>Marcar restantes presentes</value>
+  </data>
+  <data name="Att_In" xml:space="preserve">
+    <value>Entrada</value>
+  </data>
+  <data name="Att_Out" xml:space="preserve">
+    <value>Saída</value>
+  </data>
+  <data name="Att_Late" xml:space="preserve">
+    <value>Atraso</value>
+  </data>
+  <data name="Att_Early" xml:space="preserve">
+    <value>Saída cedo</value>
+  </data>
+  <data name="Att_Overtime" xml:space="preserve">
+    <value>Horas extra</value>
+  </data>
+  <data name="Att_LateMin" xml:space="preserve">
+    <value>Atraso (min)</value>
+  </data>
+  <data name="Att_EarlyMin" xml:space="preserve">
+    <value>Saída cedo (min)</value>
+  </data>
+  <data name="Att_OvertimeMin" xml:space="preserve">
+    <value>Horas extra (min)</value>
+  </data>
+  <data name="Att_DayInfo" xml:space="preserve">
+    <value>Feriado / licença</value>
+  </data>
+  <data name="Att_Hint" xml:space="preserve">
+    <value>Defina o estado e as horas (HH:mm) de cada funcionário e grave. Atraso, saída cedo e horas extra são calculados pelo horário, como no erp-saas.</value>
+  </data>
+  <data name="Att_BadTime" xml:space="preserve">
+    <value>Verifique as horas de {0} (use HH:mm).</value>
+  </data>
+  <data name="Att_ImportHint" xml:space="preserve">
+    <value>Exporte as marcações do relógio biométrico em CSV: uma marcação por linha com o ID biométrico do funcionário e a data e hora (yyyy-MM-dd HH:mm). A primeira marcação do dia é a entrada, a última a saída. Defina antes o ID biométrico em cada funcionário.</value>
+  </data>
+  <data name="Att_ImportFile" xml:space="preserve">
+    <value>Escolher ficheiro e importar</value>
+  </data>
+  <data name="Att_ImportDone" xml:space="preserve">
+    <value>{0} marcações importadas em {1} dias de presença.</value>
+  </data>
+  <data name="Att_ImportUnknown" xml:space="preserve">
+    <value>IDs biométricos desconhecidos:</value>
+  </data>
+  <data name="Leave_All" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="Leave_New" xml:space="preserve">
+    <value>Novo pedido de licença</value>
+  </data>
+  <data name="Leave_Type" xml:space="preserve">
+    <value>Tipo de licença</value>
+  </data>
+  <data name="Leave_Start" xml:space="preserve">
+    <value>De</value>
+  </data>
+  <data name="Leave_End" xml:space="preserve">
+    <value>Até</value>
+  </data>
+  <data name="Leave_Days" xml:space="preserve">
+    <value>Dias</value>
+  </data>
+  <data name="Leave_Reason" xml:space="preserve">
+    <value>Motivo</value>
+  </data>
+  <data name="Leave_Remark" xml:space="preserve">
+    <value>Observação</value>
+  </data>
+  <data name="Leave_Submit" xml:space="preserve">
+    <value>Submeter pedido</value>
+  </data>
+  <data name="Leave_Approve" xml:space="preserve">
+    <value>Aprovar</value>
+  </data>
+  <data name="Leave_Reject" xml:space="preserve">
+    <value>Rejeitar</value>
+  </data>
+  <data name="Leave_ChooseEmployeeType" xml:space="preserve">
+    <value>Escolha o funcionário e o tipo de licença.</value>
+  </data>
+  <data name="Leave_Allowed" xml:space="preserve">
+    <value>Direito</value>
+  </data>
+  <data name="Leave_Taken" xml:space="preserve">
+    <value>Gozados</value>
+  </data>
+  <data name="Leave_Left" xml:space="preserve">
+    <value>Saldo</value>
+  </data>
+  <data name="Leave_DaysPerYear" xml:space="preserve">
+    <value>Dias por ano</value>
+  </data>
+  <data name="Leave_Paid" xml:space="preserve">
+    <value>Remunerada</value>
+  </data>
+  <data name="Leave_Active" xml:space="preserve">
+    <value>Activo</value>
+  </data>
+  <data name="LeaveStatus_0" xml:space="preserve">
+    <value>Pendente</value>
+  </data>
+  <data name="LeaveStatus_1" xml:space="preserve">
+    <value>Aprovado</value>
+  </data>
+  <data name="LeaveStatus_2" xml:space="preserve">
+    <value>Rejeitado</value>
+  </data>
 </root>

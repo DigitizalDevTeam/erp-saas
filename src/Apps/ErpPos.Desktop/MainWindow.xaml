@@ -27,6 +27,8 @@
         <DataTemplate DataType="{x:Type pages:SettingsViewModel}"><pages:SettingsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:AuditViewModel}"><pages:AuditView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:EmployeesViewModel}"><pages:EmployeesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:PayrollViewModel}"><pages:PayrollView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:TimeViewModel}"><pages:TimeView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:BackupsViewModel}"><pages:BackupsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:ProductsViewModel}"><pages:ProductsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:PosLauncherViewModel}"><pages:PosLauncherView /></DataTemplate>

@@ -105,6 +105,15 @@ public static class MappingKeys
     public const string ClosingRetainedEarnings = "closing.retained_earnings";
     public const string VatSettlement = "vat.settlement";
 
+    // Payroll (Phase 7): accrual on approval, payment of net pay and of IRPS / INSS to the state.
+    public const string PayrollSalaries = "payroll.salaries";
+    public const string PayrollSocialCharges = "payroll.social_charges";
+    public const string PayrollNetPayable = "payroll.net_payable";
+    public const string PayrollIrps = "payroll.irps";
+    public const string PayrollInss = "payroll.inss";
+    public const string PayrollLoans = "payroll.loans";
+    public const string PayrollDeductions = "payroll.deductions";
+
     private static readonly string[] ProductScopes = [MappingScopes.Product, MappingScopes.Category, MappingScopes.Branch];
     private static readonly string[] StockScopes = [MappingScopes.Product, MappingScopes.Category, MappingScopes.Warehouse, MappingScopes.Branch];
     private static readonly string[] BranchOnly = [MappingScopes.Branch];
@@ -129,6 +138,13 @@ public static class MappingKeys
         new(TreasuryOtherPayments, "treasury", "688", BranchOnly),
         new(TreasuryStaffAdvance, "treasury", "452", BranchOnly, MustBeZero: false),
         new(TreasuryOpening, "treasury", "591", []),
+        new(PayrollSalaries, "payroll", "631", BranchOnly),
+        new(PayrollSocialCharges, "payroll", "635", BranchOnly),
+        new(PayrollNetPayable, "payroll", "453", [], MustBeZero: false),
+        new(PayrollIrps, "payroll", "4441", [], MustBeZero: false),
+        new(PayrollInss, "payroll", "4451", [], MustBeZero: false),
+        new(PayrollLoans, "payroll", "452", [], MustBeZero: false),
+        new(PayrollDeductions, "payroll", "454", [], MustBeZero: false),
         new(InventoryAsset, "inventory", "261", StockScopes),
         new(InventoryInTransit, "inventory", "262", BranchOnly, MustBeZero: false),
         new(InventoryCogs, "inventory", "611", StockScopes),

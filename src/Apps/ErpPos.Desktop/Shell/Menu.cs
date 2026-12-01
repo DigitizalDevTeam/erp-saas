@@ -37,6 +37,8 @@ public static class Menu
         var salesDocs = ErpPos.Sales.Contracts.SalesDocPermissions.View;
         var purchases = ErpPos.Purchases.Contracts.PurchasesPermissions.View;
         var hrm = ErpPos.Hrm.Contracts.HrmPermissions.View;
+        var payroll = ErpPos.Hrm.Contracts.PayrollPermissions.View;
+        var time = ErpPos.Hrm.Contracts.TimePermissions.View;
         var assetsView = ErpPos.Accounting.Contracts.AssetPermissions.View;
 
         // ---- Dashboard ------------------------------------------------------------------------
@@ -89,6 +91,8 @@ public static class Menu
 
         Header("Nav_DashHrm", SymbolRegular.PeopleTeam24, g0);
         Item("Nav_Overview", Doc, typeof(EmployeesViewModel), g0, hrm, "Nav_DashHrm", 0);
+        Item("Nav_PayrollTax", Doc, typeof(PayrollViewModel), g0, payroll, "Nav_DashHrm", 2);
+        Item("Nav_AttendanceReport", Doc, typeof(TimeViewModel), g0, time, "Nav_DashHrm", 3);
 
         Header("Nav_DashPos", SymbolRegular.Cart24, g0);
         Item("Nav_Overview", Doc, typeof(PosShiftsViewModel), g0, shifts, "Nav_DashPos", 1);
@@ -109,6 +113,19 @@ public static class Menu
         Item("Nav_JobTitles", Doc, typeof(EmployeesViewModel), g1, hrm, "Nav_HrmAdmin", 3);
         Item("Nav_DocumentSetup", Doc, typeof(EmployeesViewModel), g1, hrm, "Nav_HrmAdmin", 4);
         Item("Nav_EmployeeDocuments", SymbolRegular.DocumentFolder24, typeof(EmployeesViewModel), g1, hrm, tab: 1);
+        Header("Nav_Timesheet", SymbolRegular.CalendarClock24, g1);
+        Item("Nav_Attendance", Doc, typeof(TimeViewModel), g1, time, "Nav_Timesheet", 0);
+        Item("Nav_BiometricImport", Doc, typeof(TimeViewModel), g1, time, "Nav_Timesheet", 4);
+        Item("Nav_Schedules", Doc, typeof(TimeViewModel), g1, time, "Nav_Timesheet", 5);
+        Header("Nav_LeaveMenu", SymbolRegular.CalendarCancel24, g1);
+        Item("Nav_ManageLeave", Doc, typeof(TimeViewModel), g1, time, "Nav_LeaveMenu", 1);
+        Item("Nav_LeaveBalances", Doc, typeof(TimeViewModel), g1, time, "Nav_LeaveMenu", 2);
+        Item("Nav_HolidaysSetup", Doc, typeof(TimeViewModel), g1, time, "Nav_LeaveMenu", 6);
+        Header("Nav_Payroll", SymbolRegular.Money24, g1);
+        Item("Nav_SetSalary", Doc, typeof(PayrollViewModel), g1, payroll, "Nav_Payroll", 1);
+        Item("Nav_Payslips", Doc, typeof(PayrollViewModel), g1, payroll, "Nav_Payroll", 0);
+        Item("Nav_PayrollTax", Doc, typeof(PayrollViewModel), g1, payroll, "Nav_Payroll", 2);
+        Item("Nav_PayrollSettings", Doc, typeof(PayrollViewModel), g1, payroll, "Nav_Payroll", 3);
 
         // ---- Accounting System ----------------------------------------------------------------
         const string g2 = NavGroups.Accounting;

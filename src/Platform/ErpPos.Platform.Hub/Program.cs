@@ -125,6 +125,8 @@ await using (var scope = app.Services.CreateAsyncScope())
     await scope.ServiceProvider.GetRequiredService<ErpPos.Inventory.Infrastructure.InventorySetupService>().EnsureDefaultsAsync().ConfigureAwait(false);
     await scope.ServiceProvider.GetRequiredService<ErpPos.Accounting.Infrastructure.AccountingService>().EnsureDefaultsAsync().ConfigureAwait(false);
     await scope.ServiceProvider.GetRequiredService<ErpPos.Accounting.Infrastructure.FixedAssetService>().EnsureDefaultsAsync().ConfigureAwait(false);
+    await scope.ServiceProvider.GetRequiredService<ErpPos.Hrm.Infrastructure.PayrollService>().EnsureDefaultsAsync().ConfigureAwait(false);
+    await scope.ServiceProvider.GetRequiredService<ErpPos.Hrm.Infrastructure.TimeService>().EnsureDefaultsAsync().ConfigureAwait(false);
 }
 
 app.UseMiddleware<ErpPos.Platform.Hub.Backups.MaintenanceGate>();
@@ -152,6 +154,8 @@ app.MapPermissionEndpoints();
 app.MapPlatformEndpoints();
 ErpPos.Platform.Hub.Backups.BackupEndpoints.MapBackupEndpoints(app);
 ErpPos.Hrm.Api.HrmEndpoints.MapHrmEndpoints(app);
+ErpPos.Hrm.Api.PayrollEndpoints.MapPayrollEndpoints(app);
+ErpPos.Hrm.Api.TimeEndpoints.MapTimeEndpoints(app);
 ErpPos.Inventory.Api.InventoryEndpoints.MapInventoryEndpoints(app);
 ErpPos.Inventory.Api.StockEndpoints.MapStockEndpoints(app);
 ErpPos.Inventory.Api.TransferEndpoints.MapTransferEndpoints(app);
