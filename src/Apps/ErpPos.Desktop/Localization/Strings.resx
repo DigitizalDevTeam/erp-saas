@@ -1873,4 +1873,36 @@
   <data name="Asset_NewLocation" xml:space="preserve"><value>New location</value></data>
   <data name="Asset_ChooseCategory" xml:space="preserve"><value>Choose the asset category.</value></data>
   <data name="Asset_CategoryAccounts" xml:space="preserve"><value>Choose the three accounts of the category.</value></data>
+  <data name="Nav_BillingContracts" xml:space="preserve"><value>Billing contracts</value></data>
+  <data name="Nav_BillingUpcoming" xml:space="preserve"><value>Billing reminders</value></data>
+  <data name="Billing_TabContracts" xml:space="preserve"><value>Contracts</value></data>
+  <data name="Billing_TabUpcoming" xml:space="preserve"><value>Due soon / renewals</value></data>
+  <data name="Billing_New" xml:space="preserve"><value>New contract</value></data>
+  <data name="Billing_RunNow" xml:space="preserve"><value>Make due invoices now</value></data>
+  <data name="Billing_Hint" xml:space="preserve"><value>The server makes the invoices on their dates every hour (missed dates are caught up). They are ordinary invoices: numbered, with VAT, on the customer's account and in the books.</value></data>
+  <data name="Billing_Title" xml:space="preserve"><value>Title</value></data>
+  <data name="Billing_Interval" xml:space="preserve"><value>Every</value></data>
+  <data name="Billing_NextDate" xml:space="preserve"><value>Next invoice</value></data>
+  <data name="Billing_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Billing_End" xml:space="preserve"><value>End</value></data>
+  <data name="Billing_DueDays" xml:space="preserve"><value>Due after (days)</value></data>
+  <data name="Billing_AutoIssue" xml:space="preserve"><value>Issue the invoices at once (otherwise drafts to check)</value></data>
+  <data name="Billing_Lines" xml:space="preserve"><value>Lines (prices with VAT)</value></data>
+  <data name="Billing_AddLine" xml:space="preserve"><value>Add line</value></data>
+  <data name="Billing_LineHint" xml:space="preserve"><value>Description</value></data>
+  <data name="Billing_Invoices" xml:space="preserve"><value>Invoices made</value></data>
+  <data name="Billing_Period" xml:space="preserve"><value>Period</value></data>
+  <data name="Billing_Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Billing_Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Billing_ChooseCustomer" xml:space="preserve"><value>Choose the customer.</value></data>
+  <data name="Billing_RunDone" xml:space="preserve"><value>{0} invoices made.</value></data>
+  <data name="Billing_Next" xml:space="preserve"><value>Next invoice {0} · {1} a period · revision {2}</value></data>
+  <data name="Billing_UpcomingHint" xml:space="preserve"><value>Contracts with an invoice due in the next 14 days, or ending within them (renew by moving the end date).</value></data>
+  <data name="Billing_Every1" xml:space="preserve"><value>Monthly</value></data>
+  <data name="Billing_Every3" xml:space="preserve"><value>Quarterly</value></data>
+  <data name="Billing_Every6" xml:space="preserve"><value>Half-yearly</value></data>
+  <data name="Billing_Every12" xml:space="preserve"><value>Yearly</value></data>
+  <data name="BillingStatus_0" xml:space="preserve"><value>Active</value></data>
+  <data name="BillingStatus_1" xml:space="preserve"><value>Paused</value></data>
+  <data name="BillingStatus_2" xml:space="preserve"><value>Ended</value></data>
 </root>

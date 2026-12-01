@@ -113,6 +113,8 @@ public static class Menu
         Item("Nav_Invoices", Doc, typeof(InvoicesViewModel), g2, posInvoices, "Nav_SalesMenu", 0);
         Item("Nav_Revenue", Doc, typeof(SalesDocsViewModel), g2, salesDocs, "Nav_SalesMenu", 1);
         Item("Nav_AccountStatement", Doc, typeof(SalesDocsViewModel), g2, salesDocs, "Nav_SalesMenu", 2);
+        Item("Nav_BillingContracts", Doc, typeof(BillingContractsViewModel), g2, salesDocs, "Nav_SalesMenu", 0);
+        Item("Nav_BillingUpcoming", Doc, typeof(BillingContractsViewModel), g2, salesDocs, "Nav_SalesMenu", 1);
 
         Header("Nav_PurchasesMenu", SymbolRegular.BoxArrowLeft24, g2);
         Item("Nav_Suppliers", Doc, typeof(PurchasesViewModel), g2, purchases, "Nav_PurchasesMenu", 1);

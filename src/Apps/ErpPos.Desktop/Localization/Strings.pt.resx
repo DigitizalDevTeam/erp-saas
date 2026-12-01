@@ -1873,4 +1873,36 @@
   <data name="Asset_NewLocation" xml:space="preserve"><value>Nova localização</value></data>
   <data name="Asset_ChooseCategory" xml:space="preserve"><value>Escolha a categoria do activo.</value></data>
   <data name="Asset_CategoryAccounts" xml:space="preserve"><value>Escolha as três contas da categoria.</value></data>
+  <data name="Nav_BillingContracts" xml:space="preserve"><value>Contratos de facturação</value></data>
+  <data name="Nav_BillingUpcoming" xml:space="preserve"><value>Lembretes de facturação</value></data>
+  <data name="Billing_TabContracts" xml:space="preserve"><value>Contratos</value></data>
+  <data name="Billing_TabUpcoming" xml:space="preserve"><value>A vencer / renovações</value></data>
+  <data name="Billing_New" xml:space="preserve"><value>Novo contrato</value></data>
+  <data name="Billing_RunNow" xml:space="preserve"><value>Emitir facturas devidas agora</value></data>
+  <data name="Billing_Hint" xml:space="preserve"><value>O servidor emite as facturas nas suas datas a cada hora (datas falhadas são recuperadas). São facturas normais: numeradas, com IVA, na conta do cliente e na contabilidade.</value></data>
+  <data name="Billing_Title" xml:space="preserve"><value>Título</value></data>
+  <data name="Billing_Interval" xml:space="preserve"><value>Periodicidade</value></data>
+  <data name="Billing_NextDate" xml:space="preserve"><value>Próxima factura</value></data>
+  <data name="Billing_Start" xml:space="preserve"><value>Início</value></data>
+  <data name="Billing_End" xml:space="preserve"><value>Fim</value></data>
+  <data name="Billing_DueDays" xml:space="preserve"><value>Vencimento (dias)</value></data>
+  <data name="Billing_AutoIssue" xml:space="preserve"><value>Emitir as facturas logo (senão rascunhos para rever)</value></data>
+  <data name="Billing_Lines" xml:space="preserve"><value>Linhas (preços com IVA)</value></data>
+  <data name="Billing_AddLine" xml:space="preserve"><value>Adicionar linha</value></data>
+  <data name="Billing_LineHint" xml:space="preserve"><value>Descrição</value></data>
+  <data name="Billing_Invoices" xml:space="preserve"><value>Facturas emitidas</value></data>
+  <data name="Billing_Period" xml:space="preserve"><value>Período</value></data>
+  <data name="Billing_Pause" xml:space="preserve"><value>Suspender</value></data>
+  <data name="Billing_Resume" xml:space="preserve"><value>Retomar</value></data>
+  <data name="Billing_ChooseCustomer" xml:space="preserve"><value>Escolha o cliente.</value></data>
+  <data name="Billing_RunDone" xml:space="preserve"><value>{0} facturas emitidas.</value></data>
+  <data name="Billing_Next" xml:space="preserve"><value>Próxima factura {0} · {1} por período · revisão {2}</value></data>
+  <data name="Billing_UpcomingHint" xml:space="preserve"><value>Contratos com factura nos próximos 14 dias, ou que terminam nesse prazo (renove mudando a data de fim).</value></data>
+  <data name="Billing_Every1" xml:space="preserve"><value>Mensal</value></data>
+  <data name="Billing_Every3" xml:space="preserve"><value>Trimestral</value></data>
+  <data name="Billing_Every6" xml:space="preserve"><value>Semestral</value></data>
+  <data name="Billing_Every12" xml:space="preserve"><value>Anual</value></data>
+  <data name="BillingStatus_0" xml:space="preserve"><value>Activo</value></data>
+  <data name="BillingStatus_1" xml:space="preserve"><value>Suspenso</value></data>
+  <data name="BillingStatus_2" xml:space="preserve"><value>Terminado</value></data>
 </root>

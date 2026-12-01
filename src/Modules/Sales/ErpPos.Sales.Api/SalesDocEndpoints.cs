@@ -83,6 +83,22 @@ public static class SalesDocEndpoints
                 string.IsNullOrWhiteSpace(r.Message) ? $"Please find attached your statement.\n\n{company}" : r.Message.Trim(), "statement.pdf", pdf.Pdf, "statement", id), ct)
                 .ConfigureAwait(false));
         }).RequireAnyPermission(SalesDocPermissions.View, SalesPermissions.CustomersView);
+
+        // ---- recurring billing (billing contracts) ----
+        app.MapGet(BillingApi.Contracts, async (int? status, BillingService s, CancellationToken ct) =>
+            Results.Ok(await s.ListAsync(status, ct).ConfigureAwait(false))).RequirePermission(SalesDocPermissions.View);
+        app.MapGet(BillingApi.Upcoming, async (int? days, BillingService s, CancellationToken ct) =>
+            Results.Ok(await s.UpcomingAsync(days ?? 7, ct).ConfigureAwait(false))).RequirePermission(SalesDocPermissions.View);
+        app.MapPost(BillingApi.Run, async (BillingService s, CancellationToken ct) =>
+            Results.Ok(await s.RunDueAsync(null, ct).ConfigureAwait(false))).RequirePermission(SalesDocPermissions.Manage);
+        app.MapPost(BillingApi.Contracts, async (SaveBillingContractRequest r, BillingService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveAsync(null, r, ct).ConfigureAwait(false))).RequirePermission(SalesDocPermissions.Manage);
+        app.MapGet("/api/v1/sales/contracts/{id:guid}", async (Guid id, BillingService s, CancellationToken ct) =>
+            await s.GetAsync(id, ct).ConfigureAwait(false) is { } c ? Results.Ok(c) : Results.NotFound()).RequirePermission(SalesDocPermissions.View);
+        app.MapPut("/api/v1/sales/contracts/{id:guid}", async (Guid id, SaveBillingContractRequest r, BillingService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(SalesDocPermissions.Manage);
+        app.MapPost("/api/v1/sales/contracts/{id:guid}/status", async (Guid id, BillingStatusRequest r, BillingService s, CancellationToken ct) =>
+            Results.Ok(await s.SetStatusAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(SalesDocPermissions.Manage);
         return app;
     }
 
