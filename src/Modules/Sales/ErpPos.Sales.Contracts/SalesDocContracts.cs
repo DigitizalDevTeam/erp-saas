@@ -72,6 +72,46 @@ public sealed record CustomerStatementRowDto(DateOnly Date, string Number, strin
 
 public sealed record CustomerStatementDto(Guid CustomerId, string Customer, string? TaxNumber, decimal Balance, decimal Overdue, IReadOnlyList<CustomerStatementRowDto> Rows);
 
+// ---- recurring billing (erp-saas Billing Contracts) -------------------------------------------
+
+public static class BillingApi
+{
+    /// <summary>GET ?status= ; POST <see cref="SaveBillingContractRequest"/>.</summary>
+    public const string Contracts = "/api/v1/sales/contracts";
+
+    /// <summary>GET one with its lines and invoices ; PUT <see cref="SaveBillingContractRequest"/>.</summary>
+    public static string Contract(Guid id) => $"/api/v1/sales/contracts/{id}";
+
+    /// <summary>POST <see cref="BillingStatusRequest"/>: pause, resume or end.</summary>
+    public static string Status(Guid id) => $"/api/v1/sales/contracts/{id}/status";
+
+    /// <summary>POST: make the invoices due up to today now (the Hub also does it every hour).</summary>
+    public const string Run = "/api/v1/sales/contracts/run";
+
+    /// <summary>GET ?days= : invoices due soon (reminders) and contracts ending soon (renewals).</summary>
+    public const string Upcoming = "/api/v1/sales/contracts/upcoming";
+}
+
+public sealed record BillingLineRequest(Guid? ProductId, string Description, decimal Qty, decimal UnitPrice, Guid? TaxCodeId);
+
+/// <param name="IntervalMonths">1 monthly, 3 quarterly, 6 half-yearly, 12 yearly.</param>
+public sealed record SaveBillingContractRequest(Guid CustomerId, string? Title, DateOnly StartDate, int IntervalMonths, DateOnly? EndDate, int DueDays, bool AutoIssue,
+    string? Note, IReadOnlyList<BillingLineRequest> Lines);
+
+/// <param name="Status">0 active (resume), 1 paused, 2 ended.</param>
+public sealed record BillingStatusRequest(int Status);
+
+public sealed record BillingLineDto(Guid Id, Guid? ProductId, string Description, decimal Qty, decimal UnitPrice, Guid? TaxCodeId, decimal Total);
+
+public sealed record BillingOccurrenceDto(DateOnly PeriodStart, DateOnly PeriodEnd, Guid DocumentId, string DocumentNumber, decimal Total);
+
+/// <param name="Status">0 active, 1 paused, 2 ended.</param>
+public sealed record BillingContractDto(Guid Id, string Number, Guid CustomerId, string Customer, string? Title, DateOnly StartDate, int IntervalMonths, DateOnly NextDate,
+    DateOnly? EndDate, int DueDays, bool AutoIssue, int Status, int Revision, decimal PeriodTotal, string? Note, IReadOnlyList<BillingLineDto> Lines,
+    IReadOnlyList<BillingOccurrenceDto> Invoices);
+
+public sealed record BillingRunResultDto(int Invoices, IReadOnlyList<string> Errors);
+
 public sealed record SalesDocResult(bool Success, string? ErrorCode, string? ErrorMessage, Guid? Id = null, string? Number = null)
 {
     public static SalesDocResult Ok(Guid id, string? number = null) => new(true, null, null, id, number);

@@ -1,3 +1,4 @@
+using ErpPos.Accounting.Contracts;
 using ErpPos.Accounting.Domain;
 using ErpPos.Accounting.Infrastructure;
 using ErpPos.Inventory.Domain;
@@ -8,6 +9,7 @@ using ErpPos.Purchases.Domain;
 using ErpPos.Purchases.Infrastructure;
 using ErpPos.Sales.Infrastructure;
 using ErpPos.SharedKernel;
+using ErpPos.Treasury.Contracts;
 using ErpPos.Treasury.Domain;
 using ErpPos.Treasury.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -68,6 +70,82 @@ public sealed class PurchaseTests : IDisposable
     }
 
     private async Task<PurchaseDocDto> Doc(Guid id) => (await _purchases.GetAsync(id))!;
+
+    [Fact]
+    public async Task PaymentRequestsAreApprovedByAnotherPersonAndPaidInABatchAndAnAdvanceIsSettled()
+    {
+        var clock = new SystemClock();
+        var asker = new PaymentsService(_db, new FakeNumbering(), clock, new TillActor(Guid.NewGuid()));
+        var manager = new PaymentsService(_db, new FakeNumbering(), clock, new TillActor(Guid.NewGuid()));
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        NoNames names = (_, _) => Task.FromResult<IReadOnlyDictionary<Guid, string>>(new Dictionary<Guid, string>());
+
+        var rent = (await asker.SaveRequestAsync(null, new SavePaymentRequestRequest(today, today.AddDays(3), "Imobiliária Sol", "Renda", 5000, "Renda de Dezembro", null))).Id!.Value;
+        var water = (await asker.SaveRequestAsync(null, new SavePaymentRequestRequest(today, null, "FIPAG", "Água", 1160, null, null))).Id!.Value;
+        Assert.True((await asker.SubmitAsync(rent)).Success);
+        Assert.True((await asker.SubmitAsync(water)).Success);
+        Assert.Equal("request.state", (await asker.DecideAsync(rent, new DecisionRequest(true, null))).ErrorCode); // not your own
+        Assert.True((await manager.DecideAsync(rent, new DecisionRequest(true, null))).Success);
+        Assert.True((await manager.DecideAsync(water, new DecisionRequest(true, "ok"))).Success);
+        var odd = (await asker.SaveRequestAsync(null, new SavePaymentRequestRequest(today, null, "Fulano", null, 99, null, null))).Id!.Value;
+        await asker.SubmitAsync(odd);
+        Assert.Equal("request.state", (await manager.DecideAsync(odd, new DecisionRequest(false, null))).ErrorCode); // say why
+        Assert.True((await manager.DecideAsync(odd, new DecisionRequest(false, "Sem factura"))).Success);
+
+        // Both approved requests in one batch: approved, then paid from the bank in one go.
+        var batch = await manager.CreateBatchAsync(new CreateBatchRequest(today, _bank.Id, [rent, water], "Pagamentos da semana"));
+        Assert.True(batch.Success, batch.ErrorMessage);
+        Assert.Equal("batch.requests", (await manager.CreateBatchAsync(new CreateBatchRequest(today, _bank.Id, [rent], null))).ErrorCode); // already in a batch
+        Assert.Equal("batch.state", (await manager.PayBatchAsync(batch.Id!.Value)).ErrorCode); // approve first
+        Assert.True((await manager.ApproveBatchAsync(batch.Id!.Value)).Success);
+        Assert.True((await manager.PayBatchAsync(batch.Id!.Value)).Success);
+        Assert.Equal((-6160m, 6160m), (Bal("121"), Bal("688")));
+        var requests = await manager.RequestsAsync(null, (i, c) => names(i, c));
+        Assert.All(requests.Where(r => r.Id != odd), r => Assert.Equal(4, r.Status));
+        Assert.Equal(6160m, Assert.Single(await manager.BatchesAsync((i, c) => names(i, c))).Total);
+
+        // An advance of 2 000 to a cook: 1 500 spent on the market, 500 back to the bank.
+        var advance = await manager.CreateAdvanceAsync(new CreateAdvanceRequest(today, "João Cozinheiro", null, 2000, _bank.Id, "Compras no mercado"));
+        Assert.True(advance.Success, advance.ErrorMessage);
+        Assert.Equal(2000m, Bal("452"));
+        Assert.Equal("advance.amounts", (await manager.SettleAsync(advance.Id!.Value, new SettleAdvanceRequest(today, 1800, 500, _bank.Id, null))).ErrorCode);
+        Assert.True((await manager.SettleAsync(advance.Id!.Value, new SettleAdvanceRequest(today, 1500, 500, _bank.Id, "Facturas do mercado"))).Success);
+        Assert.Equal((0m, 7660m, -7660m), (Bal("452"), Bal("688"), Bal("121")));
+        Assert.Equal(1, Assert.Single(await manager.AdvancesAsync(false)).Status);
+
+        // The forecast sees the money now and a request still waiting to be paid.
+        var pending = (await asker.SaveRequestAsync(null, new SavePaymentRequestRequest(today, today.AddDays(8), "EDM", "Energia", 300, null, null))).Id!.Value;
+        await asker.SubmitAsync(pending);
+        var forecast = await new CashForecastService(_db, clock).ForecastAsync(4);
+        Assert.Equal(-7660m, forecast.MoneyNow);
+        Assert.Equal(300m, forecast.Weeks.Sum(w => w.Out));
+        Assert.All(forecast.Weeks, w => Assert.True(w.Alert)); // below zero all along
+        Assert.True((await _acc.TrialBalanceAsync(today.AddDays(-1), today.AddDays(1), null, "en")).Balanced);
+    }
+
+    private delegate Task<IReadOnlyDictionary<Guid, string>> NoNames(IReadOnlyCollection<Guid> ids, CancellationToken ct);
+
+    [Fact]
+    public async Task APaymentCarriesItsCostCentreToTheExpenseAndPrintsAVoucher()
+    {
+        var clock = new SystemClock();
+        var centre = (await new CostCentreService(_db, clock, new TillActor(Guid.NewGuid())).SaveCentreAsync(null,
+            new SaveCostCentreRequest("COZ", "Cozinha", null, null, null, true))).Id!.Value;
+        var asker = new PaymentsService(_db, new FakeNumbering(), clock, new TillActor(Guid.NewGuid()));
+        var manager = new PaymentsService(_db, new FakeNumbering(), clock, new TillActor(Guid.NewGuid()));
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var id = (await asker.SaveRequestAsync(null, new SavePaymentRequestRequest(today, null, "Gás Moz", "Gás", 2500, null, null, centre))).Id!.Value;
+        await asker.SubmitAsync(id);
+        await manager.DecideAsync(id, new DecisionRequest(true, null));
+        Assert.True((await manager.PayRequestAsync(id, new PayRequestRequest(_bank.Id, today))).Success);
+
+        var expense = _db.Set<LedgerAccount>().Single(a => a.Code == "688").Id;
+        Assert.Equal(2500m, _db.Set<JournalLine>().AsNoTracking().Where(l => l.AccountId == expense && l.CostCentreId == centre).AsEnumerable().Sum(l => l.Debit - l.Credit));
+        var request = (await manager.RequestsAsync(null, (_, _) => Task.FromResult<IReadOnlyDictionary<Guid, string>>(new Dictionary<Guid, string>()))).Single();
+        Assert.Equal(centre, request.CostCentreId);
+        var voucher = await new TreasuryPrints(_db, new FakeBranding()).VoucherAsync(request.MovementId!.Value);
+        Assert.True(voucher!.Pdf.Length > 1000);
+    }
 
     [Fact]
     public async Task OrderReceiveBillPayKeepsStockGrniPayableAndVatRight()

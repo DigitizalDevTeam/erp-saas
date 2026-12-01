@@ -751,14 +751,14 @@
   <data name="Print_NotAvailable" xml:space="preserve"><value>Este documento não pode ser impresso (não encontrado, ou fora dos seus armazéns).</value></data>
   <data name="Print_TooManyLabels" xml:space="preserve"><value>São mais de {0} etiquetas de uma vez. Reduza as cópias.</value></data>
   <data name="Slot_labels" xml:space="preserve"><value>Etiquetas de produtos (50 × 30 mm)</value></data>
-  <data name="NavGroup_hrm" xml:space="preserve"><value>Recursos humanos</value></data>
-  <data name="NavGroup_accounting" xml:space="preserve"><value>Contabilidade</value></data>
+  <data name="NavGroup_hrm" xml:space="preserve"><value>Sistema de RH</value></data>
+  <data name="NavGroup_accounting" xml:space="preserve"><value>Sistema de contabilidade</value></data>
   <data name="NavGroup_crm" xml:space="preserve"><value>CRM</value></data>
   <data name="NavGroup_projects" xml:space="preserve"><value>Projectos</value></data>
   <data name="NavGroup_users" xml:space="preserve"><value>Gestão de utilizadores</value></data>
-  <data name="NavGroup_products" xml:space="preserve"><value>Produtos e stock</value></data>
-  <data name="NavGroup_pos" xml:space="preserve"><value>POS</value></data>
-  <data name="NavGroup_expenses" xml:space="preserve"><value>Despesas</value></data>
+  <data name="NavGroup_products" xml:space="preserve"><value>Sistema de produtos</value></data>
+  <data name="NavGroup_pos" xml:space="preserve"><value>Sistema POS</value></data>
+  <data name="NavGroup_expenses" xml:space="preserve"><value>Gestão de despesas</value></data>
   <data name="NavGroup_support" xml:space="preserve"><value>Suporte</value></data>
   <data name="NavGroup_settings" xml:space="preserve"><value>Configurações</value></data>
   <data name="Rules_Title" xml:space="preserve"><value>Regras de stock (mínimo / máximo)</value></data>
@@ -821,7 +821,7 @@
   <data name="Perm_customers_manage" xml:space="preserve"><value>Adicionar e editar clientes</value></data>
   <data name="Perm_sales_setup_manage" xml:space="preserve"><value>Configuração do POS (meios de pagamento, caixas, preços)</value></data>
   <data name="PermModule_sales" xml:space="preserve"><value>Vendas e clientes</value></data>
-  <data name="Nav_Pos" xml:space="preserve"><value>Ponto de venda</value></data>
+  <data name="Nav_Pos" xml:space="preserve"><value>POS</value></data>
   <data name="Pos_Till" xml:space="preserve"><value>Caixa</value></data>
   <data name="Pos_NoWarehouse" xml:space="preserve"><value>Esta caixa ainda não tem armazém: defina-o na configuração do POS (Caixas).</value></data>
   <data name="Pos_AllProducts" xml:space="preserve"><value>Todos</value></data>
@@ -1576,4 +1576,893 @@
   <data name="Prod_PlanOrders" xml:space="preserve"><value>{0} ordens de produção criadas a partir deste plano.</value></data>
   <data name="Prod_PlanSaved" xml:space="preserve"><value>Plano guardado.</value></data>
   <data name="Prod_PlanOrdersMade" xml:space="preserve"><value>Ordens de produção criadas.</value></data>
+  <data name="Common_Yes" xml:space="preserve"><value>Sim</value></data>
+  <data name="Common_No" xml:space="preserve"><value>Não</value></data>
+  <data name="Products_Active" xml:space="preserve"><value>Activo</value></data>
+  <data name="Products_InactiveOne" xml:space="preserve"><value>Inactivo</value></data>
+  <data name="Products_Count" xml:space="preserve"><value>{0} produtos</value></data>
+  <data name="Products_AllCategories" xml:space="preserve"><value>Todas as categorias</value></data>
+  <data name="Products_Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="Products_EditorTitle" xml:space="preserve"><value>Produto</value></data>
+  <data name="Products_PurchasePrice" xml:space="preserve"><value>Preço de compra</value></data>
+  <data name="Products_Tax" xml:space="preserve"><value>Imposto</value></data>
+  <data name="Products_Qty" xml:space="preserve"><value>Quantidade</value></data>
+  <data name="Products_Type" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Products_ListHint" xml:space="preserve"><value>Faça duplo clique numa linha (ou no lápis) para a editar na sua própria janela.</value></data>
+  <data name="ProdForm_Product" xml:space="preserve"><value>Detalhes do produto</value></data>
+  <data name="ProdForm_PriceIncludesVat" xml:space="preserve"><value>O preço inclui IVA?</value></data>
+  <data name="ProdForm_Pos" xml:space="preserve"><value>POS e restaurante</value></data>
+  <data name="Nav_RetailPos" xml:space="preserve"><value>POS de retalho</value></data>
+  <data name="Nav_PosBalances" xml:space="preserve"><value>Saldos do POS</value></data>
+  <data name="Nav_RestaurantPos" xml:space="preserve"><value>POS de restaurante</value></data>
+  <data name="Nav_RestaurantPosOpen" xml:space="preserve"><value>POS de restaurante</value></data>
+  <data name="Nav_PosAreasTables" xml:space="preserve"><value>Salas e mesas</value></data>
+  <data name="Nav_Layout" xml:space="preserve"><value>Planta</value></data>
+  <data name="Nav_KitchenPrinters" xml:space="preserve"><value>Impressoras de cozinha / bar</value></data>
+  <data name="Nav_DaySummary" xml:space="preserve"><value>Resumo do dia</value></data>
+  <data name="Nav_PosAudit" xml:space="preserve"><value>Registo de auditoria do POS</value></data>
+  <data name="Nav_MinStock" xml:space="preserve"><value>Alerta de stock mínimo</value></data>
+  <data name="Nav_RestaurantSettings" xml:space="preserve"><value>Definições do restaurante</value></data>
+  <data name="Nav_KitchenProduction" xml:space="preserve"><value>Produção de cozinha</value></data>
+  <data name="Nav_Recipes" xml:space="preserve"><value>Receitas</value></data>
+  <data name="Nav_ProductionOrders" xml:space="preserve"><value>Ordens de produção</value></data>
+  <data name="Nav_KitchenStock" xml:space="preserve"><value>Stock da cozinha</value></data>
+  <data name="Nav_ProductionPlans" xml:space="preserve"><value>Planos de produção</value></data>
+  <data name="Nav_Requisitions" xml:space="preserve"><value>Requisições</value></data>
+  <data name="Nav_Losses" xml:space="preserve"><value>Perdas</value></data>
+  <data name="Nav_KitchenReports" xml:space="preserve"><value>Relatórios</value></data>
+  <data name="Nav_PosShifts" xml:space="preserve"><value>Turnos do POS</value></data>
+  <data name="Nav_EodReport" xml:space="preserve"><value>Relatório de fecho do dia</value></data>
+  <data name="Nav_SalesTargets" xml:space="preserve"><value>Metas de vendas por filial</value></data>
+  <data name="Nav_PrintSettings" xml:space="preserve"><value>Definições de impressão</value></data>
+  <data name="Shifts_TabShifts" xml:space="preserve"><value>Turnos</value></data>
+  <data name="Shifts_TabDay" xml:space="preserve"><value>Resumo do dia</value></data>
+  <data name="Shifts_Open" xml:space="preserve"><value>Aberto</value></data>
+  <data name="Shifts_Closed" xml:space="preserve"><value>Fechado</value></data>
+  <data name="Shifts_OpenedBy" xml:space="preserve"><value>Aberto por</value></data>
+  <data name="Shifts_ClosedBy" xml:space="preserve"><value>Fechado por</value></data>
+  <data name="Shifts_Opened" xml:space="preserve"><value>Abertura</value></data>
+  <data name="Shifts_Sales" xml:space="preserve"><value>Vendas</value></data>
+  <data name="Shifts_Expected" xml:space="preserve"><value>Dinheiro esperado</value></data>
+  <data name="Shifts_Counted" xml:space="preserve"><value>Contado</value></data>
+  <data name="Shifts_Difference" xml:space="preserve"><value>Diferença</value></data>
+  <data name="Shifts_Credit" xml:space="preserve"><value>Vendas a crédito</value></data>
+  <data name="Shifts_Returns" xml:space="preserve"><value>Devoluções</value></data>
+  <data name="Shifts_ByMethod" xml:space="preserve"><value>Por método de pagamento</value></data>
+  <data name="Shifts_Method" xml:space="preserve"><value>Método</value></data>
+  <data name="Shifts_Eod" xml:space="preserve"><value>Relatório de fecho do dia</value></data>
+  <data name="Shifts_NoDay" xml:space="preserve"><value>Sem vendas neste dia.</value></data>
+  <data name="Shifts_DayOpen" xml:space="preserve"><value>Dia ainda aberto</value></data>
+  <data name="Shifts_DayClosed" xml:space="preserve"><value>Dia fechado</value></data>
+  <data name="NavGroup_dashboard" xml:space="preserve"><value>Painel</value></data>
+  <data name="Nav_DashAccounting" xml:space="preserve"><value>Contabilidade</value></data>
+  <data name="Nav_DashAnalytical" xml:space="preserve"><value>Relatórios analíticos</value></data>
+  <data name="Nav_DashTreasury" xml:space="preserve"><value>Tesouraria</value></data>
+  <data name="Nav_DashProducts" xml:space="preserve"><value>Sistema de produtos</value></data>
+  <data name="Nav_DashHrm" xml:space="preserve"><value>RH</value></data>
+  <data name="Nav_DashPos" xml:space="preserve"><value>POS</value></data>
+  <data name="Nav_Overview" xml:space="preserve"><value>Visão geral</value></data>
+  <data name="Nav_VatReturn" xml:space="preserve"><value>IVA (Modelo A)</value></data>
+  <data name="Nav_TrialBalance" xml:space="preserve"><value>Balancete</value></data>
+  <data name="Nav_AccountStatement" xml:space="preserve"><value>Extracto de conta</value></data>
+  <data name="Nav_ProductStock" xml:space="preserve"><value>Stock de produtos</value></data>
+  <data name="Nav_LedgerSummary" xml:space="preserve"><value>Resumo do razão</value></data>
+  <data name="Nav_BalanceSheet" xml:space="preserve"><value>Balanço</value></data>
+  <data name="Nav_ProfitLoss" xml:space="preserve"><value>Demonstração de resultados</value></data>
+  <data name="Nav_TrsAccounts" xml:space="preserve"><value>Contas</value></data>
+  <data name="Nav_TrsStatement" xml:space="preserve"><value>Extracto</value></data>
+  <data name="Nav_TrsEntries" xml:space="preserve"><value>Recebimentos e pagamentos</value></data>
+  <data name="Nav_Reconciliation" xml:space="preserve"><value>Reconciliação bancária</value></data>
+  <data name="Nav_RecurringJournals" xml:space="preserve"><value>Recorrentes</value></data>
+  <data name="Nav_StoreCheck" xml:space="preserve"><value>Contagem de stock</value></data>
+  <data name="Nav_StockTransfers" xml:space="preserve"><value>Transferências</value></data>
+  <data name="Nav_PosDailyReport" xml:space="preserve"><value>Relatório diário do POS</value></data>
+  <data name="Nav_PosInvoices" xml:space="preserve"><value>Documentos de venda</value></data>
+  <data name="Nav_AccountMapping" xml:space="preserve"><value>Mapeamento de contas</value></data>
+  <data name="Nav_Banking" xml:space="preserve"><value>Bancos</value></data>
+  <data name="Nav_BudgetPlanner" xml:space="preserve"><value>Planeamento orçamental</value></data>
+  <data name="Nav_Categories" xml:space="preserve"><value>Categorias</value></data>
+  <data name="Nav_ChartOfAccounts" xml:space="preserve"><value>Plano de contas</value></data>
+  <data name="Nav_DashAccReports" xml:space="preserve"><value>Relatórios</value></data>
+  <data name="Nav_DashManagement" xml:space="preserve"><value>Relatórios de gestão</value></data>
+  <data name="Nav_DashMonthly" xml:space="preserve"><value>Relatórios mensais</value></data>
+  <data name="Nav_DashPosReports" xml:space="preserve"><value>Relatórios</value></data>
+  <data name="Nav_Departments" xml:space="preserve"><value>Departamentos</value></data>
+  <data name="Nav_DocumentSetup" xml:space="preserve"><value>Tipos de documento</value></data>
+  <data name="Nav_DoubleEntry" xml:space="preserve"><value>Partidas dobradas</value></data>
+  <data name="Nav_EmployeeDocuments" xml:space="preserve"><value>Documentos</value></data>
+  <data name="Nav_Expenses" xml:space="preserve"><value>Despesas</value></data>
+  <data name="Nav_FiscalYears" xml:space="preserve"><value>Fecho do exercício</value></data>
+  <data name="Nav_HrmAdmin" xml:space="preserve"><value>Configuração de RH</value></data>
+  <data name="Nav_JobTitles" xml:space="preserve"><value>Cargos</value></data>
+  <data name="Nav_Journals" xml:space="preserve"><value>Lançamentos</value></data>
+  <data name="Nav_ManualJournal" xml:space="preserve"><value>Lançamento manual</value></data>
+  <data name="Nav_PurchasesMenu" xml:space="preserve"><value>Compras</value></data>
+  <data name="Nav_Revenue" xml:space="preserve"><value>Recebimentos</value></data>
+  <data name="Nav_SalesMenu" xml:space="preserve"><value>Vendas</value></data>
+  <data name="Nav_StockReceipts" xml:space="preserve"><value>Entradas de stock</value></data>
+  <data name="Nav_SupplierPayments" xml:space="preserve"><value>Pagamentos</value></data>
+  <data name="Nav_Suppliers" xml:space="preserve"><value>Fornecedores</value></data>
+  <data name="Nav_Units" xml:space="preserve"><value>Unidades</value></data>
+  <data name="Nav_WarehouseAccess" xml:space="preserve"><value>Acesso a armazéns</value></data>
+  <data name="Nav_WarehouseLoss" xml:space="preserve"><value>Perdas de armazém</value></data>
+  <data name="Nav_Warehouses" xml:space="preserve"><value>Armazéns</value></data>
+  <data name="Nav_Zones" xml:space="preserve"><value>Zonas</value></data>
+  <data name="Rest_OrderType" xml:space="preserve"><value>Tipo de pedido</value></data>
+  <data name="Rest_ChooseTable" xml:space="preserve"><value>Escolher mesa</value></data>
+  <data name="Rest_SendProduction" xml:space="preserve"><value>Enviar para produção</value></data>
+  <data name="Rest_KitchenSlip" xml:space="preserve"><value>Imprimir talão de cozinha</value></data>
+  <data name="Rest_Transfer" xml:space="preserve"><value>Transferir artigos</value></data>
+  <data name="Rest_Empty" xml:space="preserve"><value>Esvaziar</value></data>
+  <data name="Rest_ViewBill" xml:space="preserve"><value>Ver conta</value></data>
+  <data name="Rest_LegendSent" xml:space="preserve"><value>Enviado</value></data>
+  <data name="Rest_LegendPreparing" xml:space="preserve"><value>Em preparação</value></data>
+  <data name="Rest_LegendReady" xml:space="preserve"><value>Pronto</value></data>
+  <data name="Rest_DiscountPercent" xml:space="preserve"><value>Desconto em percentagem</value></data>
+  <data name="Rest_PickTableHint" xml:space="preserve"><value>Escolha uma mesa, ou comece um pedido para levar, entrega ou quiosque no topo.</value></data>
+  <data name="Rest_NothingSent" xml:space="preserve"><value>Ainda nada foi enviado para a cozinha.</value></data>
+  <data name="Rest_CreditNeedsCustomer" xml:space="preserve"><value>Uma venda a crédito precisa de um cliente identificado.</value></data>
+  <data name="Rest_IssueInvoice" xml:space="preserve"><value>Emitir factura-recibo (FR)</value></data>
+  <data name="Pos_Subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Pos_Discount" xml:space="preserve"><value>Desconto</value></data>
+  <data name="Pos_NoRestaurantBranch" xml:space="preserve"><value>A filial desta caixa não está configurada como restaurante, por isso é mostrado o POS de retalho. Marque "Restaurante" na filial em Configurações → Filiais.</value></data>
+  <data name="Rest_OpenDrawer" xml:space="preserve"><value>Abrir gaveta</value></data>
+  <data name="Rest_DrawerOpened" xml:space="preserve"><value>Gaveta aberta.</value></data>
+  <data name="Print_DrawerNeedsLocal" xml:space="preserve"><value>A gaveta abre através da impressora de talões: configure o talão do POS para uma impressora instalada neste PC (Configurações → Impressoras).</value></data>
+  <data name="Rest_SplitEqual" xml:space="preserve"><value>Dividir em partes iguais</value></data>
+  <data name="Rest_SplitParts" xml:space="preserve"><value>Número de pessoas (uma conta cada)</value></data>
+  <data name="Rest_SplitPartsRange" xml:space="preserve"><value>Escolha entre 2 e 20 partes.</value></data>
+  <data name="Rest_SplitEqualDone" xml:space="preserve"><value>A conta foi dividida em {0} contas iguais.</value></data>
+  <data name="Rest_PrepTitle" xml:space="preserve"><value>Tempo de preparação</value></data>
+  <data name="Rest_PrepMinutes" xml:space="preserve"><value>Minutos até estar pronto</value></data>
+  <data name="Rest_PrepDefault" xml:space="preserve"><value>Tempo de cada produto</value></data>
+  <data name="Rest_PrepHint" xml:space="preserve"><value>Deixe 0 para usar o tempo de cada prato. Passado esse tempo, o ecrã da cozinha marca o pedido como atrasado.</value></data>
+  <data name="Nav_RestaurantReports" xml:space="preserve"><value>Relatórios do restaurante</value></data>
+  <data name="RRep_category" xml:space="preserve"><value>Vendas por categoria</value></data>
+  <data name="RRep_product" xml:space="preserve"><value>Vendas por produto</value></data>
+  <data name="RRep_waiter" xml:space="preserve"><value>Vendas por empregado</value></data>
+  <data name="RRep_cancellations" xml:space="preserve"><value>Anulações</value></data>
+  <data name="RRep_discounts" xml:space="preserve"><value>Descontos</value></data>
+  <data name="RRep_best" xml:space="preserve"><value>Mais vendidos</value></data>
+  <data name="RRep_profit" xml:space="preserve"><value>Lucro bruto</value></data>
+  <data name="RRep_cash" xml:space="preserve"><value>Diferenças de caixa</value></data>
+  <data name="RRepHint_category" xml:space="preserve"><value>Pedidos de restaurante pagos, sem IVA e devoluções, por categoria. O custo é o custo de stock do que foi vendido.</value></data>
+  <data name="RRepHint_product" xml:space="preserve"><value>Pedidos de restaurante pagos, sem IVA e devoluções, por produto.</value></data>
+  <data name="RRepHint_waiter" xml:space="preserve"><value>Pelo empregado do pedido. Detalhe = pessoas servidas; Contagem = pedidos.</value></data>
+  <data name="RRepHint_cancellations" xml:space="preserve"><value>Linhas anuladas depois de enviadas para a cozinha ou bar. Detalhe = motivo e quem anulou.</value></data>
+  <data name="RRepHint_discounts" xml:space="preserve"><value>Vendas do restaurante com desconto. Valor = pago; coluna Custo = desconto; % = desconto sobre a conta bruta.</value></data>
+  <data name="RRepHint_best" xml:space="preserve"><value>Os 20 produtos mais vendidos (por quantidade).</value></data>
+  <data name="RRepHint_profit" xml:space="preserve"><value>Produtos por lucro bruto: vendas líquidas menos custo de stock, com a margem.</value></data>
+  <data name="RRepHint_cash" xml:space="preserve"><value>Turnos fechados com diferença no dinheiro contado. Valor = contado, Custo = esperado, Lucro = diferença (sobra + / falta −).</value></data>
+  <data name="RRepCol_Item" xml:space="preserve"><value>Item</value></data>
+  <data name="RRepCol_Detail" xml:space="preserve"><value>Detalhe</value></data>
+  <data name="RRepCol_Count" xml:space="preserve"><value>Contagem</value></data>
+  <data name="RRepCol_Qty" xml:space="preserve"><value>Qtd</value></data>
+  <data name="RRepCol_Amount" xml:space="preserve"><value>Valor</value></data>
+  <data name="RRepCol_Cost" xml:space="preserve"><value>Custo</value></data>
+  <data name="RRepCol_Profit" xml:space="preserve"><value>Lucro</value></data>
+  <data name="RRep_Totals" xml:space="preserve"><value>{0} linhas · valor {1} · custo {2} · lucro {3}</value></data>
+  <data name="Nav_CostControl" xml:space="preserve"><value>Controlo de custos</value></data>
+  <data name="Nav_CostAlerts" xml:space="preserve"><value>Alertas de custo</value></data>
+  <data name="Cost_AlertsOnly" xml:space="preserve"><value>Só alertas (mau / muito mau)</value></data>
+  <data name="Cost_Hint" xml:space="preserve"><value>Custo alimentar = custo da receita de uma porção (ingredientes com a perda, ao custo médio de stock) ÷ preço de venda sem IVA. Faixas: até 28 % excelente, 29–32 bom, 33–36 bom−, 37–41 mau, acima de 41 muito mau. Real = a última ordem de produção.</value></data>
+  <data name="Cost_NetPrice" xml:space="preserve"><value>Preço s/ IVA</value></data>
+  <data name="Cost_Portion" xml:space="preserve"><value>Custo da porção</value></data>
+  <data name="Cost_FoodCost" xml:space="preserve"><value>Custo alim. %</value></data>
+  <data name="Cost_Band" xml:space="preserve"><value>Faixa</value></data>
+  <data name="Cost_Actual" xml:space="preserve"><value>Custo real</value></data>
+  <data name="Cost_ActualPct" xml:space="preserve"><value>Real %</value></data>
+  <data name="Cost_ActualBand" xml:space="preserve"><value>Faixa real</value></data>
+  <data name="Cost_Summary" xml:space="preserve"><value>{0} pratos · {1} alertas</value></data>
+  <data name="Band_0" xml:space="preserve"><value>Excelente</value></data>
+  <data name="Band_1" xml:space="preserve"><value>Bom</value></data>
+  <data name="Band_2" xml:space="preserve"><value>Bom−</value></data>
+  <data name="Band_3" xml:space="preserve"><value>Mau</value></data>
+  <data name="Band_4" xml:space="preserve"><value>Muito mau</value></data>
+  <data name="Nav_DailySpecials" xml:space="preserve"><value>Pratos do dia</value></data>
+  <data name="Special_Category" xml:space="preserve"><value>★ Pratos do dia</value></data>
+  <data name="SpecialKind_0" xml:space="preserve"><value>Prato do menu</value></data>
+  <data name="SpecialKind_1" xml:space="preserve"><value>Feito na hora</value></data>
+  <data name="Special_Active" xml:space="preserve"><value>Activo</value></data>
+  <data name="Special_Expired" xml:space="preserve"><value>Expirado</value></data>
+  <data name="Special_Cancelled" xml:space="preserve"><value>Anulado</value></data>
+  <data name="Special_PrevWeek" xml:space="preserve"><value>Semana anterior</value></data>
+  <data name="Special_NextWeek" xml:space="preserve"><value>Semana seguinte</value></data>
+  <data name="Special_Portions" xml:space="preserve"><value>Porções</value></data>
+  <data name="Special_Price" xml:space="preserve"><value>Preço especial</value></data>
+  <data name="Special_Dish" xml:space="preserve"><value>Prato do menu</value></data>
+  <data name="Special_FromDish" xml:space="preserve"><value>Prato do dia a partir de um prato do menu</value></data>
+  <data name="Special_Add" xml:space="preserve"><value>Adicionar ao dia</value></data>
+  <data name="Special_OnTheSpot" xml:space="preserve"><value>Prato feito na hora</value></data>
+  <data name="Special_OnTheSpotHint" xml:space="preserve"><value>Para um cliente que pede algo fora do menu (ex.: peixe cozido: peixe, água, sal). Vende-se logo no POS.</value></data>
+  <data name="Special_DishName" xml:space="preserve"><value>Nome do prato</value></data>
+  <data name="Special_AddIngredient" xml:space="preserve"><value>Adicionar ingrediente</value></data>
+  <data name="Special_Create" xml:space="preserve"><value>Criar e vender</value></data>
+  <data name="Special_Cancel" xml:space="preserve"><value>Anular prato do dia</value></data>
+  <data name="Special_ChooseDish" xml:space="preserve"><value>Escolha o prato do menu.</value></data>
+  <data name="Special_SpotIncomplete" xml:space="preserve"><value>Indique o nome do prato e pelo menos um ingrediente.</value></data>
+  <data name="Special_Hint" xml:space="preserve"><value>Um prato do dia aparece no POS (em ★ Pratos do dia) só na sua data, ao seu preço; o prato do menu não muda. Uma venda tira do stock os ingredientes do prato.</value></data>
+  <data name="Nav_Buffets" xml:space="preserve"><value>Eventos de buffet</value></data>
+  <data name="Buffet_New" xml:space="preserve"><value>Novo buffet</value></data>
+  <data name="Buffet_Covers" xml:space="preserve"><value>Pessoas</value></data>
+  <data name="Buffet_PricePerCover" xml:space="preserve"><value>Preço por pessoa</value></data>
+  <data name="Buffet_Meal" xml:space="preserve"><value>Refeição</value></data>
+  <data name="Buffet_MealHint" xml:space="preserve"><value>Pequeno-almoço, almoço, jantar…</value></data>
+  <data name="Buffet_Prepare" xml:space="preserve"><value>Preparar</value></data>
+  <data name="Buffet_Close" xml:space="preserve"><value>Fechar após o serviço</value></data>
+  <data name="Buffet_AddItem" xml:space="preserve"><value>Adicionar artigo</value></data>
+  <data name="Buffet_Items" xml:space="preserve"><value>Artigos do buffet</value></data>
+  <data name="Buffet_Made" xml:space="preserve"><value>Produzido</value></data>
+  <data name="Buffet_Used" xml:space="preserve"><value>Consumido</value></data>
+  <data name="Buffet_Leftover" xml:space="preserve"><value>Sobra</value></data>
+  <data name="Buffet_Waste" xml:space="preserve"><value>Desperdício</value></data>
+  <data name="Buffet_FoodSafety" xml:space="preserve"><value>Nota de segurança alimentar para as sobras (ex.: guardado a 4 °C)</value></data>
+  <data name="Buffet_Hint" xml:space="preserve"><value>Cobrado por pessoa no POS. Preparar produz os artigos com receita (ordens de produção); os outros são servidos do stock. Após o serviço, consumido + sobra + desperdício tem de dar o preparado: o consumido é o custo do buffet, o desperdício uma perda de cozinha, as sobras ficam em stock.</value></data>
+  <data name="Buffet_Prepared" xml:space="preserve"><value>Preparado: os artigos com receita foram produzidos.</value></data>
+  <data name="Buffet_Cancelled" xml:space="preserve"><value>Buffet anulado.</value></data>
+  <data name="Buffet_Closed" xml:space="preserve"><value>Buffet fechado: consumido e desperdício saíram do stock, as sobras ficaram.</value></data>
+  <data name="BuffetStatus_0" xml:space="preserve"><value>Rascunho</value></data>
+  <data name="BuffetStatus_1" xml:space="preserve"><value>Preparado</value></data>
+  <data name="BuffetStatus_2" xml:space="preserve"><value>Concluído</value></data>
+  <data name="BuffetStatus_3" xml:space="preserve"><value>Anulado</value></data>
+  <data name="Nav_PrintBarcode" xml:space="preserve"><value>Imprimir códigos de barras</value></data>
+  <data name="Barcode_Add" xml:space="preserve"><value>Adicionar</value></data>
+  <data name="Barcode_Clear" xml:space="preserve"><value>Limpar lista</value></data>
+  <data name="Barcode_Empty" xml:space="preserve"><value>Adicione primeiro os produtos a imprimir.</value></data>
+  <data name="Barcode_Total" xml:space="preserve"><value>{0} produtos · {1} etiquetas</value></data>
+  <data name="Barcode_Hint" xml:space="preserve"><value>As etiquetas usam a impressora de etiquetas deste PC (Configurações → Impressoras → Etiquetas). Um produto com variantes imprime um conjunto por variante a partir da sua ficha.</value></data>
+  <data name="Kds_Substitute" xml:space="preserve"><value>Substituir ingrediente</value></data>
+  <data name="Kds_SubMissing" xml:space="preserve"><value>Ingrediente em falta</value></data>
+  <data name="Kds_SubUse" xml:space="preserve"><value>Usar em vez dele</value></data>
+  <data name="Kds_SubConfirm" xml:space="preserve"><value>Substituir</value></data>
+  <data name="Kds_SubNothing" xml:space="preserve"><value>Este prato não tirou nada do stock, não há nada para substituir.</value></data>
+  <data name="Nav_FixedAssets" xml:space="preserve"><value>Activos fixos</value></data>
+  <data name="Nav_AssetRegister" xml:space="preserve"><value>Registo de activos</value></data>
+  <data name="Nav_Depreciation" xml:space="preserve"><value>Amortizações</value></data>
+  <data name="Nav_AssetCategories" xml:space="preserve"><value>Categorias</value></data>
+  <data name="Nav_AssetLocations" xml:space="preserve"><value>Localizações</value></data>
+  <data name="NavGroup_assets" xml:space="preserve"><value>Activos Fixos</value></data>
+  <data name="PermModule_assets" xml:space="preserve"><value>Activos fixos</value></data>
+  <data name="Perm_assets_view" xml:space="preserve"><value>Ver o registo de activos, planos e amortizações</value></data>
+  <data name="Perm_assets_manage" xml:space="preserve"><value>Registar, adquirir, amortizar, mover e abater activos</value></data>
+  <data name="Asset_TabRegister" xml:space="preserve"><value>Registo</value></data>
+  <data name="Asset_TabDepreciation" xml:space="preserve"><value>Amortizações</value></data>
+  <data name="Asset_TabCategories" xml:space="preserve"><value>Categorias</value></data>
+  <data name="Asset_TabLocations" xml:space="preserve"><value>Localizações</value></data>
+  <data name="Asset_New" xml:space="preserve"><value>Novo activo</value></data>
+  <data name="Asset_Search" xml:space="preserve"><value>Número, nome, série…</value></data>
+  <data name="Asset_AllStatus" xml:space="preserve"><value>Todos</value></data>
+  <data name="AssetStatus_0" xml:space="preserve"><value>Por adquirir</value></data>
+  <data name="AssetStatus_1" xml:space="preserve"><value>Em uso</value></data>
+  <data name="AssetStatus_2" xml:space="preserve"><value>Abatido</value></data>
+  <data name="AssetEvent_0" xml:space="preserve"><value>Transferência / atribuição</value></data>
+  <data name="AssetEvent_1" xml:space="preserve"><value>Manutenção</value></data>
+  <data name="AssetEvent_2" xml:space="preserve"><value>Verificação física</value></data>
+  <data name="Asset_Location" xml:space="preserve"><value>Localização</value></data>
+  <data name="Asset_AcquiredOn" xml:space="preserve"><value>Data de aquisição</value></data>
+  <data name="Asset_Cost" xml:space="preserve"><value>Custo</value></data>
+  <data name="Asset_Accumulated" xml:space="preserve"><value>Acumulado</value></data>
+  <data name="Asset_BookValue" xml:space="preserve"><value>Valor líquido</value></data>
+  <data name="Asset_Serial" xml:space="preserve"><value>Número de série</value></data>
+  <data name="Asset_Residual" xml:space="preserve"><value>Valor residual</value></data>
+  <data name="Asset_ResidualPct" xml:space="preserve"><value>Valor residual (% do custo)</value></data>
+  <data name="Asset_Life" xml:space="preserve"><value>Vida útil (meses)</value></data>
+  <data name="Asset_Values" xml:space="preserve"><value>Mensal {0} · acumulado {1} · valor líquido {2}</value></data>
+  <data name="Asset_Acquire" xml:space="preserve"><value>Adquirir (lançar o custo)</value></data>
+  <data name="Asset_PaidFrom" xml:space="preserve"><value>Pago por / devido a</value></data>
+  <data name="Asset_Event" xml:space="preserve"><value>Transferência, manutenção ou verificação</value></data>
+  <data name="Asset_EventCost" xml:space="preserve"><value>Custo (manutenção)</value></data>
+  <data name="Asset_Record" xml:space="preserve"><value>Registar</value></data>
+  <data name="Asset_Dispose" xml:space="preserve"><value>Abater (vender ou dar baixa)</value></data>
+  <data name="Asset_Received" xml:space="preserve"><value>Valor recebido</value></data>
+  <data name="Asset_ReceivedInto" xml:space="preserve"><value>Recebido em</value></data>
+  <data name="Asset_Schedule" xml:space="preserve"><value>Plano de amortizações</value></data>
+  <data name="Asset_History" xml:space="preserve"><value>Histórico</value></data>
+  <data name="Asset_Month" xml:space="preserve"><value>Mês</value></data>
+  <data name="Asset_Depreciation" xml:space="preserve"><value>Amortização</value></data>
+  <data name="Asset_Posted" xml:space="preserve"><value>Lançado</value></data>
+  <data name="Asset_Run" xml:space="preserve"><value>Amortizar o mês</value></data>
+  <data name="Asset_RunHint" xml:space="preserve"><value>Linear, por mês, a partir do mês seguinte à aquisição, até ao valor residual. Um lançamento por mês (amortização / amortizações acumuladas por categoria); cada mês corre uma vez, por ordem.</value></data>
+  <data name="Asset_RunDone" xml:space="preserve"><value>{0} amortizado (lançamento {1}).</value></data>
+  <data name="Asset_Count" xml:space="preserve"><value>Activos</value></data>
+  <data name="Asset_Journal" xml:space="preserve"><value>Lançamento</value></data>
+  <data name="Asset_AssetAccount" xml:space="preserve"><value>Conta do activo</value></data>
+  <data name="Asset_AccumulatedAccount" xml:space="preserve"><value>Conta de amortizações acumuladas</value></data>
+  <data name="Asset_DepreciationAccount" xml:space="preserve"><value>Conta de gasto de amortização</value></data>
+  <data name="Asset_NewCategory" xml:space="preserve"><value>Nova categoria</value></data>
+  <data name="Asset_NewLocation" xml:space="preserve"><value>Nova localização</value></data>
+  <data name="Asset_ChooseCategory" xml:space="preserve"><value>Escolha a categoria do activo.</value></data>
+  <data name="Asset_CategoryAccounts" xml:space="preserve"><value>Escolha as três contas da categoria.</value></data>
+  <data name="Nav_BillingContracts" xml:space="preserve"><value>Contratos de facturação</value></data>
+  <data name="Nav_BillingUpcoming" xml:space="preserve"><value>Lembretes de facturação</value></data>
+  <data name="Billing_TabContracts" xml:space="preserve"><value>Contratos</value></data>
+  <data name="Billing_TabUpcoming" xml:space="preserve"><value>A vencer / renovações</value></data>
+  <data name="Billing_New" xml:space="preserve"><value>Novo contrato</value></data>
+  <data name="Billing_RunNow" xml:space="preserve"><value>Emitir facturas devidas agora</value></data>
+  <data name="Billing_Hint" xml:space="preserve"><value>O servidor emite as facturas nas suas datas a cada hora (datas falhadas são recuperadas). São facturas normais: numeradas, com IVA, na conta do cliente e na contabilidade.</value></data>
+  <data name="Billing_Title" xml:space="preserve"><value>Título</value></data>
+  <data name="Billing_Interval" xml:space="preserve"><value>Periodicidade</value></data>
+  <data name="Billing_NextDate" xml:space="preserve"><value>Próxima factura</value></data>
+  <data name="Billing_Start" xml:space="preserve"><value>Início</value></data>
+  <data name="Billing_End" xml:space="preserve"><value>Fim</value></data>
+  <data name="Billing_DueDays" xml:space="preserve"><value>Vencimento (dias)</value></data>
+  <data name="Billing_AutoIssue" xml:space="preserve"><value>Emitir as facturas logo (senão rascunhos para rever)</value></data>
+  <data name="Billing_Lines" xml:space="preserve"><value>Linhas (preços com IVA)</value></data>
+  <data name="Billing_AddLine" xml:space="preserve"><value>Adicionar linha</value></data>
+  <data name="Billing_LineHint" xml:space="preserve"><value>Descrição</value></data>
+  <data name="Billing_Invoices" xml:space="preserve"><value>Facturas emitidas</value></data>
+  <data name="Billing_Period" xml:space="preserve"><value>Período</value></data>
+  <data name="Billing_Pause" xml:space="preserve"><value>Suspender</value></data>
+  <data name="Billing_Resume" xml:space="preserve"><value>Retomar</value></data>
+  <data name="Billing_ChooseCustomer" xml:space="preserve"><value>Escolha o cliente.</value></data>
+  <data name="Billing_RunDone" xml:space="preserve"><value>{0} facturas emitidas.</value></data>
+  <data name="Billing_Next" xml:space="preserve"><value>Próxima factura {0} · {1} por período · revisão {2}</value></data>
+  <data name="Billing_UpcomingHint" xml:space="preserve"><value>Contratos com factura nos próximos 14 dias, ou que terminam nesse prazo (renove mudando a data de fim).</value></data>
+  <data name="Billing_Every1" xml:space="preserve"><value>Mensal</value></data>
+  <data name="Billing_Every3" xml:space="preserve"><value>Trimestral</value></data>
+  <data name="Billing_Every6" xml:space="preserve"><value>Semestral</value></data>
+  <data name="Billing_Every12" xml:space="preserve"><value>Anual</value></data>
+  <data name="BillingStatus_0" xml:space="preserve"><value>Activo</value></data>
+  <data name="BillingStatus_1" xml:space="preserve"><value>Suspenso</value></data>
+  <data name="BillingStatus_2" xml:space="preserve"><value>Terminado</value></data>
+  <data name="Nav_PaymentRequests" xml:space="preserve"><value>Pedidos de pagamento</value></data>
+  <data name="Nav_PaymentBatches" xml:space="preserve"><value>Lotes de pagamento</value></data>
+  <data name="Nav_Advances" xml:space="preserve"><value>Adiantamentos</value></data>
+  <data name="Nav_CashFlow" xml:space="preserve"><value>Fluxo de caixa</value></data>
+  <data name="Perm_treasury_approve" xml:space="preserve"><value>Aprovar ou rejeitar pedidos e lotes de pagamento</value></data>
+  <data name="PayReq_Tab" xml:space="preserve"><value>Pedidos de pagamento</value></data>
+  <data name="PayReq_New" xml:space="preserve"><value>Novo pedido</value></data>
+  <data name="PayReq_Payee" xml:space="preserve"><value>Pagar a</value></data>
+  <data name="PayReq_Category" xml:space="preserve"><value>Categoria</value></data>
+  <data name="PayReq_Due" xml:space="preserve"><value>Pretendido até</value></data>
+  <data name="PayReq_Reason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="PayReq_Submit" xml:space="preserve"><value>Enviar para aprovação</value></data>
+  <data name="PayReq_Cancel" xml:space="preserve"><value>Anular pedido</value></data>
+  <data name="PayReq_Decision" xml:space="preserve"><value>Aprovar ou rejeitar</value></data>
+  <data name="PayReq_DecisionHint" xml:space="preserve"><value>Nota (obrigatória para rejeitar)</value></data>
+  <data name="PayReq_Approve" xml:space="preserve"><value>Aprovar</value></data>
+  <data name="PayReq_Reject" xml:space="preserve"><value>Rejeitar</value></data>
+  <data name="PayReq_PayAlone" xml:space="preserve"><value>Pagar já este pedido aprovado a partir de</value></data>
+  <data name="PayReq_Pay" xml:space="preserve"><value>Pagar</value></data>
+  <data name="PayReq_Batch" xml:space="preserve"><value>Lote</value></data>
+  <data name="PayReq_DecidedBy" xml:space="preserve"><value>Aprovado por</value></data>
+  <data name="PayReqStatus_0" xml:space="preserve"><value>Rascunho</value></data>
+  <data name="PayReqStatus_1" xml:space="preserve"><value>Enviado</value></data>
+  <data name="PayReqStatus_2" xml:space="preserve"><value>Aprovado</value></data>
+  <data name="PayReqStatus_3" xml:space="preserve"><value>Rejeitado</value></data>
+  <data name="PayReqStatus_4" xml:space="preserve"><value>Pago</value></data>
+  <data name="PayReqStatus_5" xml:space="preserve"><value>Anulado</value></data>
+  <data name="Batch_Tab" xml:space="preserve"><value>Lotes de pagamento</value></data>
+  <data name="Batch_Account" xml:space="preserve"><value>Pago a partir de</value></data>
+  <data name="Batch_Create" xml:space="preserve"><value>Criar lote com os pedidos aprovados</value></data>
+  <data name="Batch_Approve" xml:space="preserve"><value>Aprovar lote</value></data>
+  <data name="Batch_Pay" xml:space="preserve"><value>Pagar lote</value></data>
+  <data name="Batch_Requests" xml:space="preserve"><value>Pedidos</value></data>
+  <data name="Batch_NothingApproved" xml:space="preserve"><value>Não há pedidos aprovados fora de um lote.</value></data>
+  <data name="Batch_Hint" xml:space="preserve"><value>Um lote junta pedidos aprovados; depois de aprovado é pago de uma vez a partir da sua conta (um pagamento de tesouraria por pedido). Estado: 0 rascunho, 1 aprovado, 2 pago, 3 anulado.</value></data>
+  <data name="Adv_Tab" xml:space="preserve"><value>Adiantamentos</value></data>
+  <data name="Adv_New" xml:space="preserve"><value>Novo adiantamento (pago já)</value></data>
+  <data name="Adv_Person" xml:space="preserve"><value>Pessoa</value></data>
+  <data name="Adv_Purpose" xml:space="preserve"><value>Finalidade</value></data>
+  <data name="Adv_Pay" xml:space="preserve"><value>Pagar adiantamento</value></data>
+  <data name="Adv_Settle" xml:space="preserve"><value>Regularizar o adiantamento seleccionado</value></data>
+  <data name="Adv_Justified" xml:space="preserve"><value>Despesas justificadas</value></data>
+  <data name="Adv_Returned" xml:space="preserve"><value>Dinheiro devolvido</value></data>
+  <data name="Adv_Open" xml:space="preserve"><value>Em aberto</value></data>
+  <data name="Forecast_Tab" xml:space="preserve"><value>Fluxo de caixa</value></data>
+  <data name="Forecast_Summary" xml:space="preserve"><value>Dinheiro agora {0} · {1} semanas abaixo de zero</value></data>
+  <data name="Forecast_Hint" xml:space="preserve"><value>Entradas previstas: facturas de clientes em aberto (por vencimento) e contratos de facturação. Saídas previstas: facturas de fornecedores em aberto e pedidos de pagamento por pagar. Valores vencidos caem nesta semana; semanas abaixo de zero a vermelho.</value></data>
+  <data name="Forecast_Week" xml:space="preserve"><value>Semana de</value></data>
+  <data name="Forecast_Opening" xml:space="preserve"><value>Inicial</value></data>
+  <data name="Forecast_In" xml:space="preserve"><value>Entradas</value></data>
+  <data name="Forecast_Out" xml:space="preserve"><value>Saídas</value></data>
+  <data name="Forecast_Closing" xml:space="preserve"><value>Final</value></data>
+  <data name="Forecast_Items" xml:space="preserve"><value>Movimentos da semana</value></data>
+  <data name="Nav_CostCentres" xml:space="preserve"><value>Centros de custo</value></data>
+  <data name="Nav_CcList" xml:space="preserve"><value>Lista de centros de custo</value></data>
+  <data name="Nav_CcBudgets" xml:space="preserve"><value>Orçamentos</value></data>
+  <data name="Nav_CcAllocations" xml:space="preserve"><value>Imputações</value></data>
+  <data name="Nav_CcReport" xml:space="preserve"><value>Relatórios</value></data>
+  <data name="Perm_budgets_approve" xml:space="preserve"><value>Aprovar ou rejeitar orçamentos de centros de custo</value></data>
+  <data name="Cc_TabCentres" xml:space="preserve"><value>Centros de custo</value></data>
+  <data name="Cc_TabBudgets" xml:space="preserve"><value>Orçamentos</value></data>
+  <data name="Cc_TabAllocations" xml:space="preserve"><value>Imputações</value></data>
+  <data name="Cc_TabReport" xml:space="preserve"><value>Relatório</value></data>
+  <data name="Cc_New" xml:space="preserve"><value>Novo centro de custo</value></data>
+  <data name="Cc_Branch" xml:space="preserve"><value>Filial (as suas receitas e gastos vêm para aqui)</value></data>
+  <data name="Cc_Hint" xml:space="preserve"><value>Um centro de custo ligado a uma filial recebe automaticamente as receitas e gastos dessa filial. As linhas de lançamentos manuais podem indicar um centro; as imputações repartem custos partilhados.</value></data>
+  <data name="Cc_Year" xml:space="preserve"><value>Ano</value></data>
+  <data name="Cc_AddAccount" xml:space="preserve"><value>Adicionar conta</value></data>
+  <data name="Cc_Submit" xml:space="preserve"><value>Enviar para aprovação</value></data>
+  <data name="Cc_Actual" xml:space="preserve"><value>Real (ano)</value></data>
+  <data name="CcBudget_0" xml:space="preserve"><value>Rascunho</value></data>
+  <data name="CcBudget_1" xml:space="preserve"><value>Enviado</value></data>
+  <data name="CcBudget_2" xml:space="preserve"><value>Aprovado</value></data>
+  <data name="CcBudget_3" xml:space="preserve"><value>Rejeitado</value></data>
+  <data name="CcTpl_New" xml:space="preserve"><value>Novo modelo</value></data>
+  <data name="CcTpl_Account" xml:space="preserve"><value>Conta a repartir</value></data>
+  <data name="CcTpl_Source" xml:space="preserve"><value>Do centro de custo (nenhum = linhas sem centro)</value></data>
+  <data name="CcTpl_Targets" xml:space="preserve"><value>Para os centros de custo (%, total 100)</value></data>
+  <data name="CcTpl_AddTarget" xml:space="preserve"><value>Adicionar centro</value></data>
+  <data name="CcTpl_Run" xml:space="preserve"><value>Imputar o mês</value></data>
+  <data name="CcTpl_LastRun" xml:space="preserve"><value>Último mês imputado</value></data>
+  <data name="CcTpl_ChooseAccount" xml:space="preserve"><value>Escolha a conta a repartir.</value></data>
+  <data name="CcTpl_Hint" xml:space="preserve"><value>Em cada mês o saldo da conta na origem passa para os destinos pela percentagem, num lançamento com data do fim do mês. Cada modelo corre uma vez por mês.</value></data>
+  <data name="Cc_ReportHint" xml:space="preserve"><value>Contas de receitas e gastos por centro de custo; Orçamento e Desvio usam orçamentos aprovados (resultado orçado = receitas − gastos).</value></data>
+  <data name="Cc_Income" xml:space="preserve"><value>Receitas</value></data>
+  <data name="Cc_Expense" xml:space="preserve"><value>Gastos</value></data>
+  <data name="Cc_Result" xml:space="preserve"><value>Resultado</value></data>
+  <data name="Cc_Budget" xml:space="preserve"><value>Orçamento</value></data>
+  <data name="Cc_Variance" xml:space="preserve"><value>Desvio</value></data>
+  <data name="Asset_PrintRegister" xml:space="preserve"><value>Imprimir registo</value></data>
+  <data name="Asset_Tag" xml:space="preserve"><value>Etiqueta do activo</value></data>
+  <data name="Asset_Import" xml:space="preserve"><value>Importar activos (CSV)</value></data>
+  <data name="Asset_Imported" xml:space="preserve"><value>{0} activos importados ({1} linhas ignoradas: cabeçalho ou ilegíveis).</value></data>
+  <data name="PayReq_Voucher" xml:space="preserve"><value>Imprimir comprovativo</value></data>
+  <data name="PayReq_NotPaid" xml:space="preserve"><value>Escolha um pedido pago.</value></data>
+  <data name="Nav_Payroll" xml:space="preserve">
+    <value>Salários</value>
+  </data>
+  <data name="Nav_SetSalary" xml:space="preserve">
+    <value>Definir salário</value>
+  </data>
+  <data name="Nav_Payslips" xml:space="preserve">
+    <value>Recibos de vencimento</value>
+  </data>
+  <data name="Nav_PayrollTax" xml:space="preserve">
+    <value>Impostos sobre salários (IRPS / INSS)</value>
+  </data>
+  <data name="Nav_PayrollSettings" xml:space="preserve">
+    <value>Configuração de salários</value>
+  </data>
+  <data name="Pay_Title" xml:space="preserve">
+    <value>Folha de salários</value>
+  </data>
+  <data name="Pay_Payslip" xml:space="preserve">
+    <value>Recibo de vencimento</value>
+  </data>
+  <data name="Pay_TabRuns" xml:space="preserve">
+    <value>Processamento</value>
+  </data>
+  <data name="Pay_TabSalary" xml:space="preserve">
+    <value>Definir salário</value>
+  </data>
+  <data name="Pay_TabTax" xml:space="preserve">
+    <value>Relatório IRPS / INSS</value>
+  </data>
+  <data name="Pay_TabSettings" xml:space="preserve">
+    <value>Configuração</value>
+  </data>
+  <data name="Pay_Generate" xml:space="preserve">
+    <value>Processar salários</value>
+  </data>
+  <data name="Pay_Month" xml:space="preserve">
+    <value>Mês</value>
+  </data>
+  <data name="Pay_Hint" xml:space="preserve">
+    <value>Processe o mês, confira os recibos, recalcule depois de alterar salários e aprove: a aprovação lança os salários na contabilidade. Pague os salários e o IRPS / INSS a partir de uma conta bancária ou caixa.</value>
+  </data>
+  <data name="Pay_Recalculate" xml:space="preserve">
+    <value>Recalcular</value>
+  </data>
+  <data name="Pay_Approve" xml:space="preserve">
+    <value>Aprovar</value>
+  </data>
+  <data name="Pay_Delete" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="Pay_Reopen" xml:space="preserve">
+    <value>Reabrir</value>
+  </data>
+  <data name="Pay_PrintAll" xml:space="preserve">
+    <value>Imprimir folha</value>
+  </data>
+  <data name="Pay_PrintPayslip" xml:space="preserve">
+    <value>Imprimir recibo</value>
+  </data>
+  <data name="Pay_PayFrom" xml:space="preserve">
+    <value>Pagar a partir de</value>
+  </data>
+  <data name="Pay_PayDate" xml:space="preserve">
+    <value>Data de pagamento</value>
+  </data>
+  <data name="Pay_PaySalaries" xml:space="preserve">
+    <value>Pagar salários</value>
+  </data>
+  <data name="Pay_PayIrps" xml:space="preserve">
+    <value>Pagar IRPS</value>
+  </data>
+  <data name="Pay_PayInss" xml:space="preserve">
+    <value>Pagar INSS</value>
+  </data>
+  <data name="Pay_Summary" xml:space="preserve">
+    <value>{0} funcionários · ilíquido {1} · INSS {2} · IRPS {3} · líquido {4} · pago {5}</value>
+  </data>
+  <data name="Pay_IrpsPaid" xml:space="preserve">
+    <value>IRPS pago</value>
+  </data>
+  <data name="Pay_InssPaid" xml:space="preserve">
+    <value>INSS pago</value>
+  </data>
+  <data name="Pay_ChooseAccount" xml:space="preserve">
+    <value>Escolha a conta de pagamento.</value>
+  </data>
+  <data name="Pay_ChooseEmployee" xml:space="preserve">
+    <value>Escolha um funcionário.</value>
+  </data>
+  <data name="Pay_Basic" xml:space="preserve">
+    <value>Base</value>
+  </data>
+  <data name="Pay_Gross" xml:space="preserve">
+    <value>Ilíquido</value>
+  </data>
+  <data name="Pay_Loans" xml:space="preserve">
+    <value>Empréstimos</value>
+  </data>
+  <data name="Pay_Deductions" xml:space="preserve">
+    <value>Descontos</value>
+  </data>
+  <data name="Pay_Net" xml:space="preserve">
+    <value>Líquido</value>
+  </data>
+  <data name="Pay_InssCompany" xml:space="preserve">
+    <value>INSS entidade</value>
+  </data>
+  <data name="Pay_IrpsCompany" xml:space="preserve">
+    <value>IRPS entidade</value>
+  </data>
+  <data name="Pay_Paid" xml:space="preserve">
+    <value>Pago</value>
+  </data>
+  <data name="Pay_BasicSalary" xml:space="preserve">
+    <value>Salário base</value>
+  </data>
+  <data name="Pay_InssCompanyPaysAll" xml:space="preserve">
+    <value>A empresa paga o INSS deste funcionário</value>
+  </data>
+  <data name="Pay_Items" xml:space="preserve">
+    <value>Subsídios, comissões, outros pagamentos, descontos e horas extra</value>
+  </data>
+  <data name="Pay_ItemsHint" xml:space="preserve">
+    <value>Os valores são fixos ou uma percentagem do salário base. Horas extra = dias × horas × valor. Indique um mês para aplicar o item só nesse mês.</value>
+  </data>
+  <data name="Pay_AddItem" xml:space="preserve">
+    <value>Adicionar item</value>
+  </data>
+  <data name="Pay_AddLoan" xml:space="preserve">
+    <value>Adicionar empréstimo</value>
+  </data>
+  <data name="Pay_Kind" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="Pay_ItemName" xml:space="preserve">
+    <value>Descrição</value>
+  </data>
+  <data name="Pay_Amount" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="Pay_Percent" xml:space="preserve">
+    <value>Percentagem do salário</value>
+  </data>
+  <data name="Pay_Days" xml:space="preserve">
+    <value>Dias</value>
+  </data>
+  <data name="Pay_Hours" xml:space="preserve">
+    <value>Horas</value>
+  </data>
+  <data name="Pay_Rate" xml:space="preserve">
+    <value>Valor/hora</value>
+  </data>
+  <data name="Pay_OnlyMonth" xml:space="preserve">
+    <value>Só neste mês (vazio = todos os meses)</value>
+  </data>
+  <data name="Pay_LoanName" xml:space="preserve">
+    <value>Empréstimo</value>
+  </data>
+  <data name="Pay_Installment" xml:space="preserve">
+    <value>Prestação mensal</value>
+  </data>
+  <data name="Pay_FirstMonth" xml:space="preserve">
+    <value>Primeiro mês</value>
+  </data>
+  <data name="Pay_Repaid" xml:space="preserve">
+    <value>Já reembolsado</value>
+  </data>
+  <data name="Pay_Dependants" xml:space="preserve">
+    <value>Dependentes para IRPS: {0} (definidos no funcionário)</value>
+  </data>
+  <data name="Pay_Show" xml:space="preserve">
+    <value>Mostrar</value>
+  </data>
+  <data name="Pay_Print" xml:space="preserve">
+    <value>Imprimir</value>
+  </data>
+  <data name="Pay_TaxTotals" xml:space="preserve">
+    <value>Ilíquido {0} · IRPS a entregar {1} · INSS a entregar {2}</value>
+  </data>
+  <data name="Pay_InssNo" xml:space="preserve">
+    <value>N.º INSS</value>
+  </data>
+  <data name="Pay_Dep" xml:space="preserve">
+    <value>Dep.</value>
+  </data>
+  <data name="Pay_InssBase" xml:space="preserve">
+    <value>Base INSS</value>
+  </data>
+  <data name="Pay_Burden" xml:space="preserve">
+    <value>Quem paga o INSS e o IRPS</value>
+  </data>
+  <data name="Pay_InssEmployeePct" xml:space="preserve">
+    <value>INSS trabalhador %</value>
+  </data>
+  <data name="Pay_InssEmployerPct" xml:space="preserve">
+    <value>INSS entidade %</value>
+  </data>
+  <data name="Pay_SettingsHint" xml:space="preserve">
+    <value>A tabela de IRPS é a oficial (Lei 20/2013, desde 2014). O INSS é calculado sobre o salário depois de empréstimos e descontos, como no erp-saas.</value>
+  </data>
+  <data name="Pay_IrpsTable" xml:space="preserve">
+    <value>Tabela de retenção de IRPS (parcela por dependentes)</value>
+  </data>
+  <data name="Pay_From" xml:space="preserve">
+    <value>Salário desde</value>
+  </data>
+  <data name="Pay_Coefficient" xml:space="preserve">
+    <value>Coeficiente</value>
+  </data>
+  <data name="PayBurden_0" xml:space="preserve">
+    <value>O trabalhador paga INSS e IRPS</value>
+  </data>
+  <data name="PayBurden_1" xml:space="preserve">
+    <value>A empresa paga o INSS do trabalhador</value>
+  </data>
+  <data name="PayBurden_2" xml:space="preserve">
+    <value>A empresa paga INSS e IRPS</value>
+  </data>
+  <data name="PayStatus_0" xml:space="preserve">
+    <value>Rascunho</value>
+  </data>
+  <data name="PayStatus_1" xml:space="preserve">
+    <value>Aprovado</value>
+  </data>
+  <data name="PayStatus_2" xml:space="preserve">
+    <value>Pago</value>
+  </data>
+  <data name="Nav_Timesheet" xml:space="preserve">
+    <value>Assiduidade</value>
+  </data>
+  <data name="Nav_Attendance" xml:space="preserve">
+    <value>Presenças</value>
+  </data>
+  <data name="Nav_BiometricImport" xml:space="preserve">
+    <value>Importar biométrico</value>
+  </data>
+  <data name="Nav_Schedules" xml:space="preserve">
+    <value>Horários de trabalho</value>
+  </data>
+  <data name="Nav_LeaveMenu" xml:space="preserve">
+    <value>Licenças</value>
+  </data>
+  <data name="Nav_ManageLeave" xml:space="preserve">
+    <value>Gerir licenças</value>
+  </data>
+  <data name="Nav_LeaveBalances" xml:space="preserve">
+    <value>Saldos de licenças</value>
+  </data>
+  <data name="Nav_HolidaysSetup" xml:space="preserve">
+    <value>Feriados e tipos de licença</value>
+  </data>
+  <data name="Nav_AttendanceReport" xml:space="preserve">
+    <value>Relatório de assiduidade</value>
+  </data>
+  <data name="Time_TabAttendance" xml:space="preserve">
+    <value>Presenças</value>
+  </data>
+  <data name="Time_TabLeave" xml:space="preserve">
+    <value>Pedidos de licença</value>
+  </data>
+  <data name="Time_TabBalances" xml:space="preserve">
+    <value>Saldos de licenças</value>
+  </data>
+  <data name="Time_TabReport" xml:space="preserve">
+    <value>Relatório mensal</value>
+  </data>
+  <data name="Time_TabBiometric" xml:space="preserve">
+    <value>Importar biométrico</value>
+  </data>
+  <data name="Time_TabSchedules" xml:space="preserve">
+    <value>Horários</value>
+  </data>
+  <data name="Time_TabSetup" xml:space="preserve">
+    <value>Feriados e tipos de licença</value>
+  </data>
+  <data name="Time_Year" xml:space="preserve">
+    <value>Ano</value>
+  </data>
+  <data name="Time_CompanyHours" xml:space="preserve">
+    <value>Horário da empresa</value>
+  </data>
+  <data name="Time_Start" xml:space="preserve">
+    <value>Início (HH:mm)</value>
+  </data>
+  <data name="Time_End" xml:space="preserve">
+    <value>Fim (HH:mm)</value>
+  </data>
+  <data name="Time_ScheduleType" xml:space="preserve">
+    <value>Horário</value>
+  </data>
+  <data name="Time_Grace" xml:space="preserve">
+    <value>Minutos de tolerância</value>
+  </data>
+  <data name="Time_OwnHours" xml:space="preserve">
+    <value>Horário próprio (vazio = horário da empresa)</value>
+  </data>
+  <data name="Time_Roster" xml:space="preserve">
+    <value>Turnos semanais</value>
+  </data>
+  <data name="Time_ShiftCode" xml:space="preserve">
+    <value>Código do turno</value>
+  </data>
+  <data name="Time_Holidays" xml:space="preserve">
+    <value>Feriados</value>
+  </data>
+  <data name="Time_LeaveTypes" xml:space="preserve">
+    <value>Tipos de licença</value>
+  </data>
+  <data name="Time_Occasion" xml:space="preserve">
+    <value>Ocasião</value>
+  </data>
+  <data name="Time_New" xml:space="preserve">
+    <value>Novo</value>
+  </data>
+  <data name="WorkSched_0" xml:space="preserve">
+    <value>Horário fixo</value>
+  </data>
+  <data name="WorkSched_1" xml:space="preserve">
+    <value>Turnos semanais</value>
+  </data>
+  <data name="WorkSched_2" xml:space="preserve">
+    <value>Flexível</value>
+  </data>
+  <data name="AttStatus_0" xml:space="preserve">
+    <value>Presente</value>
+  </data>
+  <data name="AttStatus_1" xml:space="preserve">
+    <value>Falta</value>
+  </data>
+  <data name="AttStatus_2" xml:space="preserve">
+    <value>Licença</value>
+  </data>
+  <data name="AttStatus_3" xml:space="preserve">
+    <value>Feriado</value>
+  </data>
+  <data name="AttStatus_4" xml:space="preserve">
+    <value>Meio dia</value>
+  </data>
+  <data name="Att_Date" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="Att_ClockIn" xml:space="preserve">
+    <value>Registar entrada</value>
+  </data>
+  <data name="Att_ClockOut" xml:space="preserve">
+    <value>Registar saída</value>
+  </data>
+  <data name="Att_ClockedIn" xml:space="preserve">
+    <value>Entrada registada.</value>
+  </data>
+  <data name="Att_ClockedOut" xml:space="preserve">
+    <value>Saída registada.</value>
+  </data>
+  <data name="Att_MarkAllPresent" xml:space="preserve">
+    <value>Marcar restantes presentes</value>
+  </data>
+  <data name="Att_In" xml:space="preserve">
+    <value>Entrada</value>
+  </data>
+  <data name="Att_Out" xml:space="preserve">
+    <value>Saída</value>
+  </data>
+  <data name="Att_Late" xml:space="preserve">
+    <value>Atraso</value>
+  </data>
+  <data name="Att_Early" xml:space="preserve">
+    <value>Saída cedo</value>
+  </data>
+  <data name="Att_Overtime" xml:space="preserve">
+    <value>Horas extra</value>
+  </data>
+  <data name="Att_LateMin" xml:space="preserve">
+    <value>Atraso (min)</value>
+  </data>
+  <data name="Att_EarlyMin" xml:space="preserve">
+    <value>Saída cedo (min)</value>
+  </data>
+  <data name="Att_OvertimeMin" xml:space="preserve">
+    <value>Horas extra (min)</value>
+  </data>
+  <data name="Att_DayInfo" xml:space="preserve">
+    <value>Feriado / licença</value>
+  </data>
+  <data name="Att_Hint" xml:space="preserve">
+    <value>Defina o estado e as horas (HH:mm) de cada funcionário e grave. Atraso, saída cedo e horas extra são calculados pelo horário, como no erp-saas.</value>
+  </data>
+  <data name="Att_BadTime" xml:space="preserve">
+    <value>Verifique as horas de {0} (use HH:mm).</value>
+  </data>
+  <data name="Att_ImportHint" xml:space="preserve">
+    <value>Exporte as marcações do relógio biométrico em CSV: uma marcação por linha com o ID biométrico do funcionário e a data e hora (yyyy-MM-dd HH:mm). A primeira marcação do dia é a entrada, a última a saída. Defina antes o ID biométrico em cada funcionário.</value>
+  </data>
+  <data name="Att_ImportFile" xml:space="preserve">
+    <value>Escolher ficheiro e importar</value>
+  </data>
+  <data name="Att_ImportDone" xml:space="preserve">
+    <value>{0} marcações importadas em {1} dias de presença.</value>
+  </data>
+  <data name="Att_ImportUnknown" xml:space="preserve">
+    <value>IDs biométricos desconhecidos:</value>
+  </data>
+  <data name="Leave_All" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="Leave_New" xml:space="preserve">
+    <value>Novo pedido de licença</value>
+  </data>
+  <data name="Leave_Type" xml:space="preserve">
+    <value>Tipo de licença</value>
+  </data>
+  <data name="Leave_Start" xml:space="preserve">
+    <value>De</value>
+  </data>
+  <data name="Leave_End" xml:space="preserve">
+    <value>Até</value>
+  </data>
+  <data name="Leave_Days" xml:space="preserve">
+    <value>Dias</value>
+  </data>
+  <data name="Leave_Reason" xml:space="preserve">
+    <value>Motivo</value>
+  </data>
+  <data name="Leave_Remark" xml:space="preserve">
+    <value>Observação</value>
+  </data>
+  <data name="Leave_Submit" xml:space="preserve">
+    <value>Submeter pedido</value>
+  </data>
+  <data name="Leave_Approve" xml:space="preserve">
+    <value>Aprovar</value>
+  </data>
+  <data name="Leave_Reject" xml:space="preserve">
+    <value>Rejeitar</value>
+  </data>
+  <data name="Leave_ChooseEmployeeType" xml:space="preserve">
+    <value>Escolha o funcionário e o tipo de licença.</value>
+  </data>
+  <data name="Leave_Allowed" xml:space="preserve">
+    <value>Direito</value>
+  </data>
+  <data name="Leave_Taken" xml:space="preserve">
+    <value>Gozados</value>
+  </data>
+  <data name="Leave_Left" xml:space="preserve">
+    <value>Saldo</value>
+  </data>
+  <data name="Leave_DaysPerYear" xml:space="preserve">
+    <value>Dias por ano</value>
+  </data>
+  <data name="Leave_Paid" xml:space="preserve">
+    <value>Remunerada</value>
+  </data>
+  <data name="Leave_Active" xml:space="preserve">
+    <value>Activo</value>
+  </data>
+  <data name="LeaveStatus_0" xml:space="preserve">
+    <value>Pendente</value>
+  </data>
+  <data name="LeaveStatus_1" xml:space="preserve">
+    <value>Aprovado</value>
+  </data>
+  <data name="LeaveStatus_2" xml:space="preserve">
+    <value>Rejeitado</value>
+  </data>
 </root>

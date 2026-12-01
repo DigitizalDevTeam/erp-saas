@@ -100,7 +100,7 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
         {
             _catalog = await api.GetAsync<PosCatalogDto>(SalesApi.Catalog).ConfigureAwait(true) ?? new([], []);
             var keep = Category?.Id;
-            Categories.ReplaceAll([new OptionItem(null, "Pos_AllProducts"), .. _catalog.Categories.Select(c => new OptionItem(c.Id, c.Name))]);
+            Categories.ReplaceAll([new OptionItem(null, "Pos_AllProducts"), .. _catalog.Categories.Select(c => new OptionItem(c.Id, c.Id == DailySpecialApi.CategoryId ? "Special_Category" : c.Name))]);
             Category = Categories.FirstOrDefault(c => c.Id == keep) ?? Categories[0];
         }
         catch (HttpRequestException)
@@ -300,8 +300,9 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
 
     private void Recalc()
     {
-        var total = (_order?.Lines.Where(l => l.Status != 4).Sum(l => l.Total) ?? 0) + New.Sum(n => n.Amount);
-        TotalText = PosViewModel.Money(total);
+        var subtotal = OrderSubtotal;
+        var discount = DiscountAmount(subtotal);
+        (SubtotalText, DiscountText, TotalText) = (PosViewModel.Money(subtotal), PosViewModel.Money(discount), PosViewModel.Money(subtotal - discount));
         OnPropertyChanged(nameof(HasOrder));
         OnPropertyChanged(nameof(HasNew));
         OnPropertyChanged(nameof(HasChecks));
@@ -469,7 +470,7 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
             {
                 var request = new SendOrderRequest(_order?.Summary.Id, _order is null ? _tableId : null, _orderType, _order?.Summary.Guests ?? (int)EditGuests,
                     _order is null ? EditCustomer : null, _order is null ? EditPhone : null,
-                    New.Select(n => new SendLine(n.Product.Id, n.Variant?.Id, n.Qty, n.Options, n.OptionsText, n.Note)).ToList(), null, approvalsGiven);
+                    New.Select(n => new SendLine(n.Product.Id, n.Variant?.Id, n.Qty, n.Options, n.OptionsText, n.Note)).ToList(), PrepMinutes is > 0 ? (int)PrepMinutes : null, approvalsGiven);
                 var r = await api.SendJsonAsync<RestaurantResult>(HttpMethod.Post, RestaurantApi.Send, request).ConfigureAwait(true);
                 if (r is { ErrorCode: "approval.required", ApprovalAction: { } action })
                 {
@@ -918,6 +919,7 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
             return;
         }
 
+        await LoadPayChoicesAsync().ConfigureAwait(true);
         Payments.Clear();
         Tip = 0;
         PayMethod = Methods.FirstOrDefault();
@@ -931,7 +933,8 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
     private void UpdateDue()
     {
         var t = LocalizationManager.Instance;
-        _due = _order is null ? 0 : _order.Lines.Where(l => l.Status != 4).Sum(l => l.Total) + (decimal)Tip;
+        var subtotal = _order is null ? 0 : _order.Lines.Where(l => l.Status != 4).Sum(l => l.Total);
+        _due = _order is null ? 0 : subtotal - DiscountAmount(subtotal) + (NeedsPayment ? (decimal)Tip : 0);
         DueText = PosViewModel.Money(_due);
         var left = _due - Payments.Sum(p => p.Amount);
         RemainingText = left > 0 ? $"{t["Pos_Remaining"]} {PosViewModel.Money(left)}" : $"{t["Pos_Change"]} {PosViewModel.Money(-left)}";
@@ -984,17 +987,31 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
             return;
         }
 
-        if (Payments.Count == 0 && PayAmount > 0)
-        {
-            AddPayment();
-        }
-
         var t = LocalizationManager.Instance;
-        if (Payments.Sum(p => p.Amount) < _due)
+        var docType = PayDocumentType?.Value ?? 0;
+        if (NeedsPayment)
         {
-            Show(RemainingText ?? string.Empty, error: true);
+            if (Payments.Count == 0 && PayAmount > 0)
+            {
+                AddPayment();
+            }
+
+            if (Payments.Sum(p => p.Amount) < _due)
+            {
+                Show(RemainingText ?? string.Empty, error: true);
+                return;
+            }
+        }
+        else if (docType == 1 && PayCustomer is null or { IsWalkIn: true })
+        {
+            Show(t["Rest_CreditNeedsCustomer"], error: true);
             return;
         }
+
+        var subtotal = _order.Lines.Where(l => l.Status != 4).Sum(l => l.Total);
+        var discount = DiscountAmount(subtotal);
+        var payments = NeedsPayment ? Payments.Select(p => new PosPaymentRequest(p.Method.Id, p.Amount, p.Reference)).ToList() : [];
+        var customerId = docType == 1 || IssueInvoice ? PayCustomer?.Id : null;
 
         var approvalsGiven = new List<ApprovalRef>();
         var clientId = Guid.NewGuid();
@@ -1003,8 +1020,8 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
         {
             for (var attempt = 0; attempt < 4; attempt++)
             {
-                var result = await api.SendJsonAsync<PosSaleResult>(HttpMethod.Post, RestaurantApi.Pay(_order.Summary.Id), new PayOrderRequest(clientId, 0, null, 0, (decimal)Tip,
-                    Payments.Select(p => new PosPaymentRequest(p.Method.Id, p.Amount, p.Reference)).ToList(), approvalsGiven)).ConfigureAwait(true);
+                var result = await api.SendJsonAsync<PosSaleResult>(HttpMethod.Post, RestaurantApi.Pay(_order.Summary.Id), new PayOrderRequest(clientId, docType, customerId,
+                    discount, NeedsPayment ? (decimal)Tip : 0, payments, approvalsGiven)).ConfigureAwait(true);
                 if (result is { ErrorCode: "approval.required", ApprovalAction: { } action })
                 {
                     var approval = await approvals.RequestAsync(action, result.ErrorMessage ?? t["Pos_NeedsManager"], requireReason: false).ConfigureAwait(true);
@@ -1028,6 +1045,12 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
                     ? string.Format(t.Culture, t["Pos_DoneChange"], result.Number, PosViewModel.Money(result.Total), PosViewModel.Money(result.Change))
                     : string.Format(t.Culture, t["Pos_Done"], result.Number, PosViewModel.Money(result.Total)), error: false);
                 await PrintReceiptAsync(saleId).ConfigureAwait(true);
+                if (IssueInvoice && docType == 0)
+                {
+                    await IssueInvoiceAsync(saleId).ConfigureAwait(true);
+                }
+
+                DiscountValue = 0;
                 await BackToFloorAsync().ConfigureAwait(true);
                 return;
             }

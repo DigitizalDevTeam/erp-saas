@@ -55,6 +55,7 @@ ErpPos.Purchases.Infrastructure.PurchasesModule.AddPurchasesModule(builder.Servi
 builder.Services.AddHostedService<ErpPos.Platform.Hub.StockCheckScheduler>();
 builder.Services.AddHostedService<ErpPos.Platform.Hub.OutboxSender>();
 builder.Services.AddHostedService<ErpPos.Platform.Hub.RecurringScheduler>();
+builder.Services.AddHostedService<ErpPos.Platform.Hub.BillingScheduler>();
 // Encryption keys for secrets stored in the database (email password), kept with the Hub data.
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(hubOptions.ResolvedDataDirectory, "keys")))
@@ -123,6 +124,9 @@ await using (var scope = app.Services.CreateAsyncScope())
     await scope.ServiceProvider.GetRequiredService<SettingsService>().EnsureDefaultsAsync().ConfigureAwait(false);
     await scope.ServiceProvider.GetRequiredService<ErpPos.Inventory.Infrastructure.InventorySetupService>().EnsureDefaultsAsync().ConfigureAwait(false);
     await scope.ServiceProvider.GetRequiredService<ErpPos.Accounting.Infrastructure.AccountingService>().EnsureDefaultsAsync().ConfigureAwait(false);
+    await scope.ServiceProvider.GetRequiredService<ErpPos.Accounting.Infrastructure.FixedAssetService>().EnsureDefaultsAsync().ConfigureAwait(false);
+    await scope.ServiceProvider.GetRequiredService<ErpPos.Hrm.Infrastructure.PayrollService>().EnsureDefaultsAsync().ConfigureAwait(false);
+    await scope.ServiceProvider.GetRequiredService<ErpPos.Hrm.Infrastructure.TimeService>().EnsureDefaultsAsync().ConfigureAwait(false);
 }
 
 app.UseMiddleware<ErpPos.Platform.Hub.Backups.MaintenanceGate>();
@@ -150,6 +154,8 @@ app.MapPermissionEndpoints();
 app.MapPlatformEndpoints();
 ErpPos.Platform.Hub.Backups.BackupEndpoints.MapBackupEndpoints(app);
 ErpPos.Hrm.Api.HrmEndpoints.MapHrmEndpoints(app);
+ErpPos.Hrm.Api.PayrollEndpoints.MapPayrollEndpoints(app);
+ErpPos.Hrm.Api.TimeEndpoints.MapTimeEndpoints(app);
 ErpPos.Inventory.Api.InventoryEndpoints.MapInventoryEndpoints(app);
 ErpPos.Inventory.Api.StockEndpoints.MapStockEndpoints(app);
 ErpPos.Inventory.Api.TransferEndpoints.MapTransferEndpoints(app);
@@ -160,7 +166,9 @@ ErpPos.Inventory.Api.ProductionEndpoints.MapProductionEndpoints(app);
 ErpPos.Sales.Api.SalesEndpoints.MapSalesEndpoints(app);
 ErpPos.Sales.Api.SalesDocEndpoints.MapSalesDocEndpoints(app);
 ErpPos.Treasury.Api.TreasuryEndpoints.MapTreasuryEndpoints(app);
+ErpPos.Treasury.Api.TreasuryEndpoints.MapPaymentEndpoints(app);
 ErpPos.Accounting.Api.AccountingEndpoints.MapAccountingEndpoints(app);
+ErpPos.Accounting.Api.AssetEndpoints.MapAssetEndpoints(app);
 ErpPos.Purchases.Api.PurchasesEndpoints.MapPurchasesEndpoints(app);
 ErpPos.Settings.Api.SettingsEndpoints.MapSettingsEndpoints(app);
 app.MapGet(ErpPos.Settings.Contracts.SettingsRoutes.Branches, async (ErpPos.Settings.Contracts.IBranchDirectory branches, CancellationToken ct) =>

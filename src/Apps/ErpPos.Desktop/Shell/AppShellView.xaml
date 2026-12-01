@@ -9,16 +9,63 @@
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <shell:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
         <shell:LocKeyConverter x:Key="LocKey" />
+        <shell:NavIndentConverter x:Key="NavIndent" />
 
         <!-- Menu entry: icon + label; label hidden in compact mode. -->
+        <!-- Sub-menu entries (erp-saas ▸ menus) are indented and smaller; a header shows a chevron. -->
         <DataTemplate x:Key="NavItemTemplate" DataType="{x:Type shell:NavItem}">
-            <StackPanel Orientation="Horizontal" Height="{StaticResource Row.Compact}"
-                        ToolTip="{loc:LocKey TitleKey}">
-                <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="18" Margin="4,0,12,0" VerticalAlignment="Center" />
-                <TextBlock Text="{loc:LocKey TitleKey}" VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis" MaxWidth="160"
-                           Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolToVisibility}}" />
-            </StackPanel>
+            <DockPanel x:Name="Row" Height="{StaticResource Row.Compact}" ToolTip="{loc:LocKey TitleKey}" LastChildFill="True">
+                <ui:SymbolIcon x:Name="Chevron" DockPanel.Dock="Right" Symbol="ChevronRight16" FontSize="12" VerticalAlignment="Center" Margin="0,0,4,0"
+                               Visibility="Collapsed" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <StackPanel x:Name="Body" Orientation="Horizontal">
+                    <StackPanel.Margin>
+                        <MultiBinding Converter="{StaticResource NavIndent}">
+                            <Binding Path="Depth" />
+                            <Binding Path="DataContext.IsCompact" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                        </MultiBinding>
+                    </StackPanel.Margin>
+                    <Ellipse x:Name="Dot" Width="6" Height="6" Margin="10,0,16,0" VerticalAlignment="Center" Visibility="Collapsed"
+                             Fill="{DynamicResource TextFillColorTertiaryBrush}" />
+                    <ui:SymbolIcon x:Name="Icon" Symbol="{Binding Icon}" FontSize="18" Margin="4,0,12,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Label" Text="{loc:LocKey TitleKey}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" MaxWidth="150"
+                               Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolToVisibility}}" />
+                </StackPanel>
+            </DockPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsHeader}" Value="True">
+                    <Setter TargetName="Chevron" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <!-- › closed, ⌄ open (erp-saas). -->
+                <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                    <Setter TargetName="Chevron" Property="Symbol" Value="ChevronDown16" />
+                </DataTrigger>
+                <!-- "POS System" entries: a dot instead of the icon, like the erp-saas menu (icons stay in the narrow menu). -->
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsDotted}" Value="True" />
+                        <Condition Binding="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="False" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+                </MultiDataTrigger>
+                <!-- Sub-menu entries: text only, indented, shorter rows (like the erp-saas dropdowns). -->
+                <DataTrigger Binding="{Binding IsChild}" Value="True">
+                    <Setter TargetName="Row" Property="Height" Value="24" />
+                    <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Label" Property="FontSize" Value="13" />
+                    <Setter TargetName="Label" Property="MaxWidth" Value="150" />
+                </DataTrigger>
+                <!-- Narrow menu (icons only): a sub-menu entry keeps a small icon, or it would be blank. -->
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsChild}" Value="True" />
+                        <Condition Binding="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="Icon" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Icon" Property="FontSize" Value="14" />
+                </MultiDataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
 
         <!-- Menu entry container: subtle highlight + accent bar on the left when selected. -->
@@ -33,9 +80,13 @@
                             <Border x:Name="Bg" CornerRadius="4" Background="Transparent" Padding="8,2" />
                             <Border x:Name="Bar" Width="3" Height="16" CornerRadius="2" HorizontalAlignment="Left"
                                     Background="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Collapsed" />
-                            <ContentPresenter Margin="8,2" />
+                            <ContentPresenter x:Name="Content" Margin="8,2" />
                         </Grid>
                         <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsChild}" Value="True">
+                                <Setter TargetName="Content" Property="Margin" Value="8,0" />
+                                <Setter TargetName="Bar" Property="Height" Value="12" />
+                            </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
                             </Trigger>

@@ -83,6 +83,9 @@ public static class MappingKeys
     public const string TreasuryDrawerExpense = "treasury.drawer_expense";
     public const string TreasuryOtherReceipts = "treasury.other_receipts";
     public const string TreasuryOtherPayments = "treasury.other_payments";
+
+    /// <summary>Advances to employees until they are settled (expenses justified or cash returned).</summary>
+    public const string TreasuryStaffAdvance = "treasury.staff_advance";
     public const string TreasuryOpening = "treasury.opening";
     public const string InventoryAsset = "inventory.asset";
     public const string InventoryInTransit = "inventory.in_transit";
@@ -101,6 +104,15 @@ public static class MappingKeys
     public const string ExpensesExpense = "expenses.expense";
     public const string ClosingRetainedEarnings = "closing.retained_earnings";
     public const string VatSettlement = "vat.settlement";
+
+    // Payroll (Phase 7): accrual on approval, payment of net pay and of IRPS / INSS to the state.
+    public const string PayrollSalaries = "payroll.salaries";
+    public const string PayrollSocialCharges = "payroll.social_charges";
+    public const string PayrollNetPayable = "payroll.net_payable";
+    public const string PayrollIrps = "payroll.irps";
+    public const string PayrollInss = "payroll.inss";
+    public const string PayrollLoans = "payroll.loans";
+    public const string PayrollDeductions = "payroll.deductions";
 
     private static readonly string[] ProductScopes = [MappingScopes.Product, MappingScopes.Category, MappingScopes.Branch];
     private static readonly string[] StockScopes = [MappingScopes.Product, MappingScopes.Category, MappingScopes.Warehouse, MappingScopes.Branch];
@@ -124,7 +136,15 @@ public static class MappingKeys
         new(TreasuryDrawerExpense, "treasury", "621", BranchOnly),
         new(TreasuryOtherReceipts, "treasury", "788", BranchOnly),
         new(TreasuryOtherPayments, "treasury", "688", BranchOnly),
+        new(TreasuryStaffAdvance, "treasury", "452", BranchOnly, MustBeZero: false),
         new(TreasuryOpening, "treasury", "591", []),
+        new(PayrollSalaries, "payroll", "631", BranchOnly),
+        new(PayrollSocialCharges, "payroll", "635", BranchOnly),
+        new(PayrollNetPayable, "payroll", "453", [], MustBeZero: false),
+        new(PayrollIrps, "payroll", "4441", [], MustBeZero: false),
+        new(PayrollInss, "payroll", "4451", [], MustBeZero: false),
+        new(PayrollLoans, "payroll", "452", [], MustBeZero: false),
+        new(PayrollDeductions, "payroll", "454", [], MustBeZero: false),
         new(InventoryAsset, "inventory", "261", StockScopes),
         new(InventoryInTransit, "inventory", "262", BranchOnly, MustBeZero: false),
         new(InventoryCogs, "inventory", "611", StockScopes),
@@ -175,12 +195,198 @@ public sealed record JournalLineDto(int LineNo, Guid AccountId, string AccountCo
 
 public sealed record JournalDto(JournalSummaryDto Summary, Guid? ReversalOfId, Guid? ReversedById, IReadOnlyList<JournalLineDto> Lines);
 
-public sealed record ManualJournalLine(Guid AccountId, decimal Debit, decimal Credit, string? Description, Guid? BranchId);
+public sealed record ManualJournalLine(Guid AccountId, decimal Debit, decimal Credit, string? Description, Guid? BranchId, Guid? CostCentreId = null);
 
 public sealed record CreateJournalRequest(DateOnly Date, string Description, string? Reference, Guid? BranchId, IReadOnlyList<ManualJournalLine> Lines,
     bool Opening = false);
 
 public sealed record ReverseJournalRequest(DateOnly? Date, string Reason);
+
+// ---- fixed assets (erp-saas Fixed Assets) -----------------------------------------------------
+
+public static class AssetPermissions
+{
+    public const string View = "assets.view";
+
+    /// <summary>Register, acquire, depreciate, transfer and dispose assets; categories and locations.</summary>
+    public const string Manage = "assets.manage";
+}
+
+public static class AssetApi
+{
+    /// <summary>GET ; POST <see cref="SaveAssetCategoryRequest"/>.</summary>
+    public const string Categories = "/api/v1/assets/categories";
+
+    public static string Category(Guid id) => $"/api/v1/assets/categories/{id}";
+
+    /// <summary>GET ; POST <see cref="SaveAssetLocationRequest"/>.</summary>
+    public const string Locations = "/api/v1/assets/locations";
+
+    public static string Location(Guid id) => $"/api/v1/assets/locations/{id}";
+
+    /// <summary>GET ?status=&amp;categoryId=&amp;q= ; POST <see cref="SaveAssetRequest"/> (a draft).</summary>
+    public const string Assets = "/api/v1/assets";
+
+    /// <summary>GET one (with its schedule and history) ; PUT <see cref="SaveAssetRequest"/> (a draft only).</summary>
+    public static string Asset(Guid id) => $"/api/v1/assets/{id}";
+
+    /// <summary>POST <see cref="AcquireAssetRequest"/>: capitalize (posts the cost).</summary>
+    public static string Acquire(Guid id) => $"/api/v1/assets/{id}/acquire";
+
+    /// <summary>POST <see cref="AssetEventRequest"/>: transfer / assign, maintenance, verification.</summary>
+    public static string Events(Guid id) => $"/api/v1/assets/{id}/events";
+
+    /// <summary>POST <see cref="DisposeAssetRequest"/>.</summary>
+    public static string Dispose(Guid id) => $"/api/v1/assets/{id}/dispose";
+
+    /// <summary>GET ?id= : the asset tag (label with number and QR-like code text).</summary>
+    public static string Tag(Guid id) => $"/api/v1/assets/{id}/tag";
+
+    /// <summary>GET: the depreciation schedule of one asset (A4 #68).</summary>
+    public static string SchedulePrint(Guid id) => $"/api/v1/assets/{id}/schedule";
+
+    /// <summary>POST <see cref="ImportAssetsRequest"/>: existing assets with their depreciation to date.</summary>
+    public const string Import = "/api/v1/assets/import";
+
+    /// <summary>GET the runs ; POST <see cref="DepreciationRunRequest"/> (one month).</summary>
+    public const string Runs = "/api/v1/assets/depreciation";
+
+    /// <summary>GET ?asOf= : the asset register (A4 #67) as a rendered document.</summary>
+    public const string Register = "/api/v1/assets/register";
+}
+
+public sealed record SaveAssetCategoryRequest(string Code, string Name, Guid AssetAccountId, Guid AccumulatedAccountId, Guid DepreciationAccountId, int LifeMonths,
+    decimal ResidualPct, bool IsActive);
+
+public sealed record AssetCategoryDto(Guid Id, string Code, string Name, Guid AssetAccountId, string AssetAccount, Guid AccumulatedAccountId, string AccumulatedAccount,
+    Guid DepreciationAccountId, string DepreciationAccount, int LifeMonths, decimal ResidualPct, bool IsActive, int Assets);
+
+public sealed record SaveAssetLocationRequest(string Name, Guid? BranchId, bool IsActive);
+
+public sealed record AssetLocationDto(Guid Id, string Name, Guid? BranchId, bool IsActive);
+
+/// <param name="LifeMonths">0 = the category's.</param>
+/// <param name="ResidualValue">null = the category's residual % of the cost.</param>
+public sealed record SaveAssetRequest(string Name, Guid CategoryId, string? SerialNo, Guid? LocationId, Guid? EmployeeId, Guid? BranchId, DateOnly AcquiredOn,
+    decimal Cost, decimal? ResidualValue, int LifeMonths, string? Note);
+
+/// <param name="CreditAccountId">What pays for it: the supplier of fixed assets (default), a bank or cash account.</param>
+public sealed record AcquireAssetRequest(Guid? CreditAccountId);
+
+/// <param name="Kind">0 transfer / assign, 1 maintenance, 2 verification.</param>
+public sealed record AssetEventRequest(int Kind, DateOnly Date, Guid? LocationId, Guid? EmployeeId, decimal Cost, string? Note);
+
+/// <param name="Amount">Received for it (0 = written off).</param>
+/// <param name="ReceiveAccountId">Where the money went (bank / cash); required when Amount &gt; 0.</param>
+public sealed record DisposeAssetRequest(DateOnly Date, decimal Amount, Guid? ReceiveAccountId, string? Note);
+
+/// <param name="Period">Any day of the month to depreciate.</param>
+public sealed record DepreciationRunRequest(DateOnly Period);
+
+/// <summary>One existing asset to bring in (erp-saas Import Assets).</summary>
+/// <param name="Accumulated">Depreciation already done before the import date.</param>
+/// <param name="MonthsLeft">Months of life still to depreciate from the month after the import date.</param>
+public sealed record ImportAssetRow(string Name, string CategoryCode, string? SerialNo, string? Location, DateOnly AcquiredOn, decimal Cost, decimal Residual, decimal Accumulated,
+    int MonthsLeft);
+
+/// <param name="AsOf">Import date: the opening balance is posted on it, depreciation goes on from the next month.</param>
+public sealed record ImportAssetsRequest(DateOnly AsOf, IReadOnlyList<ImportAssetRow> Rows);
+
+public sealed record ImportAssetsResultDto(int Imported, IReadOnlyList<string> Errors);
+
+/// <param name="Status">0 draft, 1 active, 2 disposed.</param>
+public sealed record AssetDto(Guid Id, string Number, string Name, Guid CategoryId, string Category, string? SerialNo, Guid? LocationId, string? Location, Guid? EmployeeId,
+    Guid? BranchId, DateOnly AcquiredOn, decimal Cost, decimal ResidualValue, int LifeMonths, decimal Monthly, decimal Accumulated, decimal BookValue, int Status,
+    DateOnly? DisposedOn, decimal DisposalAmount, string? Note);
+
+public sealed record AssetScheduleRowDto(DateOnly Period, decimal Amount, decimal Accumulated, decimal BookValue, bool Posted);
+
+/// <param name="Kind">0 transfer, 1 maintenance, 2 verification.</param>
+public sealed record AssetEventDto(Guid Id, DateOnly Date, int Kind, string? Location, Guid? EmployeeId, decimal Cost, string? Note);
+
+public sealed record AssetDetailDto(AssetDto Asset, IReadOnlyList<AssetScheduleRowDto> Schedule, IReadOnlyList<AssetEventDto> Events);
+
+public sealed record DepreciationRunDto(Guid Id, DateOnly Period, int AssetCount, decimal Total, string? JournalNumber);
+
+// ---- cost centres (erp-saas Cost Centres) ------------------------------------------------------
+
+public static class CostCentrePermissions
+{
+    /// <summary>Approve or reject cost-centre budgets (not one's own submission).</summary>
+    public const string ApproveBudget = "budgets.approve";
+}
+
+public static class CostCentreApi
+{
+    /// <summary>GET ; POST <see cref="SaveCostCentreRequest"/>.</summary>
+    public const string Centres = "/api/v1/costcentres";
+
+    public static string Centre(Guid id) => $"/api/v1/costcentres/{id}";
+
+    /// <summary>GET ?year= : the budget of a cost centre (lines with actuals) ; PUT <see cref="SaveCostBudgetRequest"/>.</summary>
+    public static string Budget(Guid id) => $"/api/v1/costcentres/{id}/budget";
+
+    public static string SubmitBudget(Guid id) => $"/api/v1/costcentres/{id}/budget/submit";
+
+    /// <summary>POST <see cref="CostBudgetDecisionRequest"/>.</summary>
+    public static string DecideBudget(Guid id) => $"/api/v1/costcentres/{id}/budget/decide";
+
+    /// <summary>GET ; POST <see cref="SaveAllocationTemplateRequest"/>.</summary>
+    public const string Templates = "/api/v1/costcentres/allocations";
+
+    public static string Template(Guid id) => $"/api/v1/costcentres/allocations/{id}";
+
+    /// <summary>POST <see cref="RunAllocationRequest"/>.</summary>
+    public static string RunTemplate(Guid id) => $"/api/v1/costcentres/allocations/{id}/run";
+
+    /// <summary>GET ?from=&amp;to= : income, expense, result, budget and variance per cost centre.</summary>
+    public const string Report = "/api/v1/costcentres/report";
+}
+
+public sealed record SaveCostCentreRequest(string Code, string Name, Guid? ParentId, Guid? BranchId, Guid? ManagerUserId, bool IsActive);
+
+public sealed record CostCentreDto(Guid Id, string Code, string Name, Guid? ParentId, Guid? BranchId, Guid? ManagerUserId, bool IsActive);
+
+public sealed record CostBudgetLineInput(Guid AccountId, IReadOnlyList<decimal> Months);
+
+public sealed record SaveCostBudgetRequest(int Year, IReadOnlyList<CostBudgetLineInput> Lines);
+
+public sealed record CostBudgetDecisionRequest(int Year, bool Approve, string? Note);
+
+/// <param name="Actual">Posted on the account with this cost centre, per month (expense: debit − credit; income: credit − debit).</param>
+public sealed record CostBudgetLineDto(Guid AccountId, string Account, IReadOnlyList<decimal> Months, IReadOnlyList<decimal> Actual, decimal Total, decimal ActualTotal);
+
+/// <param name="Status">0 draft, 1 submitted, 2 approved, 3 rejected.</param>
+public sealed record CostBudgetDto(Guid CostCentreId, int Year, int Status, string? Note, IReadOnlyList<CostBudgetLineDto> Lines);
+
+public sealed record AllocationTargetInput(Guid CostCentreId, decimal Percent);
+
+public sealed record SaveAllocationTemplateRequest(string Name, Guid AccountId, Guid? SourceCostCentreId, bool IsActive, IReadOnlyList<AllocationTargetInput> Targets);
+
+public sealed record AllocationTemplateDto(Guid Id, string Name, Guid AccountId, string Account, Guid? SourceCostCentreId, bool IsActive,
+    IReadOnlyList<AllocationTargetInput> Targets, IReadOnlyList<DateOnly> PeriodsRun);
+
+/// <param name="Period">Any day of the month.</param>
+public sealed record RunAllocationRequest(DateOnly Period);
+
+/// <param name="CostCentreId">Null row = lines without a cost centre.</param>
+public sealed record CostCentreReportRowDto(Guid? CostCentreId, string Code, string Name, decimal Income, decimal Expense, decimal Result, decimal Budget, decimal Variance);
+
+// ---- cash-flow forecast (erp-saas Treasury → Cash Flow) ---------------------------------------
+
+public static class CashForecastApi
+{
+    /// <summary>GET ?weeks= : money now, then week by week what comes in and goes out.</summary>
+    public const string Forecast = "/api/v1/treasury/forecast";
+}
+
+/// <param name="Alert">The week ends below zero.</param>
+public sealed record CashForecastWeekDto(DateOnly WeekStart, decimal Opening, decimal In, decimal Out, decimal Closing, bool Alert, IReadOnlyList<CashForecastItemDto> Items);
+
+/// <param name="Kind">0 customer invoice, 1 billing contract, 2 supplier bill, 3 payment request.</param>
+public sealed record CashForecastItemDto(DateOnly Date, int Kind, string Reference, string Party, decimal Amount);
+
+public sealed record CashForecastDto(decimal MoneyNow, IReadOnlyList<CashForecastWeekDto> Weeks);
 
 public sealed record AccountingResult(bool Success, string? ErrorCode, string? ErrorMessage, Guid? Id = null, string? Number = null)
 {

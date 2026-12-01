@@ -86,6 +86,21 @@ public enum MoneyKind
 
     /// <summary>Received from a customer against invoices (Sales, Phase 3).</summary>
     CustomerReceipt = 13,
+
+    /// <summary>Advance paid to an employee (staff advances account until settled).</summary>
+    StaffAdvance = 14,
+
+    /// <summary>Unused part of an advance given back.</summary>
+    AdvanceReturn = 15,
+
+    /// <summary>Net pay to an employee (payroll net payable goes down).</summary>
+    PayrollPayment = 16,
+
+    /// <summary>IRPS withheld paid to the state.</summary>
+    IrpsPayment = 17,
+
+    /// <summary>INSS contributions paid to the state.</summary>
+    InssPayment = 18,
 }
 
 /// <summary>
@@ -142,6 +157,9 @@ public sealed class MoneyMovement : Entity
     public string? Counterparty { get; set; }
 
     public string? Category { get; set; }
+
+    /// <summary>Cost centre of the other side (the expense or income booked against this money), when given.</summary>
+    public Guid? CostCentreId { get; set; }
 
     public string? Note { get; set; }
 

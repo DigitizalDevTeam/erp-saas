@@ -28,7 +28,7 @@
             </TextBlock.Style>
         </TextBlock>
 
-        <TabControl>
+        <TabControl SelectedIndex="{Binding TabIndex}">
             <!-- Accounts with their balance -->
             <TabItem Header="{loc:Loc Trs_TabAccounts}">
                 <DockPanel Margin="0,12,0,0">

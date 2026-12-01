@@ -87,6 +87,18 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     [ObservableProperty]
     public partial bool HasModes { get; set; }
 
+    /// <summary>Mode asked for by the menu (0 retail, 1 restaurant), applied when the modes are loaded.</summary>
+    public int? PreferredMode { get; set; }
+
+    /// <summary>Switches to a mode when this branch has it (menu "POS" / "Restaurant POS" with the window already open).</summary>
+    public void UseMode(int mode)
+    {
+        if (Modes.FirstOrDefault(m => m.Value == mode) is { } m)
+        {
+            Mode = m;
+        }
+    }
+
     /// <summary>Shown while the restaurant POS (tables, kitchen) isn't built yet (PHASE-05).</summary>
     [ObservableProperty]
     public partial string? ModeNote { get; set; }
@@ -219,7 +231,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
             }
 
             var keep = SelectedCategory?.Id;
-            Categories.ReplaceAll([new OptionItem(null, "Pos_AllProducts"), .. _catalog.Categories.Select(c => new OptionItem(c.Id, c.Name))]);
+            Categories.ReplaceAll([new OptionItem(null, "Pos_AllProducts"), .. _catalog.Categories.Select(c => new OptionItem(c.Id, c.Id == DailySpecialApi.CategoryId ? "Special_Category" : c.Name))]);
             SelectedCategory = Categories.FirstOrDefault(c => c.Id == keep) ?? Categories[0];
             await LoadCustomersAsync().ConfigureAwait(true);
             FilterTiles();
@@ -249,7 +261,14 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         }
 
         HasModes = Modes.Count > 1;
-        Mode = Modes.FirstOrDefault(m => m.Value == Mode?.Value) ?? Modes[0];
+        if (PreferredMode == 1 && !restaurant)
+        {
+            // "Restaurant POS" on a branch that is not a restaurant: say why the retail POS opens.
+            Show(LocalizationManager.Instance["Pos_NoRestaurantBranch"], error: true);
+        }
+
+        Mode = Modes.FirstOrDefault(m => m.Value == (PreferredMode ?? Mode?.Value)) ?? Modes[0];
+        PreferredMode = null;
     }
 
     private async Task LoadCustomersAsync()

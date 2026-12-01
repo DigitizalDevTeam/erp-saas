@@ -310,9 +310,16 @@ public sealed partial class ProductService(ErpPosDbContext db, IDocumentNumberin
         var barcodes = (await db.Set<Barcode>().AsNoTracking().Where(b => ids.Contains(b.ProductId) && !b.IsDeleted)
                 .Select(b => new { b.ProductId, b.Value, b.QtyPerUnit }).ToListAsync(ct).ConfigureAwait(false))
             .GroupBy(b => b.ProductId).ToDictionary(g => g.Key, g => g.OrderBy(b => b.QtyPerUnit).First().Value);
+        var taxes = (await db.Set<ProductTax>().AsNoTracking().Where(t => ids.Contains(t.ProductId) && !t.IsDeleted)
+                .Select(t => new { t.ProductId, t.TaxCodeId }).ToListAsync(ct).ConfigureAwait(false))
+            .GroupBy(t => t.ProductId).ToDictionary(g => g.Key, g => (IReadOnlyList<Guid>)g.Select(t => t.TaxCodeId).ToList());
+        var onHand = (await db.Set<StockBalance>().AsNoTracking().Where(b => ids.Contains(b.ProductId))
+                .Select(b => new { b.ProductId, b.QtyOnHand }).ToListAsync(ct).ConfigureAwait(false))
+            .GroupBy(b => b.ProductId).ToDictionary(g => g.Key, g => g.Sum(b => b.QtyOnHand));
         return rows.Select(p => new ProductSummary(p.Id, p.Code, p.Name, (int)p.Kind, p.CategoryId is { } c ? categories.GetValueOrDefault(c) : null,
             units.GetValueOrDefault(p.BaseUnitId) ?? "?", p.SalePrice, p.PriceIncludesTax, p.TrackStock, p.ShowOnPos, p.IsActive,
-            barcodes.GetValueOrDefault(p.Id), (int)p.Tracking, p.BaseUnitId)).ToList();
+            barcodes.GetValueOrDefault(p.Id), (int)p.Tracking, p.BaseUnitId, p.CostPrice, taxes.GetValueOrDefault(p.Id) ?? [],
+            onHand.GetValueOrDefault(p.Id))).ToList();
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
@@ -327,6 +334,14 @@ public sealed class ProductDirectory(ProductService products, ErpPos.Platform.Da
         products.FindByBarcodeAsync(barcode, cancellationToken);
 
     public Task<PosCatalogDto> PosCatalogAsync(CancellationToken cancellationToken = default) => PosCatalog.BuildAsync(db, cancellationToken);
+
+    public async Task<IReadOnlyDictionary<Guid, string>> CategoryNamesAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken = default)
+    {
+        var rows = await db.Set<Product>().AsNoTracking().Where(p => productIds.Contains(p.Id) && p.CategoryId != null)
+            .Join(db.Set<Category>().AsNoTracking(), p => p.CategoryId, c => c.Id, (p, c) => new { p.Id, c.Name })
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        return rows.ToDictionary(r => r.Id, r => r.Name);
+    }
 }
 
 public static class InventoryModule
@@ -345,6 +360,9 @@ public static class InventoryModule
         services.AddScoped<CompositionService>();
         services.AddScoped<InventoryPrints>();
         services.AddScoped<ProductionService>();
+        services.AddScoped<CostControlService>();
+        services.AddScoped<DailySpecialService>();
+        services.AddScoped<BuffetService>();
         services.AddScoped<StockRuleService>();
         services.AddScoped<LowStockMonitor>();
         services.AddScoped<IProductDirectory, ProductDirectory>();

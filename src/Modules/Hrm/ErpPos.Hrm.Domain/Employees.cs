@@ -91,6 +91,26 @@ public sealed class Employee : Entity
     /// <summary>NIB (Mozambique bank identification number, 21 digits) or IBAN.</summary>
     public string? Nib { get; set; }
 
+    /// <summary>Monthly basic salary.</summary>
+    public decimal BasicSalary { get; set; }
+
+    /// <summary>Cost centre the salary is charged to (accounting).</summary>
+    public Guid? CostCentreId { get; set; }
+
+    /// <summary>The company pays this employee's INSS share too (erp-saas inss_employer_pays_all).</summary>
+    public bool InssCompanyPaysAll { get; set; }
+
+    /// <summary>Office hours, weekly shifts or flexible (attendance).</summary>
+    public WorkSchedule WorkSchedule { get; set; }
+
+    /// <summary>Own office hours; null = the company hours.</summary>
+    public TimeOnly? WorkStart { get; set; }
+
+    public TimeOnly? WorkEnd { get; set; }
+
+    /// <summary>Minutes after the start before counting late.</summary>
+    public int GraceMinutes { get; set; }
+
     public string? Notes { get; set; }
 }
 

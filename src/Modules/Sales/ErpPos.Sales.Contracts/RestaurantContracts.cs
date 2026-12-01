@@ -43,6 +43,12 @@ public static class RestaurantApi
 
     public static string VoidLine(Guid lineId) => $"/api/v1/restaurant/lines/{lineId}/void";
 
+    /// <summary>GET what the line took from stock (its ingredients).</summary>
+    public static string LineIngredients(Guid lineId) => $"/api/v1/restaurant/lines/{lineId}/ingredients";
+
+    /// <summary>POST <see cref="SubstituteRequest"/>: use another ingredient (kitchen screen).</summary>
+    public static string Substitute(Guid lineId) => $"/api/v1/restaurant/lines/{lineId}/substitute";
+
     /// <summary>GET ?zone= (1 kitchen, 2 bar, 0 both) — lines being prepared in this branch.</summary>
     public const string Production = "/api/v1/restaurant/production";
 }
@@ -109,6 +115,9 @@ public sealed record LineStatusRequest(int Status);
 
 public sealed record VoidLineRequest(string Reason);
 
+/// <summary>Kitchen: use another ingredient for a dish (the first goes back to stock, the substitute is taken instead).</summary>
+public sealed record SubstituteRequest(Guid FromProductId, Guid ToProductId, decimal Qty);
+
 public sealed record UpdateOrderRequest(int Guests, Guid? WaiterId, string? CustomerName, string? CustomerPhone, string? Note);
 
 public sealed record MoveOrderRequest(Guid TableId);
@@ -133,3 +142,33 @@ public sealed record ProductionLineDto(Guid LineId, Guid OrderId, string OrderNu
 public sealed record TableLayoutItem(Guid TableId, int PosX, int PosY, int Width, int Height, int Shape);
 
 public sealed record SaveTableLayoutRequest(IReadOnlyList<TableLayoutItem> Tables);
+
+// ---- restaurant reports (erp-saas "Restaurant Reports") ---------------------------------------
+
+public static class RestaurantReportApi
+{
+    /// <summary>GET ?from=&amp;to=&amp;branchId= → rows of one report (<see cref="RestaurantReports"/>).</summary>
+    public static string Report(string kind) => $"/api/v1/restaurant/reports/{kind}";
+}
+
+/// <summary>The reports, as in erp-saas.</summary>
+public static class RestaurantReports
+{
+    public const string ByCategory = "category";
+    public const string ByProduct = "product";
+    public const string ByWaiter = "waiter";
+    public const string Cancellations = "cancellations";
+    public const string Discounts = "discounts";
+    public const string BestSelling = "best";
+    public const string GrossProfit = "profit";
+    public const string CashDiscrepancies = "cash";
+
+    public static readonly IReadOnlyList<string> All = [ByCategory, ByProduct, ByWaiter, Cancellations, Discounts, BestSelling, GrossProfit, CashDiscrepancies];
+}
+
+/// <summary>One row of a restaurant report. Amounts are net of VAT unless the report says otherwise.</summary>
+/// <param name="Label">Category, product, waiter, sale or shift.</param>
+/// <param name="Detail">Second column: date, reason, user, guests.</param>
+/// <param name="Count">Orders / sales / lines counted in the row.</param>
+/// <param name="MarginPct">Gross profit / net amount x 100 (discounts: discount / gross).</param>
+public sealed record RestaurantReportRowDto(string Label, string? Detail, int Count, decimal Qty, decimal Amount, decimal Cost, decimal Profit, decimal MarginPct);

@@ -87,90 +87,42 @@ public partial class App : Application
                 services.AddTransient<Pages.SettingsViewModel>();
                 services.AddTransient<Pages.AuditViewModel>();
                 services.AddTransient<Pages.EmployeesViewModel>();
+                services.AddTransient<Pages.PayrollViewModel>();
+                services.AddTransient<Pages.TimeViewModel>();
                 services.AddTransient<Pages.BackupsViewModel>();
                 services.AddTransient<Pages.ProductsViewModel>();
                 services.AddSingleton<Pages.RestaurantViewModel>();
                 services.AddSingleton<Pages.PosViewModel>(); // one per PC: the cart and parked carts survive leaving the page
                 services.AddSingleton<Pages.PosWindowService>();
                 services.AddTransient<Pages.PosLauncherViewModel>();
-                services.AddSingleton(new NavItem(
-                    "Nav_Pos", Wpf.Ui.Controls.SymbolRegular.Cart24, typeof(Pages.PosLauncherViewModel),
-                    Order: 10, RequiredPermission: ErpPos.Sales.Contracts.SalesPermissions.Sell, Group: NavGroups.Pos));
                 services.AddSingleton<Pages.KitchenViewModel>();
                 services.AddSingleton<Pages.KitchenWindowService>();
                 services.AddTransient<Pages.KitchenLauncherViewModel>();
-                services.AddSingleton(new NavItem(
-                    "Nav_Kitchen", Wpf.Ui.Controls.SymbolRegular.FoodChickenLeg24, typeof(Pages.KitchenLauncherViewModel),
-                    Order: 15, RequiredPermission: ErpPos.Sales.Contracts.RestaurantPermissions.ProductionScreen, Group: NavGroups.Pos));
                 services.AddTransient<Pages.ProductionViewModel>();
-                services.AddSingleton(new NavItem(
-                    "Nav_Production", Wpf.Ui.Controls.SymbolRegular.FoodPizza24, typeof(Pages.ProductionViewModel),
-                    Order: 16, RequiredPermission: ErpPos.Inventory.Contracts.ProductionPermissions.Manage, Group: NavGroups.Pos));
                 services.AddTransient<Pages.PosSetupViewModel>();
-                services.AddSingleton(new NavItem(
-                    "Nav_PosSetup", Wpf.Ui.Controls.SymbolRegular.Options24, typeof(Pages.PosSetupViewModel),
-                    Order: 20, RequiredPermission: ErpPos.Sales.Contracts.SalesPermissions.Setup, Group: NavGroups.Pos));
+                services.AddTransient<Pages.PosShiftsViewModel>();
+                services.AddTransient<Pages.RestaurantReportsViewModel>();
+                services.AddTransient<Pages.CostControlViewModel>();
+                services.AddTransient<Pages.DailySpecialsViewModel>();
+                services.AddTransient<Pages.BuffetViewModel>();
+                services.AddTransient<Pages.PrintBarcodeViewModel>();
+                services.AddTransient<Pages.FixedAssetsViewModel>();
+                services.AddTransient<Pages.BillingContractsViewModel>();
+                services.AddTransient<Pages.PaymentsViewModel>();
+                services.AddTransient<Pages.CostCentresViewModel>();
                 services.AddTransient<Pages.SalesDocsViewModel>();
-                services.AddSingleton(new NavItem(
-                    "Nav_SalesDocs", Wpf.Ui.Controls.SymbolRegular.DocumentText24, typeof(Pages.SalesDocsViewModel),
-                    Order: 15, RequiredPermission: ErpPos.Sales.Contracts.SalesDocPermissions.View, Group: NavGroups.Accounting));
                 services.AddTransient<Pages.PurchasesViewModel>();
-                services.AddSingleton(new NavItem(
-                    "Nav_Purchases", Wpf.Ui.Controls.SymbolRegular.BoxArrowLeft24, typeof(Pages.PurchasesViewModel),
-                    Order: 20, RequiredPermission: ErpPos.Purchases.Contracts.PurchasesPermissions.View, Group: NavGroups.Accounting));
                 services.AddTransient<Pages.InvoicesViewModel>();
-                services.AddSingleton(new NavItem(
-                    "Nav_Invoices", Wpf.Ui.Controls.SymbolRegular.DocumentText24, typeof(Pages.InvoicesViewModel),
-                    Order: 18, RequiredPermission: ErpPos.Sales.Contracts.SalesPermissions.CustomersView, Group: NavGroups.Pos));
                 services.AddTransient<Pages.TreasuryViewModel>();
-                services.AddSingleton(new NavItem(
-                    "Nav_Treasury", Wpf.Ui.Controls.SymbolRegular.BuildingBank24, typeof(Pages.TreasuryViewModel),
-                    Order: 10, RequiredPermission: ErpPos.Treasury.Contracts.TreasuryPermissions.View, Group: NavGroups.Accounting));
                 services.AddTransient<Pages.AccountingViewModel>();
-                services.AddSingleton(new NavItem(
-                    "Nav_Accounting", Wpf.Ui.Controls.SymbolRegular.BookNumber24, typeof(Pages.AccountingViewModel),
-                    Order: 5, RequiredPermission: ErpPos.Accounting.Contracts.AccountingPermissions.View, Group: NavGroups.Accounting));
                 services.AddTransient<Pages.InventorySetupViewModel>();
                 services.AddTransient<Pages.StockViewModel>();
-                services.AddSingleton(new NavItem(
-                    "Nav_Stock", Wpf.Ui.Controls.SymbolRegular.BoxMultiple24, typeof(Pages.StockViewModel),
-                    Order: 20, RequiredPermission: ErpPos.Inventory.Contracts.StockPermissions.View, Group: NavGroups.Products));
-                services.AddSingleton(new NavItem(
-                    "Nav_Products", Wpf.Ui.Controls.SymbolRegular.Box24, typeof(Pages.ProductsViewModel),
-                    Order: 10, RequiredPermission: ErpPos.Inventory.Contracts.InventoryPermissions.ProductsView, Group: NavGroups.Products));
-                services.AddSingleton(new NavItem(
-                    "Nav_InventorySetup", Wpf.Ui.Controls.SymbolRegular.BuildingRetailMore24, typeof(Pages.InventorySetupViewModel),
-                    Order: 30, RequiredPermission: ErpPos.Inventory.Contracts.InventoryPermissions.Setup, Group: NavGroups.Products));
-                services.AddSingleton(new NavItem(
-                    "Nav_Backups", Wpf.Ui.Controls.SymbolRegular.ArchiveArrowBack24, typeof(Pages.BackupsViewModel),
-                    Order: 30, RequiredPermission: "backup.manage", Group: NavGroups.Settings));
-                services.AddSingleton(new NavItem(
-                    "Nav_Employees", Wpf.Ui.Controls.SymbolRegular.PeopleTeam24, typeof(Pages.EmployeesViewModel),
-                    Order: 10, RequiredPermission: ErpPos.Hrm.Contracts.HrmPermissions.View, Group: NavGroups.Hrm));
                 services.AddSingleton<Services.LiveConnection>();
-                services.AddSingleton(new NavItem(
-                    "Nav_Audit", Wpf.Ui.Controls.SymbolRegular.History24, typeof(Pages.AuditViewModel),
-                    Order: 20, RequiredPermission: "audit.view", Group: NavGroups.Settings));
-                services.AddSingleton(new NavItem(
-                    "Nav_Settings", Wpf.Ui.Controls.SymbolRegular.Settings24, typeof(Pages.SettingsViewModel),
-                    RequiredRole: "admin", Order: 10, Group: NavGroups.Settings));
                 services.AddSingleton<Approvals.ApprovalPrompt>();
-                services.AddSingleton(new NavItem(
-                    "Nav_Roles", Wpf.Ui.Controls.SymbolRegular.ShieldKeyhole24, typeof(Pages.RolesViewModel),
-                    RequiredRole: "admin", Order: 20, Group: NavGroups.Users));
                 services.AddTransient<ChangePinViewModel>();
                 services.AddTransient<RecoverPinViewModel>();
-                services.AddSingleton(new NavItem(
-                    "Nav_Users", Wpf.Ui.Controls.SymbolRegular.People24, typeof(Pages.UsersViewModel),
-                    RequiredRole: "admin", Order: 10, Group: NavGroups.Users));
-
-                // Menu entries. Each module registers its own entries here as modules are added.
-                services.AddSingleton(new NavItem(
-                    "Nav_Home", Wpf.Ui.Controls.SymbolRegular.Home24, typeof(Pages.DashboardViewModel), Order: 0));
-                services.AddSingleton(new NavItem(
-                    "Nav_ServerDevices", Wpf.Ui.Controls.SymbolRegular.Server24, typeof(Pages.ServerSettingsViewModel),
-                    RequiredRole: "admin", Order: 40, Group: NavGroups.Settings));
                 services.AddTransient<Pairing.PairingViewModel>();
+                Shell.Menu.Register(services);
                 services.AddSingleton<MainWindow>();
             })
             .Build();

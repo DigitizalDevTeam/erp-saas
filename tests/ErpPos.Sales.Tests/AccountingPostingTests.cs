@@ -273,11 +273,6 @@ public sealed class AccountingPostingTests : IDisposable
         await AssertBooksBalance();
     }
 
-    private sealed class FakeBranding : ErpPos.Platform.Documents.IDocumentBrandingSource
-    {
-        public Task<ErpPos.Platform.Documents.DocumentBranding> GetAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult(new ErpPos.Platform.Documents.DocumentBranding("Loja Teste", "400000000", "Av. 25 de Setembro", null, null, null, "#1F6FB2", null, null, "pt", "MZN"));
-    }
 
     [Fact]
     public async Task ModeloAComesFromTheLedgerTaxLinesNetOfReturns()
@@ -558,6 +553,245 @@ public sealed class AccountingPostingTests : IDisposable
         var p = (await production.PlanAsync(Today.AddDays(1), _store.Id))!;
         Assert.Equal((25m, 1), (p.Lines[0].Qty, p.OrdersCreated));
         Assert.True((await _acc.TrialBalanceAsync(Today.AddDays(-1), Today, null, "en")).Balanced);
+    }
+
+    [Fact]
+    public async Task CostControlBandsADishByItsFoodCostAndRaisesAnAlert()
+    {
+        var tomato = NewProduct("Tomate", 0);
+        await Receive(tomato, 10, 20);                                     // 20 per tomato
+        // 1 recipe = 10 portions from 2 tomatoes (+10 % loss) = 44 → 4.40 a portion.
+        var sauce = new Product(ProductKind.Composite, "MOLHO", "Molho de tomate", _un.Id) { SalePrice = 17.40m, PriceIncludesTax = true };
+        var soup = new Product(ProductKind.Composite, "SOPA", "Sopa", _un.Id) { SalePrice = 11.60m, PriceIncludesTax = true };
+        _db.AddRange(sauce, soup, new ProductTax(sauce.Id, _vat), new ProductTax(soup.Id, _vat));
+        foreach (var dish in new[] { sauce, soup })
+        {
+            var r = new Recipe(dish.Id, Guid.Empty, 1, 10, _un.Id) { Status = RecipeStatus.Approved };
+            _db.AddRange(r, new RecipeLine(r.Id, tomato.Id, 2, _un.Id) { LossPct = 10 });
+        }
+
+        await _db.SaveChangesAsync();
+        var cost = new CostControlService(_db, new UnitConverter(_db), new Vat16(_vat));
+        var all = await cost.DishesAsync(null, false);
+
+        // Sauce: 17.40 incl. 16 % = 15.00 net → 4.40 / 15 = 29.3 % (good). Soup: 10.00 net → 44 % (very bad, alert).
+        var s = all.Single(d => d.Name == "Molho de tomate");
+        Assert.Equal((15m, 4.4m, 29.3m, FoodCostBands.Good, false), (s.NetPrice, s.PortionCost, s.FoodCostPct, s.Band, s.IsAlert));
+        var p = all.Single(d => d.Name == "Sopa");
+        Assert.Equal((44m, FoodCostBands.VeryBad, true), (p.FoodCostPct, p.Band, p.IsAlert));
+        Assert.Equal("Sopa", Assert.Single(await cost.DishesAsync(null, true)).Name);
+        Assert.Equal("Molho de tomate", Assert.Single(await cost.DishesAsync("molho", false)).Name);
+    }
+
+    [Fact]
+    public async Task ADailySpecialSellsOnItsDayAtItsPriceAndTakesTheDishIngredients()
+    {
+        var Day = DateOnly.FromDateTime(DateTime.Now); // the shop's date (the POS shows the specials of the server's local day)
+        var tomato = NewProduct("Tomate", 0);
+        var fish = NewProduct("Peixe", 0);
+        await Receive(tomato, 10, 20);
+        await Receive(fish, 5, 100);
+        var sauce = new Product(ProductKind.Composite, "MOLHO", "Molho de tomate", _un.Id) { SalePrice = 50, PriceIncludesTax = true, ShowOnPos = true };
+        _db.AddRange(sauce, new ProductTax(sauce.Id, _vat));
+        var r = new Recipe(sauce.Id, Guid.Empty, 1, 1, _un.Id) { Status = RecipeStatus.Approved };
+        _db.AddRange(r, new RecipeLine(r.Id, tomato.Id, 2, _un.Id));
+        await _db.SaveChangesAsync();
+        var specials = new DailySpecialService(_db, new SystemClock(), new TillActor(Guid.NewGuid()));
+        var directory = new ProductDirectory(new ProductService(_db, new FakeNumbering(), new Vat16(_vat), new SystemClock()), _db);
+
+        // Plate of the day from the menu dish at 34.80 (the menu dish keeps its 50), and boiled fish made up on the spot.
+        var made = await specials.CreateFromDishAsync(new CreateSpecialRequest(Day, sauce.Id, 34.80m, 20, null));
+        Assert.True(made.Success, made.ErrorMessage);
+        var spot = await specials.CreateOnTheSpotAsync(new CreateOnTheSpotRequest(Day, "Peixe cozido", 116, 1, _un.Id, null, 1, [_vat],
+            [new SpecialIngredient(fish.Id, 1, _un.Id)], "Cliente pediu"));
+        Assert.True(spot.Success, spot.ErrorMessage);
+        await specials.CreateFromDishAsync(new CreateSpecialRequest(Day.AddDays(1), sauce.Id, 30, 20, null));
+
+        var list = await specials.ListAsync(Day, Day);
+        Assert.Equal(2, list.Count);
+        var special = list.Single(s => s.Kind == 0);
+        Assert.Equal(("Molho de tomate", "Molho de tomate", 34.80m), (special.Name, special.Source, special.Price));
+
+        // On the POS today: under the specials category; tomorrow's special is not there yet.
+        var catalog = await directory.PosCatalogAsync();
+        var onPos = catalog.Products.Where(p => p.CategoryId == DailySpecialApi.CategoryId).ToList();
+        Assert.Equal(2, onPos.Count);
+        Assert.Equal(DailySpecialApi.CategoryId, catalog.Categories[0].Id);
+        Assert.Contains(catalog.Products, p => p.Id == sauce.Id && p.Price == 50);
+
+        var dish = await _db.Set<Product>().SingleAsync(p => p.Id == special.ProductId);
+        Assert.True((await Sell(dish, 2, [new PosPaymentRequest(await Method("CASH"), 69.60m)])).Success);
+        var boiled = await _db.Set<Product>().SingleAsync(p => p.Name == "Peixe cozido");
+        Assert.True((await Sell(boiled, 1, [new PosPaymentRequest(await Method("CASH"), 116)])).Success);
+        Assert.Equal((6m, 4m), (OnHand(tomato), OnHand(fish)));
+
+        Assert.True((await specials.CancelAsync(special.Id)).Success);
+        Assert.DoesNotContain((await directory.PosCatalogAsync()).Products, p => p.Id == special.ProductId);
+        await AssertBooksBalance();
+    }
+
+    [Fact]
+    public async Task ABuffetIsMadeForItsCoversAndClosedWithUsedLeftoverAndWaste()
+    {
+        var tomato = NewProduct("Tomate", 0);
+        var bread = NewProduct("Pao", 0);
+        await Receive(tomato, 10, 20);
+        await Receive(bread, 60, 5);
+        var sauce = new Product(ProductKind.StockItem, "MOLHO", "Molho de tomate", _un.Id) { TrackStock = true };
+        _db.Add(sauce);
+        var recipe = new Recipe(sauce.Id, Guid.Empty, 1, 10, _un.Id) { Status = RecipeStatus.Approved };
+        _db.AddRange(recipe, new RecipeLine(recipe.Id, tomato.Id, 2, _un.Id));
+        await _db.SaveChangesAsync();
+        var clock = new SystemClock();
+        var stock = new StockService(_db, clock, new TillActor(Guid.NewGuid()));
+        var units = new UnitConverter(_db);
+        var production = new ProductionService(_db, stock, new StockGateway(_db, stock, new ConsumptionResolver(_db, units)), new ConsumptionResolver(_db, units), units,
+            new FakeNumbering(), clock, new FakeBranding());
+        var buffets = new BuffetService(_db, stock, production, new FakeNumbering(), clock);
+
+        // 50 covers: sauce 0.2 a cover = 10 (made from 2 tomatoes), bread 1 a cover = 50 (served as it is).
+        var saved = await buffets.SaveAsync(null, new SaveBuffetRequest(Today, "Almoço", _store.Id, 50, 500, null,
+            [new SaveBuffetLine(sauce.Id, 0.2m, 0), new SaveBuffetLine(bread.Id, 1, 0)]));
+        Assert.True(saved.Success, saved.ErrorMessage);
+        var id = saved.Id!.Value;
+        Assert.Equal([10m, 50m], (await buffets.GetAsync(id))!.Lines.Select(l => l.PlannedQty));
+        Assert.True((await buffets.PrepareAsync(id)).Success);
+        Assert.Equal((10m, 8m, 60m), (OnHand(sauce), OnHand(tomato), OnHand(bread)));
+        Assert.Equal("buffet.state", (await buffets.CancelAsync(id)).ErrorCode);
+
+        var lines = (await buffets.GetAsync(id))!.Lines;
+        var sauceLine = lines.Single(l => l.ProductId == sauce.Id).Id;
+        var breadLine = lines.Single(l => l.ProductId == bread.Id).Id;
+        Assert.Equal("buffet.reconcile", (await buffets.CloseAsync(id, new CloseBuffetRequest(
+            [new CloseBuffetLine(sauceLine, 7, 2, 0), new CloseBuffetLine(breadLine, 45, 5, 0)], null))).ErrorCode);
+        var closed = await buffets.CloseAsync(id, new CloseBuffetRequest(
+            [new CloseBuffetLine(sauceLine, 7, 2, 1), new CloseBuffetLine(breadLine, 45, 5, 0)], "Molho guardado a 4 °C"));
+        Assert.True(closed.Success, closed.ErrorMessage);
+
+        // Leftovers stay: 2 sauce, 15 bread (5 left + the 10 never taken out).
+        Assert.Equal((2m, 15m), (OnHand(sauce), OnHand(bread)));
+        var dto = (await buffets.GetAsync(id))!;
+        Assert.Equal((2, "Molho guardado a 4 °C"), (dto.Status, dto.FoodSafetyNote));
+        await AssertBooksBalance();
+    }
+
+    [Fact]
+    public async Task AnAssetIsAcquiredDepreciatedForTwelveMonthsAndSoldWithAGain()
+    {
+        var assets = new FixedAssetService(_db, new SystemClock(), new TillActor(Guid.NewGuid()), new FakeNumbering());
+        await assets.EnsureDefaultsAsync();
+        var equipment = (await assets.CategoriesAsync()).Single(c => c.Code == "EQUIP");
+        var bank = _db.Set<LedgerAccount>().Single(a => a.Code == "121").Id;
+        var start = new DateOnly(2026, 1, 15);
+
+        // A kitchen oven: 24 000 over 24 months, nothing left at the end → 1 000 a month from February.
+        var saved = await assets.SaveAsync(null, new SaveAssetRequest("Forno industrial", equipment.Id, "SN-1", null, null, null, start, 24_000, 0, 24, null));
+        Assert.True(saved.Success, saved.ErrorMessage);
+        var id = saved.Id!.Value;
+        Assert.True((await assets.AcquireAsync(id, new AcquireAssetRequest(null))).Success);
+        Assert.Equal((24_000m, -24_000m), (Bal("323"), Bal("426")));
+        Assert.Equal("asset.state", (await assets.SaveAsync(id, new SaveAssetRequest("x", equipment.Id, null, null, null, null, start, 1, 0, 1, null))).ErrorCode);
+
+        Assert.Equal("asset.run_empty", (await assets.RunAsync(new DepreciationRunRequest(new DateOnly(2026, 1, 31)))).ErrorCode); // starts in February
+        Assert.Equal("asset.run_order", (await assets.RunAsync(new DepreciationRunRequest(new DateOnly(2026, 3, 1)))).ErrorCode);
+        for (var m = 0; m < 12; m++)
+        {
+            var run = await assets.RunAsync(new DepreciationRunRequest(new DateOnly(2026, 2, 1).AddMonths(m)));
+            Assert.True(run.Success, run.ErrorMessage);
+        }
+
+        Assert.Equal("asset.run_done", (await assets.RunAsync(new DepreciationRunRequest(new DateOnly(2026, 2, 10)))).ErrorCode);
+        var detail = (await assets.GetAsync(id))!;
+        Assert.Equal((12_000m, 12_000m), (detail.Asset.Accumulated, detail.Asset.BookValue));
+        Assert.Equal(24, detail.Schedule.Count);
+        Assert.Equal(12, detail.Schedule.Count(s => s.Posted));
+        Assert.Equal((12_000m, -12_000m), (Bal("662"), Bal("382")));
+        Assert.Equal(12, (await assets.RunsAsync()).Count);
+
+        // Moved to the restaurant kitchen, then sold for 15 000 → 3 000 gain; cost and depreciation leave the books.
+        var kitchen = await assets.SaveLocationAsync(null, new SaveAssetLocationRequest("Cozinha", null, true));
+        Assert.True((await assets.AddEventAsync(id, new AssetEventRequest(0, new DateOnly(2026, 6, 1), kitchen.Id, null, 0, "Mudou de sala"))).Success);
+        Assert.Equal("Cozinha", (await assets.GetAsync(id))!.Asset.Location);
+        var sold = await assets.DisposeAsync(id, new DisposeAssetRequest(new DateOnly(2027, 2, 5), 15_000, bank, "Vendido"));
+        Assert.True(sold.Success, sold.ErrorMessage);
+        Assert.Equal((0m, 0m, -3_000m, 15_000m), (Bal("323"), Bal("382"), Bal("784"), Bal("121")));
+        Assert.Equal(2, (await assets.GetAsync(id))!.Asset.Status);
+        Assert.Equal("asset.state", (await assets.DisposeAsync(id, new DisposeAssetRequest(new DateOnly(2027, 3, 1), 0, null, null))).ErrorCode);
+        Assert.True((await _acc.TrialBalanceAsync(new DateOnly(2026, 1, 1), new DateOnly(2027, 12, 31), null, "en")).Balanced);
+    }
+
+    [Fact]
+    public async Task CostCentresTagBranchPostingsAllocateRentAndCompareWithAnApprovedBudget()
+    {
+        var clock = new SystemClock();
+        var me = new CostCentreService(_db, clock, new TillActor(Guid.NewGuid()));
+        var boss = new CostCentreService(_db, clock, new TillActor(Guid.NewGuid()));
+        var shop = (await me.SaveCentreAsync(null, new SaveCostCentreRequest("LOJA", "Loja", null, _branch, null, true))).Id!.Value;
+        var kitchen = (await me.SaveCentreAsync(null, new SaveCostCentreRequest("COZ", "Cozinha", null, null, null, true))).Id!.Value;
+        Guid Account(string code) => _db.Set<LedgerAccount>().Single(a => a.Code == code).Id;
+
+        // A POS sale in the branch: its sales line is tagged with the branch's cost centre on its own.
+        var cola = NewProduct("Cola", 116);
+        await Receive(cola, 10, 50);
+        Assert.True((await Sell(cola, 1, [new PosPaymentRequest(await Method("CASH"), 116)])).Success);
+        var sales = Account("711");
+        Assert.Equal(-100m, _db.Set<JournalLine>().AsNoTracking().Where(l => l.AccountId == sales && l.CostCentreId == shop).AsEnumerable().Sum(l => l.Debit - l.Credit));
+
+        // Rent of 10 000 booked without a cost centre, spread 60 % kitchen / 40 % shop.
+        Assert.True((await _acc.CreateJournalAsync(new CreateJournalRequest(Today, "Renda", null, null,
+            [new ManualJournalLine(Account("688"), 10_000, 0, null, null), new ManualJournalLine(Account("121"), 0, 10_000, null, null)], false))).Success);
+        var rent = await me.SaveTemplateAsync(null, new SaveAllocationTemplateRequest("Renda", Account("688"), null, true,
+            [new AllocationTargetInput(kitchen, 60), new AllocationTargetInput(shop, 40)]));
+        Assert.True(rent.Success, rent.ErrorMessage);
+        Assert.Equal("cc.template", (await me.SaveTemplateAsync(null, new SaveAllocationTemplateRequest("Má", Account("688"), null, true,
+            [new AllocationTargetInput(kitchen, 60)]))).ErrorCode); // must add up to 100
+        Assert.True((await me.RunAsync(rent.Id!.Value, new RunAllocationRequest(Today))).Success);
+        Assert.Equal("cc.run_done", (await me.RunAsync(rent.Id!.Value, new RunAllocationRequest(Today))).ErrorCode);
+
+        // Kitchen budget: 5 000 expense this month; submitted by me, approved by someone else.
+        var months = Enumerable.Repeat(0m, 12).ToArray();
+        months[Today.Month - 1] = 5000;
+        Assert.True((await me.SaveBudgetAsync(kitchen, new SaveCostBudgetRequest(Today.Year, [new CostBudgetLineInput(Account("688"), months)]))).Success);
+        Assert.True((await me.SubmitBudgetAsync(kitchen, Today.Year)).Success);
+        Assert.Equal("cc.budget_self", (await me.DecideBudgetAsync(kitchen, new CostBudgetDecisionRequest(Today.Year, true, null))).ErrorCode);
+        Assert.True((await boss.DecideBudgetAsync(kitchen, new CostBudgetDecisionRequest(Today.Year, true, null))).Success);
+        var budget = (await me.BudgetAsync(kitchen, Today.Year))!;
+        Assert.Equal((2, 5000m, 6000m), (budget.Status, budget.Lines.Single().Total, budget.Lines.Single().ActualTotal));
+
+        var monthStart = new DateOnly(Today.Year, Today.Month, 1);
+        var report = await me.ReportAsync(monthStart, monthStart.AddMonths(1).AddDays(-1)); // allocations are dated the month end
+        var k = report.Single(r => r.Code == "COZ");
+        Assert.Equal((0m, 6000m, -6000m, -5000m, -1000m), (k.Income, k.Expense, k.Result, k.Budget, k.Variance));
+        var s = report.Single(r => r.Code == "LOJA");
+        Assert.Equal((100m, 4050m), (s.Income, s.Expense)); // 40 % of the rent + the cola's cost of goods sold
+        await AssertBooksBalance();
+    }
+
+    [Fact]
+    public async Task ExistingAssetsAreImportedWithTheirDepreciationAndPrinted()
+    {
+        var assets = new FixedAssetService(_db, new SystemClock(), new TillActor(Guid.NewGuid()), new FakeNumbering());
+        await assets.EnsureDefaultsAsync();
+        var asOf = new DateOnly(2026, 6, 30);
+        // A van bought for 600 000, 240 000 already depreciated, 24 months left → 15 000 a month; a bad row is reported.
+        var result = await assets.ImportAsync(new ImportAssetsRequest(asOf,
+        [
+            new ImportAssetRow("Carrinha Toyota", "VIAT", "MMA-123", "Garagem", new DateOnly(2024, 6, 1), 600_000, 0, 240_000, 24),
+            new ImportAssetRow("Mesa", "NOPE", null, null, new DateOnly(2025, 1, 1), 5_000, 0, 0, 12),
+        ]));
+        Assert.Equal((1, 1), (result.Imported, result.Errors.Count));
+        Assert.Equal((600_000m, -240_000m, -360_000m), (Bal("324"), Bal("382"), Bal("591")));
+        var van = Assert.Single(await assets.ListAsync(null, null, "Toyota"));
+        Assert.Equal((15_000m, 360_000m, "Garagem", 1), (van.Monthly, van.BookValue, van.Location, van.Status));
+        Assert.True((await assets.RunAsync(new DepreciationRunRequest(new DateOnly(2026, 7, 1)))).Success);
+        Assert.Equal(255_000m, (await assets.GetAsync(van.Id))!.Asset.Accumulated);
+        Assert.Equal(24, (await assets.GetAsync(van.Id))!.Schedule.Count);
+
+        var prints = new AssetPrints(_db, assets, new FakeBranding());
+        Assert.True((await prints.RegisterAsync(new DateOnly(2026, 7, 31))).Pdf.Length > 1000);
+        Assert.True((await prints.ScheduleAsync(van.Id))!.Pdf.Length > 1000);
+        Assert.Single((await prints.TagsAsync([van.Id]))!.Pages);
+        await AssertBooksBalance();
     }
 
     [Fact]

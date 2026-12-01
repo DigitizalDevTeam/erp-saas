@@ -187,6 +187,38 @@ public sealed class InventoryModel : IModuleModel
             e.HasIndex(x => new { x.Date, x.WarehouseId });
         });
 
+        modelBuilder.Entity<BuffetEvent>(e =>
+        {
+            e.ToTable("inv_buffet_event");
+            e.Property(x => x.Number).HasMaxLength(30);
+            e.Property(x => x.MealService).HasMaxLength(60);
+            e.Property(x => x.PricePerCover).HasPrecision(19, 4);
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.Property(x => x.FoodSafetyNote).HasMaxLength(500);
+            e.HasIndex(x => x.Date);
+        });
+
+        modelBuilder.Entity<BuffetLine>(e =>
+        {
+            e.ToTable("inv_buffet_line");
+            e.HasQueryFilter(x => !x.IsDeleted); // a draft's lines are replaced when it is saved again
+            e.Property(x => x.PerCover).HasPrecision(19, 6);
+            e.Property(x => x.PlannedQty).HasPrecision(19, 6);
+            e.Property(x => x.UsedQty).HasPrecision(19, 6);
+            e.Property(x => x.LeftoverQty).HasPrecision(19, 6);
+            e.Property(x => x.WasteQty).HasPrecision(19, 6);
+            e.HasIndex(x => x.EventId);
+        });
+
+        modelBuilder.Entity<DailySpecial>(e =>
+        {
+            e.ToTable("inv_daily_special");
+            e.Property(x => x.Price).HasPrecision(19, 4);
+            e.Property(x => x.PlannedQty).HasPrecision(19, 6);
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.HasIndex(x => new { x.Date, x.Status });
+        });
+
         modelBuilder.Entity<ProductionPlanLine>(e =>
         {
             e.ToTable("inv_production_plan_line");
