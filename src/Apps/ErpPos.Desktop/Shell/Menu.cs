@@ -37,6 +37,7 @@ public static class Menu
         var salesDocs = ErpPos.Sales.Contracts.SalesDocPermissions.View;
         var purchases = ErpPos.Purchases.Contracts.PurchasesPermissions.View;
         var hrm = ErpPos.Hrm.Contracts.HrmPermissions.View;
+        var assetsView = ErpPos.Accounting.Contracts.AssetPermissions.View;
 
         // ---- Dashboard ------------------------------------------------------------------------
         const string g0 = NavGroups.Dashboard;
@@ -63,6 +64,12 @@ public static class Menu
         Item("Nav_TrsEntries", Doc, typeof(TreasuryViewModel), g0, trs, "Nav_DashTreasury", 2);
         Item("Nav_Reconciliation", Doc, typeof(AccountingViewModel), g0, acc, "Nav_DashTreasury", 8);
         Item("Nav_RecurringJournals", Doc, typeof(AccountingViewModel), g0, acc, "Nav_DashTreasury", 9);
+
+        Header("Nav_FixedAssets", SymbolRegular.Building24, g0);
+        Item("Nav_AssetRegister", Doc, typeof(FixedAssetsViewModel), g0, assetsView, "Nav_FixedAssets", 0);
+        Item("Nav_Depreciation", Doc, typeof(FixedAssetsViewModel), g0, assetsView, "Nav_FixedAssets", 1);
+        Item("Nav_AssetCategories", Doc, typeof(FixedAssetsViewModel), g0, assetsView, "Nav_FixedAssets", 2);
+        Item("Nav_AssetLocations", Doc, typeof(FixedAssetsViewModel), g0, assetsView, "Nav_FixedAssets", 3);
 
         Header("Nav_DashProducts", SymbolRegular.BoxMultiple24, g0);
         Item("Nav_Overview", Doc, typeof(StockViewModel), g0, stock, "Nav_DashProducts", 0);

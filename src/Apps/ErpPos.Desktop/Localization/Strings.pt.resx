@@ -1816,4 +1816,61 @@
   <data name="Kds_SubUse" xml:space="preserve"><value>Usar em vez dele</value></data>
   <data name="Kds_SubConfirm" xml:space="preserve"><value>Substituir</value></data>
   <data name="Kds_SubNothing" xml:space="preserve"><value>Este prato não tirou nada do stock, não há nada para substituir.</value></data>
+  <data name="Nav_FixedAssets" xml:space="preserve"><value>Activos fixos</value></data>
+  <data name="Nav_AssetRegister" xml:space="preserve"><value>Registo de activos</value></data>
+  <data name="Nav_Depreciation" xml:space="preserve"><value>Amortizações</value></data>
+  <data name="Nav_AssetCategories" xml:space="preserve"><value>Categorias</value></data>
+  <data name="Nav_AssetLocations" xml:space="preserve"><value>Localizações</value></data>
+  <data name="NavGroup_assets" xml:space="preserve"><value>Activos Fixos</value></data>
+  <data name="PermModule_assets" xml:space="preserve"><value>Activos fixos</value></data>
+  <data name="Perm_assets_view" xml:space="preserve"><value>Ver o registo de activos, planos e amortizações</value></data>
+  <data name="Perm_assets_manage" xml:space="preserve"><value>Registar, adquirir, amortizar, mover e abater activos</value></data>
+  <data name="Asset_TabRegister" xml:space="preserve"><value>Registo</value></data>
+  <data name="Asset_TabDepreciation" xml:space="preserve"><value>Amortizações</value></data>
+  <data name="Asset_TabCategories" xml:space="preserve"><value>Categorias</value></data>
+  <data name="Asset_TabLocations" xml:space="preserve"><value>Localizações</value></data>
+  <data name="Asset_New" xml:space="preserve"><value>Novo activo</value></data>
+  <data name="Asset_Search" xml:space="preserve"><value>Número, nome, série…</value></data>
+  <data name="Asset_AllStatus" xml:space="preserve"><value>Todos</value></data>
+  <data name="AssetStatus_0" xml:space="preserve"><value>Por adquirir</value></data>
+  <data name="AssetStatus_1" xml:space="preserve"><value>Em uso</value></data>
+  <data name="AssetStatus_2" xml:space="preserve"><value>Abatido</value></data>
+  <data name="AssetEvent_0" xml:space="preserve"><value>Transferência / atribuição</value></data>
+  <data name="AssetEvent_1" xml:space="preserve"><value>Manutenção</value></data>
+  <data name="AssetEvent_2" xml:space="preserve"><value>Verificação física</value></data>
+  <data name="Asset_Location" xml:space="preserve"><value>Localização</value></data>
+  <data name="Asset_AcquiredOn" xml:space="preserve"><value>Data de aquisição</value></data>
+  <data name="Asset_Cost" xml:space="preserve"><value>Custo</value></data>
+  <data name="Asset_Accumulated" xml:space="preserve"><value>Acumulado</value></data>
+  <data name="Asset_BookValue" xml:space="preserve"><value>Valor líquido</value></data>
+  <data name="Asset_Serial" xml:space="preserve"><value>Número de série</value></data>
+  <data name="Asset_Residual" xml:space="preserve"><value>Valor residual</value></data>
+  <data name="Asset_ResidualPct" xml:space="preserve"><value>Valor residual (% do custo)</value></data>
+  <data name="Asset_Life" xml:space="preserve"><value>Vida útil (meses)</value></data>
+  <data name="Asset_Values" xml:space="preserve"><value>Mensal {0} · acumulado {1} · valor líquido {2}</value></data>
+  <data name="Asset_Acquire" xml:space="preserve"><value>Adquirir (lançar o custo)</value></data>
+  <data name="Asset_PaidFrom" xml:space="preserve"><value>Pago por / devido a</value></data>
+  <data name="Asset_Event" xml:space="preserve"><value>Transferência, manutenção ou verificação</value></data>
+  <data name="Asset_EventCost" xml:space="preserve"><value>Custo (manutenção)</value></data>
+  <data name="Asset_Record" xml:space="preserve"><value>Registar</value></data>
+  <data name="Asset_Dispose" xml:space="preserve"><value>Abater (vender ou dar baixa)</value></data>
+  <data name="Asset_Received" xml:space="preserve"><value>Valor recebido</value></data>
+  <data name="Asset_ReceivedInto" xml:space="preserve"><value>Recebido em</value></data>
+  <data name="Asset_Schedule" xml:space="preserve"><value>Plano de amortizações</value></data>
+  <data name="Asset_History" xml:space="preserve"><value>Histórico</value></data>
+  <data name="Asset_Month" xml:space="preserve"><value>Mês</value></data>
+  <data name="Asset_Depreciation" xml:space="preserve"><value>Amortização</value></data>
+  <data name="Asset_Posted" xml:space="preserve"><value>Lançado</value></data>
+  <data name="Asset_Run" xml:space="preserve"><value>Amortizar o mês</value></data>
+  <data name="Asset_RunHint" xml:space="preserve"><value>Linear, por mês, a partir do mês seguinte à aquisição, até ao valor residual. Um lançamento por mês (amortização / amortizações acumuladas por categoria); cada mês corre uma vez, por ordem.</value></data>
+  <data name="Asset_RunDone" xml:space="preserve"><value>{0} amortizado (lançamento {1}).</value></data>
+  <data name="Asset_Count" xml:space="preserve"><value>Activos</value></data>
+  <data name="Asset_Journal" xml:space="preserve"><value>Lançamento</value></data>
+  <data name="Asset_AssetAccount" xml:space="preserve"><value>Conta do activo</value></data>
+  <data name="Asset_AccumulatedAccount" xml:space="preserve"><value>Conta de amortizações acumuladas</value></data>
+  <data name="Asset_DepreciationAccount" xml:space="preserve"><value>Conta de gasto de amortização</value></data>
+  <data name="Asset_NewCategory" xml:space="preserve"><value>Nova categoria</value></data>
+  <data name="Asset_NewLocation" xml:space="preserve"><value>Nova localização</value></data>
+  <data name="Asset_ChooseCategory" xml:space="preserve"><value>Escolha a categoria do activo.</value></data>
+  <data name="Asset_CategoryAccounts" xml:space="preserve"><value>Escolha as três contas da categoria.</value></data>
 </root>

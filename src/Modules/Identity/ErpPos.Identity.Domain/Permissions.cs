@@ -130,6 +130,9 @@ public static class PermissionCatalogue
         ("accounting.close", "accounting", false, No, No, No, No, No),
         ("accounting.period_override", "accounting", false, No, No, No, No, No),
 
+        ("assets.view", "assets", false, Yes, No, No, No, No),
+        ("assets.manage", "assets", false, No, No, No, No, No),
+
         ("purchases.view", "purchases", false, Yes, No, No, No, No),
         ("purchases.manage", "purchases", false, Yes, No, No, No, No),
         ("purchases.pay", "purchases", false, No, No, No, No, No),

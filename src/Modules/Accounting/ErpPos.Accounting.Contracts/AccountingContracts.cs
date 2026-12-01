@@ -182,6 +182,95 @@ public sealed record CreateJournalRequest(DateOnly Date, string Description, str
 
 public sealed record ReverseJournalRequest(DateOnly? Date, string Reason);
 
+// ---- fixed assets (erp-saas Fixed Assets) -----------------------------------------------------
+
+public static class AssetPermissions
+{
+    public const string View = "assets.view";
+
+    /// <summary>Register, acquire, depreciate, transfer and dispose assets; categories and locations.</summary>
+    public const string Manage = "assets.manage";
+}
+
+public static class AssetApi
+{
+    /// <summary>GET ; POST <see cref="SaveAssetCategoryRequest"/>.</summary>
+    public const string Categories = "/api/v1/assets/categories";
+
+    public static string Category(Guid id) => $"/api/v1/assets/categories/{id}";
+
+    /// <summary>GET ; POST <see cref="SaveAssetLocationRequest"/>.</summary>
+    public const string Locations = "/api/v1/assets/locations";
+
+    public static string Location(Guid id) => $"/api/v1/assets/locations/{id}";
+
+    /// <summary>GET ?status=&amp;categoryId=&amp;q= ; POST <see cref="SaveAssetRequest"/> (a draft).</summary>
+    public const string Assets = "/api/v1/assets";
+
+    /// <summary>GET one (with its schedule and history) ; PUT <see cref="SaveAssetRequest"/> (a draft only).</summary>
+    public static string Asset(Guid id) => $"/api/v1/assets/{id}";
+
+    /// <summary>POST <see cref="AcquireAssetRequest"/>: capitalize (posts the cost).</summary>
+    public static string Acquire(Guid id) => $"/api/v1/assets/{id}/acquire";
+
+    /// <summary>POST <see cref="AssetEventRequest"/>: transfer / assign, maintenance, verification.</summary>
+    public static string Events(Guid id) => $"/api/v1/assets/{id}/events";
+
+    /// <summary>POST <see cref="DisposeAssetRequest"/>.</summary>
+    public static string Dispose(Guid id) => $"/api/v1/assets/{id}/dispose";
+
+    /// <summary>GET ?id= : the asset tag (label with number and QR-like code text).</summary>
+    public static string Tag(Guid id) => $"/api/v1/assets/{id}/tag";
+
+    /// <summary>GET the runs ; POST <see cref="DepreciationRunRequest"/> (one month).</summary>
+    public const string Runs = "/api/v1/assets/depreciation";
+
+    /// <summary>GET ?asOf= : register with cost, accumulated and book value per asset (A4 with print=true).</summary>
+    public const string Register = "/api/v1/assets/register";
+}
+
+public sealed record SaveAssetCategoryRequest(string Code, string Name, Guid AssetAccountId, Guid AccumulatedAccountId, Guid DepreciationAccountId, int LifeMonths,
+    decimal ResidualPct, bool IsActive);
+
+public sealed record AssetCategoryDto(Guid Id, string Code, string Name, Guid AssetAccountId, string AssetAccount, Guid AccumulatedAccountId, string AccumulatedAccount,
+    Guid DepreciationAccountId, string DepreciationAccount, int LifeMonths, decimal ResidualPct, bool IsActive, int Assets);
+
+public sealed record SaveAssetLocationRequest(string Name, Guid? BranchId, bool IsActive);
+
+public sealed record AssetLocationDto(Guid Id, string Name, Guid? BranchId, bool IsActive);
+
+/// <param name="LifeMonths">0 = the category's.</param>
+/// <param name="ResidualValue">null = the category's residual % of the cost.</param>
+public sealed record SaveAssetRequest(string Name, Guid CategoryId, string? SerialNo, Guid? LocationId, Guid? EmployeeId, Guid? BranchId, DateOnly AcquiredOn,
+    decimal Cost, decimal? ResidualValue, int LifeMonths, string? Note);
+
+/// <param name="CreditAccountId">What pays for it: the supplier of fixed assets (default), a bank or cash account.</param>
+public sealed record AcquireAssetRequest(Guid? CreditAccountId);
+
+/// <param name="Kind">0 transfer / assign, 1 maintenance, 2 verification.</param>
+public sealed record AssetEventRequest(int Kind, DateOnly Date, Guid? LocationId, Guid? EmployeeId, decimal Cost, string? Note);
+
+/// <param name="Amount">Received for it (0 = written off).</param>
+/// <param name="ReceiveAccountId">Where the money went (bank / cash); required when Amount &gt; 0.</param>
+public sealed record DisposeAssetRequest(DateOnly Date, decimal Amount, Guid? ReceiveAccountId, string? Note);
+
+/// <param name="Period">Any day of the month to depreciate.</param>
+public sealed record DepreciationRunRequest(DateOnly Period);
+
+/// <param name="Status">0 draft, 1 active, 2 disposed.</param>
+public sealed record AssetDto(Guid Id, string Number, string Name, Guid CategoryId, string Category, string? SerialNo, Guid? LocationId, string? Location, Guid? EmployeeId,
+    Guid? BranchId, DateOnly AcquiredOn, decimal Cost, decimal ResidualValue, int LifeMonths, decimal Monthly, decimal Accumulated, decimal BookValue, int Status,
+    DateOnly? DisposedOn, decimal DisposalAmount, string? Note);
+
+public sealed record AssetScheduleRowDto(DateOnly Period, decimal Amount, decimal Accumulated, decimal BookValue, bool Posted);
+
+/// <param name="Kind">0 transfer, 1 maintenance, 2 verification.</param>
+public sealed record AssetEventDto(Guid Id, DateOnly Date, int Kind, string? Location, Guid? EmployeeId, decimal Cost, string? Note);
+
+public sealed record AssetDetailDto(AssetDto Asset, IReadOnlyList<AssetScheduleRowDto> Schedule, IReadOnlyList<AssetEventDto> Events);
+
+public sealed record DepreciationRunDto(Guid Id, DateOnly Period, int AssetCount, decimal Total, string? JournalNumber);
+
 public sealed record AccountingResult(bool Success, string? ErrorCode, string? ErrorMessage, Guid? Id = null, string? Number = null)
 {
     public static AccountingResult Ok(Guid id, string? number = null) => new(true, null, null, id, number);

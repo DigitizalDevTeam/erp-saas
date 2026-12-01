@@ -681,6 +681,51 @@ public sealed class AccountingPostingTests : IDisposable
     }
 
     [Fact]
+    public async Task AnAssetIsAcquiredDepreciatedForTwelveMonthsAndSoldWithAGain()
+    {
+        var assets = new FixedAssetService(_db, new SystemClock(), new TillActor(Guid.NewGuid()), new FakeNumbering());
+        await assets.EnsureDefaultsAsync();
+        var equipment = (await assets.CategoriesAsync()).Single(c => c.Code == "EQUIP");
+        var bank = _db.Set<LedgerAccount>().Single(a => a.Code == "121").Id;
+        var start = new DateOnly(2026, 1, 15);
+
+        // A kitchen oven: 24 000 over 24 months, nothing left at the end → 1 000 a month from February.
+        var saved = await assets.SaveAsync(null, new SaveAssetRequest("Forno industrial", equipment.Id, "SN-1", null, null, null, start, 24_000, 0, 24, null));
+        Assert.True(saved.Success, saved.ErrorMessage);
+        var id = saved.Id!.Value;
+        Assert.True((await assets.AcquireAsync(id, new AcquireAssetRequest(null))).Success);
+        Assert.Equal((24_000m, -24_000m), (Bal("323"), Bal("426")));
+        Assert.Equal("asset.state", (await assets.SaveAsync(id, new SaveAssetRequest("x", equipment.Id, null, null, null, null, start, 1, 0, 1, null))).ErrorCode);
+
+        Assert.Equal("asset.run_empty", (await assets.RunAsync(new DepreciationRunRequest(new DateOnly(2026, 1, 31)))).ErrorCode); // starts in February
+        Assert.Equal("asset.run_order", (await assets.RunAsync(new DepreciationRunRequest(new DateOnly(2026, 3, 1)))).ErrorCode);
+        for (var m = 0; m < 12; m++)
+        {
+            var run = await assets.RunAsync(new DepreciationRunRequest(new DateOnly(2026, 2, 1).AddMonths(m)));
+            Assert.True(run.Success, run.ErrorMessage);
+        }
+
+        Assert.Equal("asset.run_done", (await assets.RunAsync(new DepreciationRunRequest(new DateOnly(2026, 2, 10)))).ErrorCode);
+        var detail = (await assets.GetAsync(id))!;
+        Assert.Equal((12_000m, 12_000m), (detail.Asset.Accumulated, detail.Asset.BookValue));
+        Assert.Equal(24, detail.Schedule.Count);
+        Assert.Equal(12, detail.Schedule.Count(s => s.Posted));
+        Assert.Equal((12_000m, -12_000m), (Bal("662"), Bal("382")));
+        Assert.Equal(12, (await assets.RunsAsync()).Count);
+
+        // Moved to the restaurant kitchen, then sold for 15 000 → 3 000 gain; cost and depreciation leave the books.
+        var kitchen = await assets.SaveLocationAsync(null, new SaveAssetLocationRequest("Cozinha", null, true));
+        Assert.True((await assets.AddEventAsync(id, new AssetEventRequest(0, new DateOnly(2026, 6, 1), kitchen.Id, null, 0, "Mudou de sala"))).Success);
+        Assert.Equal("Cozinha", (await assets.GetAsync(id))!.Asset.Location);
+        var sold = await assets.DisposeAsync(id, new DisposeAssetRequest(new DateOnly(2027, 2, 5), 15_000, bank, "Vendido"));
+        Assert.True(sold.Success, sold.ErrorMessage);
+        Assert.Equal((0m, 0m, -3_000m, 15_000m), (Bal("323"), Bal("382"), Bal("784"), Bal("121")));
+        Assert.Equal(2, (await assets.GetAsync(id))!.Asset.Status);
+        Assert.Equal("asset.state", (await assets.DisposeAsync(id, new DisposeAssetRequest(new DateOnly(2027, 3, 1), 0, null, null))).ErrorCode);
+        Assert.True((await _acc.TrialBalanceAsync(new DateOnly(2026, 1, 1), new DateOnly(2027, 12, 31), null, "en")).Balanced);
+    }
+
+    [Fact]
     public async Task AMappingOverrideSendsACategorysSalesToItsOwnAccount()
     {
         var food = new Category("Restaurante", null);

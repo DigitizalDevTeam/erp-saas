@@ -44,6 +44,7 @@
         <DataTemplate DataType="{x:Type pages:DailySpecialsViewModel}"><pages:DailySpecialsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:BuffetViewModel}"><pages:BuffetView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:PrintBarcodeViewModel}"><pages:PrintBarcodeView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:FixedAssetsViewModel}"><pages:FixedAssetsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:PurchasesViewModel}"><pages:PurchasesView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:SalesDocsViewModel}"><pages:SalesDocsView /></DataTemplate>
         <DataTemplate DataType="{x:Type login:ChangePinViewModel}"><login:ChangePinView /></DataTemplate>

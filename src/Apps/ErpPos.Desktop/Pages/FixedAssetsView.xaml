@@ -1,0 +1,290 @@
+<UserControl x:Class="ErpPos.Desktop.Pages.FixedAssetsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+        </Style>
+        <Style x:Key="Lbl" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,6,0,2" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel Margin="{StaticResource Page.Padding}">
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" Margin="0,8,0,0" TextWrapping="Wrap">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <TabControl SelectedIndex="{Binding TabIndex}">
+            <!-- Register -->
+            <TabItem Header="{loc:Loc Asset_TabRegister}">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="460" />
+                    </Grid.ColumnDefinitions>
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Asset_New}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary" Margin="8,0,0,0" Command="{Binding NewCommand}"
+                                       IsEnabled="{Binding CanManage}" />
+                            <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding StatusFilter}" DisplayMemberPath="Label" Width="150" Margin="8,0,0,0"
+                                      AutomationProperties.Name="{loc:Loc Col_Status}" />
+                            <ui:TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Asset_Search}" Icon="{ui:SymbolIcon Search24}"
+                                        AutomationProperties.Name="{loc:Loc Asset_Search}">
+                                <ui:TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding LoadCommand}" />
+                                </ui:TextBox.InputBindings>
+                            </ui:TextBox>
+                        </DockPanel>
+                        <DataGrid ItemsSource="{Binding Assets}" SelectedItem="{Binding Selected}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Nav_FixedAssets}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Loc Trs_Number}" Binding="{Binding Asset.Number}" Width="90" />
+                                <DataGridTextColumn Header="{loc:Loc Products_Name}" Binding="{Binding Asset.Name}" Width="2*" />
+                                <DataGridTextColumn Header="{loc:Loc Products_Category}" Binding="{Binding Asset.Category}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc Asset_Location}" Binding="{Binding Asset.Location}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc Asset_AcquiredOn}" Binding="{Binding Asset.AcquiredOn, StringFormat=d}" Width="90" />
+                                <DataGridTextColumn Header="{loc:Loc Asset_Cost}" Binding="{Binding Asset.Cost, StringFormat=N2}" Width="100" ElementStyle="{StaticResource NumCell}" />
+                                <DataGridTextColumn Header="{loc:Loc Asset_Accumulated}" Binding="{Binding Asset.Accumulated, StringFormat=N2}" Width="100" ElementStyle="{StaticResource NumCell}" />
+                                <DataGridTextColumn Header="{loc:Loc Asset_BookValue}" Binding="{Binding Asset.BookValue, StringFormat=N2}" Width="100" ElementStyle="{StaticResource NumCell}" />
+                                <DataGridTextColumn Header="{loc:Loc Col_Status}" Binding="{Binding Status}" Width="80" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+
+                    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                        <StackPanel IsEnabled="{Binding CanManage}">
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock FontSize="16" FontWeight="SemiBold"><Run Text="{Binding Number, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding StatusText, Mode=OneWay}" /></TextBlock>
+                                    <TextBlock Text="{Binding ValuesText}" Opacity="0.8" TextWrapping="Wrap" />
+                                    <StackPanel IsEnabled="{Binding IsDraft}">
+                                        <TextBlock Text="{loc:Loc Products_Name}" Style="{StaticResource Lbl}" />
+                                        <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Products_Name}" />
+                                        <UniformGrid Columns="2">
+                                            <StackPanel Margin="0,0,4,0">
+                                                <TextBlock Text="{loc:Loc Products_Category}" Style="{StaticResource Lbl}" />
+                                                <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" DisplayMemberPath="Name" AutomationProperties.Name="{loc:Loc Products_Category}" />
+                                            </StackPanel>
+                                            <StackPanel Margin="4,0,0,0">
+                                                <TextBlock Text="{loc:Loc Asset_Serial}" Style="{StaticResource Lbl}" />
+                                                <ui:TextBox Text="{Binding SerialNo}" AutomationProperties.Name="{loc:Loc Asset_Serial}" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,4,0">
+                                                <TextBlock Text="{loc:Loc Asset_AcquiredOn}" Style="{StaticResource Lbl}" />
+                                                <DatePicker SelectedDate="{Binding AcquiredOn}" AutomationProperties.Name="{loc:Loc Asset_AcquiredOn}" />
+                                            </StackPanel>
+                                            <StackPanel Margin="4,0,0,0">
+                                                <TextBlock Text="{loc:Loc Asset_Location}" Style="{StaticResource Lbl}" />
+                                                <ComboBox ItemsSource="{Binding Locations}" SelectedItem="{Binding Location}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Asset_Location}" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,4,0">
+                                                <TextBlock Text="{loc:Loc Asset_Cost}" Style="{StaticResource Lbl}" />
+                                                <ui:NumberBox Value="{Binding Cost, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" AutomationProperties.Name="{loc:Loc Asset_Cost}" />
+                                            </StackPanel>
+                                            <StackPanel Margin="4,0,0,0">
+                                                <TextBlock Text="{loc:Loc Asset_Residual}" Style="{StaticResource Lbl}" />
+                                                <ui:NumberBox Value="{Binding Residual, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" AutomationProperties.Name="{loc:Loc Asset_Residual}" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,4,0">
+                                                <TextBlock Text="{loc:Loc Asset_Life}" Style="{StaticResource Lbl}" />
+                                                <ui:NumberBox Value="{Binding LifeMonths, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" AutomationProperties.Name="{loc:Loc Asset_Life}" />
+                                            </StackPanel>
+                                        </UniformGrid>
+                                        <TextBlock Text="{loc:Loc Prod_Note}" Style="{StaticResource Lbl}" />
+                                        <ui:TextBox Text="{Binding Note}" AutomationProperties.Name="{loc:Loc Prod_Note}" />
+                                        <ui:Button Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" HorizontalAlignment="Stretch" Margin="0,10,0,0" Command="{Binding SaveCommand}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Acquire (draft) -->
+                            <Border Style="{StaticResource Card}" Visibility="{Binding IsDraft, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:Loc Asset_Acquire}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{loc:Loc Asset_PaidFrom}" Style="{StaticResource Lbl}" />
+                                    <ComboBox ItemsSource="{Binding MoneyAccounts}" SelectedItem="{Binding CreditAccount}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Asset_PaidFrom}" />
+                                    <ui:Button Content="{loc:Loc Asset_Acquire}" Icon="{ui:SymbolIcon CheckmarkCircle24}" Appearance="Primary" HorizontalAlignment="Stretch" Margin="0,10,0,0"
+                                               Command="{Binding AcquireCommand}" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Transfer / maintenance / verification, and disposal (active) -->
+                            <Border Style="{StaticResource Card}" Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:Loc Asset_Event}" FontWeight="SemiBold" />
+                                    <UniformGrid Columns="2">
+                                        <StackPanel Margin="0,0,4,0">
+                                            <TextBlock Text="{loc:Loc Products_Type}" Style="{StaticResource Lbl}" />
+                                            <ComboBox ItemsSource="{Binding EventKinds}" SelectedItem="{Binding EventKind}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Products_Type}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="4,0,0,0">
+                                            <TextBlock Text="{loc:Loc Trs_Date}" Style="{StaticResource Lbl}" />
+                                            <DatePicker SelectedDate="{Binding EventDate}" AutomationProperties.Name="{loc:Loc Trs_Date}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,4,0">
+                                            <TextBlock Text="{loc:Loc Asset_Location}" Style="{StaticResource Lbl}" />
+                                            <ComboBox ItemsSource="{Binding Locations}" SelectedItem="{Binding EventLocation}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Asset_Location}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="4,0,0,0">
+                                            <TextBlock Text="{loc:Loc Asset_EventCost}" Style="{StaticResource Lbl}" />
+                                            <ui:NumberBox Value="{Binding EventCost, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" AutomationProperties.Name="{loc:Loc Asset_EventCost}" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                    <ui:TextBox Text="{Binding EventNote}" PlaceholderText="{loc:Loc Prod_Note}" Margin="0,8,0,0" AutomationProperties.Name="{loc:Loc Prod_Note}" />
+                                    <ui:Button Content="{loc:Loc Asset_Record}" Icon="{ui:SymbolIcon Add24}" HorizontalAlignment="Stretch" Margin="0,8,0,0" Command="{Binding AddEventCommand}" />
+
+                                    <TextBlock Text="{loc:Loc Asset_Dispose}" FontWeight="SemiBold" Margin="0,16,0,0" />
+                                    <UniformGrid Columns="2">
+                                        <StackPanel Margin="0,0,4,0">
+                                            <TextBlock Text="{loc:Loc Trs_Date}" Style="{StaticResource Lbl}" />
+                                            <DatePicker SelectedDate="{Binding DisposeDate}" AutomationProperties.Name="{loc:Loc Trs_Date}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="4,0,0,0">
+                                            <TextBlock Text="{loc:Loc Asset_Received}" Style="{StaticResource Lbl}" />
+                                            <ui:NumberBox Value="{Binding DisposeAmount, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" AutomationProperties.Name="{loc:Loc Asset_Received}" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                    <TextBlock Text="{loc:Loc Asset_ReceivedInto}" Style="{StaticResource Lbl}" />
+                                    <ComboBox ItemsSource="{Binding MoneyAccounts}" SelectedItem="{Binding ReceiveAccount}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Asset_ReceivedInto}" />
+                                    <ui:Button Content="{loc:Loc Asset_Dispose}" Icon="{ui:SymbolIcon Delete24}" HorizontalAlignment="Stretch" Margin="0,10,0,0" Command="{Binding DisposeAssetCommand}" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="{loc:Loc Asset_Schedule}" FontWeight="SemiBold" Margin="0,4,0,4" />
+                            <DataGrid ItemsSource="{Binding Schedule}" IsReadOnly="True" AutoGenerateColumns="False" MaxHeight="260" AutomationProperties.Name="{loc:Loc Asset_Schedule}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{loc:Loc Asset_Month}" Binding="{Binding Period, StringFormat=MM/yyyy}" Width="80" />
+                                    <DataGridTextColumn Header="{loc:Loc Asset_Depreciation}" Binding="{Binding Amount, StringFormat=N2}" Width="*" ElementStyle="{StaticResource NumCell}" />
+                                    <DataGridTextColumn Header="{loc:Loc Asset_Accumulated}" Binding="{Binding Accumulated, StringFormat=N2}" Width="*" ElementStyle="{StaticResource NumCell}" />
+                                    <DataGridTextColumn Header="{loc:Loc Asset_BookValue}" Binding="{Binding BookValue, StringFormat=N2}" Width="*" ElementStyle="{StaticResource NumCell}" />
+                                    <DataGridCheckBoxColumn Header="{loc:Loc Asset_Posted}" Binding="{Binding Posted, Mode=OneWay}" Width="60" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Text="{loc:Loc Asset_History}" FontWeight="SemiBold" Margin="0,10,0,4" />
+                            <DataGrid ItemsSource="{Binding Events}" IsReadOnly="True" AutoGenerateColumns="False" MaxHeight="200" AutomationProperties.Name="{loc:Loc Asset_History}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{loc:Loc Trs_Date}" Binding="{Binding Event.Date, StringFormat=d}" Width="90" />
+                                    <DataGridTextColumn Header="{loc:Loc Products_Type}" Binding="{Binding Kind}" Width="110" />
+                                    <DataGridTextColumn Header="{loc:Loc Asset_Location}" Binding="{Binding Event.Location}" Width="*" />
+                                    <DataGridTextColumn Header="{loc:Loc Prod_Note}" Binding="{Binding Event.Note}" Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- Depreciation runs -->
+            <TabItem Header="{loc:Loc Asset_TabDepreciation}">
+                <DockPanel Margin="0,10,0,0">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8" IsEnabled="{Binding CanManage}">
+                        <TextBlock Text="{loc:Loc Asset_Month}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <DatePicker SelectedDate="{Binding RunMonth}" Width="150" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Asset_Month}" />
+                        <ui:Button Content="{loc:Loc Asset_Run}" Icon="{ui:SymbolIcon Play24}" Appearance="Primary" Command="{Binding RunDepreciationCommand}" />
+                    </WrapPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Asset_RunHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8" />
+                    <DataGrid ItemsSource="{Binding Runs}" IsReadOnly="True" AutoGenerateColumns="False" MaxWidth="700" HorizontalAlignment="Left" AutomationProperties.Name="{loc:Loc Asset_TabDepreciation}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Asset_Month}" Binding="{Binding Period, StringFormat=MM/yyyy}" Width="100" />
+                            <DataGridTextColumn Header="{loc:Loc Asset_Count}" Binding="{Binding AssetCount}" Width="90" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Pos_Total}" Binding="{Binding Total, StringFormat=N2}" Width="140" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Asset_Journal}" Binding="{Binding JournalNumber}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Categories -->
+            <TabItem Header="{loc:Loc Asset_TabCategories}">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="420" />
+                    </Grid.ColumnDefinitions>
+                    <DataGrid ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Asset_TabCategories}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Products_Code}" Binding="{Binding Code}" Width="80" />
+                            <DataGridTextColumn Header="{loc:Loc Products_Name}" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Asset_AssetAccount}" Binding="{Binding AssetAccount}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Asset_Life}" Binding="{Binding LifeMonths}" Width="80" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Asset_Count}" Binding="{Binding Assets}" Width="70" ElementStyle="{StaticResource NumCell}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top" IsEnabled="{Binding CanManage}">
+                        <StackPanel>
+                            <ui:Button Content="{loc:Loc Asset_NewCategory}" Icon="{ui:SymbolIcon Add24}" HorizontalAlignment="Stretch" Command="{Binding NewCategoryCommand}" />
+                            <UniformGrid Columns="2">
+                                <StackPanel Margin="0,0,4,0">
+                                    <TextBlock Text="{loc:Loc Products_Code}" Style="{StaticResource Lbl}" />
+                                    <ui:TextBox Text="{Binding CatCode}" AutomationProperties.Name="{loc:Loc Products_Code}" />
+                                </StackPanel>
+                                <StackPanel Margin="4,0,0,0">
+                                    <TextBlock Text="{loc:Loc Asset_Life}" Style="{StaticResource Lbl}" />
+                                    <ui:NumberBox Value="{Binding CatLife, UpdateSourceTrigger=PropertyChanged}" Minimum="1" MaxDecimalPlaces="0" AutomationProperties.Name="{loc:Loc Asset_Life}" />
+                                </StackPanel>
+                            </UniformGrid>
+                            <TextBlock Text="{loc:Loc Products_Name}" Style="{StaticResource Lbl}" />
+                            <ui:TextBox Text="{Binding CatName}" AutomationProperties.Name="{loc:Loc Products_Name}" />
+                            <TextBlock Text="{loc:Loc Asset_AssetAccount}" Style="{StaticResource Lbl}" />
+                            <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding CatAsset}" DisplayMemberPath="Label" IsEditable="True" IsTextSearchEnabled="True" TextSearch.TextPath="Label"
+                                      AutomationProperties.Name="{loc:Loc Asset_AssetAccount}" />
+                            <TextBlock Text="{loc:Loc Asset_AccumulatedAccount}" Style="{StaticResource Lbl}" />
+                            <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding CatAccumulated}" DisplayMemberPath="Label" IsEditable="True" IsTextSearchEnabled="True" TextSearch.TextPath="Label"
+                                      AutomationProperties.Name="{loc:Loc Asset_AccumulatedAccount}" />
+                            <TextBlock Text="{loc:Loc Asset_DepreciationAccount}" Style="{StaticResource Lbl}" />
+                            <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding CatDepreciation}" DisplayMemberPath="Label" IsEditable="True" IsTextSearchEnabled="True" TextSearch.TextPath="Label"
+                                      AutomationProperties.Name="{loc:Loc Asset_DepreciationAccount}" />
+                            <TextBlock Text="{loc:Loc Asset_ResidualPct}" Style="{StaticResource Lbl}" />
+                            <ui:NumberBox Value="{Binding CatResidual, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="99" MaxDecimalPlaces="2" AutomationProperties.Name="{loc:Loc Asset_ResidualPct}" />
+                            <CheckBox Content="{loc:Loc Common_Active}" IsChecked="{Binding CatActive}" Margin="0,8,0,0" />
+                            <ui:Button Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" HorizontalAlignment="Stretch" Margin="0,10,0,0" Command="{Binding SaveCategoryCommand}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Locations -->
+            <TabItem Header="{loc:Loc Asset_TabLocations}">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="360" />
+                    </Grid.ColumnDefinitions>
+                    <DataGrid ItemsSource="{Binding LocationRows}" SelectedItem="{Binding SelectedLocation}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Asset_TabLocations}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Products_Name}" Binding="{Binding Name}" Width="*" />
+                            <DataGridCheckBoxColumn Header="{loc:Loc Common_Active}" Binding="{Binding IsActive, Mode=OneWay}" Width="80" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top" IsEnabled="{Binding CanManage}">
+                        <StackPanel>
+                            <ui:Button Content="{loc:Loc Asset_NewLocation}" Icon="{ui:SymbolIcon Add24}" HorizontalAlignment="Stretch" Command="{Binding NewLocationCommand}" />
+                            <TextBlock Text="{loc:Loc Products_Name}" Style="{StaticResource Lbl}" />
+                            <ui:TextBox Text="{Binding LocName}" AutomationProperties.Name="{loc:Loc Products_Name}" />
+                            <ui:Button Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" HorizontalAlignment="Stretch" Margin="0,10,0,0" Command="{Binding SaveLocationCommand}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

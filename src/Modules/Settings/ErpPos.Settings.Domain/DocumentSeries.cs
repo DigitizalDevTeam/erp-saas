@@ -106,6 +106,7 @@ public static class DocumentTypes
         ("stock_count", "CNT", "inventory"),
         ("production_order", "OP", "inventory"),
         ("buffet_event", "BUF", "inventory"),
+        ("fixed_asset", "AF", "accounting"),
         ("customer", "CL", "codes"),
         ("vendor", "FO", "codes"),
         ("employee", "EMP", "codes"),
