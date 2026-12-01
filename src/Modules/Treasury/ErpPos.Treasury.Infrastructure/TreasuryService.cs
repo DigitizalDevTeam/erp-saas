@@ -101,6 +101,7 @@ public sealed class TreasuryService(ErpPosDbContext db, IDocumentNumbering numbe
             Category = CashDesk.Clean(r.Category, 60),
             Reference = CashDesk.Clean(r.Reference, 100),
             Note = CashDesk.Clean(r.Note, 500),
+            CostCentreId = r.CostCentreId,
             UserId = actor.UserId,
         });
         await db.SaveChangesAsync(ct).ConfigureAwait(false);

@@ -27,6 +27,8 @@
         <DataTemplate DataType="{x:Type pages:SettingsViewModel}"><pages:SettingsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:AuditViewModel}"><pages:AuditView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:EmployeesViewModel}"><pages:EmployeesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:PayrollViewModel}"><pages:PayrollView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:TimeViewModel}"><pages:TimeView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:BackupsViewModel}"><pages:BackupsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:ProductsViewModel}"><pages:ProductsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:PosLauncherViewModel}"><pages:PosLauncherView /></DataTemplate>
@@ -38,6 +40,16 @@
         <DataTemplate DataType="{x:Type pages:AccountingViewModel}"><pages:AccountingView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:InvoicesViewModel}"><pages:InvoicesView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:ProductionViewModel}"><pages:ProductionView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:PosShiftsViewModel}"><pages:PosShiftsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:RestaurantReportsViewModel}"><pages:RestaurantReportsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:CostControlViewModel}"><pages:CostControlView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:DailySpecialsViewModel}"><pages:DailySpecialsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:BuffetViewModel}"><pages:BuffetView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:PrintBarcodeViewModel}"><pages:PrintBarcodeView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:FixedAssetsViewModel}"><pages:FixedAssetsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:BillingContractsViewModel}"><pages:BillingContractsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:PaymentsViewModel}"><pages:PaymentsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:CostCentresViewModel}"><pages:CostCentresView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:PurchasesViewModel}"><pages:PurchasesView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:SalesDocsViewModel}"><pages:SalesDocsView /></DataTemplate>
         <DataTemplate DataType="{x:Type login:ChangePinViewModel}"><login:ChangePinView /></DataTemplate>

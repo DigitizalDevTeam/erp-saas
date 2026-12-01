@@ -1,5 +1,6 @@
 using ErpPos.Accounting.Contracts;
 using ErpPos.Accounting.Domain;
+using ErpPos.Hrm.Domain;
 using ErpPos.Inventory.Domain;
 using ErpPos.Platform.Data;
 using ErpPos.Purchases.Domain;
@@ -44,6 +45,7 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
         var run = new Run(context, await MappingResolver.LoadAsync(context, cancellationToken).ConfigureAwait(false), clock);
         await run.LoadAsync(work, cancellationToken).ConfigureAwait(false);
         await run.LoadPurchasesAsync(work, cancellationToken).ConfigureAwait(false);
+        await run.LoadPayrollAsync(work, cancellationToken).ConfigureAwait(false);
         run.Post(work);
         await LedgerWriter.AddAsync(context, run.Drafts(), run.Map.Accounts, clock.UtcNow.UtcDateTime, actor.UserId, cancellationToken).ConfigureAwait(false);
     }
@@ -78,6 +80,12 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
         {
             Purchases = purchases,
             SalesDocs = salesDocs,
+            Settlements = Added<AdvanceSettlement>(db).Where(s => s.Expenses != 0).ToList(),
+            // Payroll accrues when a run is approved and is reversed when it goes back to draft.
+            Payroll = db.ChangeTracker.Entries<PayrollRun>().Where(e => e.State == EntityState.Modified && e.Property(x => x.Status).IsModified)
+                .Select(e => (Run: e.Entity, Was: e.Property(x => x.Status).OriginalValue, Now: e.Entity.Status))
+                .Select(x => (x.Run, Direction: x.Was == PayrollRunStatus.Draft && x.Now == PayrollRunStatus.Approved ? 1 : x.Was == PayrollRunStatus.Approved && x.Now == PayrollRunStatus.Draft ? -1 : 0))
+                .Where(x => x.Direction != 0).ToList(),
             Expenses = [.. Added<Expense>(db).Select(e => (e, 1)), .. db.ChangeTracker.Entries<Expense>()
                 .Where(e => e.State == EntityState.Modified && e.Entity.Status == ExpenseStatus.Voided && e.Property(x => x.Status).OriginalValue == ExpenseStatus.Posted)
                 .Select(e => (e.Entity, -1))],
@@ -96,8 +104,12 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
 
         public List<(Expense Expense, int Direction)> Expenses { get; init; } = [];
 
+        public List<AdvanceSettlement> Settlements { get; init; } = [];
+
+        public List<(PayrollRun Run, int Direction)> Payroll { get; init; } = [];
+
         public bool IsEmpty => Sales.Count + Lines.Count + Taxes.Count + Payments.Count + CustomerEntries.Count + Money.Count + Stock.Count + Voided.Count
-            + Purchases.Count + SalesDocs.Count + Expenses.Count == 0;
+            + Purchases.Count + SalesDocs.Count + Expenses.Count + Settlements.Count + Payroll.Count == 0;
     }
 
     /// <summary>One save's posting: lookups loaded once, drafts grouped per source document and date.</summary>
@@ -271,7 +283,69 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
                 ExpenseRule(expense, direction);
             }
 
+            // Expenses justified against a staff advance: the advance goes down, the expense is booked.
+            foreach (var s in w.Settlements)
+            {
+                var d = Draft("staff_advance", s.AdvanceId, s.Date, JournalKind.Treasury, null);
+                d.Description = "Advance settled";
+                d.Pair(Map.Resolve(MappingKeys.TreasuryOtherPayments), Map.Resolve(MappingKeys.TreasuryStaffAdvance), s.Expenses,
+                    new DraftLine(Guid.Empty, 0) { Description = s.Note });
+            }
+
+            foreach (var (payrollRun, direction) in w.Payroll)
+            {
+                PayrollRule(payrollRun, direction);
+            }
+
             NetClearing();
+        }
+
+        // ---- payroll ---------------------------------------------------------------------------
+
+        public const string PayrollSource = "hrm_payroll";
+        private List<Payslip> _payslips = [];
+
+        public async Task LoadPayrollAsync(Work w, CancellationToken ct)
+        {
+            if (w.Payroll.Count == 0)
+            {
+                return;
+            }
+
+            var ids = w.Payroll.Select(p => p.Run.Id).ToList();
+            _payslips = await db.Set<Payslip>().AsNoTracking().Where(p => ids.Contains(p.RunId)).ToListAsync(ct).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Accrual of a month's payroll, dated the month end: Dr salaries (gross) and social charges (company INSS and IRPS it takes on),
+        /// Cr INSS and IRPS payable, net salaries payable, staff loans and other deductions. Salary costs carry the employee's cost centre.
+        /// Going back to draft posts the same with the signs turned.
+        /// </summary>
+        private void PayrollRule(PayrollRun run, int direction)
+        {
+            var date = run.Period.AddMonths(1).AddDays(-1);
+            var d = Draft(PayrollSource, run.Id, date, JournalKind.General, null);
+            (d.Description, d.Reference) = (direction > 0 ? "Payroll " + run.Period.ToString("MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)
+                : "Payroll reopened " + run.Period.ToString("MM/yyyy", System.Globalization.CultureInfo.InvariantCulture), run.Number);
+            foreach (var s in _payslips.Where(p => p.RunId == run.Id))
+            {
+                var branch = s.BranchId == Guid.Empty ? (Guid?)null : s.BranchId;
+                var line = new DraftLine(Guid.Empty, 0) { BranchId = branch, SourceLineId = s.Id };
+                var cost = line with { CostCentreId = s.CostCentreId };
+                d.Add(cost with { AccountId = Map.Resolve(MappingKeys.PayrollSalaries, (MappingScopes.Branch, branch)), Amount = direction * s.Gross });
+                d.Add(cost with { AccountId = Map.Resolve(MappingKeys.PayrollSocialCharges, (MappingScopes.Branch, branch)), Amount = direction * (s.InssEmployer + s.CompanyCovered) });
+                d.Add(line with { AccountId = Map.Resolve(MappingKeys.PayrollInss), Amount = -direction * (s.InssEmployee + s.InssEmployer) });
+                d.Add(line with { AccountId = Map.Resolve(MappingKeys.PayrollIrps), Amount = -direction * (s.Irps + s.CompanyCovered) });
+                d.Add(line with { AccountId = Map.Resolve(MappingKeys.PayrollNetPayable), Amount = -direction * s.Net });
+                d.Add(line with { AccountId = Map.Resolve(MappingKeys.PayrollLoans), Amount = -direction * s.Loans });
+                d.Add(line with { AccountId = Map.Resolve(MappingKeys.PayrollDeductions), Amount = -direction * s.Deductions });
+                // A payslip floored at zero net (deductions above pay): the part not taken stays owed by the employee on salaries payable.
+                var rest = s.Gross - s.Loans - s.Deductions - s.InssEmployee - s.Irps - s.Net;
+                if (rest != 0)
+                {
+                    d.Add(line with { AccountId = Map.Resolve(MappingKeys.PayrollNetPayable), Amount = -direction * rest });
+                }
+            }
         }
 
         // ---- purchases -------------------------------------------------------------------------
@@ -624,11 +698,15 @@ public sealed class PostingHook(IClock clock, ICurrentActor actor) : ISaveHook
                 MoneyKind.Receipt => MappingKeys.TreasuryOtherReceipts,
                 MoneyKind.Payment => MappingKeys.TreasuryOtherPayments,
                 MoneyKind.Opening => MappingKeys.TreasuryOpening,
+                MoneyKind.StaffAdvance or MoneyKind.AdvanceReturn => MappingKeys.TreasuryStaffAdvance,
+                MoneyKind.PayrollPayment => MappingKeys.PayrollNetPayable,
+                MoneyKind.IrpsPayment => MappingKeys.PayrollIrps,
+                MoneyKind.InssPayment => MappingKeys.PayrollInss,
                 _ => amount > 0 ? MappingKeys.PosCashOver : MappingKeys.PosCashShort, // over / short, float adjustment
             };
             d.Add(new DraftLine(Map.Resolve(counterKey, (MappingScopes.Branch, branch)), -amount)
             {
-                BranchId = branch, Description = m.Counterparty ?? m.Category ?? m.Note,
+                BranchId = branch, CostCentreId = m.CostCentreId, Description = m.Counterparty ?? m.Category ?? m.Note,
             });
         }
 

@@ -127,6 +127,35 @@ public sealed class SalesModel : IModuleModel
             e.HasIndex(x => new { x.Year, x.Month, x.BranchId });
         });
 
+        // ---- recurring billing ----
+        modelBuilder.Entity<BillingContract>(e =>
+        {
+            e.ToTable("sal_billing_contract");
+            e.Property(x => x.Number).HasMaxLength(30);
+            e.Property(x => x.Title).HasMaxLength(150);
+            e.Property(x => x.Note).HasMaxLength(1000);
+            e.HasIndex(x => x.Number).IsUnique();
+            e.HasIndex(x => new { x.Status, x.NextDate });
+        });
+
+        modelBuilder.Entity<BillingContractLine>(e =>
+        {
+            e.ToTable("sal_billing_line");
+            e.HasQueryFilter(x => !x.IsDeleted); // lines are replaced when the contract is saved
+            e.Property(x => x.Description).HasMaxLength(250);
+            e.Property(x => x.Qty).HasPrecision(19, 6);
+            e.Property(x => x.UnitPrice).HasPrecision(19, 4);
+            e.HasIndex(x => x.ContractId);
+        });
+
+        modelBuilder.Entity<BillingOccurrence>(e =>
+        {
+            e.ToTable("sal_billing_occurrence");
+            e.Property(x => x.DocumentNumber).HasMaxLength(40);
+            e.Property(x => x.Total).HasPrecision(19, 4);
+            e.HasIndex(x => new { x.ContractId, x.PeriodStart }).IsUnique();
+        });
+
         modelBuilder.Entity<ReceiptAllocation>(e =>
         {
             e.ToTable("sal_receipt_allocation");

@@ -71,7 +71,8 @@ public sealed record SaveUserWarehousesRequest(IReadOnlyList<UserWarehouseDto> W
 
 /// <param name="Kind">0 stock item, 1 service, 2 ingredient, 3 kit, 4 composite dish.</param>
 public sealed record ProductSummary(Guid Id, string Code, string Name, int Kind, string? Category, string BaseUnit, decimal SalePrice,
-    bool PriceIncludesTax, bool TrackStock, bool ShowOnPos, bool IsActive, string? PrimaryBarcode, int Tracking = 0, Guid BaseUnitId = default);
+    bool PriceIncludesTax, bool TrackStock, bool ShowOnPos, bool IsActive, string? PrimaryBarcode, int Tracking = 0, Guid BaseUnitId = default,
+    decimal CostPrice = 0, IReadOnlyList<Guid>? TaxCodeIds = null, decimal OnHand = 0);
 
 public sealed record BarcodeDto(Guid? Id, string Value, Guid UnitId, decimal QtyPerUnit);
 
@@ -151,6 +152,9 @@ public interface IProductDirectory
 
     /// <summary>What the POS shows: categories and products marked "show on POS", with variants and barcodes.</summary>
     Task<PosCatalogDto> PosCatalogAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Category name of each product (reports group sales by it); products without one are left out.</summary>
+    Task<IReadOnlyDictionary<Guid, string>> CategoryNamesAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken = default);
 }
 
 // ---- stock -----------------------------------------------------------------------------------
@@ -447,6 +451,16 @@ public sealed record ReceiveStockRequest(string SourceType, Guid SourceId, Guid 
     string? Note = null);
 
 /// <param name="CostByLine">Cost of goods per source line (positive), at the average cost when it left.</param>
+/// <summary>What a source (e.g. one restaurant line) took from stock, net of what came back.</summary>
+public sealed record IssuedStockDto(Guid ProductId, string Code, string Name, Guid WarehouseId, decimal Qty, string Unit);
+
+/// <summary>
+/// Kitchen ingredient substitute: <paramref name="Qty"/> of <paramref name="FromProductId"/> goes back to stock and the same
+/// quantity of <paramref name="ToProductId"/> is taken instead, on the same source (a later void reverses both).
+/// </summary>
+public sealed record SubstituteStockRequest(string SourceType, Guid SourceId, Guid SourceLineId, DateOnly Date, Guid FromProductId, Guid ToProductId, decimal Qty,
+    Guid? NegativeApprovalId = null);
+
 public sealed record SaleStockResult(bool Success, string? ErrorCode, string? ErrorMessage, IReadOnlyDictionary<Guid, decimal> CostByLine)
 {
     public static SaleStockResult Fail(string code, string message) => new(false, code, message, new Dictionary<Guid, decimal>());
@@ -468,6 +482,12 @@ public interface IStockGateway
 
     /// <summary>Undoes a whole document: the exact movements are reversed (same lots, serials, cost).</summary>
     Task<SaleStockResult> ReverseAsync(string sourceType, Guid sourceId, DateOnly businessDate, CancellationToken cancellationToken = default);
+
+    /// <summary>What a source took from stock (ingredients of a dish, the item itself), net of returns and substitutes.</summary>
+    Task<IReadOnlyList<IssuedStockDto>> IssuedAsync(string sourceType, Guid sourceId, CancellationToken cancellationToken = default);
+
+    /// <summary>Swaps an ingredient on a source (kitchen substitute); the cost of the source line moves by the difference.</summary>
+    Task<SaleStockResult> SubstituteAsync(SubstituteStockRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>Goods received from a supplier (the only purchase stock-in): document units converted to base units, lots / serials captured.</summary>
     Task<SaleStockResult> ReceiveAsync(ReceiveStockRequest request, CancellationToken cancellationToken = default);
@@ -543,5 +563,107 @@ public sealed record ProductionPlanDto(Guid Id, DateOnly Date, Guid WarehouseId,
 public sealed record SavePlanLine(Guid ProductId, decimal PerGuest, decimal Extra);
 
 public sealed record SaveProductionPlanRequest(DateOnly Date, Guid WarehouseId, int ExpectedGuests, string? Note, IReadOnlyList<SavePlanLine> Lines);
+
+// ---- daily specials (erp-saas "Daily Specials") -----------------------------------------------
+
+public static class DailySpecialApi
+{
+    /// <summary>GET ?from=&amp;to= ; POST <see cref="CreateSpecialRequest"/> (from a dish) ; specials of a week or a day.</summary>
+    public const string Specials = "/api/v1/kitchen/specials";
+
+    /// <summary>POST <see cref="CreateOnTheSpotRequest"/>: a dish made up for a guest, with its ingredients.</summary>
+    public const string OnTheSpot = "/api/v1/kitchen/specials/on-the-spot";
+
+    public static string Cancel(Guid id) => $"/api/v1/kitchen/specials/{id}/cancel";
+
+    /// <summary>The POS category the day's specials appear under (first on the product bar).</summary>
+    public static readonly Guid CategoryId = new("5bec1a10-0000-4000-8000-000000000001");
+}
+
+public sealed record CreateSpecialRequest(DateOnly Date, Guid SourceProductId, decimal Price, decimal PlannedQty, string? Note);
+
+public sealed record SpecialIngredient(Guid ProductId, decimal Qty, Guid UnitId);
+
+/// <param name="TaxCodeIds">VAT of the dish (usually the standard rate).</param>
+public sealed record CreateOnTheSpotRequest(DateOnly Date, string Name, decimal Price, decimal PlannedQty, Guid BaseUnitId, Guid? CategoryId, int ProductionZone,
+    IReadOnlyList<Guid> TaxCodeIds, IReadOnlyList<SpecialIngredient> Ingredients, string? Note);
+
+/// <param name="Kind">0 from a menu dish, 1 made up on the spot.</param>
+/// <param name="Status">0 active, 1 cancelled.</param>
+public sealed record DailySpecialDto(Guid Id, DateOnly Date, Guid ProductId, string Name, string? Source, int Kind, decimal Price, decimal PlannedQty, int Status,
+    string? Note);
+
+// ---- buffet events (erp-saas "Buffet Events") -------------------------------------------------
+
+public static class BuffetApi
+{
+    /// <summary>GET ?from=&amp;to= ; POST <see cref="SaveBuffetRequest"/> (new draft).</summary>
+    public const string Events = "/api/v1/kitchen/buffets";
+
+    /// <summary>GET one event ; PUT <see cref="SaveBuffetRequest"/> (a draft only).</summary>
+    public static string Event(Guid id) => $"/api/v1/kitchen/buffets/{id}";
+
+    public static string Prepare(Guid id) => $"/api/v1/kitchen/buffets/{id}/prepare";
+
+    /// <summary>POST <see cref="CloseBuffetRequest"/>.</summary>
+    public static string Close(Guid id) => $"/api/v1/kitchen/buffets/{id}/close";
+
+    public static string Cancel(Guid id) => $"/api/v1/kitchen/buffets/{id}/cancel";
+}
+
+/// <param name="PerCover">Quantity per cover; 0 = use <paramref name="Qty"/>.</param>
+public sealed record SaveBuffetLine(Guid ProductId, decimal PerCover, decimal Qty);
+
+public sealed record SaveBuffetRequest(DateOnly Date, string? MealService, Guid WarehouseId, int Covers, decimal PricePerCover, string? Note,
+    IReadOnlyList<SaveBuffetLine> Lines);
+
+public sealed record CloseBuffetLine(Guid LineId, decimal Used, decimal Leftover, decimal Waste);
+
+public sealed record CloseBuffetRequest(IReadOnlyList<CloseBuffetLine> Lines, string? FoodSafetyNote);
+
+/// <param name="Made">True when the line is made through a production order (approved recipe); false = served from stock as it is.</param>
+public sealed record BuffetLineDto(Guid Id, Guid ProductId, string Product, string Unit, decimal PerCover, decimal PlannedQty, bool Made, bool IsPrepared,
+    decimal UsedQty, decimal LeftoverQty, decimal WasteQty);
+
+/// <param name="Status">0 draft, 1 prepared, 2 completed, 3 cancelled.</param>
+public sealed record BuffetDto(Guid Id, string Number, DateOnly Date, string? MealService, Guid WarehouseId, string Warehouse, int Covers, decimal PricePerCover,
+    int Status, string? Note, string? FoodSafetyNote, IReadOnlyList<BuffetLineDto> Lines);
+
+// ---- kitchen cost control (erp-saas "Cost Control") -------------------------------------------
+
+public static class CostControlApi
+{
+    /// <summary>GET ?search=&amp;alertsOnly= → <see cref="DishCostDto"/> per dish with an approved recipe.</summary>
+    public const string Dishes = "/api/v1/kitchen/cost-control";
+}
+
+/// <summary>Food-cost bands (erp-saas): ≤ 28 % excellent, 29–32 good, 33–36 good−, 37–41 bad, over 41 very bad.</summary>
+public static class FoodCostBands
+{
+    public const int Excellent = 0;
+    public const int Good = 1;
+    public const int GoodMinus = 2;
+    public const int Bad = 3;
+    public const int VeryBad = 4;
+
+    public static int Of(decimal pct) => pct switch
+    {
+        <= 28.99m => Excellent,
+        <= 32.99m => Good,
+        <= 36.99m => GoodMinus,
+        <= 41m => Bad,
+        _ => VeryBad,
+    };
+
+    /// <summary>Bad and very bad bands raise an alert.</summary>
+    public static bool IsAlert(int band) => band >= Bad;
+}
+
+/// <param name="NetPrice">Sale price without VAT (what the food cost is measured against).</param>
+/// <param name="PortionCost">Recipe cost of one unit of the dish: ingredients with their loss, at average stock cost.</param>
+/// <param name="ActualUnitCost">Unit cost of the latest completed production order (null when never produced).</param>
+/// <param name="Band">Band of the expected food cost; ActualBand the band of the actual cost.</param>
+public sealed record DishCostDto(Guid ProductId, string Code, string Name, int RecipeVersion, decimal SalePrice, decimal NetPrice, decimal PortionCost,
+    decimal FoodCostPct, int Band, decimal? ActualUnitCost, decimal? ActualPct, int? ActualBand, bool IsAlert);
 
 public sealed record ProductionReportRowDto(Guid ProductId, string Product, int Orders, decimal Planned, decimal Produced, decimal Cost, decimal UnitCost, decimal YieldPct);

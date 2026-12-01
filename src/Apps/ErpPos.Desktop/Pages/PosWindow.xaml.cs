@@ -51,10 +51,16 @@ public sealed class PosWindowService
         };
     }
 
-    public void Open()
+    /// <param name="mode">0 retail, 1 restaurant (null = as last used).</param>
+    public void Open(int? mode = null)
     {
         if (_window is not null)
         {
+            if (mode is { } m)
+            {
+                _vm.UseMode(m);
+            }
+
             if (_window.WindowState == WindowState.Minimized)
             {
                 _window.WindowState = WindowState.Maximized;
@@ -75,6 +81,7 @@ public sealed class PosWindowService
             _window = null;
             _vm.Restaurant.Deactivate();
         };
+        _vm.PreferredMode = mode;
         _vm.OnActivated();
         _window.Show();
     }

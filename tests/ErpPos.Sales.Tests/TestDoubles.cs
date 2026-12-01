@@ -41,3 +41,9 @@ internal sealed class FakeNumbering : IDocumentNumbering
         return _next[key];
     }
 }
+
+internal sealed class FakeBranding : ErpPos.Platform.Documents.IDocumentBrandingSource
+{
+    public Task<ErpPos.Platform.Documents.DocumentBranding> GetAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(new ErpPos.Platform.Documents.DocumentBranding("Loja Teste", "400000000", "Av. 25 de Setembro", null, null, null, "#1F6FB2", null, null, "pt", "MZN"));
+}

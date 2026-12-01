@@ -9,8 +9,9 @@ namespace ErpPos.Desktop.Localization;
 /// </summary>
 public sealed class LocPrefixConverter : IValueConverter
 {
+    /// <summary>No value (e.g. a dish never produced has no actual band) shows nothing.</summary>
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        LocalizationManager.Instance[$"{parameter}{System.Convert.ToString(value, CultureInfo.InvariantCulture)}"];
+        value is null ? string.Empty : LocalizationManager.Instance[$"{parameter}{System.Convert.ToString(value, CultureInfo.InvariantCulture)}"];
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }

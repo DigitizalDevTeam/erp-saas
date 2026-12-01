@@ -26,7 +26,7 @@
                       AutomationProperties.Name="{loc:Loc Prod_Warehouse}" />
         </WrapPanel>
 
-        <TabControl>
+        <TabControl SelectedIndex="{Binding TabIndex}">
             <!-- Orders -->
             <TabItem Header="{loc:Loc Prod_TabOrders}">
                 <DockPanel Margin="0,12,0,0">

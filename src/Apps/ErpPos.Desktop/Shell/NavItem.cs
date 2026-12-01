@@ -14,6 +14,9 @@ namespace ErpPos.Desktop.Shell;
 /// <param name="InFooter">Unused: kept so older registrations compile; every entry is in its group now.</param>
 /// <param name="RequiredPermission">Permission needed to see it at any level (null = no check).</param>
 /// <param name="Group">Menu group (<see cref="NavGroups"/>); null = top, without a label (Home).</param>
+/// <param name="Parent">Title key of the sub-menu header this entry sits under (erp-saas style ▸ menus); null = directly in the group.</param>
+/// <param name="Tab">What to open on the page (a tab index or a filter), passed through <see cref="INavTarget"/>.</param>
+/// <param name="IsHeader">A sub-menu header: a click opens / closes its entries instead of a page.</param>
 public sealed record NavItem(
     string TitleKey,
     SymbolRegular Icon,
@@ -22,10 +25,68 @@ public sealed record NavItem(
     int Order = 100,
     bool InFooter = false,
     string? RequiredPermission = null,
-    string? Group = null)
+    string? Group = null,
+    string? Parent = null,
+    int? Tab = null,
+    bool IsHeader = false) : System.ComponentModel.INotifyPropertyChanged
 {
     /// <summary>Text key of the group label shown above the group (null for the top entries).</summary>
     public string? GroupKey => Group is null ? null : "NavGroup_" + Group;
+
+    public bool IsChild => Parent is not null;
+
+    /// <summary>Entries of the POS group are drawn like the erp-saas "POS System" menu: a dot instead of an icon.</summary>
+    public bool IsDotted => !IsChild;
+
+    private bool _isExpanded;
+
+    /// <summary>A header's sub-menu is open (› closed, ⌄ open). Set by the shell; not part of the entry's identity.</summary>
+    public bool IsExpanded
+    {
+        get => _isExpanded;
+        set
+        {
+            if (_isExpanded != value)
+            {
+                _isExpanded = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(IsExpanded)));
+            }
+        }
+    }
+
+    private int _depth;
+
+    /// <summary>Nesting level: 0 directly under the group label, 1 inside a dropdown, 2 inside a dropdown in a dropdown… Set by the shell.</summary>
+    public int Depth
+    {
+        get => _depth;
+        set
+        {
+            if (_depth != value)
+            {
+                _depth = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Depth)));
+            }
+        }
+    }
+
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+    // Identity = the registration; the open / closed state and the event don't count (the menu list compares entries).
+    public bool Equals(NavItem? other) =>
+        other is not null && TitleKey == other.TitleKey && PageType == other.PageType && Tab == other.Tab && Group == other.Group && Parent == other.Parent;
+
+    public override int GetHashCode() => HashCode.Combine(TitleKey, PageType, Tab, Group, Parent);
+
+    /// <summary>A sub-menu header (no page of its own).</summary>
+    public static NavItem Header(string titleKey, SymbolRegular icon, string group, int order, string? parent = null) =>
+        new(titleKey, icon, typeof(object), Order: order, Group: group, Parent: parent, IsHeader: true);
+}
+
+/// <summary>A page a menu entry can open on a given tab or filter (<see cref="NavItem.Tab"/>).</summary>
+public interface INavTarget
+{
+    void Go(int tab);
 }
 
 /// <summary>
@@ -34,6 +95,7 @@ public sealed record NavItem(
 /// </summary>
 public static class NavGroups
 {
+    public const string Dashboard = "dashboard";
     public const string Hrm = "hrm";
     public const string Accounting = "accounting";
     public const string Crm = "crm";
@@ -47,7 +109,8 @@ public static class NavGroups
 
     public static int OrderOf(string? group) => group switch
     {
-        null => 0,
+        null => -1,
+        Dashboard => 0,
         Hrm => 1,
         Accounting => 2,
         Crm => 3,

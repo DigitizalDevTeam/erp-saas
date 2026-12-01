@@ -69,5 +69,50 @@ public sealed class TreasuryModel : IModuleModel
             e.Property(x => x.Note).HasMaxLength(500);
             e.HasIndex(x => new { x.BranchId, x.BusinessDate });
         });
+
+        // ---- payment requests, batches, staff advances ----
+        modelBuilder.Entity<PaymentRequest>(e =>
+        {
+            e.ToTable("trs_payment_request");
+            e.Property(x => x.Number).HasMaxLength(30);
+            e.Property(x => x.Payee).HasMaxLength(150);
+            e.Property(x => x.Category).HasMaxLength(60);
+            e.Property(x => x.Reason).HasMaxLength(500);
+            e.Property(x => x.DecisionNote).HasMaxLength(500);
+            e.Property(x => x.Amount).HasPrecision(19, 4);
+            e.HasIndex(x => x.Number).IsUnique();
+            e.HasIndex(x => new { x.Status, x.BatchId });
+        });
+
+        modelBuilder.Entity<PaymentBatch>(e =>
+        {
+            e.ToTable("trs_payment_batch");
+            e.Property(x => x.Number).HasMaxLength(30);
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.Property(x => x.Total).HasPrecision(19, 4);
+            e.HasIndex(x => x.Number).IsUnique();
+        });
+
+        modelBuilder.Entity<StaffAdvance>(e =>
+        {
+            e.ToTable("trs_staff_advance");
+            e.Property(x => x.Number).HasMaxLength(30);
+            e.Property(x => x.Person).HasMaxLength(150);
+            e.Property(x => x.Purpose).HasMaxLength(250);
+            e.Property(x => x.Amount).HasPrecision(19, 4);
+            e.Property(x => x.Justified).HasPrecision(19, 4);
+            e.Property(x => x.Returned).HasPrecision(19, 4);
+            e.Ignore(x => x.Outstanding);
+            e.HasIndex(x => new { x.Status, x.Date });
+        });
+
+        modelBuilder.Entity<AdvanceSettlement>(e =>
+        {
+            e.ToTable("trs_advance_settlement");
+            e.Property(x => x.Expenses).HasPrecision(19, 4);
+            e.Property(x => x.Returned).HasPrecision(19, 4);
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.HasIndex(x => x.AdvanceId);
+        });
     }
 }

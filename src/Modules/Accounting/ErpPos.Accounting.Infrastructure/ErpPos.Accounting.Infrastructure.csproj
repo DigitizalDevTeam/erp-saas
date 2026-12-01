@@ -7,7 +7,9 @@
     <ProjectReference Include="..\..\Inventory\ErpPos.Inventory.Domain\ErpPos.Inventory.Domain.csproj" />
     <ProjectReference Include="..\..\Treasury\ErpPos.Treasury.Domain\ErpPos.Treasury.Domain.csproj" />
     <ProjectReference Include="..\..\Purchases\ErpPos.Purchases.Domain\ErpPos.Purchases.Domain.csproj" />
+    <ProjectReference Include="..\..\Hrm\ErpPos.Hrm.Domain\ErpPos.Hrm.Domain.csproj" />
     <ProjectReference Include="..\..\Settings\ErpPos.Settings.Domain\ErpPos.Settings.Domain.csproj" />
+    <ProjectReference Include="..\..\Settings\ErpPos.Settings.Contracts\ErpPos.Settings.Contracts.csproj" />
     <ProjectReference Include="..\..\..\Platform\ErpPos.Platform.Data\ErpPos.Platform.Data.csproj" />
     <ProjectReference Include="..\..\..\Platform\ErpPos.Platform.Documents\ErpPos.Platform.Documents.csproj" />
   </ItemGroup>

@@ -57,11 +57,62 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
 
     partial void OnSelectedMainItemChanged(NavItem? value)
     {
-        if (value is not null)
+        if (value is null)
         {
-            SelectedFooterItem = null;
-            SelectedItem = value;
+            return;
         }
+
+        if (value.IsHeader)
+        {
+            // A sub-menu header opens / closes its entries; the open page stays selected.
+            if (!_expanded.Remove(value.TitleKey))
+            {
+                _expanded.Add(value.TitleKey);
+            }
+
+            RebuildMenu();
+            return;
+        }
+
+        SelectedFooterItem = null;
+        SelectedItem = value;
+    }
+
+    /// <summary>Open sub-menus (by header title key).</summary>
+    private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
+
+    /// <summary>The entries this user may use (headers only when they have an entry).</summary>
+    private List<NavItem> _permitted = [];
+
+    /// <summary>Fills the menu: an entry shows only when every dropdown above it is open; the open page stays selected.</summary>
+    private void RebuildMenu()
+    {
+        var keep = SelectedItem;
+        MainItems.Clear();
+        foreach (var item in _permitted.Where(i => IsVisible(i)))
+        {
+            item.IsExpanded = item.IsHeader && _expanded.Contains(item.TitleKey);
+            MainItems.Add(item);
+        }
+
+        // The open page stays selected; when its dropdown was just closed, nothing is highlighted.
+        SelectedMainItem = keep is not null && MainItems.Contains(keep) ? keep : null;
+    }
+
+    /// <summary>Headers by title key (a dropdown's entries name it as their Parent).</summary>
+    private Dictionary<string, NavItem> _headers = new(StringComparer.Ordinal);
+
+    private bool IsVisible(NavItem item)
+    {
+        for (var parent = item.Parent; parent is not null; parent = _headers.GetValueOrDefault(parent)?.Parent)
+        {
+            if (!_expanded.Contains(parent))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     partial void OnSelectedFooterItemChanged(NavItem? value)
@@ -85,16 +136,49 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
 
     public void OnActivated()
     {
-        MainItems.Clear();
         FooterItems.Clear();
-        foreach (var item in _allItems.Where(i =>
-                     (i.RequiredRole is null || _api.HasRole(i.RequiredRole))
-                     && (i.RequiredPermission is null || _api.PermissionLevel(i.RequiredPermission) != ErpPos.Identity.Contracts.PermissionMode.None)))
+        var allowed = _allItems.Where(i => !i.IsHeader
+                && (i.RequiredRole is null || _api.HasRole(i.RequiredRole))
+                && (i.RequiredPermission is null || _api.PermissionLevel(i.RequiredPermission) != ErpPos.Identity.Contracts.PermissionMode.None))
+            .ToHashSet();
+        _headers = _allItems.Where(i => i.IsHeader).GroupBy(i => i.TitleKey).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var children = _allItems.Where(i => i.Parent is not null).ToLookup(i => i.Parent!);
+
+        // Depth-first: each dropdown followed by its entries (dropdowns inside dropdowns, any depth);
+        // a dropdown with nothing usable under it is left out.
+        bool HasUsable(NavItem header) => children[header.TitleKey].Any(c => c.IsHeader ? HasUsable(c) : allowed.Contains(c));
+        void Add(NavItem item, int depth)
         {
-            MainItems.Add(item);
+            item.Depth = depth;
+            _permitted.Add(item);
+            if (item.IsHeader)
+            {
+                foreach (var c in children[item.TitleKey].OrderBy(c => c.Order).Where(c => c.IsHeader ? HasUsable(c) : allowed.Contains(c)))
+                {
+                    Add(c, depth + 1);
+                }
+            }
         }
 
-        SelectedMainItem = MainItems.FirstOrDefault();
+        _permitted = [];
+        foreach (var item in _allItems.Where(i => i.Parent is null && (i.IsHeader ? HasUsable(i) : allowed.Contains(i))))
+        {
+            Add(item, 0);
+        }
+
+        // Start on the first page the user may open (Dashboard ▸ Accounting ▸ Overview), with its dropdowns open.
+        SelectedItem = null;
+        _expanded.Clear();
+        if (_permitted.FirstOrDefault(i => !i.IsHeader) is { } first)
+        {
+            for (var parent = first.Parent; parent is not null; parent = _headers.GetValueOrDefault(parent)?.Parent)
+            {
+                _expanded.Add(parent);
+            }
+        }
+
+        RebuildMenu();
+        SelectedMainItem = MainItems.FirstOrDefault(i => !i.IsHeader);
 
         _live.NotificationsChanged -= OnNotificationsChanged;
         _live.NotificationsChanged += OnNotificationsChanged;
@@ -114,6 +198,11 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
         if (page is IPageActivated activated)
         {
             activated.OnActivated();
+        }
+
+        if (value.Tab is { } tab && page is INavTarget target)
+        {
+            target.Go(tab);
         }
     }
 

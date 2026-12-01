@@ -85,6 +85,12 @@ public static class PermissionCatalogue
         ("hrm.employees.view", "hrm", false, Yes, No, No, No, No),
         ("hrm.employees.manage", "hrm", false, Yes, No, No, No, No),
         ("hrm.setup.manage", "hrm", false, No, No, No, No, No),
+        ("hrm.payroll.view", "hrm", false, No, No, No, No, No),
+        ("hrm.payroll.manage", "hrm", false, No, No, No, No, No),
+        ("hrm.payroll.approve", "hrm", true, No, No, No, No, No),
+        ("hrm.time.view", "hrm", false, Yes, No, No, No, No),
+        ("hrm.time.manage", "hrm", false, Yes, No, No, No, No),
+        ("hrm.leave.approve", "hrm", true, Yes, No, No, No, No),
         ("backup.manage", "admin", false, No, No, No, No, No),
         ("inventory.products.view", "inventory", false, Yes, Yes, Yes, Yes, Yes),
         ("inventory.products.manage", "inventory", false, Yes, No, No, No, No),
@@ -123,12 +129,17 @@ public static class PermissionCatalogue
 
         ("treasury.view", "treasury", false, Yes, No, No, No, No),
         ("treasury.manage", "treasury", false, No, No, No, No, No),
+        ("treasury.approve", "treasury", false, No, No, No, No, No),
 
         ("accounting.view", "accounting", false, Yes, No, No, No, No),
         ("accounting.manage", "accounting", false, No, No, No, No, No),
         ("accounting.journal", "accounting", false, No, No, No, No, No),
         ("accounting.close", "accounting", false, No, No, No, No, No),
         ("accounting.period_override", "accounting", false, No, No, No, No, No),
+
+        ("assets.view", "assets", false, Yes, No, No, No, No),
+        ("assets.manage", "assets", false, No, No, No, No, No),
+        ("budgets.approve", "accounting", false, No, No, No, No, No),
 
         ("purchases.view", "purchases", false, Yes, No, No, No, No),
         ("purchases.manage", "purchases", false, Yes, No, No, No, No),

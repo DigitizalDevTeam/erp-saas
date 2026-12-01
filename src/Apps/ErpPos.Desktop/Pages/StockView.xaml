@@ -175,7 +175,7 @@
             </StackPanel>
         </ui:Card>
 
-        <TabControl>
+        <TabControl SelectedIndex="{Binding TabIndex}">
             <!-- On hand + ledger -->
             <TabItem Header="{loc:Loc Stock_TabOnHand}">
                 <Grid Margin="0,8,0,0">

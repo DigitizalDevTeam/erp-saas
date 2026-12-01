@@ -84,6 +84,40 @@ public sealed class SalesDocTests : IDisposable
     private async Task<SalesDocDto> Doc(Guid id) => (await _docs.GetAsync(id))!;
 
     [Fact]
+    public async Task ABillingContractInvoicesThreeMonthsThenEnds()
+    {
+        var customer = await Customer();
+        var billing = new BillingService(_db, _docs, new FakeNumbering(), new SystemClock());
+        // Monthly maintenance: 1 160 a month incl. 16 % VAT, January to March.
+        var saved = await billing.SaveAsync(null, new SaveBillingContractRequest(customer, "Manutenção do POS", new DateOnly(2026, 1, 1), 1, new DateOnly(2026, 3, 31), 15, true,
+            null, [new BillingLineRequest(null, "Manutenção mensal", 1, 1160, _vat)]));
+        Assert.True(saved.Success, saved.ErrorMessage);
+        var id = saved.Id!.Value;
+
+        // The Hub was off for a while: one run on 20 March catches up January, February and March.
+        var run = await billing.RunDueAsync(new DateOnly(2026, 3, 20));
+        Assert.Equal((3, 0), (run.Invoices, run.Errors.Count));
+        var contract = (await billing.GetAsync(id))!;
+        Assert.Equal(3, contract.Invoices.Count);
+        Assert.All(contract.Invoices, i => Assert.Equal(1160m, i.Total));
+        Assert.Equal([new DateOnly(2026, 3, 1), new DateOnly(2026, 2, 1), new DateOnly(2026, 1, 1)], contract.Invoices.Select(i => i.PeriodStart));
+        Assert.Equal((2, new DateOnly(2026, 4, 1)), (contract.Status, contract.NextDate)); // ended after its last period
+        Assert.Equal(0, (await billing.RunDueAsync(new DateOnly(2026, 6, 1))).Invoices);
+
+        // The invoices are ordinary issued invoices: the customer owes 3 480, sales 3 000, VAT 480.
+        Assert.Equal((3480m, -3000m, -480m), (Bal("411"), Bal("721") + Bal("711"), Bal("4433")));
+        var first = await _docs.GetAsync(contract.Invoices[^1].DocumentId);
+        Assert.Equal((3, 1, new DateOnly(2026, 1, 16)), (first!.Summary.Type, first.Summary.Status, first.Summary.DueDate));
+
+        // Renewed for three more months (a later end date wakes it up).
+        Assert.True((await billing.SaveAsync(id, new SaveBillingContractRequest(customer, "Manutenção do POS", new DateOnly(2026, 1, 1), 1, new DateOnly(2026, 6, 30), 15, true,
+            null, [new BillingLineRequest(null, "Manutenção mensal", 1, 1160, _vat)]))).Success);
+        Assert.Equal(1, (await billing.RunDueAsync(new DateOnly(2026, 4, 2))).Invoices);
+        Assert.Equal((0, 2), ((await billing.GetAsync(id))!.Status, (await billing.GetAsync(id))!.Revision));
+        Assert.True((await _acc.TrialBalanceAsync(new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31), null, "en")).Balanced);
+    }
+
+    [Fact]
     public async Task QuotationToInvoiceToReceiptToCreditNoteKeepsArVatAndStock()
     {
         var cola = await Stocked("Cola", 100, 10, 40);

@@ -487,6 +487,10 @@ public static class HrmModule
         services.AddSingleton<IModuleModel, HrmModel>();
         services.AddScoped<EmployeeService>();
         services.AddScoped<HrmSetupService>();
+        services.AddScoped<PayrollService>();
+        services.AddScoped<PayrollPrints>();
+        services.AddScoped<TimeService>();
+        services.AddScoped<TimePrints>();
         services.AddScoped<IEmployeeDirectory, EmployeeDirectory>();
         return services;
     }

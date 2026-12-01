@@ -100,6 +100,9 @@ public sealed record DraftLine(Guid AccountId, decimal Amount)
 
     public Guid? ProductId { get; init; }
 
+    /// <summary>Cost centre (null = the branch's cost centre for income / expense accounts, when it has one).</summary>
+    public Guid? CostCentreId { get; init; }
+
     public string? Description { get; init; }
 
     public Guid? SourceLineId { get; init; }
@@ -183,6 +186,15 @@ public static class LedgerWriter
         await CheckPeriodsAsync(db, ready.Select(r => r.Draft.Date).Distinct().ToList(), gate, ct).ConfigureAwait(false);
 
         var first = await ReserveAsync(db, ready.Count, ct).ConfigureAwait(false);
+
+        // Cost centres linked to a branch tag that branch's income and expense lines (PHASE-06 module 14).
+        var branchCentre = (await db.Set<CostCentre>().AsNoTracking().Where(c => c.IsActive && c.BranchId != null).Select(c => new { c.BranchId, c.Id, c.Code })
+                .ToListAsync(ct).ConfigureAwait(false))
+            .GroupBy(c => c.BranchId!.Value).ToDictionary(g => g.Key, g => g.OrderBy(c => c.Code, StringComparer.Ordinal).First().Id);
+        Guid? CentreOf(DraftLine l, Guid? branch) =>
+            l.CostCentreId ?? (branch is { } b && branchCentre.TryGetValue(b, out var c) && accounts.TryGetValue(l.AccountId, out var a)
+                               && a.Class is AccountClass.Expense or AccountClass.Income ? c : null);
+
         var written = new List<Journal>();
         foreach (var (d, lines) in ready)
         {
@@ -207,6 +219,7 @@ public static class LedgerWriter
                     TaxCodeId = l.TaxCodeId,
                     TaxBase = l.TaxBase,
                     ProductId = l.ProductId,
+                    CostCentreId = CentreOf(l, l.BranchId ?? journal.BranchId),
                     Description = Clip(l.Description, 200),
                     SourceLineId = l.SourceLineId,
                 });
