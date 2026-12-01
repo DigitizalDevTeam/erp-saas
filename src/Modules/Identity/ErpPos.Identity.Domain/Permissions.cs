@@ -133,6 +133,7 @@ public static class PermissionCatalogue
 
         ("assets.view", "assets", false, Yes, No, No, No, No),
         ("assets.manage", "assets", false, No, No, No, No, No),
+        ("budgets.approve", "accounting", false, No, No, No, No, No),
 
         ("purchases.view", "purchases", false, Yes, No, No, No, No),
         ("purchases.manage", "purchases", false, Yes, No, No, No, No),

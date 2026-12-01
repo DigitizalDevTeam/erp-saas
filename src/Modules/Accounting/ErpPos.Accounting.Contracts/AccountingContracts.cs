@@ -179,7 +179,7 @@ public sealed record JournalLineDto(int LineNo, Guid AccountId, string AccountCo
 
 public sealed record JournalDto(JournalSummaryDto Summary, Guid? ReversalOfId, Guid? ReversedById, IReadOnlyList<JournalLineDto> Lines);
 
-public sealed record ManualJournalLine(Guid AccountId, decimal Debit, decimal Credit, string? Description, Guid? BranchId);
+public sealed record ManualJournalLine(Guid AccountId, decimal Debit, decimal Credit, string? Description, Guid? BranchId, Guid? CostCentreId = null);
 
 public sealed record CreateJournalRequest(DateOnly Date, string Description, string? Reference, Guid? BranchId, IReadOnlyList<ManualJournalLine> Lines,
     bool Opening = false);
@@ -274,6 +274,70 @@ public sealed record AssetEventDto(Guid Id, DateOnly Date, int Kind, string? Loc
 public sealed record AssetDetailDto(AssetDto Asset, IReadOnlyList<AssetScheduleRowDto> Schedule, IReadOnlyList<AssetEventDto> Events);
 
 public sealed record DepreciationRunDto(Guid Id, DateOnly Period, int AssetCount, decimal Total, string? JournalNumber);
+
+// ---- cost centres (erp-saas Cost Centres) ------------------------------------------------------
+
+public static class CostCentrePermissions
+{
+    /// <summary>Approve or reject cost-centre budgets (not one's own submission).</summary>
+    public const string ApproveBudget = "budgets.approve";
+}
+
+public static class CostCentreApi
+{
+    /// <summary>GET ; POST <see cref="SaveCostCentreRequest"/>.</summary>
+    public const string Centres = "/api/v1/costcentres";
+
+    public static string Centre(Guid id) => $"/api/v1/costcentres/{id}";
+
+    /// <summary>GET ?year= : the budget of a cost centre (lines with actuals) ; PUT <see cref="SaveCostBudgetRequest"/>.</summary>
+    public static string Budget(Guid id) => $"/api/v1/costcentres/{id}/budget";
+
+    public static string SubmitBudget(Guid id) => $"/api/v1/costcentres/{id}/budget/submit";
+
+    /// <summary>POST <see cref="CostBudgetDecisionRequest"/>.</summary>
+    public static string DecideBudget(Guid id) => $"/api/v1/costcentres/{id}/budget/decide";
+
+    /// <summary>GET ; POST <see cref="SaveAllocationTemplateRequest"/>.</summary>
+    public const string Templates = "/api/v1/costcentres/allocations";
+
+    public static string Template(Guid id) => $"/api/v1/costcentres/allocations/{id}";
+
+    /// <summary>POST <see cref="RunAllocationRequest"/>.</summary>
+    public static string RunTemplate(Guid id) => $"/api/v1/costcentres/allocations/{id}/run";
+
+    /// <summary>GET ?from=&amp;to= : income, expense, result, budget and variance per cost centre.</summary>
+    public const string Report = "/api/v1/costcentres/report";
+}
+
+public sealed record SaveCostCentreRequest(string Code, string Name, Guid? ParentId, Guid? BranchId, Guid? ManagerUserId, bool IsActive);
+
+public sealed record CostCentreDto(Guid Id, string Code, string Name, Guid? ParentId, Guid? BranchId, Guid? ManagerUserId, bool IsActive);
+
+public sealed record CostBudgetLineInput(Guid AccountId, IReadOnlyList<decimal> Months);
+
+public sealed record SaveCostBudgetRequest(int Year, IReadOnlyList<CostBudgetLineInput> Lines);
+
+public sealed record CostBudgetDecisionRequest(int Year, bool Approve, string? Note);
+
+/// <param name="Actual">Posted on the account with this cost centre, per month (expense: debit − credit; income: credit − debit).</param>
+public sealed record CostBudgetLineDto(Guid AccountId, string Account, IReadOnlyList<decimal> Months, IReadOnlyList<decimal> Actual, decimal Total, decimal ActualTotal);
+
+/// <param name="Status">0 draft, 1 submitted, 2 approved, 3 rejected.</param>
+public sealed record CostBudgetDto(Guid CostCentreId, int Year, int Status, string? Note, IReadOnlyList<CostBudgetLineDto> Lines);
+
+public sealed record AllocationTargetInput(Guid CostCentreId, decimal Percent);
+
+public sealed record SaveAllocationTemplateRequest(string Name, Guid AccountId, Guid? SourceCostCentreId, bool IsActive, IReadOnlyList<AllocationTargetInput> Targets);
+
+public sealed record AllocationTemplateDto(Guid Id, string Name, Guid AccountId, string Account, Guid? SourceCostCentreId, bool IsActive,
+    IReadOnlyList<AllocationTargetInput> Targets, IReadOnlyList<DateOnly> PeriodsRun);
+
+/// <param name="Period">Any day of the month.</param>
+public sealed record RunAllocationRequest(DateOnly Period);
+
+/// <param name="CostCentreId">Null row = lines without a cost centre.</param>
+public sealed record CostCentreReportRowDto(Guid? CostCentreId, string Code, string Name, decimal Income, decimal Expense, decimal Result, decimal Budget, decimal Variance);
 
 // ---- cash-flow forecast (erp-saas Treasury → Cash Flow) ---------------------------------------
 

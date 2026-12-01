@@ -58,6 +58,12 @@ public static class Menu
         Item("Nav_ProfitLoss", Doc, typeof(AccountingViewModel), g0, acc, "Nav_DashAnalytical", 7);
         Item("Nav_TrialBalance", Doc, typeof(AccountingViewModel), g0, acc, "Nav_DashAnalytical", 0);
 
+        Header("Nav_CostCentres", SymbolRegular.Organization24, g0);
+        Item("Nav_CcList", Doc, typeof(CostCentresViewModel), g0, acc, "Nav_CostCentres", 0);
+        Item("Nav_CcBudgets", Doc, typeof(CostCentresViewModel), g0, acc, "Nav_CostCentres", 1);
+        Item("Nav_CcAllocations", Doc, typeof(CostCentresViewModel), g0, acc, "Nav_CostCentres", 2);
+        Item("Nav_CcReport", Doc, typeof(CostCentresViewModel), g0, acc, "Nav_CostCentres", 3);
+
         Header("Nav_DashTreasury", SymbolRegular.BuildingBank24, g0);
         Item("Nav_TrsAccounts", Doc, typeof(TreasuryViewModel), g0, trs, "Nav_DashTreasury", 0);
         Item("Nav_TrsStatement", Doc, typeof(TreasuryViewModel), g0, trs, "Nav_DashTreasury", 1);

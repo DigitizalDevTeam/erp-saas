@@ -1958,4 +1958,40 @@
   <data name="Forecast_Out" xml:space="preserve"><value>Out</value></data>
   <data name="Forecast_Closing" xml:space="preserve"><value>Closing</value></data>
   <data name="Forecast_Items" xml:space="preserve"><value>Items of the week</value></data>
+  <data name="Nav_CostCentres" xml:space="preserve"><value>Cost centres</value></data>
+  <data name="Nav_CcList" xml:space="preserve"><value>Cost centre list</value></data>
+  <data name="Nav_CcBudgets" xml:space="preserve"><value>Budgets</value></data>
+  <data name="Nav_CcAllocations" xml:space="preserve"><value>Allocations</value></data>
+  <data name="Nav_CcReport" xml:space="preserve"><value>Reports</value></data>
+  <data name="Perm_budgets_approve" xml:space="preserve"><value>Approve or reject cost-centre budgets</value></data>
+  <data name="Cc_TabCentres" xml:space="preserve"><value>Cost centres</value></data>
+  <data name="Cc_TabBudgets" xml:space="preserve"><value>Budgets</value></data>
+  <data name="Cc_TabAllocations" xml:space="preserve"><value>Allocations</value></data>
+  <data name="Cc_TabReport" xml:space="preserve"><value>Report</value></data>
+  <data name="Cc_New" xml:space="preserve"><value>New cost centre</value></data>
+  <data name="Cc_Branch" xml:space="preserve"><value>Branch (its income and expenses come here)</value></data>
+  <data name="Cc_Hint" xml:space="preserve"><value>A cost centre linked to a branch receives that branch's income and expense lines automatically. Manual journal lines can name a cost centre; allocations spread shared costs.</value></data>
+  <data name="Cc_Year" xml:space="preserve"><value>Year</value></data>
+  <data name="Cc_AddAccount" xml:space="preserve"><value>Add account</value></data>
+  <data name="Cc_Submit" xml:space="preserve"><value>Submit for approval</value></data>
+  <data name="Cc_Actual" xml:space="preserve"><value>Actual (year)</value></data>
+  <data name="CcBudget_0" xml:space="preserve"><value>Draft</value></data>
+  <data name="CcBudget_1" xml:space="preserve"><value>Submitted</value></data>
+  <data name="CcBudget_2" xml:space="preserve"><value>Approved</value></data>
+  <data name="CcBudget_3" xml:space="preserve"><value>Rejected</value></data>
+  <data name="CcTpl_New" xml:space="preserve"><value>New template</value></data>
+  <data name="CcTpl_Account" xml:space="preserve"><value>Account spread</value></data>
+  <data name="CcTpl_Source" xml:space="preserve"><value>From cost centre (none = untagged lines)</value></data>
+  <data name="CcTpl_Targets" xml:space="preserve"><value>To cost centres (%, total 100)</value></data>
+  <data name="CcTpl_AddTarget" xml:space="preserve"><value>Add cost centre</value></data>
+  <data name="CcTpl_Run" xml:space="preserve"><value>Allocate the month</value></data>
+  <data name="CcTpl_LastRun" xml:space="preserve"><value>Last month run</value></data>
+  <data name="CcTpl_ChooseAccount" xml:space="preserve"><value>Choose the account to spread.</value></data>
+  <data name="CcTpl_Hint" xml:space="preserve"><value>Each month the account's balance in the source is moved to the targets by percentage, in one journal dated the month end. A template runs once per month.</value></data>
+  <data name="Cc_ReportHint" xml:space="preserve"><value>Income and expense accounts per cost centre; Budget and Variance use approved budgets (budgeted result = income − expense).</value></data>
+  <data name="Cc_Income" xml:space="preserve"><value>Income</value></data>
+  <data name="Cc_Expense" xml:space="preserve"><value>Expense</value></data>
+  <data name="Cc_Result" xml:space="preserve"><value>Result</value></data>
+  <data name="Cc_Budget" xml:space="preserve"><value>Budget</value></data>
+  <data name="Cc_Variance" xml:space="preserve"><value>Variance</value></data>
 </root>

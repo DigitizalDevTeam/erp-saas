@@ -107,6 +107,7 @@ public partial class App : Application
                 services.AddTransient<Pages.FixedAssetsViewModel>();
                 services.AddTransient<Pages.BillingContractsViewModel>();
                 services.AddTransient<Pages.PaymentsViewModel>();
+                services.AddTransient<Pages.CostCentresViewModel>();
                 services.AddTransient<Pages.SalesDocsViewModel>();
                 services.AddTransient<Pages.PurchasesViewModel>();
                 services.AddTransient<Pages.InvoicesViewModel>();

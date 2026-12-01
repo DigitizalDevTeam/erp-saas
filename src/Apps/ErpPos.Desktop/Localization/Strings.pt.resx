@@ -1958,4 +1958,40 @@
   <data name="Forecast_Out" xml:space="preserve"><value>Saídas</value></data>
   <data name="Forecast_Closing" xml:space="preserve"><value>Final</value></data>
   <data name="Forecast_Items" xml:space="preserve"><value>Movimentos da semana</value></data>
+  <data name="Nav_CostCentres" xml:space="preserve"><value>Centros de custo</value></data>
+  <data name="Nav_CcList" xml:space="preserve"><value>Lista de centros de custo</value></data>
+  <data name="Nav_CcBudgets" xml:space="preserve"><value>Orçamentos</value></data>
+  <data name="Nav_CcAllocations" xml:space="preserve"><value>Imputações</value></data>
+  <data name="Nav_CcReport" xml:space="preserve"><value>Relatórios</value></data>
+  <data name="Perm_budgets_approve" xml:space="preserve"><value>Aprovar ou rejeitar orçamentos de centros de custo</value></data>
+  <data name="Cc_TabCentres" xml:space="preserve"><value>Centros de custo</value></data>
+  <data name="Cc_TabBudgets" xml:space="preserve"><value>Orçamentos</value></data>
+  <data name="Cc_TabAllocations" xml:space="preserve"><value>Imputações</value></data>
+  <data name="Cc_TabReport" xml:space="preserve"><value>Relatório</value></data>
+  <data name="Cc_New" xml:space="preserve"><value>Novo centro de custo</value></data>
+  <data name="Cc_Branch" xml:space="preserve"><value>Filial (as suas receitas e gastos vêm para aqui)</value></data>
+  <data name="Cc_Hint" xml:space="preserve"><value>Um centro de custo ligado a uma filial recebe automaticamente as receitas e gastos dessa filial. As linhas de lançamentos manuais podem indicar um centro; as imputações repartem custos partilhados.</value></data>
+  <data name="Cc_Year" xml:space="preserve"><value>Ano</value></data>
+  <data name="Cc_AddAccount" xml:space="preserve"><value>Adicionar conta</value></data>
+  <data name="Cc_Submit" xml:space="preserve"><value>Enviar para aprovação</value></data>
+  <data name="Cc_Actual" xml:space="preserve"><value>Real (ano)</value></data>
+  <data name="CcBudget_0" xml:space="preserve"><value>Rascunho</value></data>
+  <data name="CcBudget_1" xml:space="preserve"><value>Enviado</value></data>
+  <data name="CcBudget_2" xml:space="preserve"><value>Aprovado</value></data>
+  <data name="CcBudget_3" xml:space="preserve"><value>Rejeitado</value></data>
+  <data name="CcTpl_New" xml:space="preserve"><value>Novo modelo</value></data>
+  <data name="CcTpl_Account" xml:space="preserve"><value>Conta a repartir</value></data>
+  <data name="CcTpl_Source" xml:space="preserve"><value>Do centro de custo (nenhum = linhas sem centro)</value></data>
+  <data name="CcTpl_Targets" xml:space="preserve"><value>Para os centros de custo (%, total 100)</value></data>
+  <data name="CcTpl_AddTarget" xml:space="preserve"><value>Adicionar centro</value></data>
+  <data name="CcTpl_Run" xml:space="preserve"><value>Imputar o mês</value></data>
+  <data name="CcTpl_LastRun" xml:space="preserve"><value>Último mês imputado</value></data>
+  <data name="CcTpl_ChooseAccount" xml:space="preserve"><value>Escolha a conta a repartir.</value></data>
+  <data name="CcTpl_Hint" xml:space="preserve"><value>Em cada mês o saldo da conta na origem passa para os destinos pela percentagem, num lançamento com data do fim do mês. Cada modelo corre uma vez por mês.</value></data>
+  <data name="Cc_ReportHint" xml:space="preserve"><value>Contas de receitas e gastos por centro de custo; Orçamento e Desvio usam orçamentos aprovados (resultado orçado = receitas − gastos).</value></data>
+  <data name="Cc_Income" xml:space="preserve"><value>Receitas</value></data>
+  <data name="Cc_Expense" xml:space="preserve"><value>Gastos</value></data>
+  <data name="Cc_Result" xml:space="preserve"><value>Resultado</value></data>
+  <data name="Cc_Budget" xml:space="preserve"><value>Orçamento</value></data>
+  <data name="Cc_Variance" xml:space="preserve"><value>Desvio</value></data>
 </root>

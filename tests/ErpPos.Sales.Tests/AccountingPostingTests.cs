@@ -726,6 +726,53 @@ public sealed class AccountingPostingTests : IDisposable
     }
 
     [Fact]
+    public async Task CostCentresTagBranchPostingsAllocateRentAndCompareWithAnApprovedBudget()
+    {
+        var clock = new SystemClock();
+        var me = new CostCentreService(_db, clock, new TillActor(Guid.NewGuid()));
+        var boss = new CostCentreService(_db, clock, new TillActor(Guid.NewGuid()));
+        var shop = (await me.SaveCentreAsync(null, new SaveCostCentreRequest("LOJA", "Loja", null, _branch, null, true))).Id!.Value;
+        var kitchen = (await me.SaveCentreAsync(null, new SaveCostCentreRequest("COZ", "Cozinha", null, null, null, true))).Id!.Value;
+        Guid Account(string code) => _db.Set<LedgerAccount>().Single(a => a.Code == code).Id;
+
+        // A POS sale in the branch: its sales line is tagged with the branch's cost centre on its own.
+        var cola = NewProduct("Cola", 116);
+        await Receive(cola, 10, 50);
+        Assert.True((await Sell(cola, 1, [new PosPaymentRequest(await Method("CASH"), 116)])).Success);
+        var sales = Account("711");
+        Assert.Equal(-100m, _db.Set<JournalLine>().AsNoTracking().Where(l => l.AccountId == sales && l.CostCentreId == shop).AsEnumerable().Sum(l => l.Debit - l.Credit));
+
+        // Rent of 10 000 booked without a cost centre, spread 60 % kitchen / 40 % shop.
+        Assert.True((await _acc.CreateJournalAsync(new CreateJournalRequest(Today, "Renda", null, null,
+            [new ManualJournalLine(Account("688"), 10_000, 0, null, null), new ManualJournalLine(Account("121"), 0, 10_000, null, null)], false))).Success);
+        var rent = await me.SaveTemplateAsync(null, new SaveAllocationTemplateRequest("Renda", Account("688"), null, true,
+            [new AllocationTargetInput(kitchen, 60), new AllocationTargetInput(shop, 40)]));
+        Assert.True(rent.Success, rent.ErrorMessage);
+        Assert.Equal("cc.template", (await me.SaveTemplateAsync(null, new SaveAllocationTemplateRequest("Má", Account("688"), null, true,
+            [new AllocationTargetInput(kitchen, 60)]))).ErrorCode); // must add up to 100
+        Assert.True((await me.RunAsync(rent.Id!.Value, new RunAllocationRequest(Today))).Success);
+        Assert.Equal("cc.run_done", (await me.RunAsync(rent.Id!.Value, new RunAllocationRequest(Today))).ErrorCode);
+
+        // Kitchen budget: 5 000 expense this month; submitted by me, approved by someone else.
+        var months = Enumerable.Repeat(0m, 12).ToArray();
+        months[Today.Month - 1] = 5000;
+        Assert.True((await me.SaveBudgetAsync(kitchen, new SaveCostBudgetRequest(Today.Year, [new CostBudgetLineInput(Account("688"), months)]))).Success);
+        Assert.True((await me.SubmitBudgetAsync(kitchen, Today.Year)).Success);
+        Assert.Equal("cc.budget_self", (await me.DecideBudgetAsync(kitchen, new CostBudgetDecisionRequest(Today.Year, true, null))).ErrorCode);
+        Assert.True((await boss.DecideBudgetAsync(kitchen, new CostBudgetDecisionRequest(Today.Year, true, null))).Success);
+        var budget = (await me.BudgetAsync(kitchen, Today.Year))!;
+        Assert.Equal((2, 5000m, 6000m), (budget.Status, budget.Lines.Single().Total, budget.Lines.Single().ActualTotal));
+
+        var monthStart = new DateOnly(Today.Year, Today.Month, 1);
+        var report = await me.ReportAsync(monthStart, monthStart.AddMonths(1).AddDays(-1)); // allocations are dated the month end
+        var k = report.Single(r => r.Code == "COZ");
+        Assert.Equal((0m, 6000m, -6000m, -5000m, -1000m), (k.Income, k.Expense, k.Result, k.Budget, k.Variance));
+        var s = report.Single(r => r.Code == "LOJA");
+        Assert.Equal((100m, 4050m), (s.Income, s.Expense)); // 40 % of the rent + the cola's cost of goods sold
+        await AssertBooksBalance();
+    }
+
+    [Fact]
     public async Task AMappingOverrideSendsACategorysSalesToItsOwnAccount()
     {
         var food = new Category("Restaurante", null);

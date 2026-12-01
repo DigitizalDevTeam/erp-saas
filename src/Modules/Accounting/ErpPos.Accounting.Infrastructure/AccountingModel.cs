@@ -133,6 +133,51 @@ public sealed class AccountingModel : IModuleModel
             e.HasIndex(x => new { x.Year, x.AccountId, x.BranchId, x.Month });
         });
 
+        // ---- cost centres ----
+        modelBuilder.Entity<CostCentre>(e =>
+        {
+            e.ToTable("acc_cost_centre");
+            e.Property(x => x.Code).HasMaxLength(20);
+            e.Property(x => x.Name).HasMaxLength(100);
+            e.HasIndex(x => x.Code).IsUnique();
+        });
+
+        modelBuilder.Entity<CostCentreBudget>(e =>
+        {
+            e.ToTable("acc_cc_budget");
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.HasIndex(x => new { x.CostCentreId, x.Year }).IsUnique();
+        });
+
+        modelBuilder.Entity<CostCentreBudgetLine>(e =>
+        {
+            e.ToTable("acc_cc_budget_line");
+            e.HasQueryFilter(x => !x.IsDeleted); // replaced when the budget is saved
+            e.Property(x => x.Amount).HasPrecision(19, 4);
+            e.HasIndex(x => x.BudgetId);
+        });
+
+        modelBuilder.Entity<AllocationTemplate>(e =>
+        {
+            e.ToTable("acc_allocation_template");
+            e.Property(x => x.Name).HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<AllocationTemplateLine>(e =>
+        {
+            e.ToTable("acc_allocation_line");
+            e.HasQueryFilter(x => !x.IsDeleted);
+            e.Property(x => x.Percent).HasPrecision(9, 4);
+            e.HasIndex(x => x.TemplateId);
+        });
+
+        modelBuilder.Entity<AllocationRun>(e =>
+        {
+            e.ToTable("acc_allocation_run");
+            e.Property(x => x.Amount).HasPrecision(19, 4);
+            e.HasIndex(x => new { x.TemplateId, x.Period }).IsUnique();
+        });
+
         // ---- fixed assets ----
         modelBuilder.Entity<AssetCategory>(e =>
         {

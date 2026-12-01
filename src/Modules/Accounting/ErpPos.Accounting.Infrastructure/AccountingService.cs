@@ -327,7 +327,7 @@ public sealed class AccountingService(ErpPosDbContext db, IClock clock, ICurrent
         foreach (var l in r.Lines)
         {
             draft.Add(new DraftLine(l.AccountId, R(l.Debit) - R(l.Credit))
-                { BranchId = l.BranchId ?? r.BranchId, Description = string.IsNullOrWhiteSpace(l.Description) ? null : l.Description.Trim() });
+                { BranchId = l.BranchId ?? r.BranchId, CostCentreId = l.CostCentreId, Description = string.IsNullOrWhiteSpace(l.Description) ? null : l.Description.Trim() });
         }
 
         var written = await LedgerWriter.AddAsync(db, [draft], accounts, clock.UtcNow.UtcDateTime, actor.UserId, ct, canOverrideLocks ? PostingGate.AllowSoftLocked : PostingGate.Normal).ConfigureAwait(false);

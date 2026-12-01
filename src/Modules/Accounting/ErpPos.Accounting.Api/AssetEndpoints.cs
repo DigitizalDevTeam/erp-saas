@@ -45,6 +45,36 @@ public static class AssetEndpoints
             Results.Ok(await s.AddEventAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(AssetPermissions.Manage);
         app.MapPost("/api/v1/assets/{id:guid}/dispose", async (Guid id, DisposeAssetRequest r, FixedAssetService s, CancellationToken ct) =>
             Results.Ok(await s.DisposeAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(AssetPermissions.Manage);
+        // ---- cost centres (PHASE-06 module 14) ----
+        app.MapGet(CostCentreApi.Centres, async (CostCentreService s, CancellationToken ct) => Results.Ok(await s.CentresAsync(ct).ConfigureAwait(false)))
+            .RequirePermission(AccountingPermissions.View);
+        app.MapPost(CostCentreApi.Centres, async (SaveCostCentreRequest r, CostCentreService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveCentreAsync(null, r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Manage);
+        app.MapPut("/api/v1/costcentres/{id:guid}", async (Guid id, SaveCostCentreRequest r, CostCentreService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveCentreAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Manage);
+        app.MapGet("/api/v1/costcentres/{id:guid}/budget", async (Guid id, int? year, CostCentreService s, CancellationToken ct) =>
+            await s.BudgetAsync(id, year ?? DateTime.Today.Year, ct).ConfigureAwait(false) is { } b ? Results.Ok(b) : Results.NotFound())
+            .RequirePermission(AccountingPermissions.View);
+        app.MapPut("/api/v1/costcentres/{id:guid}/budget", async (Guid id, SaveCostBudgetRequest r, CostCentreService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveBudgetAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Manage);
+        app.MapPost("/api/v1/costcentres/{id:guid}/budget/submit", async (Guid id, int year, CostCentreService s, CancellationToken ct) =>
+            Results.Ok(await s.SubmitBudgetAsync(id, year, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Manage);
+        app.MapPost("/api/v1/costcentres/{id:guid}/budget/decide", async (Guid id, CostBudgetDecisionRequest r, CostCentreService s, CancellationToken ct) =>
+            Results.Ok(await s.DecideBudgetAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(CostCentrePermissions.ApproveBudget);
+        app.MapGet(CostCentreApi.Templates, async (CostCentreService s, CancellationToken ct) => Results.Ok(await s.TemplatesAsync(ct).ConfigureAwait(false)))
+            .RequirePermission(AccountingPermissions.View);
+        app.MapPost(CostCentreApi.Templates, async (SaveAllocationTemplateRequest r, CostCentreService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveTemplateAsync(null, r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Manage);
+        app.MapPut("/api/v1/costcentres/allocations/{id:guid}", async (Guid id, SaveAllocationTemplateRequest r, CostCentreService s, CancellationToken ct) =>
+            Results.Ok(await s.SaveTemplateAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Manage);
+        app.MapPost("/api/v1/costcentres/allocations/{id:guid}/run", async (Guid id, RunAllocationRequest r, CostCentreService s, CancellationToken ct) =>
+            Results.Ok(await s.RunAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(AccountingPermissions.Journal);
+        app.MapGet(CostCentreApi.Report, async (DateOnly? from, DateOnly? to, CostCentreService s, CancellationToken ct) =>
+        {
+            var end = to ?? DateOnly.FromDateTime(DateTime.Today);
+            return Results.Ok(await s.ReportAsync(from ?? new DateOnly(end.Year, 1, 1), end, ct).ConfigureAwait(false));
+        }).RequirePermission(AccountingPermissions.View);
+
         // Cash-flow forecast (treasury module, computed from the documents this module can see).
         app.MapGet(CashForecastApi.Forecast, async (int? weeks, CashForecastService s, CancellationToken ct) =>
             Results.Ok(await s.ForecastAsync(weeks ?? 8, ct).ConfigureAwait(false))).RequirePermission("treasury.view");
