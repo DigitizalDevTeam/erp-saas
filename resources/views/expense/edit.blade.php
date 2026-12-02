@@ -1075,6 +1075,6 @@
         </div>
         {{ Form::close() }}
     </div>
-    @include('cost-centres.allocations._modal', ['ccSourceType' => 'expense', 'ccSourceId' => $expense->id])
+    @include('cost-centres.allocations._modal', ['ccSourceType' => 'expense', 'ccSourceId' => $expense->id, 'ccSourceDate' => $expense->date])
 @endsection
 

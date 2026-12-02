@@ -2,7 +2,7 @@
      edit screens. One modal serves every line: the JS fills it with the
      line's source amount and any existing posted split. --}}
 @can('manage cost centre allocations')
-<div class="modal fade" id="ccAllocationModal" tabindex="-1" role="dialog" aria-labelledby="ccAllocationModalLabel" aria-hidden="true">
+<div class="modal fade" id="ccAllocationModal" tabindex="-1" role="dialog" aria-labelledby="ccAllocationModalLabel" aria-hidden="true" data-source-date="{{ $ccSourceDate ?? '' }}">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -76,6 +76,13 @@
 (function () {
     var sourceType = @json($ccSourceType ?? 'bill');
     var sourceId = @json($ccSourceId ?? 0);
+    // Date of the source document (bill date / expense date). The preview
+    // validates the fiscal period against this date — without it the
+    // server falls back to today, so a bill dated in an open year was
+    // still blocked when today fell in a closed year. Read from the
+    // modal's data attribute (the script is pushed to the page stack,
+    // so it cannot see Blade variables directly in a standalone render).
+    var sourceDate = document.getElementById('ccAllocationModal').dataset.sourceDate || null;
     var centresCache = null;
     var templatesCache = null;
     var currentLine = null; // {lineType, lineId, amount}
@@ -201,7 +208,8 @@
             body: JSON.stringify({
                 source_amount: currentLine.amount,
                 basis: document.getElementById('ccBasis').value,
-                lines: rows
+                lines: rows,
+                date: sourceDate
             })
         }).then(function (r) { return r.json(); }).then(function (data) {
             if (!data.ok) { showErrors(data.errors); return null; }

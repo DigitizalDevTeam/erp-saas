@@ -842,6 +842,6 @@
         </div>
         {{ Form::close() }}
     </div>
-    @include('cost-centres.allocations._modal', ['ccSourceType' => 'bill', 'ccSourceId' => $bill->id])
+    @include('cost-centres.allocations._modal', ['ccSourceType' => 'bill', 'ccSourceId' => $bill->id, 'ccSourceDate' => $bill->bill_date])
 @endsection
 

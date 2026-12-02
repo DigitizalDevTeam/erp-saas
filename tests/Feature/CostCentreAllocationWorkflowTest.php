@@ -319,10 +319,10 @@ class CostCentreAllocationWorkflowTest extends TestCase
         return [$adm, $ops, $tec];
     }
 
-    private function makeBill(int $amount = 60000, string $type = 'Bill'): Bill
+    private function makeBill(int $amount = 60000, string $type = 'Bill', string $billDate = '2026-11-07'): Bill
     {
         $billId = DB::table('bills')->insertGetId([
-            'bill_id' => 1, 'vender_id' => 0, 'bill_date' => '2026-11-07', 'due_date' => '2026-11-07',
+            'bill_id' => 1, 'vender_id' => 0, 'bill_date' => $billDate, 'due_date' => $billDate,
             'status' => 0, 'type' => $type, 'user_type' => 'vendor', 'category_id' => 0,
             'order_number' => 0, 'suppress_inventory' => 1, 'stock_on_delivery' => 0,
             'created_by' => 1, 'created_at' => now(), 'updated_at' => now(),
@@ -837,5 +837,96 @@ class CostCentreAllocationWorkflowTest extends TestCase
 
         $this->actingAs(User::findOrFail(1))->get(route('cost-centre-allocations.index'))
             ->assertOk()->assertSee('ADM');
+    }
+
+    // ------------------------------------------------------------------
+    // Modal date bug: the Allocate modal validated the split against
+    // TODAY, not the bill's date. A bill dated in an open year (2027)
+    // was still blocked whenever today fell in a closed year (2026).
+    // The modal now sends the source document's date with the preview.
+    // ------------------------------------------------------------------
+
+    private function closeFiscalYear2026(): void
+    {
+        DB::table('journal_entries')->insert([
+            'reference' => 'FY-2026-CLOSE-1', 'created_by' => 1,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    public function test_validate_without_date_uses_today_and_is_blocked_in_closed_year(): void
+    {
+        [$adm, $ops] = $this->makeCentres();
+        $this->closeFiscalYear2026();
+
+        // No date sent — the endpoint falls back to today (2026, closed).
+        $response = $this->actingAs(User::findOrFail(1))->postJson(route('cost-centre-allocations.validate'), [
+            'source_amount' => '1000.00',
+            'basis' => 'percentage',
+            'lines' => $this->split([$adm, $ops], ['60.000000', '40.000000']),
+        ]);
+
+        $response->assertStatus(422)->assertJson(['ok' => false]);
+        $this->assertStringContainsString('closed', strtolower(implode(' ', (array) $response->json('errors'))));
+    }
+
+    public function test_validate_with_document_date_in_open_year_passes(): void
+    {
+        [$adm, $ops] = $this->makeCentres();
+        $this->closeFiscalYear2026();
+
+        // The modal now sends the bill's date (2027, open).
+        $response = $this->actingAs(User::findOrFail(1))->postJson(route('cost-centre-allocations.validate'), [
+            'source_amount' => '1000.00',
+            'basis' => 'percentage',
+            'lines' => $this->split([$adm, $ops], ['60.000000', '40.000000']),
+            'date' => '2027-01-05',
+        ]);
+
+        $response->assertOk()->assertJson(['ok' => true, 'total_allocated' => '1000.00']);
+        $this->assertSame(0, CostCentreAllocation::count());
+    }
+
+    public function test_store_posts_bill_dated_in_open_year_while_current_year_closed(): void
+    {
+        [$adm, $ops] = $this->makeCentres();
+        $bill = $this->makeBill(10000, 'Bill', '2027-01-05');
+        $this->closeFiscalYear2026();
+
+        $response = $this->actingAs(User::findOrFail(1))->postJson(route('cost-centre-allocations.store'), [
+            'source_type' => 'bill',
+            'source_id' => $bill->id,
+            'source_line_type' => 'bill_product',
+            'source_line_id' => 1,
+            'basis' => 'percentage',
+            'lines' => $this->split([$adm, $ops], ['60.000000', '40.000000']),
+        ]);
+
+        $response->assertOk()->assertJson(['ok' => true]);
+        $allocation = CostCentreAllocation::firstOrFail();
+        $this->assertSame('posted', $allocation->status);
+        $this->assertSame(['6000.00', '4000.00'],
+            $allocation->lines()->orderBy('sort_order')->pluck('allocated_amount')
+                ->map(fn ($v) => (string) $v)->all());
+    }
+
+    public function test_allocation_modal_emits_the_source_document_date(): void
+    {
+        $this->actingAs(User::findOrFail(1));
+
+        $html = view('cost-centres.allocations._modal', [
+            'ccSourceType' => 'bill',
+            'ccSourceId' => 7,
+            'ccSourceDate' => '2027-01-05',
+        ])->render();
+
+        $this->assertStringContainsString('data-source-date="2027-01-05"', $html);
+
+        // Without a date the modal falls back to an empty attribute (server uses today).
+        $htmlNoDate = view('cost-centres.allocations._modal', [
+            'ccSourceType' => 'bill',
+            'ccSourceId' => 7,
+        ])->render();
+        $this->assertStringContainsString('data-source-date=""', $htmlNoDate);
     }
 }
