@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Branch;
 use App\Models\PosArea;
+use App\Models\Pos;
 use App\Models\PosAuditLog;
+use App\Models\PosProduct;
 use App\Models\PosShift;
 use App\Models\PosTable;
 use App\Services\PosActorService;
 use App\Services\PosAuditLogService;
+use App\Services\RestaurantCartDraftStore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -178,6 +181,10 @@ class PosTableController extends Controller
             return $shift;
         }
         $oldStatus = $table->status;
+        if ($status === PosTable::STATUS_AVAILABLE && $oldStatus !== PosTable::STATUS_AVAILABLE
+            && ($blocked = $this->tableReleaseBlockedReason($table))) {
+            return response()->json(['error' => $blocked], 422);
+        }
         $table->status = $status;
         if ($request->has('guests_count')) {
             $guests = $request->input('guests_count');
@@ -256,6 +263,9 @@ class PosTableController extends Controller
         if ($shift instanceof JsonResponse) {
             return $shift;
         }
+        if ($blocked = $this->tableReleaseBlockedReason($table)) {
+            return response()->json(['error' => $blocked], 422);
+        }
         $table->status = PosTable::STATUS_AVAILABLE;
         $table->current_guests = null;
         $table->customer_name = null;
@@ -263,6 +273,53 @@ class PosTableController extends Controller
         $table->save();
         PosAuditLogService::log(PosAuditLog::ACTION_CLOSE_TABLE, 'pos_table', (int) $table->id, __('Table closed (force)'), ['table_name' => $table->name, 'shift_id' => $shift->id]);
         return response()->json(['success' => true, 'status' => $table->status]);
+    }
+
+    /**
+     * A table may only be released when nothing is left to bill on it.
+     *
+     * Releasing a table with an unpaid check left that check open on a "free"
+     * table: the next guests' items were then added to the old bill, because
+     * Send to production reuses the open check of the table. Unsent drafts of
+     * the table would likewise show up for the next guests.
+     */
+    private function tableReleaseBlockedReason(PosTable $table): ?string
+    {
+        $creatorId = (int) \Auth::user()->creatorId();
+
+        $hasUnpaid = Pos::where('table_id', $table->id)
+            ->where('created_by', $creatorId)
+            ->whereNull('cancelled_at')
+            ->whereDoesntHave('posPayments')
+            ->whereHas('shift', fn ($q) => $q->where('status', PosShift::STATUS_OPEN))
+            ->whereHas('items', function ($q) {
+                $q->whereNull('voided_at')
+                    ->whereNull('removed_from_cart_at')
+                    ->where(function ($s) {
+                        $s->whereNull('status')->orWhere('status', '!=', PosProduct::STATUS_CANCELLED);
+                    });
+            })
+            ->exists();
+        if ($hasUnpaid) {
+            return __('This table still has an unpaid order. Pay or cancel the order before closing the table.');
+        }
+
+        if (RestaurantCartDraftStore::available()) {
+            $openShiftIds = PosShift::where('created_by', $creatorId)
+                ->where('branch_id', $table->branch_id)
+                ->where('status', PosShift::STATUS_OPEN)
+                ->pluck('id')
+                ->map(fn ($id) => $table->id . '_' . $id)
+                ->all();
+            if ($openShiftIds !== [] && \DB::table(RestaurantCartDraftStore::TABLE)
+                ->where('created_by', $creatorId)
+                ->whereIn('cart_key', $openShiftIds)
+                ->exists()) {
+                return __('This table still has items that were not sent. Send or remove them before closing the table.');
+            }
+        }
+
+        return null;
     }
 
     /**

@@ -53,7 +53,7 @@ class MonthlyVatReportController extends Controller
         $manual = $this->manualInputs($request);
         $report = $this->buildReportData($creatorId, $start, $end, $manual, $insideDeadline);
 
-        $template = base_path('Modelo A.xlsx');
+        $template = resource_path('templates/Modelo A.xlsx');
         if (! file_exists($template)) {
             return redirect()->back()->with('error', __('Template file Modelo A.xlsx not found in project root.'));
         }

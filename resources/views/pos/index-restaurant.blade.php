@@ -991,6 +991,10 @@
         var posSyncUrl = '{{ route("pos.sync") }}';
         var posEmptyCartUrl = '{{ route("warehouse-empty-cart") }}';
         var posRestaurantOrderUrl = '{{ route("pos.restaurant.order") }}';
+        // Only the newest order load may render: a slower, older response (e.g. the 8s
+        // poll for the previous table) must never overwrite the table now on screen.
+        var posRestaurantOrderSeq = 0;
+        var posRestaurantRenderedParams = null;
         var posSearchProductsUrl = '{{ route("search.products") }}';
         var posCategoriesUrl = '{{ route("product.categories") }}';
         var posCategoriesJsonUrl = '{{ route("product.categories.json") }}';
@@ -1157,6 +1161,12 @@
             if (!product) return '';
             return String(product.cart_line_key || product.id || '').replace(/_/g, '-');
         }
+        function posNewClientOrderId() {
+            if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                return 'off-' + window.crypto.randomUUID();
+            }
+            return 'off-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+        }
         function posSaveOfflineSale() {
             var cart = posGetCartFromDom();
             if (Object.keys(cart).length === 0) return false;
@@ -1171,6 +1181,9 @@
                 pos_shift_id: $('#pos_shift_id_hidden').val() || '',
                 quotation_id: $('#quotation_id').val() || 0,
                 date: new Date().toISOString().slice(0, 10),
+                // Unique id: the server skips a sale it already synced, so a
+                // retry after a dropped connection never creates it twice.
+                client_order_id: posNewClientOrderId(),
                 cart: cart
             };
             try {
@@ -1191,6 +1204,11 @@
             try {
                 var pending = JSON.parse(localStorage.getItem(POS_PENDING_KEY) || '[]');
                 if (pending.length === 0) { posUpdatePendingBadge(); return; }
+                // Older queued sales may have no id yet: give them one now and save it.
+                var idsAdded = false;
+                pending.forEach(function (s) { if (s && !s.client_order_id) { s.client_order_id = posNewClientOrderId(); idsAdded = true; } });
+                if (idsAdded) localStorage.setItem(POS_PENDING_KEY, JSON.stringify(pending));
+                var sentIds = pending.map(function (s) { return s && s.client_order_id; });
                 $.ajax({
                     url: posSyncUrl,
                     method: 'POST',
@@ -1204,7 +1222,19 @@
                     },
                     success: function (res) {
                         if (res && res.synced > 0) {
-                            var remaining = pending.slice(res.synced);
+                            // Remove exactly the sales that went through. The old
+                            // code dropped the first N queued sales, so a failed
+                            // sale was lost and a later, synced one was re-sent.
+                            var failedIds = {};
+                            (res.errors || []).forEach(function (er) {
+                                if (er && typeof er.index !== 'undefined' && sentIds[er.index]) failedIds[sentIds[er.index]] = true;
+                            });
+                            var latest = [];
+                            try { latest = JSON.parse(localStorage.getItem(POS_PENDING_KEY) || '[]'); } catch (e) { latest = pending; }
+                            var remaining = latest.filter(function (s) {
+                                var id = s && s.client_order_id;
+                                return !id || sentIds.indexOf(id) === -1 || failedIds[id];
+                            });
                             localStorage.setItem(POS_PENDING_KEY, JSON.stringify(remaining));
                             if (typeof show_toastr === 'function') show_toastr('success', res.success || ('{{ __("pos.synced_count") }}'.replace(':count', res.synced)));
                         }
@@ -2438,7 +2468,12 @@
                 } else if (!tableId) {
                     return;
                 }
+                var mySeq = ++posRestaurantOrderSeq;
+                var paramsKey = JSON.stringify(params);
                 $.get(posRestaurantOrderUrl, params, function (res) {
+                    if (mySeq !== posRestaurantOrderSeq) return;
+                    if (!res || typeof res !== 'object') return;
+                    posRestaurantRenderedParams = paramsKey;
                     if (res.shift_id) $('#pos_shift_id_hidden').val(res.shift_id);
                     posRestaurantCartKey = res.session_cart_key || (tableId ? (tableId + '_' + (res.shift_id || shiftId)) : '');
                     if (res.pos_id) {
@@ -2523,7 +2558,18 @@
                     } else {
                         posRestaurantExitDeleteSelectMode();
                     }
-                }).fail(function () {
+                }).fail(function (xhr) {
+                    if (mySeq !== posRestaurantOrderSeq) return;
+                    if (xhr && (xhr.status === 401 || xhr.status === 419)) {
+                        show_toastr('error', '{{ __("Your session expired. Please log in again.") }}');
+                        setTimeout(function () { window.location.reload(); }, 2500);
+                        return;
+                    }
+                    // A temporary error (slow server, network blip) must not blank the
+                    // cart of the table already on screen: keep it, the next poll retries.
+                    if (posRestaurantRenderedParams === paramsKey && $('#tbody-restaurant tr:not(.no-found)').length) {
+                        return;
+                    }
                     $('#tbody-restaurant').html('<tr class="text-center no-found"><td colspan="1">{{ __("pos.no_data_found") }}</td></tr>');
                     updateRestaurantCartTotals(0);
                     var payBtn = document.getElementById('pos-pay-btn-restaurant');
@@ -2556,6 +2602,16 @@
                 }
             }
             setInterval(posRestaurantStatusPollTick, 8000);
+            // The poll above only runs while a table is open and the tab is visible, so a
+            // terminal resting on the table grid (or minimised) let the session expire and
+            // logged the waiter out, losing unsent items. Ping every 5 minutes regardless.
+            setInterval(function () {
+                $.get('{{ route("pos.restaurant.keep-alive") }}').fail(function (xhr) {
+                    if (xhr && xhr.status === 401) {
+                        window.location.reload();
+                    }
+                });
+            }, 300000);
             document.addEventListener('visibilitychange', function () {
                 if (document.visibilityState === 'visible') {
                     posRestaurantStatusPollTick();

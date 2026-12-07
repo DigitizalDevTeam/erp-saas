@@ -3025,6 +3025,10 @@ Route::group(['middleware' => ['verified']], function () {
     Route::post('pos-restaurant/validate-pin', [PosController::class, 'validateRestaurantPin'])->name('pos.restaurant.validate-pin')->middleware(['auth', 'XSS']);
     Route::get('pos-restaurant/switch-user', [PosController::class, 'logoutRestaurantPin'])->name('pos.restaurant.switch-user')->middleware(['auth', 'XSS']);
     Route::post('pos-restaurant/logout-pin', [PosController::class, 'logoutRestaurantPin'])->name('pos.restaurant.logout-pin')->middleware(['auth', 'XSS']);
+    // Keeps the session alive while the POS page is open (also on the table grid / minimised tab).
+    Route::get('pos-restaurant/keep-alive', function () {
+        return response()->json(['ok' => true]);
+    })->name('pos.restaurant.keep-alive')->middleware(['auth']);
     Route::post('pos-restaurant/void-line/{line}', [PosController::class, 'voidRestaurantLine'])->name('pos.restaurant.void-line');
     Route::post('pos-restaurant/delete-lines', [PosController::class, 'deleteRestaurantLines'])->name('pos.restaurant.delete-lines');
     Route::post('pos-restaurant/join-tables', [PosController::class, 'joinRestaurantTables'])->name('pos.restaurant.join-tables');
@@ -3228,3 +3232,38 @@ Route::post('/auto-logout', function () {
     return response()->json(['status' => 'logged_out']);
 })->name('auto.logout');
 
+
+/*
+| POS cart session locking.
+|
+| POS carts (retail `pos`, restaurant `pos_restaurant_cart`) live in the
+| session. File sessions are not locked, so overlapping requests from one
+| terminal (e.g. add-to-cart while the 8s table poll is running) each save
+| their own copy of the session and the last one wins, silently dropping
+| unsent items. block() makes requests from the same session queue up on
+| a cache lock instead. Lock 30s / wait 30s to tolerate slow servers.
+*/
+(function () {
+    $posCartUris = [
+        'empty-cart', 'warehouse-empty-cart', 'cartdiscount',
+        'add-to-cart/{id}/{session}', 'update-cart', 'remove-from-cart',
+        'pos', 'pos/create', 'pos-sales', 'pos/data/store', 'pos/sync',
+        'pos/retail/{cid?}', '{cid?}/pos',
+        'printview/pos', 'printview/pos/bill',
+        'pos/restaurant-layout', 'pos/restaurant/order', 'pos/restaurant/delivery-takeaway-orders',
+        'pos/send-to-production', 'pos/cancel-order', 'pos/restaurant/close-table-if-paid',
+        'pos-restaurant', 'pos-restaurant/validate-pin', 'pos-restaurant/switch-user',
+        'pos-restaurant/logout-pin', 'pos-restaurant/keep-alive',
+        'pos-restaurant/join-tables', 'pos-restaurant/move-table',
+        'pos-restaurant/transfer-items', 'pos-restaurant/split-order',
+        'pos-restaurant/void-line/{line}', 'pos-restaurant/delete-lines',
+    ];
+    foreach (Route::getRoutes()->getRoutes() as $route) {
+        if (in_array($route->uri(), $posCartUris, true)) {
+            $route->block(30, 30);
+            // Unsent restaurant items are kept in the database, not only in the
+            // session, so a timeout / logout / Switch User never loses them.
+            $route->middleware(\App\Http\Middleware\PersistRestaurantCart::class);
+        }
+    }
+})();

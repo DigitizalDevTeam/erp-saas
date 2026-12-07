@@ -33,8 +33,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // middlewareGroups / Group Middleware
         // Append middleware to the 'web' group
+        // Laravel 11's web group already runs EncryptCookies; adding the app copy
+        // here encrypted every cookie twice. (Its $except list is empty.)
         $middleware->appendToGroup('web', [
-            \App\Http\Middleware\EncryptCookies::class,
             \App\Http\Middleware\FilterRequest::class,
         ]);
 

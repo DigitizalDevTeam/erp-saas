@@ -34,3 +34,7 @@ printer-agent.zip
 *.exe
 *.pdb
 /storage/uploads/logo/
+
+# Stray logs
+/debug.log
+/error_log
