@@ -18,7 +18,6 @@
         "kkomelin/laravel-translatable-string-exporter": "^1.22",
         "konekt/html": "^6.5",
         "lab404/laravel-impersonate": "^1.7",
-        "lahirulhr/laravel-payhere": "^1.0",
         "laravel/framework": "^11.9",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.9",

@@ -120,7 +120,7 @@ class User extends Authenticatable implements MustVerifyEmail
         if ($this->type === 'super admin') {
             return true;
         }
-        if (! Schema::hasTable('company_user')) {
+        if (! self::companyUserTableExists()) {
             if ($this->type === 'company') {
                 return (int) $this->id === $companyId && (int) $this->is_enable_login === 1 && (int) $this->is_active === 1 && (int) $this->delete_status === 1;
             }
@@ -138,16 +138,37 @@ class User extends Authenticatable implements MustVerifyEmail
             return true;
         }
 
-        return DB::table('company_user')
-            ->join('users as companies', 'companies.id', '=', 'company_user.company_id')
-            ->where('user_id', $this->id)
-            ->where('company_id', $companyId)
-            ->where('status', 'active')
-            ->where('companies.type', 'company')
-            ->where('companies.is_enable_login', 1)
-            ->where('companies.is_active', 1)
-            ->where('companies.delete_status', 1)
-            ->exists();
+        // creatorId() runs this thousands of times per request; cache the
+        // membership lookup per user/company for the current request only.
+        $cacheKey = $this->id . ':' . $companyId;
+        if (! array_key_exists($cacheKey, self::$companyAccessCache)) {
+            self::$companyAccessCache[$cacheKey] = DB::table('company_user')
+                ->join('users as companies', 'companies.id', '=', 'company_user.company_id')
+                ->where('user_id', $this->id)
+                ->where('company_id', $companyId)
+                ->where('status', 'active')
+                ->where('companies.type', 'company')
+                ->where('companies.is_enable_login', 1)
+                ->where('companies.is_active', 1)
+                ->where('companies.delete_status', 1)
+                ->exists();
+        }
+
+        return self::$companyAccessCache[$cacheKey];
+    }
+
+    /** @var array<string,bool> */
+    private static array $companyAccessCache = [];
+
+    private static ?bool $companyUserTableExists = null;
+
+    /**
+     * Schema::hasTable() hits information_schema (~30ms) and was called on every
+     * creatorId() call, i.e. hundreds of times per page. Check once per request.
+     */
+    public static function companyUserTableExists(): bool
+    {
+        return self::$companyUserTableExists ??= Schema::hasTable('company_user');
     }
 
     public function firstActiveCompanyId(): ?int
@@ -155,7 +176,7 @@ class User extends Authenticatable implements MustVerifyEmail
         if ($this->type === 'super admin') {
             return (int) $this->id;
         }
-        if (! Schema::hasTable('company_user')) {
+        if (! self::companyUserTableExists()) {
             if ($this->type === 'company') {
                 return (int) $this->id;
             }
@@ -209,7 +230,7 @@ class User extends Authenticatable implements MustVerifyEmail
         if ($this->type === 'super admin') {
             return collect();
         }
-        if (! Schema::hasTable('company_user')) {
+        if (! self::companyUserTableExists()) {
             return User::where('id', $this->creatorId())->where('type', 'company')->get();
         }
 

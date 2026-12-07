@@ -1237,6 +1237,10 @@
             try {
                 var pending = JSON.parse(localStorage.getItem(POS_PENDING_KEY) || '[]');
                 if (pending.length === 0) { posUpdatePendingBadge(); return; }
+                var idsAdded = false;
+                pending.forEach(function (s) { if (s && !s.client_order_id) { s.client_order_id = 'offline-' + Date.now() + '-' + Math.random().toString(36).slice(2, 11); idsAdded = true; } });
+                if (idsAdded) localStorage.setItem(POS_PENDING_KEY, JSON.stringify(pending));
+                var sentIds = pending.map(function (s) { return s && s.client_order_id; });
                 $.ajax({
                     url: posSyncUrl,
                     method: 'POST',
@@ -1250,7 +1254,17 @@
                     },
                     success: function (res) {
                         if (res && res.synced > 0) {
-                            var remaining = pending.slice(res.synced);
+                            // Remove exactly the sales that went through (not the first N).
+                            var failedIds = {};
+                            (res.errors || []).forEach(function (er) {
+                                if (er && typeof er.index !== 'undefined' && sentIds[er.index]) failedIds[sentIds[er.index]] = true;
+                            });
+                            var latest = [];
+                            try { latest = JSON.parse(localStorage.getItem(POS_PENDING_KEY) || '[]'); } catch (e) { latest = pending; }
+                            var remaining = latest.filter(function (s) {
+                                var id = s && s.client_order_id;
+                                return !id || sentIds.indexOf(id) === -1 || failedIds[id];
+                            });
                             localStorage.setItem(POS_PENDING_KEY, JSON.stringify(remaining));
                             if (typeof show_toastr === 'function') show_toastr('success', res.success || ('{{ __("pos.synced_count") }}'.replace(':count', res.synced)));
                         }

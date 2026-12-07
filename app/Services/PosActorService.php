@@ -96,4 +96,19 @@ class PosActorService
             'pos',
         ]);
     }
+
+    /**
+     * Clear only the active PIN user (and the retail cart) on a waiter switch.
+     *
+     * Restaurant carts are keyed per table/order (`{table}_{shift}`,
+     * `pos_{id}`, ...), not per waiter, so they must survive a PIN change:
+     * wiping them threw away every other table's unsent items.
+     */
+    public static function clearRestaurantPinActor(): void
+    {
+        session()->forget([
+            'pos_pin_user_id',
+            'pos',
+        ]);
+    }
 }

@@ -2344,7 +2344,39 @@ class PosController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
+    /**
+     * Payment entry point. Two terminals paying the same table (or the same
+     * delivery/takeaway order) at the same moment could both succeed and
+     * create two sales; payments of one table/order now run one at a time.
+     * The second one then sees the check as paid and is refused.
+     */
     public function store(Request $request)
+    {
+        $tableId = (int) $request->get('pos_table_id');
+        $posIdParam = (int) $request->get('pos_id');
+        if (Auth::check() && ($tableId > 0 || $posIdParam > 0)) {
+            $lockKey = 'pos-pay:' . (int) Auth::user()->creatorId() . ':'
+                . ($tableId > 0 ? 'table-' . $tableId : 'pos-' . $posIdParam);
+            $lock = \Illuminate\Support\Facades\Cache::lock($lockKey, 120);
+            try {
+                $lock->block(20);
+            } catch (\Illuminate\Contracts\Cache\LockTimeoutException $e) {
+                return response()->json([
+                    'code' => 409,
+                    'error' => __('This order is being paid on another screen. Please wait and reload.'),
+                ], 409);
+            }
+            try {
+                return $this->storePayment($request);
+            } finally {
+                $lock->release();
+            }
+        }
+
+        return $this->storePayment($request);
+    }
+
+    protected function storePayment(Request $request)
     {
         // Discount is a fixed amount; never allow a negative value to inflate the total.
         $discount = max(0, (float) $request->discount);
@@ -3765,15 +3797,16 @@ class PosController extends Controller
         } else {
             $rules['table_id'] = 'required|exists:pos_tables,id';
         }
-        $request->validate($rules);
-
         // Prefer JSON payload for nested selected_options (avoids form-encoding loss).
+        // Merged BEFORE validation, so the items that are actually saved are
+        // the ones that were validated.
         if ($request->filled('items_json') && is_string($request->input('items_json'))) {
             $decodedItems = json_decode($request->input('items_json'), true);
             if (is_array($decodedItems) && $decodedItems !== []) {
                 $request->merge(['items' => $decodedItems]);
             }
         }
+        $request->validate($rules);
 
         $creatorId = Auth::user()->creatorId();
         $branchId = (int) $request->branch_id;
@@ -3910,16 +3943,69 @@ class PosController extends Controller
             ])], 422);
         }
 
+        // Server-side prices: every unsent line was priced by add-to-cart and
+        // saved in the restaurant cart. Use that price instead of the one the
+        // browser posts, so a tampered request cannot change what is billed.
+        $serverCartLines = [];
+        $serverCarts = $request->session()->get('pos_restaurant_cart', []);
+        $serverCartKeys = [];
+        if ($tableId && $shiftId) {
+            $serverCartKeys[] = $tableId . '_' . $shiftId;
+        }
+        if ($tableId) {
+            // The table's cart may be keyed by the shift its order started on.
+            foreach (\App\Models\PosShift::where('branch_id', $branchId)->where('created_by', $creatorId)
+                ->where('status', \App\Models\PosShift::STATUS_OPEN)->pluck('id') as $openSid) {
+                $serverCartKeys[] = $tableId . '_' . $openSid;
+            }
+        }
+        if ($orderType && $shiftId) {
+            $serverCartKeys[] = $orderType . '_' . $shiftId;
+        }
+        if ($pos && $pos->id) {
+            $serverCartKeys[] = 'pos_' . $pos->id;
+        }
+        foreach (array_unique($serverCartKeys) as $sk) {
+            foreach ((array) ($serverCarts[$sk] ?? []) as $lineKey => $sessLine) {
+                $sessLine = (array) $sessLine;
+                $serverCartLines[(string) $lineKey] = $sessLine;
+                if (! empty($sessLine['cart_line_key'])) {
+                    $serverCartLines[(string) $sessLine['cart_line_key']] = $sessLine;
+                }
+            }
+        }
+
+        // All lines of one send are saved (and their stock deducted) together
+        // or not at all: a failure half-way used to leave the first lines sent
+        // while the cart stayed full, so pressing Send again sent them twice.
+        DB::beginTransaction();
+        try {
         foreach ($request->items as $item) {
             $product = $productsById->get($item['id']);
             if (!$product) {
                 continue;
             }
+            $postedKey = (string) ($item['cart_line_key'] ?? $item['id']);
+            $serverLine = $serverCartLines[$postedKey] ?? null;
+            if (! $serverLine || (int) ($serverLine['id'] ?? 0) !== (int) $product->id) {
+                DB::rollBack();
+                return response()->json([
+                    'error' => __('The order changed on another screen. Please reload the table and send again.'),
+                ], 409);
+            }
+            $item['price'] = (float) ($serverLine['price'] ?? 0);
+            if (isset($serverLine['unit_subtotal'])) {
+                $item['unit_subtotal'] = (float) $serverLine['unit_subtotal'];
+            } else {
+                unset($item['unit_subtotal']);
+            }
+            $item['discount'] = (float) ($serverLine['discount'] ?? 0);
             $printZone = PosPrintRoutingService::resolvePrintZoneForProduct($product);
             $resolvedPrinterId = PosPrintRoutingService::resolvePosPrinterIdForProduct($product);
             $taxId = is_string($product->tax_id ?? null) ? $product->tax_id : ($product->tax_id ?? '0');
             [$variantId, $variantError] = $this->resolveRequestProductVariantId($product, is_array($item) ? $item : []);
             if ($variantError) {
+                DB::rollBack();
                 return response()->json(['error' => $variantError], 422);
             }
             // Per line: explicit item time → order-level override typed
@@ -3963,6 +4049,7 @@ class PosController extends Controller
                 }
             }
             if (($product->options_enabled ?? false) && $selectedOpts === []) {
+                DB::rollBack();
                 return response()->json([
                     'error' => __('Select at least one product option for :name.', ['name' => $product->name]),
                 ], 422);
@@ -4069,6 +4156,11 @@ class PosController extends Controller
                 'pos_printer_id' => $resolvedPrinterId ? (int) $resolvedPrinterId : null,
             ]);
         }
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
+        }
 
         // Clear all related session cart keys so ghost unsent lines cannot be re-sent/reprinted.
         $cartKey = 'pos_restaurant_cart';
@@ -4083,6 +4175,8 @@ class PosController extends Controller
         if ($pos && $pos->id) {
             $keysToClear[] = 'pos_' . $pos->id;
         }
+        // Every cart key the sent lines were priced from is consumed too.
+        $keysToClear = array_merge($keysToClear, $serverCartKeys);
         $cleared = false;
         foreach (array_unique($keysToClear) as $key) {
             if (isset($allCarts[$key])) {
@@ -4166,6 +4260,12 @@ class PosController extends Controller
         $stockRestored = false;
         $cancelPosNo = Auth::user()->posNumberFormat($pos->pos_id, $pos->document_type ?? null);
         foreach (PosProduct::where('pos_id', $pos->id)->get() as $cancelLine) {
+            // Voided / deleted lines were already settled (stock back or
+            // kitchen loss) when they were voided; settling them again here
+            // recorded the same kitchen loss twice.
+            if ($cancelLine->voided_at || $cancelLine->removed_from_cart_at) {
+                continue;
+            }
             $outcome = app(KitchenPosSaleService::class)->cancelLine(
                 $pos,
                 $cancelLine,
@@ -4232,6 +4332,10 @@ class PosController extends Controller
         }
         if ($posProduct->voided_at) {
             return response()->json(['error' => __('This line is already voided.')], 422);
+        }
+        // #7: a deleted line was already settled; voiding it would record its loss again.
+        if ($posProduct->removed_from_cart_at) {
+            return response()->json(['error' => __('This line was already deleted.')], 422);
         }
         // Kitchen Production Phase 2: decide before/after preparation
         // BEFORE the status is changed to cancelled (the decision reads
@@ -4415,6 +4519,30 @@ class PosController extends Controller
             ->whereDoesntHave('posPayments')
             ->first();
 
+        $openShiftIds = \App\Models\PosShift::where('branch_id', $branchId)
+            ->where('status', \App\Models\PosShift::STATUS_OPEN)
+            ->where('created_by', $creatorId)
+            ->pluck('id');
+
+        if (!$targetPos) {
+            // Target table has no check yet: take over the first source check
+            // instead of opening a new one, so no document number is used up
+            // and then left as a gap when the source check is cancelled.
+            $targetPos = Pos::whereIn('table_id', $sourceTableIds)
+                ->where('branch_id', $branchId)
+                ->whereIn('shift_id', $openShiftIds)
+                ->where('created_by', $creatorId)
+                ->whereNull('cancelled_at')
+                ->whereDoesntHave('posPayments')
+                ->orderBy('id')
+                ->first();
+            if ($targetPos) {
+                $targetPos->table_id = $targetTableId;
+                $targetPos->shift_id = $targetShiftId;
+                $targetPos->save();
+            }
+        }
+
         if (!$targetPos) {
             $targetPos = new Pos();
             $targetPos->document_type = Pos::DOCUMENT_TYPE_CASH_SALE;
@@ -4432,45 +4560,63 @@ class PosController extends Controller
             $targetPos->save();
         }
 
-        $openShiftIds = \App\Models\PosShift::where('branch_id', $branchId)
-            ->where('status', \App\Models\PosShift::STATUS_OPEN)
-            ->where('created_by', $creatorId)
-            ->pluck('id');
-
         $movedCount = 0;
         $cartKey = 'pos_restaurant_cart';
         $allCarts = $request->session()->get($cartKey, []);
+        $targetCartKey = $targetTableId . '_' . $targetShiftId;
+        $joinedGuests = 0;
 
-        foreach ($sourceTableIds as $srcTableId) {
-            $sourcePos = Pos::where('table_id', $srcTableId)
-                ->where('branch_id', $branchId)
-                ->whereIn('shift_id', $openShiftIds)
-                ->where('created_by', $creatorId)
-                ->whereNull('cancelled_at')
-                ->whereDoesntHave('posPayments')
-                ->with('items')
-                ->first();
-            if ($sourcePos && $sourcePos->id !== $targetPos->id) {
-                foreach ($sourcePos->items as $item) {
-                    $item->pos_id = $targetPos->id;
-                    $item->save();
-                    $movedCount++;
+        DB::transaction(function () use ($sourceTableIds, $branchId, $openShiftIds, $creatorId, $targetPos, $targetCartKey, &$allCarts, &$movedCount, &$joinedGuests) {
+            foreach ($sourceTableIds as $srcTableId) {
+                // Every open check of the source table (a split table has
+                // several): moving only the first one left the other checks
+                // unpaid on a table that was then shown as free.
+                $sourcePosList = Pos::where('table_id', $srcTableId)
+                    ->where('branch_id', $branchId)
+                    ->whereIn('shift_id', $openShiftIds)
+                    ->where('created_by', $creatorId)
+                    ->whereNull('cancelled_at')
+                    ->whereDoesntHave('posPayments')
+                    ->with('items')
+                    ->lockForUpdate()
+                    ->get();
+                foreach ($sourcePosList as $sourcePos) {
+                    if ((int) $sourcePos->id === (int) $targetPos->id) {
+                        continue;
+                    }
+                    foreach ($sourcePos->items as $item) {
+                        $item->pos_id = $targetPos->id;
+                        $item->save();
+                        $movedCount++;
+                    }
+                    $sourcePos->cancelled_at = now();
+                    $sourcePos->save();
                 }
-                $sourcePos->cancelled_at = now();
-                $sourcePos->save();
-            }
-            // Always release joined source tables (clears waiter/customer/guests)
-            // and unassign them from their open shifts, so they stop showing
-            // as joined on the shift page and waiter floors.
-            $this->releaseJoinedRestaurantTable($srcTableId, $creatorId, $openShiftIds->all());
-            foreach ($openShiftIds as $sid) {
-                $tableKey = $srcTableId . '_' . $sid;
-                if (isset($allCarts[$tableKey])) {
-                    unset($allCarts[$tableKey]);
+                $joinedGuests += (int) (\App\Models\PosTable::where('id', $srcTableId)->where('created_by', $creatorId)->value('current_guests') ?? 0);
+                // Unsent items of the source table move to the target table
+                // instead of being thrown away.
+                foreach ($openShiftIds as $sid) {
+                    $this->mergeRestaurantCartInto($allCarts, $srcTableId . '_' . $sid, $targetCartKey);
                 }
+                // Always release joined source tables (clears waiter/customer/guests)
+                // and unassign them from their open shifts, so they stop showing
+                // as joined on the shift page and waiter floors.
+                $this->releaseJoinedRestaurantTable($srcTableId, $creatorId, $openShiftIds->all());
             }
-        }
+        });
         $request->session()->put($cartKey, $allCarts);
+
+        $targetTable = \App\Models\PosTable::where('id', $targetTableId)->where('created_by', $creatorId)->first();
+        if ($targetTable) {
+            $targetTable->status = \App\Models\PosTable::STATUS_OCCUPIED;
+            if ($joinedGuests > 0) {
+                $targetTable->current_guests = (int) ($targetTable->current_guests ?? 0) + $joinedGuests;
+            }
+            if (! $targetTable->waiter_user_id) {
+                $targetTable->waiter_user_id = PosActorService::posActorId() ?: null;
+            }
+            $targetTable->save();
+        }
 
         if ($movedCount > 0) {
             PosAuditLogService::log(
@@ -4551,23 +4697,6 @@ class PosController extends Controller
             ->whereDoesntHave('posPayments')
             ->first();
 
-        if (! $targetPos) {
-            $targetPos = new Pos();
-            $targetPos->document_type = Pos::DOCUMENT_TYPE_CASH_SALE;
-            $targetPos->pos_id = $this->invoicePosNumber(Pos::DOCUMENT_TYPE_CASH_SALE);
-            $targetPos->branch_id = $branchId;
-            $targetPos->order_type = Pos::ORDER_TYPE_DINE_IN;
-            $targetPos->table_id = $targetTableId;
-            $targetPos->shift_id = $shiftId;
-            $targetPos->customer_id = 0;
-            $targetPos->warehouse_id = $warehouse->id;
-            $targetPos->pos_date = date('Y-m-d');
-            $targetPos->payment_method = null;
-            $targetPos->created_by = $creatorId;
-            $targetPos->pos_user_id = PosActorService::posActorId();
-            $targetPos->save();
-        }
-
         $movedCount = 0;
         $sourcePosList = Pos::where('table_id', $sourceTableId)
             ->where('branch_id', $branchId)
@@ -4578,49 +4707,60 @@ class PosController extends Controller
             ->with('items')
             ->get();
 
-        foreach ($sourcePosList as $sourcePos) {
-            if ($sourcePos->id === $targetPos->id) {
-                continue;
+        if (! $targetPos && $sourcePosList->isNotEmpty()) {
+            // The target table is free: the existing check(s) simply change
+            // table. No new document number is used (and none is left as a
+            // gap by a cancelled check), and split guest checks stay separate.
+            DB::transaction(function () use ($sourcePosList, $targetTableId, &$movedCount) {
+                foreach ($sourcePosList as $sourcePos) {
+                    $sourcePos->table_id = $targetTableId;
+                    $sourcePos->save();
+                    $movedCount += $sourcePos->items->count();
+                }
+            });
+            $targetPos = $sourcePosList->first();
+        } else {
+            if (! $targetPos) {
+                $targetPos = new Pos();
+                $targetPos->document_type = Pos::DOCUMENT_TYPE_CASH_SALE;
+                $targetPos->pos_id = $this->invoicePosNumber(Pos::DOCUMENT_TYPE_CASH_SALE);
+                $targetPos->branch_id = $branchId;
+                $targetPos->order_type = Pos::ORDER_TYPE_DINE_IN;
+                $targetPos->table_id = $targetTableId;
+                $targetPos->shift_id = $shiftId;
+                $targetPos->customer_id = 0;
+                $targetPos->warehouse_id = $warehouse->id;
+                $targetPos->pos_date = date('Y-m-d');
+                $targetPos->payment_method = null;
+                $targetPos->created_by = $creatorId;
+                $targetPos->pos_user_id = PosActorService::posActorId();
+                $targetPos->save();
             }
-            foreach ($sourcePos->items as $item) {
-                $item->pos_id = $targetPos->id;
-                $item->save();
-                $movedCount++;
-            }
-            $sourcePos->cancelled_at = now();
-            $sourcePos->save();
+
+            DB::transaction(function () use ($sourcePosList, $targetPos, &$movedCount) {
+                foreach ($sourcePosList as $sourcePos) {
+                    if ((int) $sourcePos->id === (int) $targetPos->id) {
+                        continue;
+                    }
+                    foreach ($sourcePos->items as $item) {
+                        $item->pos_id = $targetPos->id;
+                        $item->save();
+                        $movedCount++;
+                    }
+                    $sourcePos->cancelled_at = now();
+                    $sourcePos->save();
+                }
+            });
         }
 
         $cartKey = 'pos_restaurant_cart';
         $allCarts = $request->session()->get($cartKey, []);
-        $sourceCartKey = $sourceTableId . '_' . $shiftId;
         $targetCartKey = $targetTableId . '_' . $shiftId;
-        if (! empty($allCarts[$sourceCartKey])) {
-            if (empty($allCarts[$targetCartKey])) {
-                $allCarts[$targetCartKey] = $allCarts[$sourceCartKey];
-            } else {
-                foreach ($allCarts[$sourceCartKey] as $pid => $item) {
-                    if (isset($allCarts[$targetCartKey][$pid])) {
-                        $existing = (array) $allCarts[$targetCartKey][$pid];
-                        $incoming = (array) $item;
-                        $existingQty = (int) ($existing['quantity'] ?? 1);
-                        $incomingQty = (int) ($incoming['quantity'] ?? 1);
-                        $existing['quantity'] = $existingQty + $incomingQty;
-                        $existing['subtotal'] = (float) ($existing['subtotal'] ?? 0) + (float) ($incoming['subtotal'] ?? 0);
-                        $allCarts[$targetCartKey][$pid] = $existing;
-                    } else {
-                        $allCarts[$targetCartKey][$pid] = $item;
-                    }
-                }
-            }
-            unset($allCarts[$sourceCartKey]);
-        }
+        // Unsent items of the source table (on any open shift) move with it.
         foreach ($openShiftIds as $sid) {
-            $legacyKey = $sourceTableId . '_' . $sid;
-            if ($legacyKey !== $sourceCartKey && isset($allCarts[$legacyKey])) {
-                unset($allCarts[$legacyKey]);
-            }
+            $this->mergeRestaurantCartInto($allCarts, $sourceTableId . '_' . $sid, $targetCartKey);
         }
+        $this->mergeRestaurantCartInto($allCarts, $sourceTableId . '_' . $shiftId, $targetCartKey);
         $request->session()->put($cartKey, $allCarts);
 
         $mergedGuests = (int) ($sourceTable->current_guests ?? 0) + (int) ($targetTable->current_guests ?? 0);
@@ -4651,6 +4791,33 @@ class PosController extends Controller
             'target_table_id' => $targetTableId,
             'target_table_name' => $targetTable->name,
         ]);
+    }
+
+    /**
+     * Move the unsent items of one restaurant cart key into another,
+     * adding quantities when the same cart line already exists there.
+     */
+    protected function mergeRestaurantCartInto(array &$allCarts, string $fromKey, string $toKey): void
+    {
+        if ($fromKey === $toKey || empty($allCarts[$fromKey])) {
+            return;
+        }
+        if (empty($allCarts[$toKey])) {
+            $allCarts[$toKey] = $allCarts[$fromKey];
+        } else {
+            foreach ($allCarts[$fromKey] as $pid => $item) {
+                if (isset($allCarts[$toKey][$pid])) {
+                    $existing = (array) $allCarts[$toKey][$pid];
+                    $incoming = (array) $item;
+                    $existing['quantity'] = (int) ($existing['quantity'] ?? 1) + (int) ($incoming['quantity'] ?? 1);
+                    $existing['subtotal'] = (float) ($existing['subtotal'] ?? 0) + (float) ($incoming['subtotal'] ?? 0);
+                    $allCarts[$toKey][$pid] = $existing;
+                } else {
+                    $allCarts[$toKey][$pid] = $item;
+                }
+            }
+        }
+        unset($allCarts[$fromKey]);
     }
 
     /**
@@ -4944,9 +5111,35 @@ class PosController extends Controller
         $parentPos = $sourcePosList->first();
         $createdChecks = [];
 
+        // When every active line of the original check is being split off, the
+        // first group keeps the original check (and its number) instead of a
+        // new check being opened and the original cancelled empty, which left
+        // a gap in the document numbering.
+        $parentActiveIds = $parentPos->items
+            ->filter(fn ($l) => ! $l->voided_at && ! $l->removed_from_cart_at)
+            ->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $reuseParent = $parentActiveIds !== [] && array_diff($parentActiveIds, $allLineIds) === [];
+
+        DB::beginTransaction();
+        try {
         foreach ($request->splits as $split) {
             $label = trim((string) $split['label']);
             $lineIds = array_map('intval', $split['line_ids']);
+
+            if ($reuseParent) {
+                $reuseParent = false;
+                $parentPos->guest_name = $label;
+                $parentPos->save();
+                foreach ($lineIds as $lineId) {
+                    \App\Models\PosProduct::where('id', $lineId)->update(['pos_id' => $parentPos->id]);
+                }
+                $createdChecks[] = [
+                    'pos_id' => $parentPos->id,
+                    'label' => $label,
+                    'line_count' => count($lineIds),
+                ];
+                continue;
+            }
 
             $checkPos = new Pos();
             $checkPos->document_type = Pos::DOCUMENT_TYPE_CASH_SALE;
@@ -4983,6 +5176,11 @@ class PosController extends Controller
                 $pos->cancelled_at = now();
                 $pos->save();
             }
+        }
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
         }
 
         PosAuditLogService::log(
@@ -6040,7 +6238,8 @@ class PosController extends Controller
         }
         $previousPinId = session('pos_pin_user_id');
         if ($previousPinId && (int) $previousPinId !== (int) $user->id) {
-            PosActorService::clearRestaurantTerminalSession();
+            // Keep restaurant carts: they belong to tables, not to the waiter.
+            PosActorService::clearRestaurantPinActor();
             PosAuditLogService::log(
                 PosAuditLog::ACTION_SWITCH_USER,
                 'user',
@@ -6081,6 +6280,8 @@ class PosController extends Controller
     {
         $previousPinId = session('pos_pin_user_id');
         $previousAuthId = Auth::id();
+        // Only clears this session's copy: unsent table items stay saved in
+        // the database (PersistRestaurantCart) for the next user.
         PosActorService::clearRestaurantTerminalSession();
         if ($previousPinId || $previousAuthId) {
             PosAuditLogService::log(
