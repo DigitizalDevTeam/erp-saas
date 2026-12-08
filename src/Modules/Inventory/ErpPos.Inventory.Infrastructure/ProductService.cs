@@ -333,7 +333,7 @@ public sealed class ProductDirectory(ProductService products, ErpPos.Platform.Da
     public Task<ProductSummary?> FindByBarcodeAsync(string barcode, CancellationToken cancellationToken = default) =>
         products.FindByBarcodeAsync(barcode, cancellationToken);
 
-    public Task<PosCatalogDto> PosCatalogAsync(CancellationToken cancellationToken = default) => PosCatalog.BuildAsync(db, cancellationToken);
+    public Task<PosCatalogDto> PosCatalogAsync(Guid? warehouseId = null, CancellationToken cancellationToken = default) => PosCatalog.BuildAsync(db, warehouseId, cancellationToken);
 
     public async Task<IReadOnlyDictionary<Guid, string>> CategoryNamesAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken = default)
     {

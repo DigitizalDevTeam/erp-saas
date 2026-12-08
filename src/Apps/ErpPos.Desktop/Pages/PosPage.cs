@@ -215,6 +215,20 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         LoadCommand.Execute(null);
     }
 
+    /// <summary>The catalogue again (stock on the cards), keeping the screen as it is.</summary>
+    private async Task RefreshCardsAsync()
+    {
+        try
+        {
+            _catalog = await api.GetAsync<PosCatalogDto>(SalesApi.Catalog).ConfigureAwait(true) ?? _catalog;
+            FilterTiles();
+        }
+        catch (HttpRequestException)
+        {
+            // Offline: the cards keep their last figures.
+        }
+    }
+
     [RelayCommand]
     private async Task LoadAsync()
     {
@@ -539,6 +553,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     private void ClearCart()
     {
         Cart.Clear();
+        _stockApprovals.Clear();
         _orderWarehouse = null;
         CartDiscount = 0;
         Customer = Customers.FirstOrDefault(c => c.IsWalkIn);
@@ -555,6 +570,9 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     /// the line goes straight in; otherwise the picker opens. Returns null when the cashier cancels;
     /// a null warehouse id means "the till's warehouse".
     /// </summary>
+    /// <summary>Manager approvals given while adding (selling below zero), sent with the sale.</summary>
+    private readonly List<ApprovalRef> _stockApprovals = [];
+
     private async Task<(Guid? Id, string? Name)?> SourceWarehouseAsync(PosProductDto product, PosVariantDto? variant, decimal qty, IReadOnlyList<ChosenOption>? options)
     {
         (Guid? Id, string? Name) fallback = (_orderWarehouse, _orderWarehouse is null ? null : Cart.FirstOrDefault(l => l.WarehouseId == _orderWarehouse)?.WarehouseName);
@@ -564,9 +582,9 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         }
 
         List<WarehouseAvailability>? list;
+        var inCart = Cart.Where(l => l.ProductId == product.Id && l.VariantId == variant?.Id && l.Options is null).Sum(l => l.Qty);
         try
         {
-            var inCart = Cart.Where(l => l.ProductId == product.Id && l.VariantId == variant?.Id && l.Options is null).Sum(l => l.Qty);
             list = await api.SendJsonAsync<List<WarehouseAvailability>>(HttpMethod.Post, CompositionApi.Availability,
                 new AvailabilityRequest(new SaleLineRequest(product.Id, variant?.Id, inCart + qty, options), null, _till.BranchId,
                     _orderWarehouse ?? _till.WarehouseId)).ConfigureAwait(true);
@@ -586,6 +604,23 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         if (pick is null)
         {
             return null;
+        }
+
+        // Not enough there: same gate as ERP SaaS (allowed negative / out of stock / manager now).
+        var (outcome, approval) = await PosStockGate.CheckAsync(approvals, product, pick, inCart + qty).ConfigureAwait(true);
+        if (outcome != PosStockGate.Outcome.Proceed)
+        {
+            if (outcome == PosStockGate.Outcome.OutOfStock)
+            {
+                Show(LocalizationManager.Instance["Pos_OutOfStock"], error: true);
+            }
+
+            return null;
+        }
+
+        if (approval is not null)
+        {
+            _stockApprovals.Add(approval);
         }
 
         return pick.WarehouseId == _till.WarehouseId ? (null, null) : (pick.WarehouseId, pick.Warehouse);
@@ -939,7 +974,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     private async Task SubmitAsync()
     {
         var t = LocalizationManager.Instance;
-        var approvalsGiven = new List<ApprovalRef>();
+        var approvalsGiven = new List<ApprovalRef>(_stockApprovals);
         var clientId = Guid.NewGuid();
         IsBusy = true;
         try
@@ -982,6 +1017,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
                 IsPaying = false;
                 ClearCart();
                 await PrintReceiptAsync(id, copy: false).ConfigureAwait(true);
+                await RefreshCardsAsync().ConfigureAwait(true); // stock on the cards after this sale
                 return;
             }
         }
@@ -1305,9 +1341,34 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
 public sealed record SalesResultDto(bool Success, string? ErrorCode, string? ErrorMessage, Guid? Id);
 
 /// <summary>A product button on the POS grid.</summary>
+/// <summary>
+/// A product card, as the ERP SaaS POS card: type tag, "does not affect stock" tag, name, code, options / ingredients /
+/// variants counts, price and what the active warehouse can sell.
+/// </summary>
 public sealed record PosTile(PosProductDto Product, string PriceText)
 {
     public string Name => Product.Name;
+
+    public string Code => Product.Code;
+
+    /// <summary>ERP SaaS type tag: Product (blue), Service (cyan), Kit (amber). A dish is a product with a recipe.</summary>
+    public string TypeKey => Product.Kind switch { 1 => "PosType_Service", 3 => "PosType_Kit", _ => "PosType_Product" };
+
+    public string TypeBackground => Product.Kind switch { 1 => "#0DCAF0", 3 => "#FFC107", _ => "#0D6EFD" };
+
+    public string TypeForeground => Product.Kind is 1 or 3 ? "#212529" : "#FFFFFF";
+
+    /// <summary>"Does not affect stock" tag (kits, and products marked so).</summary>
+    public bool ShowNoStockTag => !Product.AffectsStock;
+
+    public string CountsText => string.Format(Localization.LocalizationManager.Instance.Culture, Localization.LocalizationManager.Instance["Pos_CardCounts"],
+        Product.OptionsCount, Product.IngredientsCount, Product.VariantsCount);
+
+    /// <summary>What the active warehouse can sell ("12 un"); "—" when not known; hidden for services.</summary>
+    public string? StockText => Product.Kind == 1 && Product.Stock is null ? null
+        : Product.Stock is { } q ? $"{q.ToString("0.##", Localization.LocalizationManager.Instance.Culture)} {Product.Unit}".TrimEnd() : "—";
+
+    public bool HasStockText => StockText is not null;
 
     /// <summary>Button colour from the product (e.g. "#C62828"), else the theme.</summary>
     public string? Color => string.IsNullOrWhiteSpace(Product.PosColor) ? null : Product.PosColor;

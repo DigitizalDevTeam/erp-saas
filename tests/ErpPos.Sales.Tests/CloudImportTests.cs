@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ErpPos.Inventory.Contracts;
 using ErpPos.Inventory.Domain;
 using ErpPos.Inventory.Infrastructure;
 using ErpPos.Platform.Data;
@@ -28,6 +29,8 @@ public sealed class CloudImportTests : IDisposable
         var name = Guid.NewGuid().ToString();
         var services = new ServiceCollection();
         services.AddSingleton<IClock, SystemClock>();
+        services.AddSingleton<ErpPos.Settings.Contracts.IDocumentNumbering, FakeNumbering>();
+        services.AddSingleton<ErpPos.Settings.Contracts.ITaxDirectory>(new Vat16(Guid.NewGuid()));
         services.AddScoped<ICurrentActor, SystemActor>();
         services.AddSingleton<IModuleModel, PlatformModel>();
         services.AddInventoryModule();
@@ -191,5 +194,29 @@ public sealed class CloudImportTests : IDisposable
         Assert.Equal(31m, OnHand());
 
         decimal OnHand() => _db.Set<StockBalance>().Where(b => b.WarehouseId == store.Id && b.ProductId == cola.Id).Sum(b => b.QtyOnHand);
+    }
+
+    [Fact]
+    public async Task TheProductCardShowsWhatTheWarehouseCanSellAsErpSaas()
+    {
+        await ImportCatalogue();
+        var store = await Local<Warehouse>("warehouses", 5);
+        var stock = _services.GetRequiredService<StockService>();
+        var beef = await Local<Product>("products", 101);
+        var cola = await Local<Product>("products", 100);
+        Assert.True((await stock.PostAsync(new StockPosting(MovementType.AdjustmentIn, "test", Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Today),
+            [new StockLine(store.Id, beef.Id, 1), new StockLine(store.Id, cola.Id, 24)]))).Success);
+        await _db.SaveChangesAsync();
+
+        var catalog = await _services.GetRequiredService<IProductDirectory>().PosCatalogAsync(store.Id);
+        PosProductDto Card(string name) => catalog.Products.Single(p => p.Name == name);
+
+        Assert.Equal(24m, Card("Coca Cola").Stock);              // own stock
+        Assert.Equal(6m, Card("Burger").Stock);                  // 1 kg beef ÷ 0.165 kg per serving → 6 servings
+        Assert.Equal((1, 0), (Card("Burger").IngredientsCount, Card("Burger").OptionsCount));
+        Assert.Equal(0m, Card("Menu").Stock);                    // kit: scarcest component's own stock, as ERP SaaS (the burger, a dish, has none)
+        Assert.False(Card("Menu").AffectsStock);                 // "Does not affect stock" tag
+        Assert.Equal(1, Card("Coca Cola").VariantsCount);
+        Assert.Null((await _services.GetRequiredService<IProductDirectory>().PosCatalogAsync()).Products[0].Stock); // no warehouse: no figure
     }
 }

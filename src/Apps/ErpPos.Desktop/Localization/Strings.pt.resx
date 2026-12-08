@@ -2544,4 +2544,11 @@
   <data name="Cloud_Refused" xml:space="preserve"><value>recusada</value></data>
   <data name="Cloud_Waiting" xml:space="preserve"><value>à espera</value></data>
   <data name="Cloud_Retry" xml:space="preserve"><value>Enviar de novo as vendas recusadas</value></data>
+  <data name="PosType_Product" xml:space="preserve"><value>Produto</value></data>
+  <data name="PosType_Service" xml:space="preserve"><value>Serviço</value></data>
+  <data name="PosType_Kit" xml:space="preserve"><value>Kit</value></data>
+  <data name="Pos_NoAffectStock" xml:space="preserve"><value>Não afeta o stock</value></data>
+  <data name="Pos_CardCounts" xml:space="preserve"><value>Opções: {0} · Ingredientes: {1} · Variantes: {2}</value></data>
+  <data name="Pos_OutOfStock" xml:space="preserve"><value>Este produto está sem stock!</value></data>
+  <data name="Pos_BelowZero" xml:space="preserve"><value>{0}: {1} disponível, {2} pedido. Vender abaixo de zero precisa de um gestor.</value></data>
 </root>

@@ -256,7 +256,7 @@ public sealed class PosSaleTests : IDisposable
     {
         public Task<ProductSummary?> FindByBarcodeAsync(string barcode, CancellationToken cancellationToken = default) => Task.FromResult<ProductSummary?>(null);
 
-        public Task<PosCatalogDto> PosCatalogAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<PosCatalogDto> PosCatalogAsync(Guid? warehouseId = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task<IReadOnlyDictionary<Guid, string>> CategoryNamesAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyDictionary<Guid, string>>(new Dictionary<Guid, string>());
