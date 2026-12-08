@@ -2491,4 +2491,22 @@
   <data name="Rest_TableClosed" xml:space="preserve"><value>Mesa fechada.</value></data>
   <data name="PosErr_rest_table_unpaid" xml:space="preserve"><value>Esta mesa ainda tem um pedido por pagar. Pague ou cancele o pedido antes de fechar a mesa.</value></data>
   <data name="Pos_TurnOnRestaurant" xml:space="preserve"><value>A filial {0} ainda não é um restaurante. Ativar o POS Restaurante para esta filial agora?</value></data>
+  <data name="Cloud_Title" xml:space="preserve"><value>ERP SaaS</value></data>
+  <data name="Cloud_PairHint" xml:space="preserve"><value>Ligue este servidor à sua empresa no ERP SaaS. No ERP SaaS abra POS → Servidores LAN → Adicionar servidor e escreva aqui o endereço e o código mostrado. Produtos, mesas, utilizadores e stock descarregam automaticamente; as vendas sobem quando houver internet.</value></data>
+  <data name="Cloud_Url" xml:space="preserve"><value>Endereço do ERP SaaS</value></data>
+  <data name="Cloud_Code" xml:space="preserve"><value>Código de emparelhamento</value></data>
+  <data name="Cloud_Connect" xml:space="preserve"><value>Ligar</value></data>
+  <data name="Cloud_Company" xml:space="preserve"><value>Empresa</value></data>
+  <data name="Cloud_Branches" xml:space="preserve"><value>Filiais</value></data>
+  <data name="Cloud_LastSync" xml:space="preserve"><value>Última descarga</value></data>
+  <data name="Cloud_Online" xml:space="preserve"><value>Ligado</value></data>
+  <data name="Cloud_Offline" xml:space="preserve"><value>Sem internet — a trabalhar offline</value></data>
+  <data name="Cloud_Syncing" xml:space="preserve"><value>A descarregar…</value></data>
+  <data name="Cloud_SyncNow" xml:space="preserve"><value>Sincronizar agora</value></data>
+  <data name="Cloud_Unpair" xml:space="preserve"><value>Desligar</value></data>
+  <data name="Cloud_UnpairConfirm" xml:space="preserve"><value>Desligar este servidor do ERP SaaS? As vendas ficam neste servidor, mas nada mais é enviado ou descarregado até voltar a ligar.</value></data>
+  <data name="Cloud_Paired" xml:space="preserve"><value>Ligado. A primeira descarga começou; pode demorar alguns minutos.</value></data>
+  <data name="Cloud_PairFailed" xml:space="preserve"><value>Não foi possível contactar o ERP SaaS. Verifique o endereço e a ligação à internet.</value></data>
+  <data name="Cloud_SyncStarted" xml:space="preserve"><value>Sincronização iniciada.</value></data>
+  <data name="Cloud_Banner" xml:space="preserve"><value>Este servidor ainda não está ligado ao ERP SaaS. Ligue-o para descarregar produtos, mesas e utilizadores e enviar as vendas para a contabilidade.</value></data>
 </root>

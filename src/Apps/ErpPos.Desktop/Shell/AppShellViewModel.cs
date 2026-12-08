@@ -259,6 +259,51 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
         _live.NotificationsChanged += OnNotificationsChanged;
         _ = _live.StartAsync();
         _ = RefreshUnreadAsync();
+        _ = CheckCloudAsync();
+    }
+
+
+    /// <summary>Admins see a banner until this Server PC is paired with ERP SaaS (POS-LAN-PLAN §5A step 1).</summary>
+    [ObservableProperty]
+    public partial bool ShowCloudBanner { get; set; }
+
+    private async Task CheckCloudAsync()
+    {
+        try
+        {
+            ShowCloudBanner = _api.Can("settings.manage")
+                && await _api.GetAsync<CloudStatusDto>(CloudRoutes.Status).ConfigureAwait(true) is { Paired: false };
+        }
+        catch (HttpRequestException)
+        {
+            ShowCloudBanner = false;
+        }
+    }
+
+    [RelayCommand]
+    private void OpenCloudSettings()
+    {
+        ShowCloudBanner = false;
+        OpenPage(typeof(Pages.ServerSettingsViewModel));
+    }
+
+    /// <summary>Selects a page's menu entry, opening the dropdowns above it first. False when the user may not open it.</summary>
+    private bool OpenPage(Type pageType)
+    {
+        var item = _permitted.FirstOrDefault(i => !i.IsHeader && i.PageType == pageType);
+        if (item is null)
+        {
+            return false;
+        }
+
+        for (var parent = item.Parent; parent is not null; parent = _headers.GetValueOrDefault(parent)?.Parent)
+        {
+            _expanded.Add(parent);
+        }
+
+        RebuildMenu();
+        SelectedMainItem = item;
+        return true;
     }
 
     partial void OnSelectedItemChanged(NavItem? value)

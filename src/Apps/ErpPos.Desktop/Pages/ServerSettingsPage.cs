@@ -74,6 +74,8 @@ public sealed partial class ServerSettingsViewModel(IdentityApi api, HubApiClien
                 Server = await hub.GetServerInfoAsync(uri).ConfigureAwait(true);
             }
 
+            await RefreshCloudAsync().ConfigureAwait(true);
+
             Devices.Clear();
             foreach (var d in await api.ListDevicesAsync().ConfigureAwait(true))
             {
@@ -96,6 +98,112 @@ public sealed partial class ServerSettingsViewModel(IdentityApi api, HubApiClien
             PairingCode = $"{result.Code[..3]} {result.Code[3..]}";
             PairingExpiresLocal = result.ExpiresAtUtc.ToLocalTime();
         }
+    }
+
+
+    // ---- ERP SaaS link (POS-LAN-PLAN §5A step 1) ----
+
+    /// <summary>Null when this user may not manage the link (card hidden) or the server is offline.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCloud), nameof(CloudPaired), nameof(CloudNotPaired), nameof(CloudBranches), nameof(CloudErrors), nameof(CloudStateKey), nameof(CloudLastSync))]
+    public partial CloudStatusDto? Cloud { get; set; }
+
+    public bool HasCloud => Cloud is not null;
+
+    public string CloudLastSync => Cloud?.LastPullAtUtc is { } t
+        ? DateTime.SpecifyKind(t, DateTimeKind.Utc).ToLocalTime().ToString("g", Localization.LocalizationManager.Instance.Culture)
+        : "—";
+
+    public bool CloudPaired => Cloud?.Paired == true;
+
+    public bool CloudNotPaired => Cloud is { Paired: false };
+
+    public string CloudBranches => Cloud is null ? string.Empty : string.Join(", ", Cloud.Branches.Select(b => b.Name));
+
+    /// <summary>Entities whose last pull failed, one per line.</summary>
+    public string CloudErrors => Cloud is null ? string.Empty
+        : string.Join(Environment.NewLine, Cloud.Entities.Where(e => e.LastError is not null).Select(e => $"{e.Entity}: {e.LastError}"));
+
+    public string CloudStateKey => Cloud switch
+    {
+        { Syncing: true } => "Cloud_Syncing",
+        { Online: true } => "Cloud_Online",
+        _ => "Cloud_Offline",
+    };
+
+    [ObservableProperty]
+    public partial string CloudUrl { get; set; } = "https://";
+
+    [ObservableProperty]
+    public partial string CloudCode { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string? CloudMessage { get; set; }
+
+    [ObservableProperty]
+    public partial bool CloudBusy { get; set; }
+
+    private async Task RefreshCloudAsync()
+    {
+        Cloud = await api.GetAsync<CloudStatusDto>(CloudRoutes.Status).ConfigureAwait(true);
+        if (Cloud?.BaseUrl is { } url)
+        {
+            CloudUrl = url;
+        }
+    }
+
+    [RelayCommand]
+    private async Task CloudPairAsync()
+    {
+        CloudBusy = true;
+        CloudMessage = null;
+        try
+        {
+            var result = await api.SendJsonLongAsync<CloudResult>(HttpMethod.Post, CloudRoutes.Pair, new CloudPairRequest(CloudUrl.Trim(), CloudCode.Trim()))
+                .ConfigureAwait(true);
+            if (result is { Success: true })
+            {
+                CloudCode = string.Empty;
+                CloudMessage = Localization.LocalizationManager.Instance["Cloud_Paired"];
+            }
+            else
+            {
+                CloudMessage = result?.ErrorMessage ?? Localization.LocalizationManager.Instance["Cloud_PairFailed"];
+            }
+
+            await RefreshCloudAsync().ConfigureAwait(true);
+        }
+        catch (HttpRequestException)
+        {
+            CloudMessage = Localization.LocalizationManager.Instance["Cloud_PairFailed"];
+        }
+        finally
+        {
+            CloudBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task CloudSyncNowAsync()
+    {
+        await api.SendJsonAsync<CloudResult>(HttpMethod.Post, CloudRoutes.SyncNow, new { }).ConfigureAwait(true);
+        CloudMessage = Localization.LocalizationManager.Instance["Cloud_SyncStarted"];
+        await Task.Delay(1500).ConfigureAwait(true);
+        await RefreshCloudAsync().ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    private async Task CloudUnpairAsync()
+    {
+        if (System.Windows.MessageBox.Show(Localization.LocalizationManager.Instance["Cloud_UnpairConfirm"], Localization.LocalizationManager.Instance["Cloud_Title"],
+                System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) != System.Windows.MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        await api.SendJsonAsync<CloudResult>(HttpMethod.Post, CloudRoutes.Unpair, new { }).ConfigureAwait(true);
+        CloudMessage = null;
+        await RefreshCloudAsync().ConfigureAwait(true);
     }
 
     [RelayCommand]

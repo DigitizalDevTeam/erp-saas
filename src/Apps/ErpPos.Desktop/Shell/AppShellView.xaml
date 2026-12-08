@@ -272,7 +272,20 @@
                 <Border Margin="12" CornerRadius="8" BorderThickness="1" ClipToBounds="True"
                         Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
-                    <ContentControl Content="{Binding CurrentPage}" Focusable="False" Margin="4" />
+                    <DockPanel>
+                        <!-- Admins: this Server PC is not linked to ERP SaaS yet. -->
+                        <Border DockPanel.Dock="Top" Padding="12,8" Margin="4,4,4,0" CornerRadius="6"
+                                Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
+                                Visibility="{Binding ShowCloudBanner, Converter={StaticResource BoolToVisibility}}">
+                            <DockPanel>
+                                <ui:Button DockPanel.Dock="Right" Appearance="Primary" Content="{loc:Loc Cloud_Connect}"
+                                           Icon="{ui:SymbolIcon PlugConnected24}" Command="{Binding OpenCloudSettingsCommand}" />
+                                <ui:SymbolIcon Symbol="CloudOff24" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Loc Cloud_Banner}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                        <ContentControl Content="{Binding CurrentPage}" Focusable="False" Margin="4" />
+                    </DockPanel>
                 </Border>
             </Border>
         </Grid>

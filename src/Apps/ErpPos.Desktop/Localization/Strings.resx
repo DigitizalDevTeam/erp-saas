@@ -2491,4 +2491,22 @@
   <data name="Rest_TableClosed" xml:space="preserve"><value>Table closed.</value></data>
   <data name="PosErr_rest_table_unpaid" xml:space="preserve"><value>This table still has an unpaid order. Pay or cancel the order before closing the table.</value></data>
   <data name="Pos_TurnOnRestaurant" xml:space="preserve"><value>Branch {0} is not set up as a restaurant yet. Turn on the Restaurant POS for this branch now?</value></data>
+  <data name="Cloud_Title" xml:space="preserve"><value>ERP SaaS</value></data>
+  <data name="Cloud_PairHint" xml:space="preserve"><value>Connect this server to your company in ERP SaaS. In ERP SaaS open POS → LAN servers → Add server, then type the address and the code shown there. Products, tables, users and stock download automatically; sales upload when there is internet.</value></data>
+  <data name="Cloud_Url" xml:space="preserve"><value>ERP SaaS address</value></data>
+  <data name="Cloud_Code" xml:space="preserve"><value>Pairing code</value></data>
+  <data name="Cloud_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Cloud_Company" xml:space="preserve"><value>Company</value></data>
+  <data name="Cloud_Branches" xml:space="preserve"><value>Branches</value></data>
+  <data name="Cloud_LastSync" xml:space="preserve"><value>Last download</value></data>
+  <data name="Cloud_Online" xml:space="preserve"><value>Connected</value></data>
+  <data name="Cloud_Offline" xml:space="preserve"><value>No internet — working offline</value></data>
+  <data name="Cloud_Syncing" xml:space="preserve"><value>Downloading…</value></data>
+  <data name="Cloud_SyncNow" xml:space="preserve"><value>Sync now</value></data>
+  <data name="Cloud_Unpair" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Cloud_UnpairConfirm" xml:space="preserve"><value>Disconnect this server from ERP SaaS? Sales stay on this server, but nothing more is sent or downloaded until you connect again.</value></data>
+  <data name="Cloud_Paired" xml:space="preserve"><value>Connected. The first download has started; it can take a few minutes.</value></data>
+  <data name="Cloud_PairFailed" xml:space="preserve"><value>Could not reach ERP SaaS. Check the address and the internet connection.</value></data>
+  <data name="Cloud_SyncStarted" xml:space="preserve"><value>Sync started.</value></data>
+  <data name="Cloud_Banner" xml:space="preserve"><value>This server is not connected to ERP SaaS yet. Connect it to download products, tables and users and to send sales to your accounts.</value></data>
 </root>

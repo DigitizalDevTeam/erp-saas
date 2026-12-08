@@ -55,25 +55,25 @@
 **Goal:** a Server PC pairs with erp-saas, downloads everything the POS needs, and keeps it up to date. Cashier PCs and production screens pair with the Server PC over the LAN, and erp-saas can see them all.
 
 ### erp-saas (Laravel)
-- [ ] Migration `pos_hubs` (ID, company, name, branches, token ID, version, last heartbeat, queue size, last error, revoked at)
-- [ ] Migration `pos_hub_devices` (Hub, device ID, app ID, name, type retail / restaurant / production / server, branch, zones, status, last seen, revoked at)
-- [ ] Migration: `branches.pos_mode` (`web` / `lan`, default `web`)
-- [ ] **PIN hashing:**
+- [x] Migration `pos_hubs` (ID, company, name, branches, token ID, version, last heartbeat, queue size, last error, revoked at)
+- [x] Migration `pos_hub_devices` (Hub, device ID, app ID, name, type retail / restaurant / production / server, branch, zones, status, last seen, revoked at)
+- [x] Migration: `branches.pos_mode` (`web` / `lan`, default `web`) — column only; the setting and the web-POS refusal are below
+- [~] **PIN hashing:** `pos_pin_hash` added, filled on save and backfilled; the restaurant PIN check and dropping the plain PIN are still to do
   - add `users.pos_pin_hash` (bcrypt) and migrate the existing PINs;
   - change `validateRestaurantPin` to check the hash;
   - keep PINs unique per company;
   - stop storing plain PINs.
-- [ ] Sanctum token with ability `pos-hub`; middleware that limits a Hub token to its company and branches; rate limit
-- [ ] Page **POS → LAN servers**: list, add server (pairing code and QR, 15 minutes, single use), replace server, revoke, status (online, version, last sync, queue)
-- [ ] Page **POS → LAN servers → Devices**: list PCs, rename, revoke
+- [x] Sanctum token with ability `pos-hub`; middleware that limits a Hub token to its company and branches; rate limit
+- [x] Page **POS → LAN servers**: list, add server (pairing code, 15 minutes, single use; no QR yet), replace server, revoke, status (online, version, last sync, queue)
+- [x] Page **POS → LAN servers → Devices**: list PCs, rename, revoke
 - [ ] Branch setting **POS mode: Web / LAN**; for a LAN branch the web POS sale, table and shift actions are refused with a clear message
-- [ ] API `api/pos-sync/v1`:
-  - [ ] `POST /hubs/pair`, `POST /hubs/heartbeat` (with device status), `POST /hubs/replace`
-  - [ ] `GET /bootstrap?entity=&page=` and `GET /changes?entity=&cursor=` (`updated_at` + ID high-water mark, 2-minute safety lag, tombstones)
-  - [ ] `GET /stock?branch_id=`
-  - [ ] `GET /devices/revocations?cursor=`
-  - [ ] `POST /auth/verify` (online password check)
-- [ ] Entities served:
+- [x] API `api/pos-sync/v1`:
+  - [x] `POST /hubs/pair`, `POST /hubs/heartbeat` (with device status); replace is a new pairing code for the same server, issued on the LAN servers page
+  - [x] `GET /bootstrap?entity=&page=` and `GET /changes?entity=&cursor=` (`updated_at` + ID high-water mark, 2-minute safety lag, tombstones)
+  - [x] `GET /stock?branch_id=`
+  - [x] Revocations come back in the heartbeat answer (`revoked_devices`), so no separate endpoint
+  - [x] `POST /auth/verify` (online password check)
+- [~] Entities served (still missing: payment methods, credit terms, operational shifts):
   - branches, warehouses;
   - users (hashes only), roles and permissions;
   - categories, products (prices, taxes, units, variants, options, kits, recipes and ingredients, barcodes, `show_on_pos`, `pos_printer_id`);
@@ -81,18 +81,19 @@
   - pos areas (with layout), pos tables, pos printers and zones, branch print configs;
   - POS settings and receipt template settings;
   - operational shifts, daily specials, day-closed dates.
-- [ ] Feature tests for each endpoint (scoping, pagination, cursor, tombstones)
+- [x] Feature tests for each endpoint (scoping, pagination, cursor, tombstones)
 
 ### ERP SAAS CASHIER APP (.NET)
-- [ ] Hub: cloud connection settings (erp-saas address, pairing code); token stored encrypted (DPAPI)
-- [ ] Hub `CloudPullService`: bootstrap on first pair, then `/changes` every 60 s when online, and stock every 5 minutes
-- [ ] Local tables keyed by the cloud ID for master data; a `cloud_id_map` table; tombstones become soft deletes
-- [ ] Local stock = cloud stock − unsynced local sales
-- [ ] Offline login from the cached hashes (password and PIN)
+- [x] Hub: cloud connection settings (erp-saas address, pairing code); token stored encrypted (DPAPI)
+- [x] Hub `CloudPullService`: bootstrap on first pair, then `/changes` every 60 s when online, and stock every 5 minutes
+- [x] Local tables keyed by the cloud ID for master data; a `cloud_id_map` table; tombstones become soft deletes
+- [x] Local stock = cloud stock − unsynced local sales
+- [~] Offline login from the cached hashes: PIN done (bcrypt from erp-saas); password still to do
 - [ ] LAN pairing extended: when a PC pairs, choose **device type, branch, warehouse, printer, zones** (production) and get an **app ID** (`T01`, `K01`…, never reused)
-- [ ] Device heartbeat to the Hub; the Hub forwards the device list and status to erp-saas
-- [ ] Revocations from erp-saas log out the PC at once
-- [ ] Hub status page: last pull, connection state, errors
+- [x] Device heartbeat to the Hub; the Hub forwards the device list and status to erp-saas
+- [x] Revocations from erp-saas log out the PC at once
+- [x] Hub status page: last pull, connection state, errors (Settings → Server & devices → ERP SaaS card; admins see a banner until the server is connected)
+- [ ] Importers still to add for entities erp-saas already serves: custom roles, price levels, bank accounts, printers and branch print configs, daily specials, day-closed dates
 - [ ] Setup pages (products, categories, tables, users, roles) become **read-only** ("managed in erp-saas") and leave the menu
 
 **Exit test:**
@@ -191,7 +192,7 @@
 - [ ] Per-event ack handling; quarantine (blocks only its own order); cloud IDs recorded through `cloud_id_map`
 - [ ] Temporary customer IDs replaced everywhere after sync
 - [ ] Retention: acked rows kept 180 days, then archived to a file
-- [ ] Hub status page and till badge: waiting count, oldest pending, quarantine count, **Sync now**
+- [x] Hub status page and till badge: waiting count, oldest pending, quarantine count, **Sync now**
 
 **Exit test:**
 - 500 mixed events applied; pushing them 3 times gives no duplicates.
