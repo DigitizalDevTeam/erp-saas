@@ -2490,4 +2490,5 @@
   <data name="Rest_CloseTableConfirm" xml:space="preserve"><value>Close this table? Only possible when nothing is left to pay.</value></data>
   <data name="Rest_TableClosed" xml:space="preserve"><value>Table closed.</value></data>
   <data name="PosErr_rest_table_unpaid" xml:space="preserve"><value>This table still has an unpaid order. Pay or cancel the order before closing the table.</value></data>
+  <data name="Pos_TurnOnRestaurant" xml:space="preserve"><value>Branch {0} is not set up as a restaurant yet. Turn on the Restaurant POS for this branch now?</value></data>
 </root>

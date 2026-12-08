@@ -2490,4 +2490,5 @@
   <data name="Rest_CloseTableConfirm" xml:space="preserve"><value>Fechar esta mesa? Só é possível quando não há nada por pagar.</value></data>
   <data name="Rest_TableClosed" xml:space="preserve"><value>Mesa fechada.</value></data>
   <data name="PosErr_rest_table_unpaid" xml:space="preserve"><value>Esta mesa ainda tem um pedido por pagar. Pague ou cancele o pedido antes de fechar a mesa.</value></data>
+  <data name="Pos_TurnOnRestaurant" xml:space="preserve"><value>A filial {0} ainda não é um restaurante. Ativar o POS Restaurante para esta filial agora?</value></data>
 </root>

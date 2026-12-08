@@ -20,6 +20,7 @@ public sealed class Branch : Entity
         Rename(name);
         TimeZoneId = timeZoneId;
         IsRetail = true;
+        IsRestaurant = true; // the cashier app has both POS screens; erp-saas pos_type sets it on sync (P1)
         IsActive = true;
     }
 

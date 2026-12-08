@@ -249,6 +249,12 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         var branch = branches.FirstOrDefault(b => b.Id == till?.BranchId);
         var retail = branch?.IsRetail ?? true;
         var restaurant = branch?.IsRestaurant ?? false;
+        if (PreferredMode == 1 && !restaurant && branch is not null)
+        {
+            restaurant = await OfferRestaurantAsync(branch).ConfigureAwait(true);
+            retail = retail || !restaurant;
+        }
+
         Modes.Clear();
         if (retail || !restaurant)
         {
@@ -261,7 +267,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         }
 
         HasModes = Modes.Count > 1;
-        if (PreferredMode == 1 && !restaurant)
+        if (PreferredMode == 1 && !restaurant && branch is null)
         {
             // "Restaurant POS" on a branch that is not a restaurant: say why the retail POS opens.
             Show(LocalizationManager.Instance["Pos_NoRestaurantBranch"], error: true);
@@ -269,6 +275,43 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
 
         Mode = Modes.FirstOrDefault(m => m.Value == (PreferredMode ?? Mode?.Value)) ?? Modes[0];
         PreferredMode = null;
+    }
+
+    /// <summary>
+    /// "Restaurant POS" was chosen on a branch that isn't a restaurant: an admin turns it on here in one
+    /// click (no trip to Settings → Branches); anyone else is told to ask a manager.
+    /// </summary>
+    private async Task<bool> OfferRestaurantAsync(BranchSummary branch)
+    {
+        var t = LocalizationManager.Instance;
+        if (!api.Can("settings.manage"))
+        {
+            Show(t["Pos_NoRestaurantBranch"], error: true);
+            return false;
+        }
+
+        if (System.Windows.MessageBox.Show(string.Format(System.Globalization.CultureInfo.CurrentCulture, t["Pos_TurnOnRestaurant"], branch.Name),
+                t["Pos_ModeRestaurant"], System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes)
+        {
+            Show(t["Pos_NoRestaurantBranch"], error: true);
+            return false;
+        }
+
+        var full = (await api.GetAsync<List<BranchDto>>(SettingsApi.AllBranches).ConfigureAwait(true) ?? []).FirstOrDefault(b => b.Id == branch.Id);
+        if (full is null)
+        {
+            return false;
+        }
+
+        var saved = await api.SendJsonAsync<SettingsResult>(HttpMethod.Put, $"{SettingsApi.AllBranches}/{full.Id}",
+            new SaveBranchRequest(full.Code, full.Name, full.Address, full.TimeZoneId, full.IsRetail, true, full.IsActive)).ConfigureAwait(true);
+        if (saved is not { Success: true })
+        {
+            Show(saved?.ErrorMessage ?? t["Common_Error"], error: true);
+            return false;
+        }
+
+        return true;
     }
 
     private async Task LoadCustomersAsync()
