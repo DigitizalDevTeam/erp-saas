@@ -30,13 +30,32 @@ public sealed record NavItem(
     int? Tab = null,
     bool IsHeader = false) : System.ComponentModel.INotifyPropertyChanged
 {
-    /// <summary>Text key of the group label shown above the group (null for the top entries).</summary>
+    /// <summary>Text key of the system the entry belongs to (its top-level dropdown).</summary>
     public string? GroupKey => Group is null ? null : "NavGroup_" + Group;
 
     public bool IsChild => Parent is not null;
 
-    /// <summary>Entries of the POS group are drawn like the erp-saas "POS System" menu: a dot instead of an icon.</summary>
-    public bool IsDotted => !IsChild;
+    /// <summary>A system dropdown at the top of the menu (erp-saas Dashboard, HRM System, …): icon, text and chevron.</summary>
+    public bool IsRoot => Parent is null;
+
+    /// <summary>A page entry inside a dropdown: a small dot instead of an icon, like the erp-saas sub-menus.</summary>
+    public bool IsDotted => IsChild && !IsHeader;
+
+    private bool _isActiveBranch;
+
+    /// <summary>The open page sits under this dropdown (the erp-saas active menu is highlighted). Set by the shell.</summary>
+    public bool IsActiveBranch
+    {
+        get => _isActiveBranch;
+        set
+        {
+            if (_isActiveBranch != value)
+            {
+                _isActiveBranch = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(IsActiveBranch)));
+            }
+        }
+    }
 
     private bool _isExpanded;
 

@@ -2465,4 +2465,9 @@
   <data name="LeaveStatus_2" xml:space="preserve">
     <value>Rejected</value>
   </data>
+  <data name="Shell_ResizeMenu" xml:space="preserve"><value>Drag to resize the menu</value></data>
+  <data name="Form_DeleteConfirm" xml:space="preserve"><value>Delete this record?</value></data>
+  <data name="Form_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Form_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Time_Day" xml:space="preserve"><value>Day</value></data>
 </root>

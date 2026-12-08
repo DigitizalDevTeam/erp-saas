@@ -44,6 +44,17 @@ public partial class AppShellView
         }
     }
 
+    private void OnSidebarDrag(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
+    {
+        if (ViewModel is { } vm)
+        {
+            vm.SidebarWidth += e.HorizontalChange;
+        }
+    }
+
+    private void OnSidebarDragDone(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e) =>
+        ViewModel?.SaveSidebarWidth();
+
     private void OnAnyInput(object sender, PreProcessInputEventArgs e)
     {
         if (e.StagingItem.Input is MouseEventArgs or KeyboardEventArgs or TouchEventArgs or StylusEventArgs)

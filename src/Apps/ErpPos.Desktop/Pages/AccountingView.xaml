@@ -5,6 +5,7 @@
              xmlns:shell="clr-namespace:ErpPos.Desktop.Shell"
              xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
     <UserControl.Resources>
+        <shell:NotNullConverter x:Key="NotNull" />
         <loc:LocPrefixConverter x:Key="LocPrefix" />
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <shell:InverseBoolConverter x:Key="InverseBool" />
@@ -158,20 +159,24 @@
                             <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{loc:Loc Trs_Date}" Margin="0,0,0,4" />
-                            <DatePicker SelectedDate="{Binding JeDate}" AutomationProperties.Name="{loc:Loc Trs_Date}" />
+                            <shell:Field Label="{loc:Loc Trs_Date}">
+                                <DatePicker SelectedDate="{Binding JeDate}" AutomationProperties.Name="{loc:Loc Trs_Date}" />
+                            </shell:Field>
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="{loc:Loc Acc_Description}" Margin="0,0,0,4" />
-                            <ui:TextBox Text="{Binding JeDescription, UpdateSourceTrigger=PropertyChanged}" MaxLength="300" AutomationProperties.Name="{loc:Loc Acc_Description}" />
+                            <shell:Field Label="{loc:Loc Acc_Description}">
+                                <ui:TextBox Text="{Binding JeDescription, UpdateSourceTrigger=PropertyChanged}" MaxLength="300" AutomationProperties.Name="{loc:Loc Acc_Description}" />
+                            </shell:Field>
                         </StackPanel>
                         <StackPanel Grid.Column="4">
-                            <TextBlock Text="{loc:Loc Trs_Reference}" Margin="0,0,0,4" />
-                            <ui:TextBox Text="{Binding JeReference, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" AutomationProperties.Name="{loc:Loc Trs_Reference}" />
+                            <shell:Field Label="{loc:Loc Trs_Reference}">
+                                <ui:TextBox Text="{Binding JeReference, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" AutomationProperties.Name="{loc:Loc Trs_Reference}" />
+                            </shell:Field>
                         </StackPanel>
                         <StackPanel Grid.Column="6">
-                            <TextBlock Text="{loc:Loc Hrm_Branch}" Margin="0,0,0,4" />
-                            <ComboBox ItemsSource="{Binding BranchOptions}" SelectedItem="{Binding JeBranch}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Hrm_Branch}" />
+                            <shell:Field Label="{loc:Loc Hrm_Branch}">
+                                <ComboBox ItemsSource="{Binding BranchOptions}" SelectedItem="{Binding JeBranch}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Hrm_Branch}" />
+                            </shell:Field>
                         </StackPanel>
                     </Grid>
                     <CheckBox DockPanel.Dock="Top" Content="{loc:Loc Acc_Opening}" IsChecked="{Binding JeOpening}" Margin="0,0,0,8" />
@@ -283,53 +288,50 @@
             <!-- 4. Chart of accounts -->
             <TabItem Header="{loc:Loc Acc_TabChart}">
                 <DockPanel Margin="0,12,0,0">
-                    <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8" Command="{Binding AddAccountCommand}"
-                               Visibility="{Binding CanManage, Converter={StaticResource BoolToVisibility}}" />
-                    <ScrollViewer Style="{StaticResource TableScroll}">
-                        <StackPanel>
-                            <Border Style="{StaticResource TableHeader}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="3*" /><ColumnDefinition Width="1.3*" /><ColumnDefinition Width="2*" />
-                                        <ColumnDefinition Width="70" /><ColumnDefinition Width="70" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{loc:Loc InvSetup_Code}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="1" Text="{loc:Loc Hrm_Name}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="2" Text="{loc:Loc Acc_Class}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="3" Text="{loc:Loc Acc_Parent}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="4" Text="{loc:Loc Acc_Manual}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="5" Text="{loc:Loc Acc_Control}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="6" Text="{loc:Loc Common_Active}" Style="{StaticResource Th}" />
-                                </Grid>
-                            </Border>
-                            <ItemsControl ItemsSource="{Binding ChartRows}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Style="{StaticResource TableRow}">
-                                            <Grid IsEnabled="{Binding DataContext.CanManage, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="3*" /><ColumnDefinition Width="1.3*" /><ColumnDefinition Width="2*" />
-                                                    <ColumnDefinition Width="70" /><ColumnDefinition Width="70" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" />
-                                                </Grid.ColumnDefinitions>
-                                                <ui:TextBox Grid.Column="0" Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" MaxLength="20" Margin="{Binding Indent}"
-                                                            AutomationProperties.Name="{loc:Loc InvSetup_Code}" />
-                                                <ui:TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="150" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
-                                                <ComboBox Grid.Column="2" ItemsSource="{Binding Classes}" SelectedItem="{Binding Class}" DisplayMemberPath="Label" Margin="0,1,8,1"
-                                                          AutomationProperties.Name="{loc:Loc Acc_Class}" />
-                                                <ComboBox Grid.Column="3" ItemsSource="{Binding Parents}" SelectedItem="{Binding Parent}" DisplayMemberPath="Label" IsTextSearchEnabled="True"
-                                                          Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Acc_Parent}" />
-                                                <CheckBox Grid.Column="4" IsChecked="{Binding AllowManual}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Acc_Manual}" />
-                                                <CheckBox Grid.Column="5" IsChecked="{Binding IsControl}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Acc_Control}" />
-                                                <CheckBox Grid.Column="6" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
-                                                <ui:Button Grid.Column="7" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
-                                                           Command="{Binding DataContext.SaveAccountCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </ScrollViewer>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                        <ui:Button Content="{loc:Loc Form_Edit}" Icon="{ui:SymbolIcon Edit24}" Margin="0,0,6,0"
+                                   IsEnabled="{Binding SelectedItem, ElementName=AccountGrid, Converter={StaticResource NotNull}}" shell:Form.Edits="{Binding ElementName=AccountForm}" />
+                        <ui:Button Content="{loc:Loc Form_Create}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary"
+                                   Command="{Binding AddAccountCommand}" shell:Form.Opens="{Binding ElementName=AccountForm}" />
+                    </StackPanel>
+                    <shell:FormHost x:Name="AccountForm" Title="{loc:Loc Acc_TabChart}" FormWidth="520" PerItem="True"
+                                    NewItems="{Binding ChartRows}" SelectedItem="{Binding SelectedItem, ElementName=AccountGrid}" SaveCommand="{Binding SaveAccountCommand}">
+                        <shell:FormHost.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <shell:Field Label="{loc:Loc InvSetup_Code}">
+                                        <ui:TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" MaxLength="20" Margin="{Binding Indent}"
+                                        AutomationProperties.Name="{loc:Loc InvSetup_Code}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc Hrm_Name}">
+                                        <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="150" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc Acc_Class}">
+                                        <ComboBox ItemsSource="{Binding Classes}" SelectedItem="{Binding Class}" DisplayMemberPath="Label"
+                                        AutomationProperties.Name="{loc:Loc Acc_Class}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc Acc_Parent}">
+                                        <ComboBox ItemsSource="{Binding Parents}" SelectedItem="{Binding Parent}" DisplayMemberPath="Label" IsTextSearchEnabled="True" AutomationProperties.Name="{loc:Loc Acc_Parent}" />
+                                    </shell:Field>
+                                    <CheckBox Content="{loc:Loc Acc_Manual}" Margin="0,0,0,10" IsChecked="{Binding AllowManual}" AutomationProperties.Name="{loc:Loc Acc_Manual}" />
+                                    <CheckBox Content="{loc:Loc Acc_Control}" Margin="0,0,0,10" IsChecked="{Binding IsControl}" AutomationProperties.Name="{loc:Loc Acc_Control}" />
+                                    <CheckBox Content="{loc:Loc Common_Active}" Margin="0,0,0,10" IsChecked="{Binding IsActive}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </shell:FormHost.ContentTemplate>
+                    </shell:FormHost>
+                    <DataGrid x:Name="AccountGrid" ItemsSource="{Binding ChartRows}" IsReadOnly="True" AutoGenerateColumns="False"
+                              shell:Form.EditOnDoubleClick="{Binding ElementName=AccountForm}" AutomationProperties.Name="{loc:Loc Acc_TabChart}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc InvSetup_Code}" Binding="{Binding Code}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Hrm_Name}" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_Class}" Binding="{Binding Class.Label}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Acc_Parent}" Binding="{Binding Parent.Label}" Width="*" />
+                            <DataGridCheckBoxColumn Header="{loc:Loc Acc_Manual}" Binding="{Binding AllowManual, Mode=OneWay}" Width="90" />
+                            <DataGridCheckBoxColumn Header="{loc:Loc Acc_Control}" Binding="{Binding IsControl, Mode=OneWay}" Width="90" />
+                            <DataGridCheckBoxColumn Header="{loc:Loc Common_Active}" Binding="{Binding IsActive, Mode=OneWay}" Width="90" />
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </DockPanel>
             </TabItem>
 
@@ -550,13 +552,18 @@
             <!-- Budgets -->
             <TabItem Header="{loc:Loc Bud_Tab}">
                 <Grid Margin="0,12,0,0">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="330" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock Text="{loc:Loc Acc_Account}" Margin="0,0,0,4" />
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="0" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <shell:FormHost x:Name="BudgetForm" Title="{loc:Loc Bud_Tab}" FormWidth="520" SaveCommand="{Binding SaveBudgetCommand}">
+                    <StackPanel IsEnabled="{Binding CanManage}">
+                        <UniformGrid Style="{StaticResource FormGrid}">
+                            <shell:Field Label="{loc:Loc Acc_Account}" IsRequired="True">
                         <ComboBox ItemsSource="{Binding PostableAccounts}" SelectedItem="{Binding BudgetAccount}" DisplayMemberPath="Label" IsTextSearchEnabled="True"
                                   AutomationProperties.Name="{loc:Loc Acc_Account}" />
-                        <TextBlock Text="{loc:Loc Sal_Year}" Margin="0,8,0,4" />
+                            </shell:Field>
+                            <shell:Field Label="{loc:Loc Sal_Year}" IsRequired="True">
                         <ui:NumberBox Value="{Binding BudgetYear, UpdateSourceTrigger=PropertyChanged}" Minimum="2000" Maximum="2100" MaxDecimalPlaces="0" AutomationProperties.Name="{loc:Loc Sal_Year}" />
+                            </shell:Field>
+                        </UniformGrid>
                         <ItemsControl ItemsSource="{Binding BudgetMonths}" Margin="0,8,0,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -569,12 +576,13 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <ui:Button Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Margin="0,10,0,0" Command="{Binding SaveBudgetCommand}"
-                                   IsEnabled="{Binding CanManage}" />
                     </StackPanel>
+                    </shell:FormHost>
                     <DockPanel Grid.Column="2">
-                        <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Trs_Show}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadBudgetsCommand}"
-                                   Margin="0,0,0,8" />
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                            <ui:Button Content="{loc:Loc Trs_Show}" Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadBudgetsCommand}" Margin="0,0,8,0" />
+                            <ui:Button Content="{loc:Loc Bud_Budget}" Icon="{ui:SymbolIcon Edit24}" Appearance="Primary" IsEnabled="{Binding CanManage}" shell:Form.Opens="{Binding ElementName=BudgetForm}" />
+                        </StackPanel>
                         <DataGrid ItemsSource="{Binding BudgetRows}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Bud_Tab}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{loc:Loc InvSetup_Code}" Binding="{Binding AccountCode}" Width="70" />
@@ -593,13 +601,13 @@
                 <Grid Margin="0,12,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="320" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <DockPanel>
-                        <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" Visibility="{Binding CanClose, Converter={StaticResource BoolToVisibility}}">
-                            <TextBlock Text="{loc:Loc Fis_NewYear}" Margin="0,0,0,4" />
-                            <StackPanel Orientation="Horizontal">
-                                <DatePicker SelectedDate="{Binding NewYearStart}" Width="150" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Fis_NewYear}" />
-                                <ui:Button Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Command="{Binding CreateYearCommand}" />
-                            </StackPanel>
-                        </StackPanel>
+                        <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Right" Content="{loc:Loc Fis_NewYear}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary" Margin="0,0,0,8"
+                                   Visibility="{Binding CanClose, Converter={StaticResource BoolToVisibility}}" shell:Form.Opens="{Binding ElementName=NewYearForm}" />
+                        <shell:FormHost x:Name="NewYearForm" Title="{loc:Loc Fis_NewYear}" FormWidth="420" SaveCommand="{Binding CreateYearCommand}">
+                            <shell:Field Label="{loc:Loc Fis_NewYear}" IsRequired="True">
+                                <DatePicker SelectedDate="{Binding NewYearStart}" AutomationProperties.Name="{loc:Loc Fis_NewYear}" />
+                            </shell:Field>
+                        </shell:FormHost>
                         <ListBox ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" AutomationProperties.Name="{loc:Loc Fis_Tab}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>

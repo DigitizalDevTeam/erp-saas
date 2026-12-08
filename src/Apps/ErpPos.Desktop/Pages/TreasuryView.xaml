@@ -5,6 +5,7 @@
              xmlns:shell="clr-namespace:ErpPos.Desktop.Shell"
              xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
     <UserControl.Resources>
+        <shell:NotNullConverter x:Key="NotNull" />
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <shell:InverseBoolConverter x:Key="InverseBool" />
         <shell:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
@@ -32,66 +33,66 @@
             <!-- Accounts with their balance -->
             <TabItem Header="{loc:Loc Trs_TabAccounts}">
                 <DockPanel Margin="0,12,0,0">
-                    <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8" Command="{Binding AddAccountCommand}"
-                               Visibility="{Binding CanManage, Converter={StaticResource BoolToVisibility}}" />
-                    <ScrollViewer Style="{StaticResource TableScroll}">
-                        <StackPanel>
-                            <Border Style="{StaticResource TableHeader}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="1.4*" /><ColumnDefinition Width="1.4*" />
-                                        <ColumnDefinition Width="1.4*" /><ColumnDefinition Width="1.4*" /><ColumnDefinition Width="1.2*" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{loc:Loc InvSetup_Code}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="1" Text="{loc:Loc Hrm_Name}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="2" Text="{loc:Loc PosSetup_Kind}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="3" Text="{loc:Loc Hrm_Branch}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="4" Text="{loc:Loc Trs_Bank}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="5" Text="{loc:Loc Trs_AccountNo}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="6" Text="{loc:Loc Trs_Balance}" Style="{StaticResource Th}" TextAlignment="Right" />
-                                    <TextBlock Grid.Column="7" Text="{loc:Loc Common_Active}" Style="{StaticResource Th}" />
-                                </Grid>
-                            </Border>
-                            <ItemsControl ItemsSource="{Binding Accounts}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Style="{StaticResource TableRow}">
-                                            <Grid IsEnabled="{Binding DataContext.CanManage, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="1.4*" /><ColumnDefinition Width="1.4*" />
-                                                    <ColumnDefinition Width="1.4*" /><ColumnDefinition Width="1.4*" /><ColumnDefinition Width="1.2*" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" />
-                                                </Grid.ColumnDefinitions>
-                                                <ui:TextBox Grid.Column="0" Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" MaxLength="20" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc InvSetup_Code}" />
-                                                <ui:TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
-                                                <ComboBox Grid.Column="2" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" DisplayMemberPath="Label" Margin="0,1,8,1"
-                                                          IsEnabled="{Binding IsDrawer, Converter={StaticResource InverseBool}}" AutomationProperties.Name="{loc:Loc PosSetup_Kind}">
-                                                    <ComboBox.Style>
-                                                        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsDrawer}" Value="True">
-                                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </ComboBox.Style>
-                                                </ComboBox>
-                                                <TextBlock Grid.Column="2" Text="{loc:Loc MoneyAcc_3}" VerticalAlignment="Center" Margin="2,0,8,0"
-                                                           Visibility="{Binding IsDrawer, Converter={StaticResource BoolToVisibility}}" />
-                                                <ComboBox Grid.Column="3" ItemsSource="{Binding Branches}" SelectedItem="{Binding Branch}" DisplayMemberPath="Label" Margin="0,1,8,1"
-                                                          IsEnabled="{Binding IsDrawer, Converter={StaticResource InverseBool}}" AutomationProperties.Name="{loc:Loc Hrm_Branch}" />
-                                                <ui:TextBox Grid.Column="4" Text="{Binding BankName, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Trs_Bank}" />
-                                                <ui:TextBox Grid.Column="5" Text="{Binding AccountNumber, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Trs_AccountNo}" />
-                                                <TextBlock Grid.Column="6" Text="{Binding BalanceText}" Style="{StaticResource NumCell}" FontWeight="SemiBold" Margin="0,0,10,0" />
-                                                <CheckBox Grid.Column="7" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
-                                                <ui:Button Grid.Column="8" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
-                                                           Command="{Binding DataContext.SaveAccountCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </ScrollViewer>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                        <ui:Button Content="{loc:Loc Form_Edit}" Icon="{ui:SymbolIcon Edit24}" Margin="0,0,6,0"
+                                   IsEnabled="{Binding SelectedItem, ElementName=AccountGrid, Converter={StaticResource NotNull}}" shell:Form.Edits="{Binding ElementName=AccountForm}" />
+                        <ui:Button Content="{loc:Loc Form_Create}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary"
+                                   Command="{Binding AddAccountCommand}" shell:Form.Opens="{Binding ElementName=AccountForm}" />
+                    </StackPanel>
+                    <shell:FormHost x:Name="AccountForm" Title="{loc:Loc Trs_TabAccounts}" FormWidth="520" PerItem="True"
+                                    NewItems="{Binding Accounts}" SelectedItem="{Binding SelectedItem, ElementName=AccountGrid}" SaveCommand="{Binding SaveAccountCommand}">
+                        <shell:FormHost.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <shell:Field Label="{loc:Loc InvSetup_Code}">
+                                        <ui:TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" MaxLength="20" AutomationProperties.Name="{loc:Loc InvSetup_Code}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc Hrm_Name}">
+                                        <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc PosSetup_Kind}" Visibility="{Binding IsDrawer, Converter={StaticResource InverseBoolToVisibility}}">
+                                        <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" DisplayMemberPath="Label"
+                                        IsEnabled="{Binding IsDrawer, Converter={StaticResource InverseBool}}" AutomationProperties.Name="{loc:Loc PosSetup_Kind}">
+                                        <ComboBox.Style>
+                                        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                                        <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDrawer}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        </Style.Triggers>
+                                        </Style>
+                                        </ComboBox.Style>
+                                        </ComboBox>
+                                    </shell:Field>
+                                    <TextBlock Text="{loc:Loc MoneyAcc_3}" Margin="0,0,0,12" Visibility="{Binding IsDrawer, Converter={StaticResource BoolToVisibility}}" />
+                                    <shell:Field Label="{loc:Loc Hrm_Branch}">
+                                        <ComboBox ItemsSource="{Binding Branches}" SelectedItem="{Binding Branch}" DisplayMemberPath="Label"
+                                        IsEnabled="{Binding IsDrawer, Converter={StaticResource InverseBool}}" AutomationProperties.Name="{loc:Loc Hrm_Branch}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc Trs_Bank}">
+                                        <ui:TextBox Text="{Binding BankName, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" AutomationProperties.Name="{loc:Loc Trs_Bank}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc Trs_AccountNo}">
+                                        <ui:TextBox Text="{Binding AccountNumber, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" AutomationProperties.Name="{loc:Loc Trs_AccountNo}" />
+                                    </shell:Field>
+                                    <CheckBox Content="{loc:Loc Common_Active}" Margin="0,0,0,10" IsChecked="{Binding IsActive}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </shell:FormHost.ContentTemplate>
+                    </shell:FormHost>
+                    <DataGrid x:Name="AccountGrid" ItemsSource="{Binding Accounts}" IsReadOnly="True" AutoGenerateColumns="False"
+                              shell:Form.EditOnDoubleClick="{Binding ElementName=AccountForm}" AutomationProperties.Name="{loc:Loc Trs_TabAccounts}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc InvSetup_Code}" Binding="{Binding Code}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Hrm_Name}" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc PosSetup_Kind}" Binding="{Binding Kind.Label}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Hrm_Branch}" Binding="{Binding Branch.Label}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Trs_Bank}" Binding="{Binding BankName}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Trs_AccountNo}" Binding="{Binding AccountNumber}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Trs_Balance}" Binding="{Binding BalanceText}" Width="*" />
+                            <DataGridCheckBoxColumn Header="{loc:Loc Common_Active}" Binding="{Binding IsActive, Mode=OneWay}" Width="90" />
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </DockPanel>
             </TabItem>
 
@@ -131,34 +132,42 @@
                                 </ItemsPanelTemplate>
                             </ListBox.ItemsPanel>
                         </ListBox>
-                        <TextBlock Text="{Binding EntryAccountLabel}" Margin="0,0,0,4" />
-                        <ComboBox ItemsSource="{Binding EntryAccounts}" SelectedItem="{Binding EntryAccount}" DisplayMemberPath="Label" AutomationProperties.Name="{Binding EntryAccountLabel}" />
+                        <shell:Field Label="{Binding EntryAccountLabel}">
+                            <ComboBox ItemsSource="{Binding EntryAccounts}" SelectedItem="{Binding EntryAccount}" DisplayMemberPath="Label" AutomationProperties.Name="{Binding EntryAccountLabel}" />
+                        </shell:Field>
                         <StackPanel Visibility="{Binding EntryIsTransfer, Converter={StaticResource BoolToVisibility}}" Margin="0,8,0,0">
-                            <TextBlock Text="{loc:Loc Trs_ToAccount}" Margin="0,0,0,4" />
-                            <ComboBox ItemsSource="{Binding EntryAccounts}" SelectedItem="{Binding EntryToAccount}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Trs_ToAccount}" />
+                            <shell:Field Label="{loc:Loc Trs_ToAccount}">
+                                <ComboBox ItemsSource="{Binding EntryAccounts}" SelectedItem="{Binding EntryToAccount}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Trs_ToAccount}" />
+                            </shell:Field>
                         </StackPanel>
                         <Grid Margin="0,8,0,0">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="{loc:Loc Pos_Amount}" Margin="0,0,0,4" />
-                                <ui:NumberBox Value="{Binding EntryAmount, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False"
-                                              AutomationProperties.Name="{loc:Loc Pos_Amount}" />
+                                <shell:Field Label="{loc:Loc Pos_Amount}">
+                                    <ui:NumberBox Value="{Binding EntryAmount, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False"
+                                                  AutomationProperties.Name="{loc:Loc Pos_Amount}" />
+                                </shell:Field>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="{loc:Loc Trs_Date}" Margin="0,0,0,4" />
-                                <DatePicker SelectedDate="{Binding EntryDate}" AutomationProperties.Name="{loc:Loc Trs_Date}" />
+                                <shell:Field Label="{loc:Loc Trs_Date}">
+                                    <DatePicker SelectedDate="{Binding EntryDate}" AutomationProperties.Name="{loc:Loc Trs_Date}" />
+                                </shell:Field>
                             </StackPanel>
                         </Grid>
                         <StackPanel Visibility="{Binding EntryIsTransfer, Converter={StaticResource InverseBoolToVisibility}}" Margin="0,8,0,0">
-                            <TextBlock Text="{loc:Loc Trs_Counterparty}" Margin="0,0,0,4" />
-                            <ui:TextBox Text="{Binding EntryCounterparty, UpdateSourceTrigger=PropertyChanged}" MaxLength="150" AutomationProperties.Name="{loc:Loc Trs_Counterparty}" />
-                            <TextBlock Text="{loc:Loc Trs_Category}" Margin="0,8,0,4" />
-                            <ui:TextBox Text="{Binding EntryCategory, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" AutomationProperties.Name="{loc:Loc Trs_Category}" />
+                            <shell:Field Label="{loc:Loc Trs_Counterparty}">
+                                <ui:TextBox Text="{Binding EntryCounterparty, UpdateSourceTrigger=PropertyChanged}" MaxLength="150" AutomationProperties.Name="{loc:Loc Trs_Counterparty}" />
+                            </shell:Field>
+                            <shell:Field Label="{loc:Loc Trs_Category}">
+                                <ui:TextBox Text="{Binding EntryCategory, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" AutomationProperties.Name="{loc:Loc Trs_Category}" />
+                            </shell:Field>
                         </StackPanel>
-                        <TextBlock Text="{loc:Loc Trs_Reference}" Margin="0,8,0,4" />
-                        <ui:TextBox Text="{Binding EntryReference, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" AutomationProperties.Name="{loc:Loc Trs_Reference}" />
-                        <TextBlock Text="{loc:Loc Pos_Note}" Margin="0,8,0,4" />
-                        <ui:TextBox Text="{Binding EntryNote, UpdateSourceTrigger=PropertyChanged}" MaxLength="500" AutomationProperties.Name="{loc:Loc Pos_Note}" />
+                        <shell:Field Label="{loc:Loc Trs_Reference}">
+                            <ui:TextBox Text="{Binding EntryReference, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" AutomationProperties.Name="{loc:Loc Trs_Reference}" />
+                        </shell:Field>
+                        <shell:Field Label="{loc:Loc Pos_Note}">
+                            <ui:TextBox Text="{Binding EntryNote, UpdateSourceTrigger=PropertyChanged}" MaxLength="500" AutomationProperties.Name="{loc:Loc Pos_Note}" />
+                        </shell:Field>
                         <ui:Button Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Margin="0,14,0,0" Command="{Binding SaveEntryCommand}" />
                     </StackPanel>
                 </ScrollViewer>

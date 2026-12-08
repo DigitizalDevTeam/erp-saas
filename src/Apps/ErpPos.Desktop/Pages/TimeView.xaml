@@ -7,9 +7,7 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <shell:InverseBoolConverter x:Key="InverseBool" />
-        <Style x:Key="Lbl" TargetType="TextBlock">
-            <Setter Property="Margin" Value="0,6,0,2" />
-        </Style>
+        <shell:NotNullConverter x:Key="NotNull" />
     </UserControl.Resources>
     <DockPanel Margin="{StaticResource Page.Padding}">
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" Margin="0,8,0,0" TextWrapping="Wrap">
@@ -67,63 +65,84 @@
 
             <!-- 1: leave requests -->
             <TabItem Header="{loc:Loc Time_TabLeave}">
-                <Grid Margin="0,10,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="14" />
-                        <ColumnDefinition Width="340" />
-                    </Grid.ColumnDefinitions>
-                    <DockPanel>
-                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                            <ComboBox ItemsSource="{Binding LeaveFilters}" SelectedItem="{Binding LeaveFilter}" DisplayMemberPath="Label" Width="160" Margin="0,0,8,0"
-                                      AutomationProperties.Name="{loc:Loc Col_Status}" />
-                        </WrapPanel>
-                        <Border DockPanel.Dock="Bottom" Padding="10" Margin="0,8,0,0" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
-                                IsEnabled="{Binding CanApprove}">
-                            <DockPanel>
-                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <ui:Button Content="{loc:Loc Leave_Approve}" Icon="{ui:SymbolIcon Checkmark24}" Appearance="Primary" Margin="8,0,6,0" Command="{Binding ApproveLeaveCommand}" />
-                                    <ui:Button Content="{loc:Loc Leave_Reject}" Icon="{ui:SymbolIcon Dismiss24}" Margin="0,0,6,0" Command="{Binding RejectLeaveCommand}" />
-                                    <ui:Button Content="{loc:Loc Pay_Delete}" Icon="{ui:SymbolIcon Delete24}" Command="{Binding DeleteLeaveCommand}" />
-                                </StackPanel>
-                                <ui:TextBox Text="{Binding LeaveRemark, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Loc Leave_Remark}" AutomationProperties.Name="{loc:Loc Leave_Remark}" />
-                            </DockPanel>
-                        </Border>
-                        <DataGrid ItemsSource="{Binding Leaves}" SelectedItem="{Binding SelectedLeave}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Time_TabLeave}">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="{loc:Loc Hrm_FullName}" Binding="{Binding Leave.FullName}" Width="*" />
-                                <DataGridTextColumn Header="{loc:Loc Leave_Type}" Binding="{Binding Leave.LeaveType}" Width="120" />
-                                <DataGridTextColumn Header="{loc:Loc Leave_Start}" Binding="{Binding Leave.Start, StringFormat=d}" Width="95" />
-                                <DataGridTextColumn Header="{loc:Loc Leave_End}" Binding="{Binding Leave.End, StringFormat=d}" Width="95" />
-                                <DataGridTextColumn Header="{loc:Loc Leave_Days}" Binding="{Binding Leave.Days}" Width="55" ElementStyle="{StaticResource NumCell}" />
-                                <DataGridTextColumn Header="{loc:Loc Leave_Reason}" Binding="{Binding Leave.Reason}" Width="160" />
-                                <DataGridTextColumn Header="{loc:Loc Col_Status}" Binding="{Binding Status}" Width="90" />
-                                <DataGridTextColumn Header="{loc:Loc Leave_Remark}" Binding="{Binding Leave.Remark}" Width="140" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                <!-- erp-saas: the list full width; "New leave" and "Action" (approve / reject) open windows. -->
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <ui:Button Content="{loc:Loc Pay_Delete}" Icon="{ui:SymbolIcon Delete24}" Margin="0,0,6,0" Command="{Binding DeleteLeaveCommand}"
+                                       IsEnabled="{Binding CanApprove}" />
+                            <ui:Button Content="{loc:Loc Leave_Approve}" Icon="{ui:SymbolIcon Checkmark24}" Margin="0,0,6,0"
+                                       IsEnabled="{Binding CanApprove}" shell:Form.Edits="{Binding ElementName=LeaveActionForm}" />
+                            <ui:Button Content="{loc:Loc Leave_New}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary"
+                                       IsEnabled="{Binding CanManage}" shell:Form.Opens="{Binding ElementName=LeaveForm}" />
+                        </StackPanel>
+                        <ComboBox ItemsSource="{Binding LeaveFilters}" SelectedItem="{Binding LeaveFilter}" DisplayMemberPath="Label" Width="160" HorizontalAlignment="Left"
+                                  AutomationProperties.Name="{loc:Loc Col_Status}" />
                     </DockPanel>
-                    <StackPanel Grid.Column="2" IsEnabled="{Binding CanManage}">
-                        <TextBlock Text="{loc:Loc Leave_New}" FontWeight="SemiBold" FontSize="15" />
-                        <TextBlock Text="{loc:Loc Nav_Employees}" Style="{StaticResource Lbl}" />
-                        <ComboBox ItemsSource="{Binding Employees}" SelectedItem="{Binding LeaveEmployee}" DisplayMemberPath="FullName" IsEditable="True" IsTextSearchEnabled="True"
-                                  TextSearch.TextPath="FullName" AutomationProperties.Name="{loc:Loc Nav_Employees}" />
-                        <TextBlock Text="{loc:Loc Leave_Type}" Style="{StaticResource Lbl}" />
-                        <ComboBox ItemsSource="{Binding LeaveTypes}" SelectedItem="{Binding LeaveType}" DisplayMemberPath="Name" AutomationProperties.Name="{loc:Loc Leave_Type}" />
-                        <UniformGrid Columns="2">
-                            <StackPanel Margin="0,0,4,0">
-                                <TextBlock Text="{loc:Loc Leave_Start}" Style="{StaticResource Lbl}" />
-                                <DatePicker SelectedDate="{Binding LeaveStart}" AutomationProperties.Name="{loc:Loc Leave_Start}" />
-                            </StackPanel>
-                            <StackPanel Margin="4,0,0,0">
-                                <TextBlock Text="{loc:Loc Leave_End}" Style="{StaticResource Lbl}" />
-                                <DatePicker SelectedDate="{Binding LeaveEnd}" AutomationProperties.Name="{loc:Loc Leave_End}" />
-                            </StackPanel>
-                        </UniformGrid>
-                        <TextBlock Text="{loc:Loc Leave_Reason}" Style="{StaticResource Lbl}" />
-                        <ui:TextBox Text="{Binding LeaveReason}" AcceptsReturn="True" MinHeight="60" TextWrapping="Wrap" AutomationProperties.Name="{loc:Loc Leave_Reason}" />
-                        <ui:Button Content="{loc:Loc Leave_Submit}" Icon="{ui:SymbolIcon Send24}" Appearance="Primary" HorizontalAlignment="Stretch" Margin="0,10,0,0" Command="{Binding RequestLeaveCommand}" />
-                    </StackPanel>
-                </Grid>
+                    <shell:FormHost x:Name="LeaveForm" Title="{loc:Loc Leave_New}" FormWidth="600" SaveText="{loc:Loc Leave_Submit}"
+                                    SaveCommand="{Binding RequestLeaveCommand}" HasError="{Binding MessageIsError}" Message="{Binding Message}">
+                        <StackPanel>
+                            <UniformGrid Style="{StaticResource FormGrid}">
+                                <shell:Field Label="{loc:Loc Nav_Employees}" IsRequired="True">
+                                    <ComboBox ItemsSource="{Binding Employees}" SelectedItem="{Binding LeaveEmployee}" DisplayMemberPath="FullName" IsEditable="True" IsTextSearchEnabled="True"
+                                              TextSearch.TextPath="FullName" AutomationProperties.Name="{loc:Loc Nav_Employees}" />
+                                </shell:Field>
+                                <shell:Field Label="{loc:Loc Leave_Type}" IsRequired="True">
+                                    <ComboBox ItemsSource="{Binding LeaveTypes}" SelectedItem="{Binding LeaveType}" DisplayMemberPath="Name" AutomationProperties.Name="{loc:Loc Leave_Type}" />
+                                </shell:Field>
+                                <shell:Field Label="{loc:Loc Leave_Start}" IsRequired="True">
+                                    <DatePicker SelectedDate="{Binding LeaveStart}" AutomationProperties.Name="{loc:Loc Leave_Start}" />
+                                </shell:Field>
+                                <shell:Field Label="{loc:Loc Leave_End}" IsRequired="True">
+                                    <DatePicker SelectedDate="{Binding LeaveEnd}" AutomationProperties.Name="{loc:Loc Leave_End}" />
+                                </shell:Field>
+                            </UniformGrid>
+                            <shell:Field Label="{loc:Loc Leave_Reason}">
+                                <ui:TextBox Text="{Binding LeaveReason, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="70" TextWrapping="Wrap" AutomationProperties.Name="{loc:Loc Leave_Reason}" />
+                            </shell:Field>
+                        </StackPanel>
+                    </shell:FormHost>
+                    <shell:FormHost x:Name="LeaveActionForm" Title="{loc:Loc Leave_Approve}" FormWidth="520"
+                                    SaveText="{loc:Loc Leave_Approve}" SaveCommand="{Binding ApproveLeaveCommand}"
+                                    AltText="{loc:Loc Leave_Reject}" AltCommand="{Binding RejectLeaveCommand}"
+                                    HasError="{Binding MessageIsError}" Message="{Binding Message}">
+                        <StackPanel>
+                            <UniformGrid Style="{StaticResource FormGrid}">
+                                <shell:Field Label="{loc:Loc Hrm_FullName}">
+                                    <ui:TextBox Text="{Binding SelectedLeave.Leave.FullName, Mode=OneWay}" IsReadOnly="True" />
+                                </shell:Field>
+                                <shell:Field Label="{loc:Loc Leave_Type}">
+                                    <ui:TextBox Text="{Binding SelectedLeave.Leave.LeaveType, Mode=OneWay}" IsReadOnly="True" />
+                                </shell:Field>
+                                <shell:Field Label="{loc:Loc Leave_Start}">
+                                    <ui:TextBox Text="{Binding SelectedLeave.Leave.Start, Mode=OneWay, StringFormat=d}" IsReadOnly="True" />
+                                </shell:Field>
+                                <shell:Field Label="{loc:Loc Leave_End}">
+                                    <ui:TextBox Text="{Binding SelectedLeave.Leave.End, Mode=OneWay, StringFormat=d}" IsReadOnly="True" />
+                                </shell:Field>
+                            </UniformGrid>
+                            <shell:Field Label="{loc:Loc Leave_Reason}">
+                                <ui:TextBox Text="{Binding SelectedLeave.Leave.Reason, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" />
+                            </shell:Field>
+                            <shell:Field Label="{loc:Loc Leave_Remark}">
+                                <ui:TextBox Text="{Binding LeaveRemark, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="60" TextWrapping="Wrap" AutomationProperties.Name="{loc:Loc Leave_Remark}" />
+                            </shell:Field>
+                        </StackPanel>
+                    </shell:FormHost>
+                    <DataGrid ItemsSource="{Binding Leaves}" SelectedItem="{Binding SelectedLeave}" IsReadOnly="True" AutoGenerateColumns="False"
+                              shell:Form.EditOnDoubleClick="{Binding ElementName=LeaveActionForm}" AutomationProperties.Name="{loc:Loc Time_TabLeave}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Hrm_FullName}" Binding="{Binding Leave.FullName}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Leave_Type}" Binding="{Binding Leave.LeaveType}" Width="120" />
+                            <DataGridTextColumn Header="{loc:Loc Leave_Start}" Binding="{Binding Leave.Start, StringFormat=d}" Width="95" />
+                            <DataGridTextColumn Header="{loc:Loc Leave_End}" Binding="{Binding Leave.End, StringFormat=d}" Width="95" />
+                            <DataGridTextColumn Header="{loc:Loc Leave_Days}" Binding="{Binding Leave.Days}" Width="55" ElementStyle="{StaticResource NumCell}" />
+                            <DataGridTextColumn Header="{loc:Loc Leave_Reason}" Binding="{Binding Leave.Reason}" Width="160" />
+                            <DataGridTextColumn Header="{loc:Loc Col_Status}" Binding="{Binding Status}" Width="90" />
+                            <DataGridTextColumn Header="{loc:Loc Leave_Remark}" Binding="{Binding Leave.Remark}" Width="140" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
             </TabItem>
 
             <!-- 2: leave balances -->
@@ -137,6 +156,7 @@
                     <DataGrid ItemsSource="{Binding Balances}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Time_TabBalances}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="{loc:Loc Hrm_Code}" Binding="{Binding Code}" Width="70" />
+                            <DataGridTextColumn Header="{loc:Loc Hrm_Code}" Binding="{Binding Code}" Width="110" />
                             <DataGridTextColumn Header="{loc:Loc Hrm_FullName}" Binding="{Binding FullName}" Width="*" />
                             <DataGridTextColumn Header="{loc:Loc Leave_Type}" Binding="{Binding LeaveType}" Width="150" />
                             <DataGridTextColumn Header="{loc:Loc Leave_Allowed}" Binding="{Binding Allowed}" Width="80" ElementStyle="{StaticResource NumCell}" />
@@ -159,6 +179,7 @@
                     <DataGrid ItemsSource="{Binding Report}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Time_TabReport}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="{loc:Loc Hrm_Code}" Binding="{Binding Code}" Width="70" />
+                            <DataGridTextColumn Header="{loc:Loc Hrm_Code}" Binding="{Binding Code}" Width="110" />
                             <DataGridTextColumn Header="{loc:Loc Hrm_FullName}" Binding="{Binding FullName}" Width="*" />
                             <DataGridTextColumn Header="{loc:Loc AttStatus_0}" Binding="{Binding Present}" Width="75" ElementStyle="{StaticResource NumCell}" />
                             <DataGridTextColumn Header="{loc:Loc AttStatus_4}" Binding="{Binding HalfDays}" Width="75" ElementStyle="{StaticResource NumCell}" />
@@ -185,91 +206,124 @@
 
             <!-- 5: schedules -->
             <TabItem Header="{loc:Loc Time_TabSchedules}">
-                <Grid Margin="0,10,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="300" />
-                        <ColumnDefinition Width="14" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <DockPanel>
-                        <Border DockPanel.Dock="Bottom" Padding="10" Margin="0,8,0,0" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
-                                IsEnabled="{Binding CanManage}">
-                            <StackPanel>
-                                <TextBlock Text="{loc:Loc Time_CompanyHours}" FontWeight="SemiBold" />
-                                <UniformGrid Columns="2" Margin="0,4,0,0">
-                                    <ui:TextBox Text="{Binding CompanyStart}" Margin="0,0,4,0" AutomationProperties.Name="{loc:Loc Time_Start}" />
-                                    <ui:TextBox Text="{Binding CompanyEnd}" Margin="4,0,0,0" AutomationProperties.Name="{loc:Loc Time_End}" />
-                                </UniformGrid>
-                                <ui:Button Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" HorizontalAlignment="Stretch" Margin="0,6,0,0" Command="{Binding SaveCompanyHoursCommand}" />
-                            </StackPanel>
-                        </Border>
-                        <ListBox ItemsSource="{Binding Employees}" SelectedItem="{Binding ScheduleEmployee}" DisplayMemberPath="FullName" AutomationProperties.Name="{loc:Loc Nav_Employees}" />
+                <!-- erp-saas: the employee list; "Edit" opens the employee's schedule, "Company hours" the default hours. -->
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsEnabled="{Binding CanManage}">
+                            <ui:Button Content="{loc:Loc Time_CompanyHours}" Icon="{ui:SymbolIcon Clock24}" Margin="0,0,6,0"
+                                       shell:Form.Opens="{Binding ElementName=CompanyHoursForm}" />
+                            <ui:Button Content="{loc:Loc Form_Edit}" Icon="{ui:SymbolIcon Edit24}" Appearance="Primary"
+                                       IsEnabled="{Binding ScheduleEmployee, Converter={StaticResource NotNull}}" shell:Form.Edits="{Binding ElementName=ScheduleForm}" />
+                        </StackPanel>
+                        <TextBlock Text="{loc:Loc Nav_Employees}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
                     </DockPanel>
-                    <StackPanel Grid.Column="2" MaxWidth="700" HorizontalAlignment="Left" IsEnabled="{Binding CanManage}">
-                        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding ScheduleEmployee.FullName}" />
-                        <UniformGrid Columns="2">
-                            <StackPanel Margin="0,0,4,0">
-                                <TextBlock Text="{loc:Loc Time_ScheduleType}" Style="{StaticResource Lbl}" />
-                                <ComboBox ItemsSource="{Binding Schedules}" SelectedItem="{Binding Schedule}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Time_ScheduleType}" />
-                            </StackPanel>
-                            <StackPanel Margin="4,0,0,0">
-                                <TextBlock Text="{loc:Loc Time_Grace}" Style="{StaticResource Lbl}" />
-                                <ui:NumberBox Value="{Binding Grace}" Minimum="0" Maximum="1440" MaxDecimalPlaces="0" AutomationProperties.Name="{loc:Loc Time_Grace}" />
-                            </StackPanel>
+                    <shell:FormHost x:Name="CompanyHoursForm" Title="{loc:Loc Time_CompanyHours}" FormWidth="460"
+                                    SaveCommand="{Binding SaveCompanyHoursCommand}" HasError="{Binding MessageIsError}" Message="{Binding Message}">
+                        <UniformGrid Style="{StaticResource FormGrid}">
+                            <shell:Field Label="{loc:Loc Time_Start}" IsRequired="True">
+                                <ui:TextBox Text="{Binding CompanyStart, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Time_Start}" />
+                            </shell:Field>
+                            <shell:Field Label="{loc:Loc Time_End}" IsRequired="True">
+                                <ui:TextBox Text="{Binding CompanyEnd, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Time_End}" />
+                            </shell:Field>
                         </UniformGrid>
-                        <StackPanel Visibility="{Binding IsOffice, Converter={StaticResource BoolToVisibility}}">
-                            <TextBlock Text="{loc:Loc Time_OwnHours}" Style="{StaticResource Lbl}" />
-                            <UniformGrid Columns="2">
-                                <ui:TextBox Text="{Binding WorkStart}" PlaceholderText="{loc:Loc Time_Start}" Margin="0,0,4,0" AutomationProperties.Name="{loc:Loc Time_Start}" />
-                                <ui:TextBox Text="{Binding WorkEnd}" PlaceholderText="{loc:Loc Time_End}" Margin="4,0,0,0" AutomationProperties.Name="{loc:Loc Time_End}" />
+                    </shell:FormHost>
+                    <shell:FormHost x:Name="ScheduleForm" Title="{Binding ScheduleEmployee.FullName}" FormWidth="640"
+                                    SaveCommand="{Binding SaveScheduleCommand}" HasError="{Binding MessageIsError}" Message="{Binding Message}">
+                        <StackPanel>
+                            <UniformGrid Style="{StaticResource FormGrid}">
+                                <shell:Field Label="{loc:Loc Time_ScheduleType}" IsRequired="True">
+                                    <ComboBox ItemsSource="{Binding Schedules}" SelectedItem="{Binding Schedule}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Time_ScheduleType}" />
+                                </shell:Field>
+                                <shell:Field Label="{loc:Loc Time_Grace}">
+                                    <ui:NumberBox Value="{Binding Grace}" Minimum="0" Maximum="1440" MaxDecimalPlaces="0" AutomationProperties.Name="{loc:Loc Time_Grace}" />
+                                </shell:Field>
                             </UniformGrid>
+                            <StackPanel Visibility="{Binding IsOffice, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="{loc:Loc Time_OwnHours}" Style="{StaticResource FormSection}" />
+                                <UniformGrid Style="{StaticResource FormGrid}">
+                                    <shell:Field Label="{loc:Loc Time_Start}">
+                                        <ui:TextBox Text="{Binding WorkStart, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Time_Start}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc Time_End}">
+                                        <ui:TextBox Text="{Binding WorkEnd, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Time_End}" />
+                                    </shell:Field>
+                                </UniformGrid>
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding IsShift, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="{loc:Loc Time_Roster}" Style="{StaticResource FormSection}" />
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Time_Day}" Width="140" FontWeight="SemiBold" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Time_End}" Width="80" Margin="6,0,0,0" FontWeight="SemiBold" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Time_Start}" Width="80" Margin="6,0,0,0" FontWeight="SemiBold" />
+                                    <TextBlock Text="{loc:Loc Time_ShiftCode}" FontWeight="SemiBold" />
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding Roster}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,2">
+                                                <CheckBox DockPanel.Dock="Left" Content="{Binding DayName}" IsChecked="{Binding Works}" Width="140" />
+                                                <ui:TextBox DockPanel.Dock="Right" Text="{Binding End}" Width="80" Margin="6,0,0,0" IsEnabled="{Binding Works}" AutomationProperties.Name="{loc:Loc Time_End}" />
+                                                <ui:TextBox DockPanel.Dock="Right" Text="{Binding Start}" Width="80" Margin="6,0,0,0" IsEnabled="{Binding Works}" AutomationProperties.Name="{loc:Loc Time_Start}" />
+                                                <ui:TextBox Text="{Binding Code}" IsEnabled="{Binding Works}" AutomationProperties.Name="{loc:Loc Time_ShiftCode}" />
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
                         </StackPanel>
-                        <StackPanel Visibility="{Binding IsShift, Converter={StaticResource BoolToVisibility}}">
-                            <TextBlock Text="{loc:Loc Time_Roster}" FontWeight="SemiBold" Margin="0,12,0,4" />
-                            <ItemsControl ItemsSource="{Binding Roster}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <DockPanel Margin="0,2">
-                                            <CheckBox DockPanel.Dock="Left" Content="{Binding DayName}" IsChecked="{Binding Works}" Width="140" />
-                                            <ui:TextBox DockPanel.Dock="Right" Text="{Binding End}" Width="80" Margin="6,0,0,0" IsEnabled="{Binding Works}" AutomationProperties.Name="{loc:Loc Time_End}" />
-                                            <ui:TextBox DockPanel.Dock="Right" Text="{Binding Start}" Width="80" Margin="6,0,0,0" IsEnabled="{Binding Works}" AutomationProperties.Name="{loc:Loc Time_Start}" />
-                                            <ui:TextBox Text="{Binding Code}" PlaceholderText="{loc:Loc Time_ShiftCode}" IsEnabled="{Binding Works}" AutomationProperties.Name="{loc:Loc Time_ShiftCode}" />
-                                        </DockPanel>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                        <ui:Button Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" HorizontalAlignment="Stretch" Margin="0,12,0,0" Command="{Binding SaveScheduleCommand}" />
-                    </StackPanel>
-                </Grid>
+                    </shell:FormHost>
+                    <DataGrid ItemsSource="{Binding Employees}" SelectedItem="{Binding ScheduleEmployee}" IsReadOnly="True" AutoGenerateColumns="False"
+                              shell:Form.EditOnDoubleClick="{Binding ElementName=ScheduleForm}" AutomationProperties.Name="{loc:Loc Nav_Employees}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Hrm_Code}" Binding="{Binding Code}" Width="110" />
+                            <DataGridTextColumn Header="{loc:Loc Hrm_FullName}" Binding="{Binding FullName}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
             </TabItem>
 
             <!-- 6: holidays and leave types -->
             <TabItem Header="{loc:Loc Time_TabSetup}">
-                <Grid Margin="0,10,0,0">
+                <!-- erp-saas lists: title + Create / Edit on top, the table below; add / edit in a window. -->
+                <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="20" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <DockPanel>
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                            <ui:NumberBox DockPanel.Dock="Right" Value="{Binding HolidayYear}" Minimum="2000" Maximum="2100" MaxDecimalPlaces="0" Width="120" AutomationProperties.Name="{loc:Loc Time_Year}" />
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <ui:NumberBox Value="{Binding HolidayYear}" Minimum="2000" Maximum="2100" MaxDecimalPlaces="0" Width="120" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Time_Year}" />
+                                <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanManage}">
+                                    <ui:Button Content="{loc:Loc Form_Edit}" Icon="{ui:SymbolIcon Edit24}" Margin="0,0,6,0"
+                                               IsEnabled="{Binding SelectedHoliday, Converter={StaticResource NotNull}}" shell:Form.Edits="{Binding ElementName=HolidayForm}" />
+                                    <ui:Button Content="{loc:Loc Form_Create}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary"
+                                               Command="{Binding NewHolidayCommand}" shell:Form.Opens="{Binding ElementName=HolidayForm}" />
+                                </StackPanel>
+                            </StackPanel>
                             <TextBlock Text="{loc:Loc Time_Holidays}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
                         </DockPanel>
-                        <StackPanel DockPanel.Dock="Bottom" IsEnabled="{Binding CanManage}" Margin="0,8,0,0">
-                            <UniformGrid Columns="2">
-                                <DatePicker SelectedDate="{Binding HolidayDate}" Margin="0,0,4,0" AutomationProperties.Name="{loc:Loc Leave_Start}" />
-                                <DatePicker SelectedDate="{Binding HolidayEnd}" Margin="4,0,0,0" AutomationProperties.Name="{loc:Loc Leave_End}" />
-                            </UniformGrid>
-                            <ui:TextBox Text="{Binding HolidayName}" PlaceholderText="{loc:Loc Time_Occasion}" Margin="0,6,0,0" AutomationProperties.Name="{loc:Loc Time_Occasion}" />
-                            <WrapPanel Margin="0,6,0,0">
-                                <ui:Button Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Margin="0,0,6,0" Command="{Binding SaveHolidayCommand}" />
-                                <ui:Button Content="{loc:Loc Time_New}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,6,0" Command="{Binding NewHolidayCommand}" />
-                                <ui:Button Content="{loc:Loc Pay_Delete}" Icon="{ui:SymbolIcon Delete24}" Command="{Binding DeleteHolidayCommand}" />
-                            </WrapPanel>
-                        </StackPanel>
-                        <DataGrid ItemsSource="{Binding Holidays}" SelectedItem="{Binding SelectedHoliday}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Time_Holidays}">
+                        <shell:FormHost x:Name="HolidayForm" Title="{loc:Loc Time_Holidays}" FormWidth="560"
+                                        SaveCommand="{Binding SaveHolidayCommand}" DeleteCommand="{Binding DeleteHolidayCommand}"
+                                        HasError="{Binding MessageIsError}" Message="{Binding Message}">
+                            <StackPanel>
+                                <UniformGrid Style="{StaticResource FormGrid}">
+                                    <shell:Field Label="{loc:Loc Leave_Start}" IsRequired="True">
+                                        <DatePicker SelectedDate="{Binding HolidayDate}" AutomationProperties.Name="{loc:Loc Leave_Start}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc Leave_End}">
+                                        <DatePicker SelectedDate="{Binding HolidayEnd}" AutomationProperties.Name="{loc:Loc Leave_End}" />
+                                    </shell:Field>
+                                </UniformGrid>
+                                <shell:Field Label="{loc:Loc Time_Occasion}" IsRequired="True">
+                                    <ui:TextBox Text="{Binding HolidayName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Time_Occasion}" />
+                                </shell:Field>
+                            </StackPanel>
+                        </shell:FormHost>
+                        <DataGrid ItemsSource="{Binding Holidays}" SelectedItem="{Binding SelectedHoliday}" IsReadOnly="True" AutoGenerateColumns="False"
+                                  shell:Form.EditOnDoubleClick="{Binding ElementName=HolidayForm}" AutomationProperties.Name="{loc:Loc Time_Holidays}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{loc:Loc Leave_Start}" Binding="{Binding Date, StringFormat=d}" Width="100" />
                                 <DataGridTextColumn Header="{loc:Loc Leave_End}" Binding="{Binding EndDate, StringFormat=d}" Width="100" />
@@ -278,23 +332,32 @@
                         </DataGrid>
                     </DockPanel>
                     <DockPanel Grid.Column="2">
-                        <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Time_LeaveTypes}" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,6" />
-                        <StackPanel DockPanel.Dock="Bottom" IsEnabled="{Binding CanManage}" Margin="0,8,0,0">
-                            <DockPanel>
-                                <ui:NumberBox DockPanel.Dock="Right" Value="{Binding TypeDays}" Minimum="0" Maximum="366" MaxDecimalPlaces="0" Width="110" Margin="6,0,0,0"
-                                              AutomationProperties.Name="{loc:Loc Leave_DaysPerYear}" ToolTip="{loc:Loc Leave_DaysPerYear}" />
-                                <ui:TextBox Text="{Binding TypeName}" PlaceholderText="{loc:Loc Leave_Type}" AutomationProperties.Name="{loc:Loc Leave_Type}" />
-                            </DockPanel>
-                            <WrapPanel Margin="0,6,0,0">
-                                <CheckBox Content="{loc:Loc Leave_Paid}" IsChecked="{Binding TypePaid}" Margin="0,0,12,0" />
-                                <CheckBox Content="{loc:Loc Leave_Active}" IsChecked="{Binding TypeActive}" />
-                            </WrapPanel>
-                            <WrapPanel Margin="0,6,0,0">
-                                <ui:Button Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Margin="0,0,6,0" Command="{Binding SaveTypeCommand}" />
-                                <ui:Button Content="{loc:Loc Time_New}" Icon="{ui:SymbolIcon Add24}" Command="{Binding NewTypeCommand}" />
-                            </WrapPanel>
-                        </StackPanel>
-                        <DataGrid ItemsSource="{Binding LeaveTypes}" SelectedItem="{Binding SelectedType}" IsReadOnly="True" AutoGenerateColumns="False" AutomationProperties.Name="{loc:Loc Time_LeaveTypes}">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsEnabled="{Binding CanManage}">
+                                <ui:Button Content="{loc:Loc Form_Edit}" Icon="{ui:SymbolIcon Edit24}" Margin="0,0,6,0"
+                                           IsEnabled="{Binding SelectedType, Converter={StaticResource NotNull}}" shell:Form.Edits="{Binding ElementName=TypeForm}" />
+                                <ui:Button Content="{loc:Loc Form_Create}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary"
+                                           Command="{Binding NewTypeCommand}" shell:Form.Opens="{Binding ElementName=TypeForm}" />
+                            </StackPanel>
+                            <TextBlock Text="{loc:Loc Time_LeaveTypes}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <shell:FormHost x:Name="TypeForm" Title="{loc:Loc Time_LeaveTypes}" FormWidth="520"
+                                        SaveCommand="{Binding SaveTypeCommand}" HasError="{Binding MessageIsError}" Message="{Binding Message}">
+                            <StackPanel>
+                                <shell:Field Label="{loc:Loc Leave_Type}" IsRequired="True">
+                                    <ui:TextBox Text="{Binding TypeName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Leave_Type}" />
+                                </shell:Field>
+                                <shell:Field Label="{loc:Loc Leave_DaysPerYear}">
+                                    <ui:NumberBox Value="{Binding TypeDays}" Minimum="0" Maximum="366" MaxDecimalPlaces="0" AutomationProperties.Name="{loc:Loc Leave_DaysPerYear}" />
+                                </shell:Field>
+                                <WrapPanel>
+                                    <CheckBox Content="{loc:Loc Leave_Paid}" IsChecked="{Binding TypePaid}" Margin="0,0,16,0" />
+                                    <CheckBox Content="{loc:Loc Leave_Active}" IsChecked="{Binding TypeActive}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </shell:FormHost>
+                        <DataGrid ItemsSource="{Binding LeaveTypes}" SelectedItem="{Binding SelectedType}" IsReadOnly="True" AutoGenerateColumns="False"
+                                  shell:Form.EditOnDoubleClick="{Binding ElementName=TypeForm}" AutomationProperties.Name="{loc:Loc Time_LeaveTypes}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{loc:Loc Leave_Type}" Binding="{Binding Name}" Width="*" />
                                 <DataGridTextColumn Header="{loc:Loc Leave_DaysPerYear}" Binding="{Binding DaysPerYear}" Width="110" ElementStyle="{StaticResource NumCell}" />

@@ -5,6 +5,7 @@
              xmlns:shell="clr-namespace:ErpPos.Desktop.Shell"
              xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
     <UserControl.Resources>
+        <shell:NotNullConverter x:Key="NotNull" />
         <shell:InverseBoolConverter x:Key="InverseBool" />
         <Style x:Key="TableScroll" TargetType="ScrollViewer">
             <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
@@ -32,51 +33,52 @@
                 <DockPanel Margin="0,12,0,0">
                     <TextBlock DockPanel.Dock="Top" Text="{loc:Loc PosSetup_MethodsHint}" TextWrapping="Wrap" Margin="0,0,0,8"
                                FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8" Command="{Binding AddMethodCommand}" />
-                    <ScrollViewer Style="{StaticResource TableScroll}">
-                        <StackPanel>
-                            <Border Style="{StaticResource TableHeader}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="1.8*" /><ColumnDefinition Width="1.9*" /><ColumnDefinition Width="96" />
-                                        <ColumnDefinition Width="72" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{loc:Loc InvSetup_Code}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="1" Text="{loc:Loc Hrm_Name}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="2" Text="{loc:Loc PosSetup_Kind}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="3" Text="{loc:Loc PosSetup_NeedsRef}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="4" Text="{loc:Loc PosSetup_Sort}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="5" Text="{loc:Loc PosSetup_Account}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="6" Text="{loc:Loc Common_Active}" Style="{StaticResource Th}" />
-                                </Grid>
-                            </Border>
-                            <ItemsControl ItemsSource="{Binding Methods}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Style="{StaticResource TableRow}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="1.8*" /><ColumnDefinition Width="1.9*" /><ColumnDefinition Width="96" />
-                                                    <ColumnDefinition Width="72" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" />
-                                                </Grid.ColumnDefinitions>
-                                                <ui:TextBox Grid.Column="0" Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" MaxLength="20" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc InvSetup_Code}" />
-                                                <ui:TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
-                                                <ComboBox Grid.Column="2" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" DisplayMemberPath="Label" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc PosSetup_Kind}" />
-                                                <CheckBox Grid.Column="3" IsChecked="{Binding NeedsReference}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc PosSetup_NeedsRef}" />
-                                                <ui:NumberBox Grid.Column="4" Value="{Binding Sort, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" MinWidth="0" Margin="0,1,8,1"
-                                                              SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc PosSetup_Sort}" />
-                                                <ComboBox Grid.Column="5" ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" DisplayMemberPath="Label" Margin="0,1,8,1"
-                                                          IsEnabled="{Binding IsCash, Converter={StaticResource InverseBool}}" AutomationProperties.Name="{loc:Loc PosSetup_Account}" />
-                                                <CheckBox Grid.Column="6" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
-                                                <ui:Button Grid.Column="7" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
-                                                           Command="{Binding DataContext.SaveMethodCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </ScrollViewer>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                        <ui:Button Content="{loc:Loc Form_Edit}" Icon="{ui:SymbolIcon Edit24}" Margin="0,0,6,0"
+                                   IsEnabled="{Binding SelectedItem, ElementName=MethodGrid, Converter={StaticResource NotNull}}" shell:Form.Edits="{Binding ElementName=MethodForm}" />
+                        <ui:Button Content="{loc:Loc Form_Create}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary"
+                                   Command="{Binding AddMethodCommand}" shell:Form.Opens="{Binding ElementName=MethodForm}" />
+                    </StackPanel>
+                    <shell:FormHost x:Name="MethodForm" Title="{loc:Loc PosSetup_TabMethods}" FormWidth="520" PerItem="True"
+                                    NewItems="{Binding Methods}" SelectedItem="{Binding SelectedItem, ElementName=MethodGrid}" SaveCommand="{Binding SaveMethodCommand}">
+                        <shell:FormHost.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <shell:Field Label="{loc:Loc InvSetup_Code}">
+                                        <ui:TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" MaxLength="20" AutomationProperties.Name="{loc:Loc InvSetup_Code}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc Hrm_Name}">
+                                        <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc PosSetup_Kind}">
+                                        <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc PosSetup_Kind}" />
+                                    </shell:Field>
+                                    <CheckBox Content="{loc:Loc PosSetup_NeedsRef}" Margin="0,0,0,10" IsChecked="{Binding NeedsReference}" AutomationProperties.Name="{loc:Loc PosSetup_NeedsRef}" />
+                                    <shell:Field Label="{loc:Loc PosSetup_Sort}">
+                                        <ui:NumberBox Value="{Binding Sort, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" MinWidth="0"
+                                        SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc PosSetup_Sort}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc PosSetup_Account}">
+                                        <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" DisplayMemberPath="Label"
+                                        IsEnabled="{Binding IsCash, Converter={StaticResource InverseBool}}" AutomationProperties.Name="{loc:Loc PosSetup_Account}" />
+                                    </shell:Field>
+                                    <CheckBox Content="{loc:Loc Common_Active}" Margin="0,0,0,10" IsChecked="{Binding IsActive}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </shell:FormHost.ContentTemplate>
+                    </shell:FormHost>
+                    <DataGrid x:Name="MethodGrid" ItemsSource="{Binding Methods}" IsReadOnly="True" AutoGenerateColumns="False"
+                              shell:Form.EditOnDoubleClick="{Binding ElementName=MethodForm}" AutomationProperties.Name="{loc:Loc PosSetup_TabMethods}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc InvSetup_Code}" Binding="{Binding Code}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Hrm_Name}" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc PosSetup_Kind}" Binding="{Binding Kind.Label}" Width="*" />
+                            <DataGridCheckBoxColumn Header="{loc:Loc PosSetup_NeedsRef}" Binding="{Binding NeedsReference, Mode=OneWay}" Width="90" />
+                            <DataGridTextColumn Header="{loc:Loc PosSetup_Sort}" Binding="{Binding Sort}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc PosSetup_Account}" Binding="{Binding Account.Label}" Width="*" />
+                            <DataGridCheckBoxColumn Header="{loc:Loc Common_Active}" Binding="{Binding IsActive, Mode=OneWay}" Width="90" />
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </DockPanel>
             </TabItem>
 
@@ -85,44 +87,39 @@
                 <DockPanel Margin="0,12,0,0">
                     <TextBlock DockPanel.Dock="Top" Text="{loc:Loc PosSetup_TillsHint}" TextWrapping="Wrap" Margin="0,0,0,8"
                                FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <ScrollViewer Style="{StaticResource TableScroll}">
-                        <StackPanel>
-                            <Border Style="{StaticResource TableHeader}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="64" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="3*" />
-                                        <ColumnDefinition Width="64" /><ColumnDefinition Width="44" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{loc:Loc PosSetup_TillNo}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="1" Text="{loc:Loc Hrm_Name}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="2" Text="{loc:Loc Hrm_Branch}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="3" Text="{loc:Loc PosSetup_SellsFrom}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="4" Text="{loc:Loc Common_Active}" Style="{StaticResource Th}" />
-                                </Grid>
-                            </Border>
-                            <ItemsControl ItemsSource="{Binding Tills}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Style="{StaticResource TableRow}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="64" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="3*" />
-                                                    <ColumnDefinition Width="64" /><ColumnDefinition Width="44" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Grid.Column="0" Text="{Binding Code}" VerticalAlignment="Center" Margin="2,0,8,0" FontWeight="SemiBold" />
-                                                <ui:TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
-                                                <ComboBox Grid.Column="2" ItemsSource="{Binding Branches}" SelectedItem="{Binding Branch}" DisplayMemberPath="Label" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Branch}" />
-                                                <ComboBox Grid.Column="3" ItemsSource="{Binding Warehouses}" SelectedItem="{Binding Warehouse}" DisplayMemberPath="Label" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc PosSetup_SellsFrom}" />
-                                                <CheckBox Grid.Column="4" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
-                                                <ui:Button Grid.Column="5" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
-                                                           Command="{Binding DataContext.SaveTillCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </ScrollViewer>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                        <ui:Button Content="{loc:Loc Form_Edit}" Icon="{ui:SymbolIcon Edit24}" Appearance="Primary"
+                                   IsEnabled="{Binding SelectedItem, ElementName=TillGrid, Converter={StaticResource NotNull}}" shell:Form.Edits="{Binding ElementName=TillForm}" />
+                    </StackPanel>
+                    <shell:FormHost x:Name="TillForm" Title="{loc:Loc PosSetup_TabTills}" FormWidth="520" PerItem="True"
+                                    NewItems="{Binding Tills}" SelectedItem="{Binding SelectedItem, ElementName=TillGrid}" SaveCommand="{Binding SaveTillCommand}">
+                        <shell:FormHost.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <shell:Field Label="{loc:Loc Hrm_Name}">
+                                        <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc Hrm_Branch}">
+                                        <ComboBox ItemsSource="{Binding Branches}" SelectedItem="{Binding Branch}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Hrm_Branch}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc PosSetup_SellsFrom}">
+                                        <ComboBox ItemsSource="{Binding Warehouses}" SelectedItem="{Binding Warehouse}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc PosSetup_SellsFrom}" />
+                                    </shell:Field>
+                                    <CheckBox Content="{loc:Loc Common_Active}" Margin="0,0,0,10" IsChecked="{Binding IsActive}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </shell:FormHost.ContentTemplate>
+                    </shell:FormHost>
+                    <DataGrid x:Name="TillGrid" ItemsSource="{Binding Tills}" IsReadOnly="True" AutoGenerateColumns="False"
+                              shell:Form.EditOnDoubleClick="{Binding ElementName=TillForm}" AutomationProperties.Name="{loc:Loc PosSetup_TabTills}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc PosSetup_TillNo}" Binding="{Binding Code}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Hrm_Name}" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Hrm_Branch}" Binding="{Binding Branch.Label}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc PosSetup_SellsFrom}" Binding="{Binding Warehouse.Label}" Width="*" />
+                            <DataGridCheckBoxColumn Header="{loc:Loc Common_Active}" Binding="{Binding IsActive, Mode=OneWay}" Width="90" />
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </DockPanel>
             </TabItem>
 
@@ -131,71 +128,87 @@
                 <ScrollViewer Style="{StaticResource TableScroll}" Margin="0,12,0,0">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,8">
-                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddAreaCommand}" Margin="16,0,0,0" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                                <ui:Button Content="{loc:Loc Form_Edit}" Icon="{ui:SymbolIcon Edit24}" Margin="0,0,6,0"
+                                           IsEnabled="{Binding SelectedItem, ElementName=AreaGrid, Converter={StaticResource NotNull}}" shell:Form.Edits="{Binding ElementName=AreaForm}" />
+                                <ui:Button Content="{loc:Loc Form_Create}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary"
+                                           Command="{Binding AddAreaCommand}" shell:Form.Opens="{Binding ElementName=AreaForm}" />
+                            </StackPanel>
                             <TextBlock Text="{loc:Loc PosSetup_Areas}" FontWeight="SemiBold" VerticalAlignment="Center" />
                         </DockPanel>
-                        <Border Style="{StaticResource TableHeader}">
-                            <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="80" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{loc:Loc Hrm_Branch}" Style="{StaticResource Th}" />
-                                <TextBlock Grid.Column="1" Text="{loc:Loc Hrm_Name}" Style="{StaticResource Th}" />
-                                <TextBlock Grid.Column="2" Text="{loc:Loc PosSetup_Sort}" Style="{StaticResource Th}" />
-                                <TextBlock Grid.Column="3" Text="{loc:Loc Common_Active}" Style="{StaticResource Th}" />
-                            </Grid>
-                        </Border>
-                        <ItemsControl ItemsSource="{Binding AreaRows}">
-                            <ItemsControl.ItemTemplate>
+                        <shell:FormHost x:Name="AreaForm" Title="{loc:Loc PosSetup_Areas}" FormWidth="520" PerItem="True"
+                                        NewItems="{Binding AreaRows}" SelectedItem="{Binding SelectedItem, ElementName=AreaGrid}" SaveCommand="{Binding SaveAreaCommand}">
+                            <shell:FormHost.ContentTemplate>
                                 <DataTemplate>
-                                    <Border Style="{StaticResource TableRow}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="80" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions>
-                                            <ComboBox Grid.Column="0" ItemsSource="{Binding Branches}" SelectedItem="{Binding Branch}" DisplayMemberPath="Label" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Branch}" />
-                                            <ui:TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
-                                            <ui:NumberBox Grid.Column="2" Value="{Binding Sort, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" MinWidth="0" Margin="0,1,8,1"
-                                                          SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc PosSetup_Sort}" />
-                                            <CheckBox Grid.Column="3" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
-                                            <ui:Button Grid.Column="4" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
-                                                       Command="{Binding DataContext.SaveAreaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                        </Grid>
-                                    </Border>
+                                    <StackPanel>
+                                        <shell:Field Label="{loc:Loc Hrm_Branch}">
+                                            <ComboBox ItemsSource="{Binding Branches}" SelectedItem="{Binding Branch}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc Hrm_Branch}" />
+                                        </shell:Field>
+                                        <shell:Field Label="{loc:Loc Hrm_Name}">
+                                            <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
+                                        </shell:Field>
+                                        <shell:Field Label="{loc:Loc PosSetup_Sort}">
+                                            <ui:NumberBox Value="{Binding Sort, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" MinWidth="0"
+                                            SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc PosSetup_Sort}" />
+                                        </shell:Field>
+                                        <CheckBox Content="{loc:Loc Common_Active}" Margin="0,0,0,10" IsChecked="{Binding IsActive}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                    </StackPanel>
                                 </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                            </shell:FormHost.ContentTemplate>
+                        </shell:FormHost>
+                        <DataGrid x:Name="AreaGrid" ItemsSource="{Binding AreaRows}" IsReadOnly="True" AutoGenerateColumns="False"
+                                  shell:Form.EditOnDoubleClick="{Binding ElementName=AreaForm}" AutomationProperties.Name="{loc:Loc PosSetup_Areas}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Loc Hrm_Branch}" Binding="{Binding Branch.Label}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc Hrm_Name}" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc PosSetup_Sort}" Binding="{Binding Sort}" Width="*" />
+                                <DataGridCheckBoxColumn Header="{loc:Loc Common_Active}" Binding="{Binding IsActive, Mode=OneWay}" Width="90" />
+                            </DataGrid.Columns>
+                        </DataGrid>
 
                         <DockPanel Margin="0,20,0,8">
-                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddTableCommand}" Margin="16,0,0,0" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                                <ui:Button Content="{loc:Loc Form_Edit}" Icon="{ui:SymbolIcon Edit24}" Margin="0,0,6,0"
+                                           IsEnabled="{Binding SelectedItem, ElementName=TableGrid, Converter={StaticResource NotNull}}" shell:Form.Edits="{Binding ElementName=TableForm}" />
+                                <ui:Button Content="{loc:Loc Form_Create}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary"
+                                           Command="{Binding AddTableCommand}" shell:Form.Opens="{Binding ElementName=TableForm}" />
+                            </StackPanel>
                             <TextBlock Text="{loc:Loc Rest_Tables}" FontWeight="SemiBold" VerticalAlignment="Center" />
                         </DockPanel>
-                        <Border Style="{StaticResource TableHeader}">
-                            <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="1.5*" /><ColumnDefinition Width="90" /><ColumnDefinition Width="80" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{loc:Loc PosSetup_Area}" Style="{StaticResource Th}" />
-                                <TextBlock Grid.Column="1" Text="{loc:Loc Hrm_Name}" Style="{StaticResource Th}" />
-                                <TextBlock Grid.Column="2" Text="{loc:Loc PosSetup_Seats}" Style="{StaticResource Th}" />
-                                <TextBlock Grid.Column="3" Text="{loc:Loc PosSetup_Sort}" Style="{StaticResource Th}" />
-                                <TextBlock Grid.Column="4" Text="{loc:Loc Common_Active}" Style="{StaticResource Th}" />
-                            </Grid>
-                        </Border>
-                        <ItemsControl ItemsSource="{Binding TableRows}">
-                            <ItemsControl.ItemTemplate>
+                        <shell:FormHost x:Name="TableForm" Title="{loc:Loc Rest_Tables}" FormWidth="520" PerItem="True"
+                                        NewItems="{Binding TableRows}" SelectedItem="{Binding SelectedItem, ElementName=TableGrid}" SaveCommand="{Binding SaveTableCommand}">
+                            <shell:FormHost.ContentTemplate>
                                 <DataTemplate>
-                                    <Border Style="{StaticResource TableRow}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="1.5*" /><ColumnDefinition Width="90" /><ColumnDefinition Width="80" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions>
-                                            <ComboBox Grid.Column="0" ItemsSource="{Binding Areas}" SelectedItem="{Binding Area}" DisplayMemberPath="Label" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc PosSetup_Area}" />
-                                            <ui:TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="30" Margin="0,1,8,1" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
-                                            <ui:NumberBox Grid.Column="2" Value="{Binding Seats, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" MinWidth="0" Margin="0,1,8,1"
-                                                          SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc PosSetup_Seats}" />
-                                            <ui:NumberBox Grid.Column="3" Value="{Binding Sort, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" MinWidth="0" Margin="0,1,8,1"
-                                                          SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc PosSetup_Sort}" />
-                                            <CheckBox Grid.Column="4" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
-                                            <ui:Button Grid.Column="5" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
-                                                       Command="{Binding DataContext.SaveTableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                        </Grid>
-                                    </Border>
+                                    <StackPanel>
+                                        <shell:Field Label="{loc:Loc PosSetup_Area}">
+                                            <ComboBox ItemsSource="{Binding Areas}" SelectedItem="{Binding Area}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc PosSetup_Area}" />
+                                        </shell:Field>
+                                        <shell:Field Label="{loc:Loc Hrm_Name}">
+                                            <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="30" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
+                                        </shell:Field>
+                                        <shell:Field Label="{loc:Loc PosSetup_Seats}">
+                                            <ui:NumberBox Value="{Binding Seats, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" MinWidth="0"
+                                            SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc PosSetup_Seats}" />
+                                        </shell:Field>
+                                        <shell:Field Label="{loc:Loc PosSetup_Sort}">
+                                            <ui:NumberBox Value="{Binding Sort, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" MinWidth="0"
+                                            SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False" AutomationProperties.Name="{loc:Loc PosSetup_Sort}" />
+                                        </shell:Field>
+                                        <CheckBox Content="{loc:Loc Common_Active}" Margin="0,0,0,10" IsChecked="{Binding IsActive}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                    </StackPanel>
                                 </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                            </shell:FormHost.ContentTemplate>
+                        </shell:FormHost>
+                        <DataGrid x:Name="TableGrid" ItemsSource="{Binding TableRows}" IsReadOnly="True" AutoGenerateColumns="False"
+                                  shell:Form.EditOnDoubleClick="{Binding ElementName=TableForm}" AutomationProperties.Name="{loc:Loc Rest_Tables}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Loc PosSetup_Area}" Binding="{Binding Area.Label}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc Hrm_Name}" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc PosSetup_Seats}" Binding="{Binding Seats}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc PosSetup_Sort}" Binding="{Binding Sort}" Width="*" />
+                                <DataGridCheckBoxColumn Header="{loc:Loc Common_Active}" Binding="{Binding IsActive, Mode=OneWay}" Width="90" />
+                            </DataGrid.Columns>
+                        </DataGrid>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -263,12 +276,14 @@
 
             <TabItem Header="{loc:Loc PosSetup_TabRules}">
                 <StackPanel Margin="0,12,0,0" MaxWidth="520" HorizontalAlignment="Left">
-                    <TextBlock Text="{loc:Loc PosSetup_MaxDiscount}" Margin="0,0,0,4" />
-                    <ui:NumberBox Value="{Binding MaxDiscount, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="100" MaxDecimalPlaces="2" SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False"
-                                  AutomationProperties.Name="{loc:Loc PosSetup_MaxDiscount}" />
+                    <shell:Field Label="{loc:Loc PosSetup_MaxDiscount}">
+                        <ui:NumberBox Value="{Binding MaxDiscount, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="100" MaxDecimalPlaces="2" SpinButtonPlacementMode="Hidden" ClearButtonEnabled="False"
+                                      AutomationProperties.Name="{loc:Loc PosSetup_MaxDiscount}" />
+                    </shell:Field>
                     <TextBlock Text="{loc:Loc PosSetup_MaxDiscountHint}" TextWrapping="Wrap" Margin="0,4,0,12" FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <TextBlock Text="{loc:Loc PosSetup_WalkIn}" Margin="0,0,0,4" />
-                    <ComboBox ItemsSource="{Binding CustomerOptions}" SelectedItem="{Binding WalkIn}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc PosSetup_WalkIn}" />
+                    <shell:Field Label="{loc:Loc PosSetup_WalkIn}">
+                        <ComboBox ItemsSource="{Binding CustomerOptions}" SelectedItem="{Binding WalkIn}" DisplayMemberPath="Label" AutomationProperties.Name="{loc:Loc PosSetup_WalkIn}" />
+                    </shell:Field>
                     <ui:Button Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Margin="0,14,0,0" Command="{Binding SaveSettingsCommand}" />
                 </StackPanel>
             </TabItem>

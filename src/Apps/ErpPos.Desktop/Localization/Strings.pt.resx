@@ -2465,4 +2465,9 @@
   <data name="LeaveStatus_2" xml:space="preserve">
     <value>Rejeitado</value>
   </data>
+  <data name="Shell_ResizeMenu" xml:space="preserve"><value>Arraste para redimensionar o menu</value></data>
+  <data name="Form_DeleteConfirm" xml:space="preserve"><value>Eliminar este registo?</value></data>
+  <data name="Form_Create" xml:space="preserve"><value>Criar</value></data>
+  <data name="Form_Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="Time_Day" xml:space="preserve"><value>Dia</value></data>
 </root>

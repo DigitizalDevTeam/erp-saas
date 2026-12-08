@@ -18,11 +18,17 @@ public static class Menu
     {
         var order = 0;
 
+        // Each system is a top-level dropdown (erp-saas Dashboard, HRM System, …); entries without a parent go inside it.
+        static string Root(string group) => "NavGroup_" + group;
+
+        void SystemMenu(string group, SymbolRegular icon) =>
+            services.AddSingleton(NavItem.Header(Root(group), icon, group, ++order));
+
         void Header(string key, SymbolRegular icon, string group, string? parent = null) =>
-            services.AddSingleton(NavItem.Header(key, icon, group, ++order, parent));
+            services.AddSingleton(NavItem.Header(key, icon, group, ++order, parent ?? Root(group)));
 
         void Item(string key, SymbolRegular icon, Type page, string group, string? permission, string? parent = null, int? tab = null, string? role = null) =>
-            services.AddSingleton(new NavItem(key, icon, page, role, ++order, RequiredPermission: permission, Group: group, Parent: parent, Tab: tab));
+            services.AddSingleton(new NavItem(key, icon, page, role, ++order, RequiredPermission: permission, Group: group, Parent: parent ?? Root(group), Tab: tab));
 
         var acc = ErpPos.Accounting.Contracts.AccountingPermissions.View;
         var trs = ErpPos.Treasury.Contracts.TreasuryPermissions.View;
@@ -43,6 +49,7 @@ public static class Menu
 
         // ---- Dashboard ------------------------------------------------------------------------
         const string g0 = NavGroups.Dashboard;
+        SystemMenu(g0, SymbolRegular.Home24);
         Header("Nav_DashAccounting", SymbolRegular.BookNumber24, g0);
         Item("Nav_Overview", SymbolRegular.Home24, typeof(DashboardViewModel), g0, null, "Nav_DashAccounting");
         Header("Nav_DashAccReports", SymbolRegular.DocumentData24, g0, "Nav_DashAccounting");
@@ -107,6 +114,7 @@ public static class Menu
 
         // ---- HRM System -----------------------------------------------------------------------
         const string g1 = NavGroups.Hrm;
+        SystemMenu(g1, SymbolRegular.Person24);
         Item("Nav_Employees", SymbolRegular.PeopleTeam24, typeof(EmployeesViewModel), g1, hrm, tab: 0);
         Header("Nav_HrmAdmin", SymbolRegular.Organization24, g1);
         Item("Nav_Departments", Doc, typeof(EmployeesViewModel), g1, hrm, "Nav_HrmAdmin", 2);
@@ -129,6 +137,7 @@ public static class Menu
 
         // ---- Accounting System ----------------------------------------------------------------
         const string g2 = NavGroups.Accounting;
+        SystemMenu(g2, SymbolRegular.Box24);
         Header("Nav_Banking", SymbolRegular.BuildingBank24, g2);
         Item("Nav_TrsAccounts", Doc, typeof(TreasuryViewModel), g2, trs, "Nav_Banking", 0);
         Item("Nav_TrsEntries", Doc, typeof(TreasuryViewModel), g2, trs, "Nav_Banking", 2);
@@ -163,11 +172,13 @@ public static class Menu
 
         // ---- User Management ------------------------------------------------------------------
         const string g3 = NavGroups.Users;
+        SystemMenu(g3, SymbolRegular.People24);
         Item("Nav_Users", SymbolRegular.People24, typeof(UsersViewModel), g3, null, role: "admin");
         Item("Nav_Roles", SymbolRegular.ShieldKeyhole24, typeof(RolesViewModel), g3, null, role: "admin");
 
         // ---- Products System ------------------------------------------------------------------
         const string g4 = NavGroups.Products;
+        SystemMenu(g4, SymbolRegular.Cart24);
         Item("Nav_Warehouses", SymbolRegular.BuildingRetail24, typeof(InventorySetupViewModel), g4, invSetup, tab: 2);
         Item("Nav_StockTransfers", SymbolRegular.ArrowSwap24, typeof(StockViewModel), g4, stock, tab: 2);
         Item("Nav_WarehouseLoss", SymbolRegular.BoxDismiss24, typeof(StockViewModel), g4, stock, tab: 4);
@@ -184,6 +195,7 @@ public static class Menu
 
         // ---- POS System -----------------------------------------------------------------------
         const string g5 = NavGroups.Pos;
+        SystemMenu(g5, SymbolRegular.Layer24);
         Header("Nav_RetailPos", SymbolRegular.Cart24, g5);
         Item("Nav_Pos", SymbolRegular.Cart24, typeof(PosLauncherViewModel), g5, sell, "Nav_RetailPos", 0);
         Item("Nav_PosBalances", SymbolRegular.Wallet24, typeof(TreasuryViewModel), g5, trs, "Nav_RetailPos", 0);
@@ -222,10 +234,12 @@ public static class Menu
 
         // ---- Expense Management ---------------------------------------------------------------
         const string g6 = NavGroups.Expenses;
+        SystemMenu(g6, SymbolRegular.Payment24);
         Item("Nav_Expenses", SymbolRegular.Money24, typeof(PurchasesViewModel), g6, purchases, tab: 2);
 
         // ---- Settings -------------------------------------------------------------------------
         const string g7 = NavGroups.Settings;
+        SystemMenu(g7, SymbolRegular.Settings24);
         Item("Nav_Settings", SymbolRegular.Settings24, typeof(SettingsViewModel), g7, null, tab: 0, role: "admin");
         Item("Nav_PosSetup", SymbolRegular.Options24, typeof(PosSetupViewModel), g7, posSetup, tab: 0);
         Item("Nav_Audit", SymbolRegular.History24, typeof(AuditViewModel), g7, "audit.view");
