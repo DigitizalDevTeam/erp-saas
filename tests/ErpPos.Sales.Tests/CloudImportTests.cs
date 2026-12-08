@@ -172,7 +172,7 @@ public sealed class CloudImportTests : IDisposable
         var stock = _services.GetRequiredService<ICloudStockImporter>();
         var pairedAt = DateTime.UtcNow.AddMinutes(-5);
 
-        await stock.ApplyAsync(Rows("""[{"warehouse_id":5,"product_id":100,"product_variant_id":null,"quantity":"24"}]"""), _context, pairedAt, default);
+        await stock.ApplyAsync(Rows("""[{"warehouse_id":5,"product_id":100,"product_variant_id":null,"quantity":"24"}]"""), _context, pairedAt, new HashSet<Guid>(), default);
         await _db.SaveChangesAsync();
         Assert.Equal(24m, OnHand());
 
@@ -181,12 +181,12 @@ public sealed class CloudImportTests : IDisposable
         Assert.True((await service.PostAsync(new StockPosting(MovementType.PosSale, "pos.sale", Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Today),
             [new StockLine(store.Id, cola.Id, -3)]))).Success);
         await _db.SaveChangesAsync();
-        await stock.ApplyAsync(Rows("""[{"warehouse_id":5,"product_id":100,"product_variant_id":null,"quantity":"24"}]"""), _context, pairedAt, default);
+        await stock.ApplyAsync(Rows("""[{"warehouse_id":5,"product_id":100,"product_variant_id":null,"quantity":"24"}]"""), _context, pairedAt, new HashSet<Guid>(), default);
         await _db.SaveChangesAsync();
         Assert.Equal(21m, OnHand());
 
         // A delivery booked in ERP SaaS (+10) arrives on the next pull.
-        await stock.ApplyAsync(Rows("""[{"warehouse_id":5,"product_id":100,"product_variant_id":null,"quantity":"34"}]"""), _context, pairedAt, default);
+        await stock.ApplyAsync(Rows("""[{"warehouse_id":5,"product_id":100,"product_variant_id":null,"quantity":"34"}]"""), _context, pairedAt, new HashSet<Guid>(), default);
         await _db.SaveChangesAsync();
         Assert.Equal(31m, OnHand());
 

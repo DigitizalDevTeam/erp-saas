@@ -17,6 +17,9 @@ public static class CloudRoutes
     public const string CatalogTopic = "cloud.catalog";
     public const string Unpair = "/api/v1/cloud/unpair";
 
+    /// <summary>Send the quarantined events again (after the cause was fixed in ERP SaaS).</summary>
+    public const string RetryQuarantined = "/api/v1/cloud/retry";
+
     /// <summary>Login screen, first run: connect with the owner's ERP SaaS e-mail and password, then sign in.</summary>
     public const string ConnectLogin = "/api/v1/cloud/connect-login";
 
@@ -48,7 +51,14 @@ public sealed record CloudStatusDto(
     DateTime? LastPullAtUtc,
     DateTime? LastStockAtUtc,
     string? LastError,
-    IReadOnlyList<CloudEntityStatusDto> Entities);
+    IReadOnlyList<CloudEntityStatusDto> Entities,
+    int Waiting = 0,
+    int Quarantined = 0,
+    DateTime? OldestWaitingUtc = null,
+    IReadOnlyList<CloudOutboxProblemDto>? Problems = null);
+
+/// <summary>A sale (or other change) not in ERP SaaS: waiting with a reason, or refused (quarantined).</summary>
+public sealed record CloudOutboxProblemDto(Guid EventId, string Type, Guid AggregateId, DateTime CreatedAtUtc, bool Quarantined, string? Error);
 
 public sealed record CloudEntityStatusDto(string Entity, bool Bootstrapped, DateTime? LastPullAtUtc, int Rows, string? LastError);
 

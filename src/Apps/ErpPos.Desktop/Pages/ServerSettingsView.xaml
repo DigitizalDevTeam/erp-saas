@@ -59,6 +59,17 @@
                         </Grid>
                         <TextBlock Text="{Binding Cloud.LastError}" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
                         <TextBlock Text="{Binding CloudErrors}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                        <!-- Sales made here → ERP SaaS (P4) -->
+                        <TextBlock Text="{Binding CloudOutboxText}" FontWeight="SemiBold" Margin="0,8,0,2" />
+                        <ItemsControl ItemsSource="{Binding CloudProblems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ui:Button Margin="0,6,0,0" Content="{loc:Loc Cloud_Retry}" Icon="{ui:SymbolIcon ArrowRepeatAll24}" Command="{Binding CloudRetryCommand}"
+                                   Visibility="{Binding HasCloudQuarantine, Converter={StaticResource BoolToVisibility}}" />
                         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                             <ui:Button Appearance="Primary" Content="{loc:Loc Cloud_PullCatalog}" Icon="{ui:SymbolIcon CloudArrowDown24}" Command="{Binding CloudPullCatalogCommand}"
                                        ToolTip="{loc:Loc Cloud_PullCatalogHint}" />

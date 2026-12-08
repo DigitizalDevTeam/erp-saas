@@ -2540,4 +2540,8 @@
   <data name="Kds_WindowTitle" xml:space="preserve"><value>ERP SAAS CASHIER APP · Ecrã de produção</value></data>
   <data name="Pos_AllSubcategories" xml:space="preserve"><value>Todas as subcategorias</value></data>
   <data name="Pos_Subcategories" xml:space="preserve"><value>Subcategorias</value></data>
+  <data name="Cloud_Outbox" xml:space="preserve"><value>Vendas por enviar: {0} · Recusadas pelo ERP SaaS: {1}</value></data>
+  <data name="Cloud_Refused" xml:space="preserve"><value>recusada</value></data>
+  <data name="Cloud_Waiting" xml:space="preserve"><value>à espera</value></data>
+  <data name="Cloud_Retry" xml:space="preserve"><value>Enviar de novo as vendas recusadas</value></data>
 </root>

@@ -41,7 +41,7 @@ public sealed class PosSaleTests : IDisposable
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .AddInterceptors(new AuditInterceptor(new SystemClock(), new SystemActor()))
             .Options;
-        _db = new ErpPosDbContext(options, [new InventoryModel(), new SalesModel(), new TreasuryModel()]);
+        _db = new ErpPosDbContext(options, [new ErpPos.Platform.Data.Platform.PlatformModel(), new InventoryModel(), new SalesModel(), new TreasuryModel()]);
         _un = new Unit("Unit", "un", UnitKind.Count, 0);
         _store = new Warehouse("B01-A", "Store", _branch, WarehouseKind.Store);
         _db.AddRange(_un, _store);
@@ -638,5 +638,51 @@ public sealed class PosSaleTests : IDisposable
 
         Assert.Equal(60m, walkIn[0].UnitPrice);
         Assert.Equal(54m, reseller[0].UnitPrice);
+    }
+
+    // ---- ERP SaaS sync (P4) --------------------------------------------------------------------
+
+    [Fact]
+    public async Task ASaleGoesToTheOutboxWithItAndIsSentAsTheCustomerPaid()
+    {
+        var cola = NewProduct("Cola", 116); // 116 incl. 16 % VAT
+        await Receive(cola, 10, 50);
+        var r = await _sales.CreateAsync(new CreatePosSaleRequest(Guid.NewGuid(), 0, null, null, [new PosLineRequest(cola.Id, null, 2)], 10, 20,
+            [new PosPaymentRequest(await Method("CASH"), 300)], null, null), Authorize);
+        Assert.True(r.Success, r.ErrorMessage);
+
+        // Written with the sale, in the same save.
+        var entry = Assert.Single(_db.Set<ErpPos.Platform.Data.Platform.SyncOutboxEntry>().AsNoTracking());
+        Assert.Equal(("sale.completed", r.Id!.Value, ErpPos.Platform.Data.Platform.SyncOutboxStatus.Pending), (entry.Type, entry.AggregateId, entry.Status));
+
+        // ERP SaaS ids of what the sale refers to.
+        var till = (await _setup.CurrentTillAsync())!;
+        _db.AddRange(new ErpPos.Platform.Data.Platform.CloudMapEntry("branches", 41, till.BranchId),
+            new ErpPos.Platform.Data.Platform.CloudMapEntry("warehouses", 51, _store.Id),
+            new ErpPos.Platform.Data.Platform.CloudMapEntry("products", 33, cola.Id));
+        await _db.SaveChangesAsync();
+
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddSalesModule();
+        using var provider = Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions.BuildServiceProvider(services);
+        var source = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions
+            .GetServices<ErpPos.Platform.Data.Platform.ICloudEventSource>(provider).Single(s => s.Types.Contains("sale.completed"));
+        var payload = System.Text.Json.JsonSerializer.SerializeToElement(
+            await source.BuildAsync(entry, new ErpPos.Platform.Data.Platform.CloudImportContext(_db, Guid.Empty), default));
+
+        Assert.Equal((41, 51, "cash_sale"), (payload.GetProperty("branch_id").GetInt64(), payload.GetProperty("warehouse_id").GetInt64(), payload.GetProperty("document_type").GetString()));
+        var line = payload.GetProperty("lines")[0];
+        Assert.Equal((33L, 2m, 16m), (line.GetProperty("product_id").GetInt64(), line.GetProperty("qty").GetDecimal(), line.GetProperty("tax_rate").GetDecimal()));
+        Assert.Equal(222m, line.GetProperty("total").GetDecimal()); // 232 − 10 cart discount: already inside the line
+        Assert.Equal(111m, line.GetProperty("unit_price").GetDecimal()); // effective price, tax included
+        Assert.Equal(0m, payload.GetProperty("discount").GetDecimal());
+        Assert.Equal(20m, payload.GetProperty("tip").GetDecimal());
+        var pay = Assert.Single(payload.GetProperty("payments").EnumerateArray());
+        Assert.Equal(("cash", 222m), (pay.GetProperty("method").GetString(), pay.GetProperty("amount").GetDecimal())); // 300 − 58 change − 20 tip
+        Assert.Equal(Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), payload.GetProperty("business_date").GetString());
+
+        // A void is an event of its own.
+        Assert.True((await _sales.VoidAsync(r.Id.Value, new VoidSaleRequest("Wrong"), null)).Success);
+        Assert.Contains(_db.Set<ErpPos.Platform.Data.Platform.SyncOutboxEntry>().AsNoTracking(), e => e.Type == "sale.voided" && e.AggregateId == r.Id.Value);
     }
 }

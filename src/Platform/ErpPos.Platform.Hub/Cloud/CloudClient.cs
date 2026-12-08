@@ -50,6 +50,10 @@ public sealed class CloudClient(HttpClient http)
     public Task<JsonElement> IdsAsync(string baseUrl, string token, string entity, CancellationToken ct) =>
         SendAsync(HttpMethod.Get, baseUrl, token, $"ids?entity={Uri.EscapeDataString(entity)}", null, ct);
 
+    /// <summary>Sales and other changes made here (P4): result per event — applied / duplicate / rejected.</summary>
+    public Task<JsonElement> PushAsync(string baseUrl, string token, IReadOnlyList<object> events, CancellationToken ct) =>
+        SendAsync(HttpMethod.Post, baseUrl, token, "push", new { events }, ct);
+
     public Task<JsonElement> StockAsync(string baseUrl, string token, CancellationToken ct) =>
         SendAsync(HttpMethod.Get, baseUrl, token, "stock", null, ct);
 

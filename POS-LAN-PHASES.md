@@ -174,25 +174,26 @@
 **Goal:** every transaction made on the LAN reaches erp-saas exactly once, and erp-saas updates stock, the chart of accounts, cash and bank, customer balances and all reports, under the sale's real date.
 
 ### erp-saas
-- [ ] **Move the web POS logic into services** (`app/Services/Pos/*`): sale (`processOneSale`), send to production, void line, delete lines, join, move, transfer items, split, cancel order, shift actions (open, cash drop, cash in, cash out expense, close, assign and transfer tables), pay customer balance, day close and reopen. The web controllers and the sync API both call these services.
+- [~] **Move the web POS logic into services** — first slice: LAN sales are applied through `PosController::processOneSale` itself (via `applySyncedSale` and a sync context set only by the sync API), so stock, invoice, journal, cash/bank, customer balances and reports update exactly as for a web sale. Moving it into `app/Services/Pos/*` is still to do (`app/Services/Pos/*`): sale (`processOneSale`), send to production, void line, delete lines, join, move, transfer items, split, cancel order, shift actions (open, cash drop, cash in, cash out expense, close, assign and transfer tables), pay customer balance, day close and reopen. The web controllers and the sync API both call these services.
 - [ ] Remove the session and request swap in `PosController::sync()`
-- [ ] Migration `pos_sync_inbox` (Hub ID, event ID UNIQUE, seq, type, payload, status, error, applied at)
-- [ ] Columns `hub_id`, `device_id`, `app_id` on `pos`, `pos_shifts`, `pos_payments`, `pos_audit_logs`; `sync_warning` on `pos`
-- [ ] `POST /push`: store first, apply in a DB transaction, result per event (applied with cloud IDs / duplicate / rejected); events of one order in order
+- [x] Migration `pos_sync_inbox` (Hub ID, event ID UNIQUE, seq, type, payload, status, error, applied at)
+- [~] Columns: `pos.pos_hub_id` and `pos.hub_document_no` (the receipt number from the till) done; `device_id`/`app_id` and the other tables, and `sync_warning`, still to do — columns `hub_id`, `device_id`, `app_id` on `pos`, `pos_shifts`, `pos_payments`, `pos_audit_logs`; `sync_warning` on `pos`
+- [x] `POST /push`: store first, apply in a DB transaction, result per event (applied with cloud IDs / duplicate / rejected); events of one order in order
 - [ ] `GET /events/{id}`, `GET /reconcile?branch_id=&date=` (counts and totals per day, gap check per app ID series)
 - [ ] `POST /series/register` (app ID series)
-- [ ] The Hub's numbers win: amount, number and date are stored as sent; a difference over 0.01 → `sync_warning`
-- [ ] Each event type applied: customer.created, shift.*, order.*, sale.completed, sale.voided, customer.balance_paid, day.closed / reopened, negative_stock.authorized, audit.logged, user.switched, device.*
+- [~] The Hub's numbers win: amounts and date are stored as sent and the till's number is kept in `hub_document_no`; ERP SaaS still gives the sale its own `pos_id`. `sync_warning` still to do —: amount, number and date are stored as sent; a difference over 0.01 → `sync_warning`
+- [~] Each event type applied — done: `sale.completed` (cash, credit, internal; retail and restaurant). Recorded on the Hub, waiting until ERP SaaS applies them: `sale.voided`, `sale.returned`. Still to do: customer.created, shift.*, order.*, sale.completed, sale.voided, customer.balance_paid, day.closed / reopened, negative_stock.authorized, audit.logged, user.switched, device.*
 - [ ] Page **Sync issues**: quarantined events (view payload, fix, retry, mark resolved); alert when reconciliation fails
 - [ ] LAN sales show their app ID and PC name in POS lists and reports
 
 ### ERP SAAS CASHIER APP
-- [ ] `sync_outbox` table, written **in the same DB transaction** as each business change
-- [ ] `CloudSyncService`: push batches of 200 in seq order, backoff 5 s → 5 min, starts at once when the internet returns
-- [ ] Per-event ack handling; quarantine (blocks only its own order); cloud IDs recorded through `cloud_id_map`
+- [x] `sync_outbox` table, written **in the same DB transaction** as each business change (sales, voids, returns)
+- [x] `CloudSyncService`: push batches of 200 (every cycle, before the catalog pull; offline → next cycle) in seq order, backoff 5 s → 5 min, starts at once when the internet returns
+- [x] Per-event ack handling; quarantine (blocks only its own order); cloud IDs recorded through `cloud_id_map`
 - [ ] Temporary customer IDs replaced everywhere after sync
 - [ ] Retention: acked rows kept 180 days, then archived to a file
-- [x] Hub status page and till badge: waiting count, oldest pending, quarantine count, **Sync now**
+- [~] Hub status page: waiting count, refused (quarantine) with reasons, **Send refused sales again**, **Sync now** — till badge still to do
+- [x] Local stock = ERP SaaS figure + movements ERP SaaS doesn't know yet (oldest unsent sale / open restaurant order), minus sales it already applied
 
 **Exit test:**
 - 500 mixed events applied; pushing them 3 times gives no duplicates.

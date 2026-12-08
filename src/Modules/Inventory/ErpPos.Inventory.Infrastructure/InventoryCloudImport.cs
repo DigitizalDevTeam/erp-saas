@@ -537,8 +537,10 @@ internal sealed class CloudStockImporter(StockService stock) : ICloudStockImport
 {
     public const string SourceType = "cloud.stock";
 
-    public async Task<int> ApplyAsync(IReadOnlyList<JsonElement> rows, CloudImportContext context, DateTime sinceUtc, CancellationToken ct)
+    public async Task<int> ApplyAsync(IReadOnlyList<JsonElement> rows, CloudImportContext context, DateTime sinceUtc, IReadOnlySet<Guid> syncedSources, CancellationToken ct)
     {
+        ArgumentNullException.ThrowIfNull(syncedSources);
+        var synced = syncedSources.ToList(); // already in ERP SaaS's figure: not added again
         var lines = new List<StockLine>();
         foreach (var row in rows)
         {
@@ -551,7 +553,7 @@ internal sealed class CloudStockImporter(StockService stock) : ICloudStockImport
 
             var variantId = await context.LocalIdAsync("product_variants", Number(row, "product_variant_id"), ct).ConfigureAwait(false) ?? Guid.Empty;
             var unsynced = await context.Db.Set<StockMovement>()
-                .Where(m => m.WarehouseId == wh && m.ProductId == product.Id && m.VariantId == variantId && m.SourceType != SourceType && m.PostedAtUtc >= sinceUtc)
+                .Where(m => m.WarehouseId == wh && m.ProductId == product.Id && m.VariantId == variantId && m.SourceType != SourceType && m.PostedAtUtc >= sinceUtc && !synced.Contains(m.SourceId))
                 .SumAsync(m => (decimal?)m.Qty, ct).ConfigureAwait(false) ?? 0;
             var onHand = await context.Db.Set<StockBalance>()
                 .Where(b => b.WarehouseId == wh && b.ProductId == product.Id && b.VariantId == variantId)

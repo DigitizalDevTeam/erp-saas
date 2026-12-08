@@ -141,6 +141,9 @@ public sealed partial class CloudSyncService(
         {
             await HeartbeatAsync(state, token, ct).ConfigureAwait(false);
 
+            // Sales first: they matter most, and the stock figure below then already includes them.
+            await PushAsync(state, token, ct).ConfigureAwait(false);
+
             var items = new Dictionary<string, object>(StringComparer.Ordinal);
             foreach (var (entity, order) in Importers())
             {
@@ -333,6 +336,132 @@ public sealed partial class CloudSyncService(
         return rows.Count;
     }
 
+    private const int PushBatch = 200;
+
+    /// <summary>Waiting / quarantined counts for the status card (refreshed each cycle).</summary>
+    public (int Waiting, int Quarantined, DateTime? OldestWaitingUtc) Outbox { get; private set; }
+
+    /// <summary>
+    /// Sales made here → ERP SaaS (P4), oldest first, 200 per call. Applied / duplicate: done (cloud id kept).
+    /// Rejected: quarantined with the reason (kept, shown, retried after a fix). An event that can't be built yet
+    /// (e.g. its product isn't in ERP SaaS) waits and is retried. No internet: the cycle stops, nothing is lost.
+    /// </summary>
+    private async Task PushAsync(CloudLinkState state, string token, CancellationToken ct)
+    {
+        using var scope = scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ErpPosDbContext>();
+        var sources = new Dictionary<string, ICloudEventSource>(StringComparer.Ordinal);
+        foreach (var source in scope.ServiceProvider.GetServices<ICloudEventSource>())
+        {
+            foreach (var type in source.Types)
+            {
+                sources[type] = source;
+            }
+        }
+
+        var types = sources.Keys.ToList();
+        var context = new CloudImportContext(db, await CompanyIdAsync(db, ct).ConfigureAwait(false));
+        while (types.Count > 0)
+        {
+            var now = DateTime.UtcNow;
+            var batch = await db.Set<SyncOutboxEntry>()
+                .Where(e => e.Status == SyncOutboxStatus.Pending && types.Contains(e.Type) && e.CreatedAtUtc >= state.PairedAtUtc
+                    && (e.NextAttemptAtUtc == null || e.NextAttemptAtUtc <= now))
+                .OrderBy(e => e.Seq).Take(PushBatch).ToListAsync(ct).ConfigureAwait(false);
+            if (batch.Count == 0)
+            {
+                break;
+            }
+
+            var events = new List<object>();
+            var sent = new List<SyncOutboxEntry>();
+            foreach (var entry in batch)
+            {
+                try
+                {
+                    var payload = await sources[entry.Type].BuildAsync(entry, context, ct).ConfigureAwait(false);
+                    events.Add(new { event_id = entry.Id, seq = entry.Seq, type = entry.Type, payload });
+                    sent.Add(entry);
+                }
+                catch (CloudEventException e)
+                {
+                    // Not sendable yet (e.g. a product made here): try again later, reason shown on the status card.
+                    (entry.LastError, entry.NextAttemptAtUtc) = (e.Message, now.AddMinutes(15));
+                    entry.Attempts++;
+                }
+            }
+
+            if (events.Count > 0)
+            {
+                var answer = await client.PushAsync(state.BaseUrl, token, events, ct).ConfigureAwait(false);
+                var results = answer.GetProperty("results").EnumerateArray()
+                    .Where(r => Guid.TryParse(r.GetProperty("event_id").GetString(), out _))
+                    .ToDictionary(r => Guid.Parse(r.GetProperty("event_id").GetString()!), r => r);
+                foreach (var entry in sent)
+                {
+                    entry.Attempts++;
+                    if (!results.TryGetValue(entry.Id, out var result))
+                    {
+                        entry.NextAttemptAtUtc = now.AddMinutes(1); // no answer for it: send again
+                        continue;
+                    }
+
+                    if (result.GetProperty("status").GetString() is "applied" or "duplicate")
+                    {
+                        entry.Status = SyncOutboxStatus.Acked;
+                        entry.AckedAtUtc = now;
+                        entry.LastError = null;
+                        entry.CloudRef = result.TryGetProperty("cloud_ref", out var r) && r.ValueKind == JsonValueKind.Number ? r.GetInt64() : null;
+                        if (entry.CloudRef is { } cloudId && entry.Type == "sale.completed")
+                        {
+                            await context.MapAsync("pos_sales", cloudId, entry.AggregateId, ct).ConfigureAwait(false);
+                        }
+                    }
+                    else
+                    {
+                        entry.Status = SyncOutboxStatus.Quarantined;
+                        var error = result.TryGetProperty("error", out var m) && m.ValueKind == JsonValueKind.String ? m.GetString()! : "Refused by ERP SaaS.";
+                        entry.LastError = error.Length > 900 ? error[..900] : error;
+                    }
+                }
+            }
+
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
+            if (batch.Count < PushBatch)
+            {
+                break;
+            }
+        }
+
+        Outbox = (
+            await db.Set<SyncOutboxEntry>().CountAsync(e => e.Status == SyncOutboxStatus.Pending && e.CreatedAtUtc >= state.PairedAtUtc, ct).ConfigureAwait(false),
+            await db.Set<SyncOutboxEntry>().CountAsync(e => e.Status == SyncOutboxStatus.Quarantined, ct).ConfigureAwait(false),
+            await db.Set<SyncOutboxEntry>().Where(e => e.Status == SyncOutboxStatus.Pending && e.CreatedAtUtc >= state.PairedAtUtc)
+                .MinAsync(e => (DateTime?)e.CreatedAtUtc, ct).ConfigureAwait(false));
+    }
+
+    /// <summary>Quarantined events sent again (after the cause was fixed in ERP SaaS).</summary>
+    public async Task<int> RetryQuarantinedAsync(CancellationToken ct)
+    {
+        using var scope = scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ErpPosDbContext>();
+        var count = await db.Set<SyncOutboxEntry>().Where(e => e.Status == SyncOutboxStatus.Quarantined)
+            .ExecuteUpdateAsync(u => u.SetProperty(e => e.Status, SyncOutboxStatus.Pending).SetProperty(e => e.NextAttemptAtUtc, (DateTime?)null), ct)
+            .ConfigureAwait(false);
+        TriggerNow();
+        return count;
+    }
+
+    /// <summary>What is waiting or refused (newest first) for the status card.</summary>
+    public async Task<IReadOnlyList<SyncOutboxEntry>> OutboxProblemsAsync(int take, CancellationToken ct)
+    {
+        using var scope = scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ErpPosDbContext>();
+        return await db.Set<SyncOutboxEntry>().AsNoTracking()
+            .Where(e => e.Status == SyncOutboxStatus.Quarantined || (e.Status == SyncOutboxStatus.Pending && e.LastError != null))
+            .OrderByDescending(e => e.Seq).Take(take).ToListAsync(ct).ConfigureAwait(false);
+    }
+
     private async Task PullStockAsync(CloudLinkState state, string token, CancellationToken ct)
     {
         var answer = await client.StockAsync(state.BaseUrl, token, ct).ConfigureAwait(false);
@@ -342,7 +471,11 @@ public sealed partial class CloudSyncService(
         var context = new CloudImportContext(db, await CompanyIdAsync(db, ct).ConfigureAwait(false));
         try
         {
-            _changed += await importer.ApplyAsync(answer.GetProperty("rows").EnumerateArray().ToList(), context, state.PairedAtUtc, ct).ConfigureAwait(false);
+            var window = scope.ServiceProvider.GetService<ICloudStockWindow>();
+            var (since, synced) = window is null
+                ? (state.PairedAtUtc, (IReadOnlySet<Guid>)new HashSet<Guid>())
+                : await window.GetAsync(context, state.PairedAtUtc, ct).ConfigureAwait(false);
+            _changed += await importer.ApplyAsync(answer.GetProperty("rows").EnumerateArray().ToList(), context, since, synced, ct).ConfigureAwait(false);
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
         }
         catch (DbUpdateException e)

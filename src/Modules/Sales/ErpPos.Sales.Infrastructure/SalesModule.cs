@@ -12,6 +12,8 @@ public static class SalesModule
         services.AddScoped<CustomerService>();
         services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, DiningAreaCloudImporter>();
         services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, DiningTableCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudEventSource, SalesCloudEvents>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudStockWindow, SalesStockWindow>();
         services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, PriceLevelCloudImporter>();
         services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, CustomerCloudImporter>();
         services.AddScoped<PosSaleService>();

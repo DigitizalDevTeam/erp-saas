@@ -105,10 +105,28 @@ public sealed partial class ServerSettingsViewModel(IdentityApi api, HubApiClien
 
     /// <summary>Null when this user may not manage the link (card hidden) or the server is offline.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasCloud), nameof(CloudPaired), nameof(CloudNotPaired), nameof(CloudBranches), nameof(CloudErrors), nameof(CloudStateKey), nameof(CloudLastSync))]
+    [NotifyPropertyChangedFor(nameof(HasCloud), nameof(CloudPaired), nameof(CloudNotPaired), nameof(CloudBranches), nameof(CloudErrors), nameof(CloudStateKey), nameof(CloudLastSync), nameof(CloudOutboxText), nameof(HasCloudQuarantine), nameof(CloudProblems))]
     public partial CloudStatusDto? Cloud { get; set; }
 
     public bool HasCloud => Cloud is not null;
+
+    /// <summary>"Sales waiting to send: 3 · Refused: 1" (P4).</summary>
+    public string CloudOutboxText => Cloud is null ? string.Empty
+        : string.Format(Localization.LocalizationManager.Instance.Culture, Localization.LocalizationManager.Instance["Cloud_Outbox"], Cloud.Waiting, Cloud.Quarantined);
+
+    public bool HasCloudQuarantine => Cloud is { Quarantined: > 0 };
+
+    /// <summary>Why sales are waiting or were refused (newest first).</summary>
+    public IReadOnlyList<string> CloudProblems => Cloud?.Problems is { } list
+        ? [.. list.Select(p => $"{DateTime.SpecifyKind(p.CreatedAtUtc, DateTimeKind.Utc).ToLocalTime():g} · {(p.Quarantined ? Localization.LocalizationManager.Instance["Cloud_Refused"] : Localization.LocalizationManager.Instance["Cloud_Waiting"])}: {p.Error}")]
+        : [];
+
+    [RelayCommand]
+    private async Task CloudRetryAsync()
+    {
+        await api.SendJsonAsync<CloudResult>(HttpMethod.Post, CloudRoutes.RetryQuarantined, new { }).ConfigureAwait(true);
+        await FollowSyncAsync().ConfigureAwait(true);
+    }
 
     public string CloudLastSync => Cloud?.LastPullAtUtc is { } t
         ? DateTime.SpecifyKind(t, DateTimeKind.Utc).ToLocalTime().ToString("g", Localization.LocalizationManager.Instance.Culture)

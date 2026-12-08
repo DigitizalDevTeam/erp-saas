@@ -53,6 +53,72 @@ public sealed class CloudCursor : Entity, INotAudited
     public string? LastError { get; set; }
 }
 
+public enum SyncOutboxStatus
+{
+    /// <summary>Waiting to be sent (or to be retried).</summary>
+    Pending = 0,
+
+    /// <summary>ERP SaaS applied it (or already had it).</summary>
+    Acked = 1,
+
+    /// <summary>Refused by ERP SaaS or can't be built: kept, shown, retried after a fix — never dropped.</summary>
+    Quarantined = 2,
+}
+
+/// <summary>
+/// A business change to send to ERP SaaS (POS-LAN-PLAN §6.1), written in the <b>same transaction</b> as the change
+/// itself, so a sale can never exist without its outbox row. The payload is built when sending, from the records
+/// (with ERP SaaS ids from <see cref="CloudMapEntry"/>). Its id is the event id ERP SaaS uses to drop repeats.
+/// </summary>
+public sealed class SyncOutboxEntry : Entity, INotAudited
+{
+    private SyncOutboxEntry()
+    {
+    }
+
+    public SyncOutboxEntry(string type, Guid aggregateId, DateTime createdAtUtc)
+    {
+        Type = type;
+        AggregateId = aggregateId;
+        Seq = createdAtUtc.Ticks;
+    }
+
+    /// <summary>e.g. "sale.completed", "sale.voided", "sale.returned".</summary>
+    public string Type { get; private set; } = string.Empty;
+
+    /// <summary>The record the event is about (the sale's id).</summary>
+    public Guid AggregateId { get; private set; }
+
+    /// <summary>Send order (creation time in ticks).</summary>
+    public long Seq { get; private set; }
+
+    public SyncOutboxStatus Status { get; set; }
+
+    public int Attempts { get; set; }
+
+    public DateTime? NextAttemptAtUtc { get; set; }
+
+    public string? LastError { get; set; }
+
+    /// <summary>ERP SaaS id of what it became (e.g. pos.id).</summary>
+    public long? CloudRef { get; set; }
+
+    public DateTime? AckedAtUtc { get; set; }
+}
+
+/// <summary>A module's outgoing events: builds the ERP SaaS payload of an outbox row from its own records.</summary>
+public interface ICloudEventSource
+{
+    /// <summary>Event types this source builds and ERP SaaS can apply now (others wait in the outbox).</summary>
+    IReadOnlyCollection<string> Types { get; }
+
+    /// <summary>The payload; throws <see cref="CloudEventException"/> when it can't be sent as is (quarantined with the reason).</summary>
+    Task<object> BuildAsync(SyncOutboxEntry entry, CloudImportContext context, CancellationToken ct);
+}
+
+/// <summary>An event that can't be sent as it is (e.g. a product that isn't in ERP SaaS).</summary>
+public sealed class CloudEventException(string message) : Exception(message);
+
 /// <summary>
 /// A module's import of one ERP SaaS entity into its own tables (each module writes only its own
 /// tables; the Hub only fetches and hands the rows over).
@@ -84,6 +150,19 @@ public sealed class CloudImportContext(ErpPosDbContext db, Guid companyId, Dicti
 
     /// <summary>The local company the synced data belongs to.</summary>
     public Guid CompanyId => companyId;
+
+    /// <summary>The ERP SaaS id of a local record (null when it didn't come from ERP SaaS, e.g. made at the till).</summary>
+    public async Task<long?> CloudIdAsync(string entity, Guid? localId, CancellationToken ct)
+    {
+        if (localId is not { } id || id == Guid.Empty)
+        {
+            return null;
+        }
+
+        var cloud = await db.Set<CloudMapEntry>().AsNoTracking().Where(m => m.Entity == entity && m.LocalId == id)
+            .OrderBy(m => m.CloudId).Select(m => (long?)m.CloudId).FirstOrDefaultAsync(ct).ConfigureAwait(false);
+        return cloud;
+    }
 
     public async Task<Guid?> LocalIdAsync(string entity, long? cloudId, CancellationToken ct)
     {
@@ -191,5 +270,32 @@ public sealed class CloudImportContext(ErpPosDbContext db, Guid companyId, Dicti
 /// </summary>
 public interface ICloudStockImporter
 {
-    Task<int> ApplyAsync(IReadOnlyList<JsonElement> rows, CloudImportContext context, DateTime sinceUtc, CancellationToken ct);
+    /// <param name="sinceUtc">Local movements from here on are not in ERP SaaS yet (they are added to its figure)…</param>
+    /// <param name="syncedSources">…except those of these sources (sales ERP SaaS already applied: sale and line ids).</param>
+    Task<int> ApplyAsync(IReadOnlyList<JsonElement> rows, CloudImportContext context, DateTime sinceUtc, IReadOnlySet<Guid> syncedSources, CancellationToken ct);
+}
+
+/// <summary>
+/// Which local stock movements ERP SaaS doesn't know yet: from the oldest sale not applied there (waiting or
+/// quarantined) or open restaurant order, minus the sales it already applied after that.
+/// </summary>
+public interface ICloudStockWindow
+{
+    Task<(DateTime SinceUtc, IReadOnlySet<Guid> SyncedSources)> GetAsync(CloudImportContext context, DateTime pairedAtUtc, CancellationToken ct);
+}
+
+public static class CloudEvents
+{
+    /// <summary>
+    /// Queues a change for ERP SaaS in the pending save (call inside the change's transaction).
+    /// Contexts without the platform tables (one module's unit tests) skip it, like the audit trail.
+    /// </summary>
+    public static void QueueCloudEvent(this ErpPosDbContext db, string type, Guid aggregateId, DateTime nowUtc)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        if (db.Model.FindEntityType(typeof(SyncOutboxEntry)) is not null)
+        {
+            db.Add(new SyncOutboxEntry(type, aggregateId, nowUtc));
+        }
+    }
 }

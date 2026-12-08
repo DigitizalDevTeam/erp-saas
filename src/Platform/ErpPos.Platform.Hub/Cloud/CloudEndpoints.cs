@@ -27,7 +27,19 @@ public static class CloudEndpoints
                 sync.LastPullAtUtc,
                 sync.LastStockAtUtc,
                 sync.LastError,
-                state is null ? [] : await sync.EntityStatusAsync(ct).ConfigureAwait(false)));
+                state is null ? [] : await sync.EntityStatusAsync(ct).ConfigureAwait(false),
+                sync.Outbox.Waiting,
+                sync.Outbox.Quarantined,
+                sync.Outbox.OldestWaitingUtc,
+                state is null ? [] : (await sync.OutboxProblemsAsync(20, ct).ConfigureAwait(false))
+                    .Select(e => new CloudOutboxProblemDto(e.Id, e.Type, e.AggregateId, e.CreatedAtUtc, e.Status == ErpPos.Platform.Data.Platform.SyncOutboxStatus.Quarantined, e.LastError))
+                    .ToList()));
+        }).RequirePermission(Manage);
+
+        app.MapPost(CloudRoutes.RetryQuarantined, async (CloudSyncService sync, CancellationToken ct) =>
+        {
+            var count = await sync.RetryQuarantinedAsync(ct).ConfigureAwait(false);
+            return Results.Ok(new CloudResult(true, null, count.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         }).RequirePermission(Manage);
 
         app.MapPost(CloudRoutes.Pair, async (CloudPairRequest r, CloudLinkStore link, CloudClient client, CloudSyncService sync, ServerIdentity server,
