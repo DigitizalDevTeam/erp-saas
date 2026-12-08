@@ -127,7 +127,7 @@
                 <TextBlock Text="{loc:Loc Login_PasswordTitle}" FontSize="{StaticResource Font.Subtitle}" FontWeight="SemiBold" />
                 <StackPanel Visibility="{Binding NeedsCloudConnect, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock Text="{loc:Loc Cloud_Url}" Margin="0,12,0,4" />
-                    <ui:TextBox Text="{Binding CloudUrl, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Cloud_Url}" />
+                    <ui:TextBox Text="{Binding CloudUrl, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="https://erp.example.com" AutomationProperties.Name="{loc:Loc Cloud_Url}" />
                 </StackPanel>
                 <TextBlock Text="{loc:Loc Login_Email}" Margin="0,12,0,4" />
                 <ui:TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Login_Email}" />

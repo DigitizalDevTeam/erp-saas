@@ -200,7 +200,7 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
     public partial bool NeedsCloudConnect { get; set; }
 
     [ObservableProperty]
-    public partial string CloudUrl { get; set; } = "https://";
+    public partial string CloudUrl { get; set; } = string.Empty;
 
     public string PasswordButtonKey => NeedsCloudConnect ? "Login_ConnectAndSignIn" : "Login_SignIn";
 
@@ -239,6 +239,7 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
                 "user.locked" => t["Login_Locked"],
                 "user.inactive" => t["Login_WrongPassword"],
                 "cloud.forbidden" => t["Login_CloudForbidden"],
+                "cloud.certificate" => t["Cloud_Certificate"],
                 "cloud.connect" => t["Cloud_PairFailed"],
                 "cloud.already_connected" => t["Login_WrongPassword"],
                 _ => t["Common_Error"],

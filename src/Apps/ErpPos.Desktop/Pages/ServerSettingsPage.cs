@@ -132,7 +132,7 @@ public sealed partial class ServerSettingsViewModel(IdentityApi api, HubApiClien
     };
 
     [ObservableProperty]
-    public partial string CloudUrl { get; set; } = "https://";
+    public partial string CloudUrl { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string CloudCode { get; set; } = string.Empty;

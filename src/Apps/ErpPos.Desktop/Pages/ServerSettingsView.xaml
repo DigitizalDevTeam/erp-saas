@@ -25,7 +25,7 @@
                     <StackPanel Visibility="{Binding CloudNotPaired, Converter={StaticResource BoolToVisibility}}">
                         <TextBlock Text="{loc:Loc Cloud_PairHint}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         <TextBlock Text="{loc:Loc Cloud_Url}" Margin="0,10,0,4" />
-                        <ui:TextBox Text="{Binding CloudUrl, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Cloud_Url}" />
+                        <ui:TextBox Text="{Binding CloudUrl, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="https://erp.example.com" AutomationProperties.Name="{loc:Loc Cloud_Url}" />
                         <TextBlock Text="{loc:Loc Cloud_Code}" Margin="0,10,0,4" />
                         <ui:TextBox Text="{Binding CloudCode, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" FontSize="20" CharacterCasing="Upper"
                                     PlaceholderText="XXXX-XXXX" AutomationProperties.Name="{loc:Loc Cloud_Code}" />

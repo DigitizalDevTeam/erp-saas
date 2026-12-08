@@ -80,6 +80,7 @@ public static class CloudEndpoints
                 {
                     "auth.failed" => "password.wrong",
                     "pair.forbidden" => "cloud.forbidden",
+                    "cloud.certificate" => "cloud.certificate",
                     _ => "cloud.connect",
                 }));
             }

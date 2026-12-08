@@ -72,9 +72,17 @@ public sealed class CloudClient(HttpClient http)
         {
             response = await http.SendAsync(request, ct).ConfigureAwait(false);
         }
+        catch (HttpRequestException e) when (e.InnerException is System.Security.Authentication.AuthenticationException)
+        {
+            // Self-signed / untrusted HTTPS certificate (e.g. a local test server): never accepted.
+            throw new CloudException("The ERP SaaS HTTPS certificate is not trusted on this PC. Use the address with a valid certificate (or http:// for a local test server).", inner: e)
+            {
+                ErrorCode = "cloud.certificate",
+            };
+        }
         catch (HttpRequestException e)
         {
-            throw new CloudException("ERP SaaS can't be reached (no internet?).", inner: e);
+            throw new CloudException("ERP SaaS can't be reached (no internet?).", inner: e) { ErrorCode = "cloud.unreachable" };
         }
         catch (TaskCanceledException e) when (!ct.IsCancellationRequested)
         {

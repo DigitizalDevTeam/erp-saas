@@ -2526,4 +2526,5 @@
   <data name="Login_ConnectAndSignIn" xml:space="preserve"><value>Connect and sign in</value></data>
   <data name="Login_Connecting" xml:space="preserve"><value>Connecting to ERP SaaS and downloading users, products and tables… this can take a few minutes.</value></data>
   <data name="Login_CloudForbidden" xml:space="preserve"><value>Only the company owner or a user who can manage the POS can connect this server.</value></data>
+  <data name="Cloud_Certificate" xml:space="preserve"><value>The HTTPS certificate of this ERP SaaS address is not trusted on this PC. Use its real address with a valid certificate, or http:// for a local test server (e.g. http://localhost/erp-saas).</value></data>
 </root>
