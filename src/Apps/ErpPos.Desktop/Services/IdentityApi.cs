@@ -38,9 +38,10 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config, ErpPo
     public async Task<SetupStatus?> GetSetupStatusAsync(CancellationToken ct = default) =>
         await http.GetFromJsonAsync<SetupStatus>(new Uri(Server, IdentityRoutes.SetupStatus), ct).ConfigureAwait(false);
 
-    public async Task<SetupResult> RunSetupAsync(SetupRequest request, CancellationToken ct = default)
+    /// <summary>First-run setup from ERP SaaS (connect, create, download everything); can take a few minutes.</summary>
+    public async Task<SetupResult> RunCloudSetupAsync(Platform.Contracts.CloudSetupRequest request, CancellationToken ct = default)
     {
-        using var response = await http.PostAsJsonAsync(new Uri(Server, IdentityRoutes.Setup), request, ct)
+        using var response = await _longRunning.PostAsJsonAsync(new Uri(Server, Platform.Contracts.CloudRoutes.Setup), request, ct)
             .ConfigureAwait(false);
         return await response.Content.ReadFromJsonAsync<SetupResult>(ct).ConfigureAwait(false)
             ?? new SetupResult(false, null, "setup.failed", null);
@@ -123,6 +124,45 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config, ErpPo
     {
         using var response = await SendAsync(HttpMethod.Post, IdentityRoutes.Login, JsonContent.Create(new LoginRequest(userId, pin)), ct)
             .ConfigureAwait(false);
+        var result = await response.Content.ReadFromJsonAsync<LoginResult>(ct).ConfigureAwait(false)
+            ?? LoginResult.Failed("login.failed");
+        if (result.Success)
+        {
+            Token = result.Token;
+            Session = result;
+            IsAdmin = result.Roles?.Contains("admin") == true;
+            SessionChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        return result;
+    }
+
+    /// <summary>E-mail and password of an ERP SaaS user, checked on the Server PC (works offline).</summary>
+    public async Task<LoginResult> PasswordLoginAsync(string email, string password, CancellationToken ct = default)
+    {
+        using var response = await SendAsync(HttpMethod.Post, IdentityRoutes.PasswordLogin, JsonContent.Create(new PasswordLoginRequest(email, password)), ct)
+            .ConfigureAwait(false);
+        var result = await response.Content.ReadFromJsonAsync<LoginResult>(ct).ConfigureAwait(false)
+            ?? LoginResult.Failed("login.failed");
+        if (result.Success)
+        {
+            Token = result.Token;
+            Session = result;
+            IsAdmin = result.Roles?.Contains("admin") == true;
+            SessionChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// First run: connect this server to ERP SaaS with the owner's e-mail and password, download everything,
+    /// then sign in (can take a few minutes on a big catalogue).
+    /// </summary>
+    public async Task<LoginResult> ConnectAndLoginAsync(string baseUrl, string email, string password, CancellationToken ct = default)
+    {
+        using var response = await SendAsync(HttpMethod.Post, Platform.Contracts.CloudRoutes.ConnectLogin,
+            JsonContent.Create(new Platform.Contracts.CloudConnectLoginRequest(baseUrl, email, password)), ct, longRunning: true).ConfigureAwait(false);
         var result = await response.Content.ReadFromJsonAsync<LoginResult>(ct).ConfigureAwait(false)
             ?? LoginResult.Failed("login.failed");
         if (result.Success)

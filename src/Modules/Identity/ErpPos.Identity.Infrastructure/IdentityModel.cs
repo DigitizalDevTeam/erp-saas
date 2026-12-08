@@ -17,6 +17,9 @@ public sealed class IdentityModel : IModuleModel
             e.Property(x => x.DisplayName).HasMaxLength(100).IsRequired();
             e.Property(x => x.Initials).HasMaxLength(4).IsRequired();
             e.Property(x => x.PinHash).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Email).HasMaxLength(191);
+            e.Property(x => x.PasswordHash).HasMaxLength(200);
+            e.HasIndex(x => x.Email);
             e.Property(x => x.Language).HasMaxLength(10).IsRequired();
             e.Property(x => x.PinChangedAtUtc).HasPrecision(6);
             e.Property(x => x.LockedUntilUtc).HasPrecision(6);

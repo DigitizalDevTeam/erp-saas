@@ -19,7 +19,7 @@
   <data name="Servers_None" xml:space="preserve"><value>No server found. Check that the server PC is on, on the same network, or enter its address.</value></data>
   <data name="Servers_Manual" xml:space="preserve"><value>Server address (IP:port)</value></data>
   <data name="Servers_Check" xml:space="preserve"><value>Check</value></data>
-  <data name="Servers_ManualNotFound" xml:space="preserve"><value>No ERPPOS server answered at that address.</value></data>
+  <data name="Servers_ManualNotFound" xml:space="preserve"><value>No ERP SAAS CASHIER APP server answered at that address.</value></data>
   <data name="Common_Back" xml:space="preserve"><value>Back</value></data>
   <data name="Common_Next" xml:space="preserve"><value>Next</value></data>
   <data name="Common_Error" xml:space="preserve"><value>Something went wrong. Please try again.</value></data>
@@ -79,7 +79,7 @@
   <data name="Conn_SecurityCodeHint" xml:space="preserve"><value>A PC being paired shows the server's security code. If it is different, the PC is not talking to this server: don't pair it.</value></data>
   <data name="Pair_SecurityHint" xml:space="preserve"><value>Check that this code is the same as the "Security code" on the server PC's connection card. If it is different, don't pair.</value></data>
   <data name="Pair_Err_pair_proof_required" xml:space="preserve"><value>This app is too old for the server. Update it and try again.</value></data>
-  <data name="Conn_PairHint" xml:space="preserve"><value>To add another PC: install ERPPOS on it, choose "Connect to a server on the network" and enter a pairing code from here. Codes are valid for 10 minutes and work once.</value></data>
+  <data name="Conn_PairHint" xml:space="preserve"><value>To add another PC: install ERP SAAS CASHIER APP on it, choose "Connect to a server on the network" and enter a pairing code from here. Codes are valid for 10 minutes and work once.</value></data>
   <data name="Conn_NewCode" xml:space="preserve"><value>New pairing code</value></data>
   <data name="Nav_Home" xml:space="preserve"><value>Home</value></data>
   <data name="Nav_ServerDevices" xml:space="preserve"><value>Server &amp; PCs</value></data>
@@ -443,8 +443,8 @@
   <data name="Backup_Err_backup_failed" xml:space="preserve"><value>The backup failed:</value></data>
   <data name="Backup_Err_backup_time" xml:space="preserve"><value>Use a time like 02:00.</value></data>
   <data name="Backup_Err_backup_keep" xml:space="preserve"><value>Keep between 1 and 365 backups.</value></data>
-  <data name="Backup_Err_backup_invalid" xml:space="preserve"><value>This file is not an ERPPOS backup.</value></data>
-  <data name="Backup_Err_backup_newer" xml:space="preserve"><value>This backup comes from a newer version of ERPPOS. Update this server first.</value></data>
+  <data name="Backup_Err_backup_invalid" xml:space="preserve"><value>This file is not an ERP SAAS CASHIER APP backup.</value></data>
+  <data name="Backup_Err_backup_newer" xml:space="preserve"><value>This backup comes from a newer version of ERP SAAS CASHIER APP. Update this server first.</value></data>
   <data name="Backup_Err_backup_server_only" xml:space="preserve"><value>Restore is only possible on the server PC.</value></data>
   <data name="Backup_Err_backup_restore_failed" xml:space="preserve"><value>The restore failed and the previous data was put back.</value></data>
   <data name="Backup_Err_pin_wrong" xml:space="preserve"><value>Wrong PIN.</value></data>
@@ -1414,7 +1414,7 @@
   <data name="PurErr_expense_category_name" xml:space="preserve"><value>Enter the category name.</value></data>
   <data name="PurErr_expense_category_exists" xml:space="preserve"><value>Another category has this name.</value></data>
   <data name="Email_Tab" xml:space="preserve"><value>Email</value></data>
-  <data name="Email_Enabled" xml:space="preserve"><value>Send emails from ERPPOS</value></data>
+  <data name="Email_Enabled" xml:space="preserve"><value>Send emails from ERP SAAS CASHIER APP</value></data>
   <data name="Email_Host" xml:space="preserve"><value>Mail server (SMTP)</value></data>
   <data name="Email_Port" xml:space="preserve"><value>Port</value></data>
   <data name="Email_Ssl" xml:space="preserve"><value>Secure connection (SSL / TLS)</value></data>
@@ -2465,4 +2465,90 @@
   <data name="LeaveStatus_2" xml:space="preserve">
     <value>Rejected</value>
   </data>
+  <data name="Shell_ResizeMenu" xml:space="preserve"><value>Drag to resize the menu</value></data>
+  <data name="Form_DeleteConfirm" xml:space="preserve"><value>Delete this record?</value></data>
+  <data name="Form_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Form_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Time_Day" xml:space="preserve"><value>Day</value></data>
+  <data name="DeviceScreen_Title" xml:space="preserve"><value>This PC opens</value></data>
+  <data name="DeviceScreen_Hint" xml:space="preserve"><value>After login this PC goes straight into the chosen screen, full screen. Choose Menu for the server or back-office PC.</value></data>
+  <data name="DeviceScreen_menu" xml:space="preserve"><value>Menu (admin)</value></data>
+  <data name="DeviceScreen_retail" xml:space="preserve"><value>Retail POS</value></data>
+  <data name="DeviceScreen_restaurant" xml:space="preserve"><value>Restaurant POS</value></data>
+  <data name="DeviceScreen_production" xml:space="preserve"><value>Production screen (kitchen / bar)</value></data>
+  <data name="DeviceScreen_Saved" xml:space="preserve"><value>Saved. It applies from the next login.</value></data>
+  <data name="PosHome_Choose" xml:space="preserve"><value>Choose the screen</value></data>
+  <data name="PosHome_RetailHint" xml:space="preserve"><value>Shop counter: scan and sell</value></data>
+  <data name="PosHome_RestaurantHint" xml:space="preserve"><value>Tables, orders and kitchen</value></data>
+  <data name="PosHome_AdminMenu" xml:space="preserve"><value>Admin menu</value></data>
+  <data name="Perm_pos_pay" xml:space="preserve"><value>Take payment and issue the invoice</value></data>
+  <data name="Perm_pos_payment_credit" xml:space="preserve"><value>Sell on credit (customer account)</value></data>
+  <data name="Perm_pos_table_close" xml:space="preserve"><value>Close a table that still has an order (manager / emergency)</value></data>
+  <data name="Perm_pos_table_reassign" xml:space="preserve"><value>Move tables from one waiter's shift to another</value></data>
+  <data name="Rest_CloseTable" xml:space="preserve"><value>Close table</value></data>
+  <data name="Rest_CloseTableHint" xml:space="preserve"><value>Manager / emergency: frees a table with nothing left to pay</value></data>
+  <data name="Rest_CloseTableConfirm" xml:space="preserve"><value>Close this table? Only possible when nothing is left to pay.</value></data>
+  <data name="Rest_TableClosed" xml:space="preserve"><value>Table closed.</value></data>
+  <data name="PosErr_rest_table_unpaid" xml:space="preserve"><value>This table still has an unpaid order. Pay or cancel the order before closing the table.</value></data>
+  <data name="Pos_TurnOnRestaurant" xml:space="preserve"><value>Branch {0} is not set up as a restaurant yet. Turn on the Restaurant POS for this branch now?</value></data>
+  <data name="Cloud_Title" xml:space="preserve"><value>ERP SaaS</value></data>
+  <data name="Cloud_PairHint" xml:space="preserve"><value>Connect this server to your company in ERP SaaS. In ERP SaaS open POS → LAN servers → Add server, then type the address and the code shown there. Products, tables, users and stock download automatically; sales upload when there is internet.</value></data>
+  <data name="Cloud_Url" xml:space="preserve"><value>ERP SaaS address</value></data>
+  <data name="Cloud_Code" xml:space="preserve"><value>Pairing code</value></data>
+  <data name="Cloud_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Cloud_Company" xml:space="preserve"><value>Company</value></data>
+  <data name="Cloud_Branches" xml:space="preserve"><value>Branches</value></data>
+  <data name="Cloud_LastSync" xml:space="preserve"><value>Last download</value></data>
+  <data name="Cloud_Online" xml:space="preserve"><value>Connected</value></data>
+  <data name="Cloud_Offline" xml:space="preserve"><value>No internet — working offline</value></data>
+  <data name="Cloud_Syncing" xml:space="preserve"><value>Downloading…</value></data>
+  <data name="Cloud_SyncNow" xml:space="preserve"><value>Sync now</value></data>
+  <data name="Cloud_Unpair" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Cloud_UnpairConfirm" xml:space="preserve"><value>Disconnect this server from ERP SaaS? Sales stay on this server, but nothing more is sent or downloaded until you connect again.</value></data>
+  <data name="Cloud_Paired" xml:space="preserve"><value>Connected. The first download has started; it can take a few minutes.</value></data>
+  <data name="Cloud_PairFailed" xml:space="preserve"><value>Could not reach ERP SaaS. Check the address and the internet connection.</value></data>
+  <data name="Cloud_SyncStarted" xml:space="preserve"><value>Sync started.</value></data>
+  <data name="Cloud_Banner" xml:space="preserve"><value>This server is not connected to ERP SaaS yet. Connect it to download products, tables and users and to send sales to your accounts.</value></data>
+  <data name="Login_UsePassword" xml:space="preserve"><value>Sign in with e-mail and password</value></data>
+  <data name="Login_PasswordTitle" xml:space="preserve"><value>Sign in with your ERP SaaS account</value></data>
+  <data name="Login_Email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="Login_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Login_SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Login_WrongPassword" xml:space="preserve"><value>E-mail or password is not right.</value></data>
+  <data name="Login_PasswordHint" xml:space="preserve"><value>Same e-mail and password as ERP SaaS. Works without internet once this server has downloaded your account.</value></data>
+  <data name="Login_PasswordNotSynced" xml:space="preserve"><value>This server is not connected to ERP SaaS yet. Enter your ERP SaaS address above and sign in as the company owner (or a POS manager) to connect it and download everything.</value></data>
+  <data name="Cloud_PullCatalog" xml:space="preserve"><value>Pull catalog</value></data>
+  <data name="Cloud_PullCatalogHint" xml:space="preserve"><value>Download everything the POS needs from ERP SaaS again: users, products, prices, tables, customers, stock. Records already here are updated, never duplicated.</value></data>
+  <data name="Cloud_PullStarted" xml:space="preserve"><value>Downloading the full catalog…</value></data>
+  <data name="Cloud_PullDone" xml:space="preserve"><value>Up to date with ERP SaaS. Changes made there now arrive automatically every few seconds.</value></data>
+  <data name="Cloud_NotConnected" xml:space="preserve"><value>ERP SaaS: not connected</value></data>
+  <data name="Cloud_SyncError" xml:space="preserve"><value>ERP SaaS: sync error</value></data>
+  <data name="Login_ConnectAndSignIn" xml:space="preserve"><value>Connect and sign in</value></data>
+  <data name="Login_Connecting" xml:space="preserve"><value>Connecting to ERP SaaS and downloading users, products and tables… this can take a few minutes.</value></data>
+  <data name="Login_CloudForbidden" xml:space="preserve"><value>Only the company owner or a user who can manage the POS can connect this server.</value></data>
+  <data name="Cloud_Certificate" xml:space="preserve"><value>The HTTPS certificate of this ERP SaaS address is not trusted on this PC. Use its real address with a valid certificate, or http:// for a local test server (e.g. http://localhost/erp-saas).</value></data>
+  <data name="Setup_CloudTitle" xml:space="preserve"><value>Connect to ERP SaaS</value></data>
+  <data name="Setup_CloudHint" xml:space="preserve"><value>Sign in with the company owner's ERP SaaS account (or a POS manager). This server downloads the company, branches, all users, products, prices, tables, customers and stock into its own database. Then everyone signs in with their ERP SaaS e-mail and password (or PIN) on this PC and on the other PCs of the shop, even without internet.</value></data>
+  <data name="Setup_CloudConnect" xml:space="preserve"><value>Connect and download</value></data>
+  <data name="Setup_CloudRequired" xml:space="preserve"><value>Enter the ERP SaaS address, your e-mail and password.</value></data>
+  <data name="Setup_CloudSubtitle" xml:space="preserve"><value>This PC becomes the shop's server. It works with your company in ERP SaaS: an ERP SaaS account is required. After this, sales keep working without internet.</value></data>
+  <data name="Cloud_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Cloud_RefreshHint" xml:space="preserve"><value>Download everything from ERP SaaS again: users, products, prices, tables, customers, stock. Sales and other records made here are kept.</value></data>
+  <data name="Cloud_Refreshing" xml:space="preserve"><value>Refreshing from ERP SaaS…</value></data>
+  <data name="Cloud_Refreshed" xml:space="preserve"><value>Up to date with ERP SaaS.</value></data>
+  <data name="Cloud_RefreshFailed" xml:space="preserve"><value>Could not refresh from ERP SaaS now. The POS keeps working with what it has.</value></data>
+  <data name="Kds_WindowTitle" xml:space="preserve"><value>ERP SAAS CASHIER APP · Production screen</value></data>
+  <data name="Pos_AllSubcategories" xml:space="preserve"><value>All subcategories</value></data>
+  <data name="Pos_Subcategories" xml:space="preserve"><value>Subcategories</value></data>
+  <data name="Cloud_Outbox" xml:space="preserve"><value>Sales waiting to send: {0} · Refused by ERP SaaS: {1}</value></data>
+  <data name="Cloud_Refused" xml:space="preserve"><value>refused</value></data>
+  <data name="Cloud_Waiting" xml:space="preserve"><value>waiting</value></data>
+  <data name="Cloud_Retry" xml:space="preserve"><value>Send refused sales again</value></data>
+  <data name="PosType_Product" xml:space="preserve"><value>Product</value></data>
+  <data name="PosType_Service" xml:space="preserve"><value>Service</value></data>
+  <data name="PosType_Kit" xml:space="preserve"><value>Kit</value></data>
+  <data name="Pos_NoAffectStock" xml:space="preserve"><value>Does not affect stock</value></data>
+  <data name="Pos_CardCounts" xml:space="preserve"><value>Options: {0} · Ingredients: {1} · Variants: {2}</value></data>
+  <data name="Pos_OutOfStock" xml:space="preserve"><value>This product is out of stock!</value></data>
+  <data name="Pos_BelowZero" xml:space="preserve"><value>{0}: {1} available, {2} asked. Selling below zero needs a manager.</value></data>
 </root>

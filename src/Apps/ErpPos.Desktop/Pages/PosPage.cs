@@ -21,7 +21,7 @@ namespace ErpPos.Desktop.Pages;
 /// scanners type into the search box and press Enter; weighed items use EAN-13 "2" barcodes. The
 /// server prices and validates every sale; the cart shows the same prices beforehand.
 /// </summary>
-public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approvals, DocumentPrinter printer, RestaurantViewModel restaurant) : ObservableObject, IPageActivated
+public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approvals, DocumentPrinter printer, RestaurantViewModel restaurant, LiveConnection live) : ObservableObject, IPageActivated
 {
     /// <summary>The restaurant screen (tables, kitchen), shown in restaurant mode.</summary>
     public RestaurantViewModel Restaurant { get; } = restaurant;
@@ -122,6 +122,14 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     [ObservableProperty]
     public partial OptionItem? SelectedCategory { get; set; }
 
+    /// <summary>Second bar (ERP SaaS): subcategories of the chosen category, shown only when it has some.</summary>
+    public ObservableCollection<OptionItem> Subcategories { get; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? Subcategory { get; set; }
+
+    public bool HasSubcategories => Subcategories.Count > 0;
+
     [ObservableProperty]
     public partial string? Search { get; set; }
 
@@ -189,6 +197,9 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     public void OnActivated()
     {
         OnPropertyChanged(nameof(UserName));
+        _ = live.EnsureStartedAsync();
+        live.Changed -= OnLiveChanged;
+        live.Changed += OnLiveChanged;
         OnPropertyChanged(nameof(UserInitials));
         if (_clock is null)
         {
@@ -202,6 +213,20 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         OnPropertyChanged(nameof(CanRefund));
         DocumentType ??= DocumentTypes[0];
         LoadCommand.Execute(null);
+    }
+
+    /// <summary>The catalogue again (stock on the cards), keeping the screen as it is.</summary>
+    private async Task RefreshCardsAsync()
+    {
+        try
+        {
+            _catalog = await api.GetAsync<PosCatalogDto>(SalesApi.Catalog).ConfigureAwait(true) ?? _catalog;
+            FilterTiles();
+        }
+        catch (HttpRequestException)
+        {
+            // Offline: the cards keep their last figures.
+        }
     }
 
     [RelayCommand]
@@ -231,8 +256,9 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
             }
 
             var keep = SelectedCategory?.Id;
-            Categories.ReplaceAll([new OptionItem(null, "Pos_AllProducts"), .. _catalog.Categories.Select(c => new OptionItem(c.Id, c.Id == DailySpecialApi.CategoryId ? "Special_Category" : c.Name))]);
+            Categories.ReplaceAll(PosCategories.TopLevel(_catalog));
             SelectedCategory = Categories.FirstOrDefault(c => c.Id == keep) ?? Categories[0];
+            OnSelectedCategoryChanged(SelectedCategory); // same value after a reload: refresh its subcategories anyway
             await LoadCustomersAsync().ConfigureAwait(true);
             FilterTiles();
         }
@@ -249,6 +275,12 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         var branch = branches.FirstOrDefault(b => b.Id == till?.BranchId);
         var retail = branch?.IsRetail ?? true;
         var restaurant = branch?.IsRestaurant ?? false;
+        if (PreferredMode == 1 && !restaurant && branch is not null)
+        {
+            restaurant = await OfferRestaurantAsync(branch).ConfigureAwait(true);
+            retail = retail || !restaurant;
+        }
+
         Modes.Clear();
         if (retail || !restaurant)
         {
@@ -261,7 +293,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         }
 
         HasModes = Modes.Count > 1;
-        if (PreferredMode == 1 && !restaurant)
+        if (PreferredMode == 1 && !restaurant && branch is null)
         {
             // "Restaurant POS" on a branch that is not a restaurant: say why the retail POS opens.
             Show(LocalizationManager.Instance["Pos_NoRestaurantBranch"], error: true);
@@ -271,6 +303,43 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         PreferredMode = null;
     }
 
+    /// <summary>
+    /// "Restaurant POS" was chosen on a branch that isn't a restaurant: an admin turns it on here in one
+    /// click (no trip to Settings → Branches); anyone else is told to ask a manager.
+    /// </summary>
+    private async Task<bool> OfferRestaurantAsync(BranchSummary branch)
+    {
+        var t = LocalizationManager.Instance;
+        if (!api.Can("settings.manage"))
+        {
+            Show(t["Pos_NoRestaurantBranch"], error: true);
+            return false;
+        }
+
+        if (System.Windows.MessageBox.Show(string.Format(System.Globalization.CultureInfo.CurrentCulture, t["Pos_TurnOnRestaurant"], branch.Name),
+                t["Pos_ModeRestaurant"], System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes)
+        {
+            Show(t["Pos_NoRestaurantBranch"], error: true);
+            return false;
+        }
+
+        var full = (await api.GetAsync<List<BranchDto>>(SettingsApi.AllBranches).ConfigureAwait(true) ?? []).FirstOrDefault(b => b.Id == branch.Id);
+        if (full is null)
+        {
+            return false;
+        }
+
+        var saved = await api.SendJsonAsync<SettingsResult>(HttpMethod.Put, $"{SettingsApi.AllBranches}/{full.Id}",
+            new SaveBranchRequest(full.Code, full.Name, full.Address, full.TimeZoneId, full.IsRetail, true, full.IsActive)).ConfigureAwait(true);
+        if (saved is not { Success: true })
+        {
+            Show(saved?.ErrorMessage ?? t["Common_Error"], error: true);
+            return false;
+        }
+
+        return true;
+    }
+
     private async Task LoadCustomersAsync()
     {
         var keep = Customer?.Id;
@@ -278,7 +347,16 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         Customer = Customers.FirstOrDefault(c => c.Id == keep) ?? Customers.FirstOrDefault(c => c.IsWalkIn);
     }
 
-    partial void OnSelectedCategoryChanged(OptionItem? value) => FilterTiles();
+    partial void OnSelectedCategoryChanged(OptionItem? value)
+    {
+        var keep = Subcategory?.Id;
+        Subcategories.ReplaceAll(PosCategories.Children(_catalog, value?.Id));
+        Subcategory = Subcategories.FirstOrDefault(c => c.Id == keep) ?? Subcategories.FirstOrDefault();
+        OnPropertyChanged(nameof(HasSubcategories));
+        FilterTiles();
+    }
+
+    partial void OnSubcategoryChanged(OptionItem? value) => FilterTiles();
 
     partial void OnSearchChanged(string? value) => FilterTiles();
 
@@ -286,9 +364,9 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     {
         var s = Search?.Trim();
         IEnumerable<PosProductDto> list = _catalog.Products;
-        if (SelectedCategory?.Id is { } category && string.IsNullOrEmpty(s))
+        if (PosCategories.WithDescendants(_catalog, Subcategory?.Id ?? SelectedCategory?.Id) is { } ids && string.IsNullOrEmpty(s))
         {
-            list = list.Where(p => p.CategoryId == category);
+            list = list.Where(p => p.CategoryId is { } pc && ids.Contains(pc));
         }
 
         if (!string.IsNullOrEmpty(s))
@@ -475,6 +553,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     private void ClearCart()
     {
         Cart.Clear();
+        _stockApprovals.Clear();
         _orderWarehouse = null;
         CartDiscount = 0;
         Customer = Customers.FirstOrDefault(c => c.IsWalkIn);
@@ -491,6 +570,9 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     /// the line goes straight in; otherwise the picker opens. Returns null when the cashier cancels;
     /// a null warehouse id means "the till's warehouse".
     /// </summary>
+    /// <summary>Manager approvals given while adding (selling below zero), sent with the sale.</summary>
+    private readonly List<ApprovalRef> _stockApprovals = [];
+
     private async Task<(Guid? Id, string? Name)?> SourceWarehouseAsync(PosProductDto product, PosVariantDto? variant, decimal qty, IReadOnlyList<ChosenOption>? options)
     {
         (Guid? Id, string? Name) fallback = (_orderWarehouse, _orderWarehouse is null ? null : Cart.FirstOrDefault(l => l.WarehouseId == _orderWarehouse)?.WarehouseName);
@@ -500,9 +582,9 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         }
 
         List<WarehouseAvailability>? list;
+        var inCart = Cart.Where(l => l.ProductId == product.Id && l.VariantId == variant?.Id && l.Options is null).Sum(l => l.Qty);
         try
         {
-            var inCart = Cart.Where(l => l.ProductId == product.Id && l.VariantId == variant?.Id && l.Options is null).Sum(l => l.Qty);
             list = await api.SendJsonAsync<List<WarehouseAvailability>>(HttpMethod.Post, CompositionApi.Availability,
                 new AvailabilityRequest(new SaleLineRequest(product.Id, variant?.Id, inCart + qty, options), null, _till.BranchId,
                     _orderWarehouse ?? _till.WarehouseId)).ConfigureAwait(true);
@@ -522,6 +604,23 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         if (pick is null)
         {
             return null;
+        }
+
+        // Not enough there: same gate as ERP SaaS (allowed negative / out of stock / manager now).
+        var (outcome, approval) = await PosStockGate.CheckAsync(approvals, product, pick, inCart + qty).ConfigureAwait(true);
+        if (outcome != PosStockGate.Outcome.Proceed)
+        {
+            if (outcome == PosStockGate.Outcome.OutOfStock)
+            {
+                Show(LocalizationManager.Instance["Pos_OutOfStock"], error: true);
+            }
+
+            return null;
+        }
+
+        if (approval is not null)
+        {
+            _stockApprovals.Add(approval);
         }
 
         return pick.WarehouseId == _till.WarehouseId ? (null, null) : (pick.WarehouseId, pick.Warehouse);
@@ -875,7 +974,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     private async Task SubmitAsync()
     {
         var t = LocalizationManager.Instance;
-        var approvalsGiven = new List<ApprovalRef>();
+        var approvalsGiven = new List<ApprovalRef>(_stockApprovals);
         var clientId = Guid.NewGuid();
         IsBusy = true;
         try
@@ -918,6 +1017,7 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
                 IsPaying = false;
                 ClearCart();
                 await PrintReceiptAsync(id, copy: false).ConfigureAwait(true);
+                await RefreshCardsAsync().ConfigureAwait(true); // stock on the cards after this sale
                 return;
             }
         }
@@ -1176,6 +1276,60 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         }
     }
 
+    /// <summary>ERP SaaS sent something new (a price, a product, a table…): reload what this screen shows.</summary>
+    private async void OnLiveChanged(object? sender, string topic)
+    {
+        if (topic != ErpPos.Platform.Contracts.CloudRoutes.CatalogTopic || IsCloudRefreshing)
+        {
+            return;
+        }
+
+        if (Mode?.Value == 1)
+        {
+            await Restaurant.ReloadAsync().ConfigureAwait(true);
+        }
+        else if (!IsPaying && Cart.Count == 0)
+        {
+            await LoadAsync().ConfigureAwait(true); // not in the middle of a sale
+        }
+    }
+
+    [ObservableProperty]
+    public partial bool IsCloudRefreshing { get; set; }
+
+    /// <summary>
+    /// Refresh button: the server downloads everything from ERP SaaS again (users, products, prices, stock…) and
+    /// updates it in place — sales and other local records are never deleted — then the products reload.
+    /// </summary>
+    [RelayCommand]
+    private async Task RefreshCloudAsync()
+    {
+        if (IsCloudRefreshing)
+        {
+            return;
+        }
+
+        IsCloudRefreshing = true;
+        var t = LocalizationManager.Instance;
+        try
+        {
+            Show(t["Cloud_Refreshing"], error: false);
+            var result = await api.SendJsonLongAsync<ErpPos.Platform.Contracts.CloudResult>(HttpMethod.Post, ErpPos.Platform.Contracts.CloudRoutes.Refresh, new { })
+                .ConfigureAwait(true);
+            Show(result is { Success: true } ? t["Cloud_Refreshed"] : result?.ErrorMessage ?? t["Cloud_RefreshFailed"], error: result is not { Success: true });
+        }
+        catch (HttpRequestException)
+        {
+            Show(t["Server_Unreachable"], error: true);
+        }
+        finally
+        {
+            IsCloudRefreshing = false;
+        }
+
+        await LoadAsync().ConfigureAwait(true);
+    }
+
     private void Show(string text, bool error)
     {
         Message = text;
@@ -1187,9 +1341,34 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
 public sealed record SalesResultDto(bool Success, string? ErrorCode, string? ErrorMessage, Guid? Id);
 
 /// <summary>A product button on the POS grid.</summary>
+/// <summary>
+/// A product card, as the ERP SaaS POS card: type tag, "does not affect stock" tag, name, code, options / ingredients /
+/// variants counts, price and what the active warehouse can sell.
+/// </summary>
 public sealed record PosTile(PosProductDto Product, string PriceText)
 {
     public string Name => Product.Name;
+
+    public string Code => Product.Code;
+
+    /// <summary>ERP SaaS type tag: Product (blue), Service (cyan), Kit (amber). A dish is a product with a recipe.</summary>
+    public string TypeKey => Product.Kind switch { 1 => "PosType_Service", 3 => "PosType_Kit", _ => "PosType_Product" };
+
+    public string TypeBackground => Product.Kind switch { 1 => "#0DCAF0", 3 => "#FFC107", _ => "#0D6EFD" };
+
+    public string TypeForeground => Product.Kind is 1 or 3 ? "#212529" : "#FFFFFF";
+
+    /// <summary>"Does not affect stock" tag (kits, and products marked so).</summary>
+    public bool ShowNoStockTag => !Product.AffectsStock;
+
+    public string CountsText => string.Format(Localization.LocalizationManager.Instance.Culture, Localization.LocalizationManager.Instance["Pos_CardCounts"],
+        Product.OptionsCount, Product.IngredientsCount, Product.VariantsCount);
+
+    /// <summary>What the active warehouse can sell ("12 un"); "—" when not known; hidden for services.</summary>
+    public string? StockText => Product.Kind == 1 && Product.Stock is null ? null
+        : Product.Stock is { } q ? $"{q.ToString("0.##", Localization.LocalizationManager.Instance.Culture)} {Product.Unit}".TrimEnd() : "—";
+
+    public bool HasStockText => StockText is not null;
 
     /// <summary>Button colour from the product (e.g. "#C62828"), else the theme.</summary>
     public string? Color => string.IsNullOrWhiteSpace(Product.PosColor) ? null : Product.PosColor;

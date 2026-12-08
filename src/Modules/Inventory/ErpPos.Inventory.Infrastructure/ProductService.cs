@@ -333,7 +333,7 @@ public sealed class ProductDirectory(ProductService products, ErpPos.Platform.Da
     public Task<ProductSummary?> FindByBarcodeAsync(string barcode, CancellationToken cancellationToken = default) =>
         products.FindByBarcodeAsync(barcode, cancellationToken);
 
-    public Task<PosCatalogDto> PosCatalogAsync(CancellationToken cancellationToken = default) => PosCatalog.BuildAsync(db, cancellationToken);
+    public Task<PosCatalogDto> PosCatalogAsync(Guid? warehouseId = null, CancellationToken cancellationToken = default) => PosCatalog.BuildAsync(db, warehouseId, cancellationToken);
 
     public async Task<IReadOnlyDictionary<Guid, string>> CategoryNamesAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken = default)
     {
@@ -352,6 +352,16 @@ public static class InventoryModule
         services.AddScoped<InventorySetupService>();
         services.AddScoped<ProductService>();
         services.AddScoped<StockService>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudStockImporter, CloudStockImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, WarehouseCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, UnitCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, CategoryCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, ProductCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, VariantCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, OptionCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, KitCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, RecipeCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, DailySpecialCloudImporter>();
         services.AddScoped<UnitConverter>();
         services.AddScoped<StockDocumentService>();
         services.AddScoped<TransferService>();

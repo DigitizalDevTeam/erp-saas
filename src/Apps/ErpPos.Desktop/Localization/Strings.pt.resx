@@ -19,7 +19,7 @@
   <data name="Servers_None" xml:space="preserve"><value>Nenhum servidor encontrado. Verifique se o computador servidor está ligado e na mesma rede, ou introduza o endereço.</value></data>
   <data name="Servers_Manual" xml:space="preserve"><value>Endereço do servidor (IP:porta)</value></data>
   <data name="Servers_Check" xml:space="preserve"><value>Verificar</value></data>
-  <data name="Servers_ManualNotFound" xml:space="preserve"><value>Nenhum servidor ERPPOS respondeu nesse endereço.</value></data>
+  <data name="Servers_ManualNotFound" xml:space="preserve"><value>Nenhum servidor ERP SAAS CASHIER APP respondeu nesse endereço.</value></data>
   <data name="Common_Back" xml:space="preserve"><value>Voltar</value></data>
   <data name="Common_Next" xml:space="preserve"><value>Seguinte</value></data>
   <data name="Common_Error" xml:space="preserve"><value>Algo correu mal. Tente novamente.</value></data>
@@ -79,7 +79,7 @@
   <data name="Conn_SecurityCodeHint" xml:space="preserve"><value>Um PC a ser emparelhado mostra o código de segurança do servidor. Se for diferente, o PC não está a falar com este servidor: não o emparelhe.</value></data>
   <data name="Pair_SecurityHint" xml:space="preserve"><value>Confirme que este código é igual ao "Código de segurança" no cartão de ligação do PC servidor. Se for diferente, não emparelhe.</value></data>
   <data name="Pair_Err_pair_proof_required" xml:space="preserve"><value>Esta aplicação é demasiado antiga para o servidor. Atualize-a e tente outra vez.</value></data>
-  <data name="Conn_PairHint" xml:space="preserve"><value>Para adicionar outro computador: instale o ERPPOS, escolha "Ligar a um servidor na rede" e introduza um código daqui. Os códigos são válidos 10 minutos e funcionam uma vez.</value></data>
+  <data name="Conn_PairHint" xml:space="preserve"><value>Para adicionar outro computador: instale o ERP SAAS CASHIER APP, escolha "Ligar a um servidor na rede" e introduza um código daqui. Os códigos são válidos 10 minutos e funcionam uma vez.</value></data>
   <data name="Conn_NewCode" xml:space="preserve"><value>Novo código</value></data>
   <data name="Nav_Home" xml:space="preserve"><value>Início</value></data>
   <data name="Nav_ServerDevices" xml:space="preserve"><value>Servidor e PCs</value></data>
@@ -443,8 +443,8 @@
   <data name="Backup_Err_backup_failed" xml:space="preserve"><value>A cópia falhou:</value></data>
   <data name="Backup_Err_backup_time" xml:space="preserve"><value>Use uma hora como 02:00.</value></data>
   <data name="Backup_Err_backup_keep" xml:space="preserve"><value>Guarde entre 1 e 365 cópias.</value></data>
-  <data name="Backup_Err_backup_invalid" xml:space="preserve"><value>Este ficheiro não é uma cópia de segurança do ERPPOS.</value></data>
-  <data name="Backup_Err_backup_newer" xml:space="preserve"><value>Esta cópia vem de uma versão mais recente do ERPPOS. Atualize primeiro este servidor.</value></data>
+  <data name="Backup_Err_backup_invalid" xml:space="preserve"><value>Este ficheiro não é uma cópia de segurança do ERP SAAS CASHIER APP.</value></data>
+  <data name="Backup_Err_backup_newer" xml:space="preserve"><value>Esta cópia vem de uma versão mais recente do ERP SAAS CASHIER APP. Atualize primeiro este servidor.</value></data>
   <data name="Backup_Err_backup_server_only" xml:space="preserve"><value>Só é possível restaurar no PC servidor.</value></data>
   <data name="Backup_Err_backup_restore_failed" xml:space="preserve"><value>O restauro falhou e os dados anteriores foram repostos.</value></data>
   <data name="Backup_Err_pin_wrong" xml:space="preserve"><value>PIN errado.</value></data>
@@ -1414,7 +1414,7 @@
   <data name="PurErr_expense_category_name" xml:space="preserve"><value>Indique o nome da categoria.</value></data>
   <data name="PurErr_expense_category_exists" xml:space="preserve"><value>Outra categoria tem este nome.</value></data>
   <data name="Email_Tab" xml:space="preserve"><value>Email</value></data>
-  <data name="Email_Enabled" xml:space="preserve"><value>Enviar emails pelo ERPPOS</value></data>
+  <data name="Email_Enabled" xml:space="preserve"><value>Enviar emails pelo ERP SAAS CASHIER APP</value></data>
   <data name="Email_Host" xml:space="preserve"><value>Servidor de email (SMTP)</value></data>
   <data name="Email_Port" xml:space="preserve"><value>Porta</value></data>
   <data name="Email_Ssl" xml:space="preserve"><value>Ligação segura (SSL / TLS)</value></data>
@@ -2465,4 +2465,90 @@
   <data name="LeaveStatus_2" xml:space="preserve">
     <value>Rejeitado</value>
   </data>
+  <data name="Shell_ResizeMenu" xml:space="preserve"><value>Arraste para redimensionar o menu</value></data>
+  <data name="Form_DeleteConfirm" xml:space="preserve"><value>Eliminar este registo?</value></data>
+  <data name="Form_Create" xml:space="preserve"><value>Criar</value></data>
+  <data name="Form_Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="Time_Day" xml:space="preserve"><value>Dia</value></data>
+  <data name="DeviceScreen_Title" xml:space="preserve"><value>Este PC abre</value></data>
+  <data name="DeviceScreen_Hint" xml:space="preserve"><value>Depois do login este PC entra directamente no ecrã escolhido, em ecrã inteiro. Escolha Menu para o servidor ou o PC de escritório.</value></data>
+  <data name="DeviceScreen_menu" xml:space="preserve"><value>Menu (administrador)</value></data>
+  <data name="DeviceScreen_retail" xml:space="preserve"><value>POS Retalho</value></data>
+  <data name="DeviceScreen_restaurant" xml:space="preserve"><value>POS Restaurante</value></data>
+  <data name="DeviceScreen_production" xml:space="preserve"><value>Ecrã de produção (cozinha / bar)</value></data>
+  <data name="DeviceScreen_Saved" xml:space="preserve"><value>Guardado. Aplica-se a partir do próximo login.</value></data>
+  <data name="PosHome_Choose" xml:space="preserve"><value>Escolha o ecrã</value></data>
+  <data name="PosHome_RetailHint" xml:space="preserve"><value>Balcão: ler e vender</value></data>
+  <data name="PosHome_RestaurantHint" xml:space="preserve"><value>Mesas, pedidos e cozinha</value></data>
+  <data name="PosHome_AdminMenu" xml:space="preserve"><value>Menu de administração</value></data>
+  <data name="Perm_pos_pay" xml:space="preserve"><value>Receber o pagamento e emitir a fatura</value></data>
+  <data name="Perm_pos_payment_credit" xml:space="preserve"><value>Venda a crédito (na conta do cliente)</value></data>
+  <data name="Perm_pos_table_close" xml:space="preserve"><value>Fechar uma mesa com pedido (gerente / emergência)</value></data>
+  <data name="Perm_pos_table_reassign" xml:space="preserve"><value>Passar mesas de um empregado para outro</value></data>
+  <data name="Rest_CloseTable" xml:space="preserve"><value>Fechar mesa</value></data>
+  <data name="Rest_CloseTableHint" xml:space="preserve"><value>Gerente / emergência: liberta uma mesa sem nada por pagar</value></data>
+  <data name="Rest_CloseTableConfirm" xml:space="preserve"><value>Fechar esta mesa? Só é possível quando não há nada por pagar.</value></data>
+  <data name="Rest_TableClosed" xml:space="preserve"><value>Mesa fechada.</value></data>
+  <data name="PosErr_rest_table_unpaid" xml:space="preserve"><value>Esta mesa ainda tem um pedido por pagar. Pague ou cancele o pedido antes de fechar a mesa.</value></data>
+  <data name="Pos_TurnOnRestaurant" xml:space="preserve"><value>A filial {0} ainda não é um restaurante. Ativar o POS Restaurante para esta filial agora?</value></data>
+  <data name="Cloud_Title" xml:space="preserve"><value>ERP SaaS</value></data>
+  <data name="Cloud_PairHint" xml:space="preserve"><value>Ligue este servidor à sua empresa no ERP SaaS. No ERP SaaS abra POS → Servidores LAN → Adicionar servidor e escreva aqui o endereço e o código mostrado. Produtos, mesas, utilizadores e stock descarregam automaticamente; as vendas sobem quando houver internet.</value></data>
+  <data name="Cloud_Url" xml:space="preserve"><value>Endereço do ERP SaaS</value></data>
+  <data name="Cloud_Code" xml:space="preserve"><value>Código de emparelhamento</value></data>
+  <data name="Cloud_Connect" xml:space="preserve"><value>Ligar</value></data>
+  <data name="Cloud_Company" xml:space="preserve"><value>Empresa</value></data>
+  <data name="Cloud_Branches" xml:space="preserve"><value>Filiais</value></data>
+  <data name="Cloud_LastSync" xml:space="preserve"><value>Última descarga</value></data>
+  <data name="Cloud_Online" xml:space="preserve"><value>Ligado</value></data>
+  <data name="Cloud_Offline" xml:space="preserve"><value>Sem internet — a trabalhar offline</value></data>
+  <data name="Cloud_Syncing" xml:space="preserve"><value>A descarregar…</value></data>
+  <data name="Cloud_SyncNow" xml:space="preserve"><value>Sincronizar agora</value></data>
+  <data name="Cloud_Unpair" xml:space="preserve"><value>Desligar</value></data>
+  <data name="Cloud_UnpairConfirm" xml:space="preserve"><value>Desligar este servidor do ERP SaaS? As vendas ficam neste servidor, mas nada mais é enviado ou descarregado até voltar a ligar.</value></data>
+  <data name="Cloud_Paired" xml:space="preserve"><value>Ligado. A primeira descarga começou; pode demorar alguns minutos.</value></data>
+  <data name="Cloud_PairFailed" xml:space="preserve"><value>Não foi possível contactar o ERP SaaS. Verifique o endereço e a ligação à internet.</value></data>
+  <data name="Cloud_SyncStarted" xml:space="preserve"><value>Sincronização iniciada.</value></data>
+  <data name="Cloud_Banner" xml:space="preserve"><value>Este servidor ainda não está ligado ao ERP SaaS. Ligue-o para descarregar produtos, mesas e utilizadores e enviar as vendas para a contabilidade.</value></data>
+  <data name="Login_UsePassword" xml:space="preserve"><value>Entrar com e-mail e palavra-passe</value></data>
+  <data name="Login_PasswordTitle" xml:space="preserve"><value>Entrar com a sua conta ERP SaaS</value></data>
+  <data name="Login_Email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="Login_Password" xml:space="preserve"><value>Palavra-passe</value></data>
+  <data name="Login_SignIn" xml:space="preserve"><value>Entrar</value></data>
+  <data name="Login_WrongPassword" xml:space="preserve"><value>E-mail ou palavra-passe incorretos.</value></data>
+  <data name="Login_PasswordHint" xml:space="preserve"><value>O mesmo e-mail e palavra-passe do ERP SaaS. Funciona sem internet depois de este servidor descarregar a sua conta.</value></data>
+  <data name="Login_PasswordNotSynced" xml:space="preserve"><value>Este servidor ainda não está ligado ao ERP SaaS. Escreva acima o endereço do ERP SaaS e entre como dono da empresa (ou gestor do POS) para o ligar e descarregar tudo.</value></data>
+  <data name="Cloud_PullCatalog" xml:space="preserve"><value>Descarregar catálogo</value></data>
+  <data name="Cloud_PullCatalogHint" xml:space="preserve"><value>Descarregar de novo do ERP SaaS tudo o que o POS precisa: utilizadores, produtos, preços, mesas, clientes, stock. Os registos já existentes são atualizados, nunca duplicados.</value></data>
+  <data name="Cloud_PullStarted" xml:space="preserve"><value>A descarregar o catálogo completo…</value></data>
+  <data name="Cloud_PullDone" xml:space="preserve"><value>Atualizado com o ERP SaaS. As alterações feitas lá chegam agora automaticamente a cada poucos segundos.</value></data>
+  <data name="Cloud_NotConnected" xml:space="preserve"><value>ERP SaaS: não ligado</value></data>
+  <data name="Cloud_SyncError" xml:space="preserve"><value>ERP SaaS: erro de sincronização</value></data>
+  <data name="Login_ConnectAndSignIn" xml:space="preserve"><value>Ligar e entrar</value></data>
+  <data name="Login_Connecting" xml:space="preserve"><value>A ligar ao ERP SaaS e a descarregar utilizadores, produtos e mesas… pode demorar alguns minutos.</value></data>
+  <data name="Login_CloudForbidden" xml:space="preserve"><value>Só o dono da empresa ou um utilizador que gere o POS pode ligar este servidor.</value></data>
+  <data name="Cloud_Certificate" xml:space="preserve"><value>O certificado HTTPS deste endereço do ERP SaaS não é de confiança neste PC. Use o endereço real com um certificado válido, ou http:// para um servidor de teste local (ex. http://localhost/erp-saas).</value></data>
+  <data name="Setup_CloudTitle" xml:space="preserve"><value>Ligar ao ERP SaaS</value></data>
+  <data name="Setup_CloudHint" xml:space="preserve"><value>Entre com a conta ERP SaaS do dono da empresa (ou de um gestor do POS). Este servidor descarrega a empresa, filiais, todos os utilizadores, produtos, preços, mesas, clientes e stock para a sua própria base de dados. Depois todos entram com o e-mail e palavra-passe do ERP SaaS (ou PIN) neste PC e nos outros PCs da loja, mesmo sem internet.</value></data>
+  <data name="Setup_CloudConnect" xml:space="preserve"><value>Ligar e descarregar</value></data>
+  <data name="Setup_CloudRequired" xml:space="preserve"><value>Escreva o endereço do ERP SaaS, o seu e-mail e a palavra-passe.</value></data>
+  <data name="Setup_CloudSubtitle" xml:space="preserve"><value>Este PC passa a ser o servidor da loja. Trabalha com a sua empresa no ERP SaaS: é obrigatória uma conta ERP SaaS. Depois disto, as vendas continuam a funcionar sem internet.</value></data>
+  <data name="Cloud_Refresh" xml:space="preserve"><value>Atualizar</value></data>
+  <data name="Cloud_RefreshHint" xml:space="preserve"><value>Descarregar de novo tudo do ERP SaaS: utilizadores, produtos, preços, mesas, clientes, stock. As vendas e outros registos feitos aqui são mantidos.</value></data>
+  <data name="Cloud_Refreshing" xml:space="preserve"><value>A atualizar do ERP SaaS…</value></data>
+  <data name="Cloud_Refreshed" xml:space="preserve"><value>Atualizado com o ERP SaaS.</value></data>
+  <data name="Cloud_RefreshFailed" xml:space="preserve"><value>Não foi possível atualizar do ERP SaaS agora. O POS continua a funcionar com o que tem.</value></data>
+  <data name="Kds_WindowTitle" xml:space="preserve"><value>ERP SAAS CASHIER APP · Ecrã de produção</value></data>
+  <data name="Pos_AllSubcategories" xml:space="preserve"><value>Todas as subcategorias</value></data>
+  <data name="Pos_Subcategories" xml:space="preserve"><value>Subcategorias</value></data>
+  <data name="Cloud_Outbox" xml:space="preserve"><value>Vendas por enviar: {0} · Recusadas pelo ERP SaaS: {1}</value></data>
+  <data name="Cloud_Refused" xml:space="preserve"><value>recusada</value></data>
+  <data name="Cloud_Waiting" xml:space="preserve"><value>à espera</value></data>
+  <data name="Cloud_Retry" xml:space="preserve"><value>Enviar de novo as vendas recusadas</value></data>
+  <data name="PosType_Product" xml:space="preserve"><value>Produto</value></data>
+  <data name="PosType_Service" xml:space="preserve"><value>Serviço</value></data>
+  <data name="PosType_Kit" xml:space="preserve"><value>Kit</value></data>
+  <data name="Pos_NoAffectStock" xml:space="preserve"><value>Não afeta o stock</value></data>
+  <data name="Pos_CardCounts" xml:space="preserve"><value>Opções: {0} · Ingredientes: {1} · Variantes: {2}</value></data>
+  <data name="Pos_OutOfStock" xml:space="preserve"><value>Este produto está sem stock!</value></data>
+  <data name="Pos_BelowZero" xml:space="preserve"><value>{0}: {1} disponível, {2} pedido. Vender abaixo de zero precisa de um gestor.</value></data>
 </root>

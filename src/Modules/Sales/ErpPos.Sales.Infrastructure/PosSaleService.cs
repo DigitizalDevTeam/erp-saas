@@ -304,6 +304,12 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
             }
             else if (type == PosDocumentType.CreditSale)
             {
+                // erp-saas "give pos credit": only allowed users (or with a manager approval) sell on account.
+                if (!await authorize(SalesPermissions.CreditPayment, Approval(SalesPermissions.CreditPayment), ct).ConfigureAwait(false))
+                {
+                    return PosSaleResult.NeedsApproval(SalesPermissions.CreditPayment, "Credit payment needs permission.");
+                }
+
                 var balance = await customers.BalanceAsync(customer!.Id, ct).ConfigureAwait(false);
                 var over = (customer.CreditLimit > 0 && balance!.Outstanding + sale.Total > customer.CreditLimit) || balance!.Overdue > 0;
                 if (over)
@@ -321,6 +327,7 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
                 db.Add(new CustomerEntry(customer.Id, today, sale.CreditDueDate, SourceType, sale.Id, sale.Number, sale.Total, 0));
             }
 
+            ErpPos.Platform.Data.Platform.CloudEvents.QueueCloudEvent(db, "sale.completed", sale.Id, clock.UtcNow.UtcDateTime); // sent to ERP SaaS (same transaction)
             return new PosSaleResult(true, null, null, sale.Id, sale.Number, sale.Total, sale.Change);
         }, ct).ConfigureAwait(false);
     }
@@ -463,6 +470,7 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
             await InvoiceService.VoidForSaleAsync(db, sale.Id, clock.UtcNow.UtcDateTime, ct).ConfigureAwait(false);
             (sale.Status, sale.VoidedAtUtc, sale.VoidedBy, sale.VoidReason, sale.VoidApprovalId) =
                 (PosSaleStatus.Voided, clock.UtcNow.UtcDateTime, actor.UserId, r.Reason.Trim(), approvalId);
+            ErpPos.Platform.Data.Platform.CloudEvents.QueueCloudEvent(db, "sale.voided", sale.Id, clock.UtcNow.UtcDateTime); // sent to ERP SaaS (same transaction)
             return new PosSaleResult(true, null, null, sale.Id, sale.Number, sale.Total);
         }, ct).ConfigureAwait(false);
     }
@@ -571,6 +579,7 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
             if (original.DocumentType == PosDocumentType.CreditSale)
             {
                 db.Add(new CustomerEntry(original.CustomerId!.Value, today, null, SourceType, ret.Id, ret.Number, 0, ret.Total));
+                ErpPos.Platform.Data.Platform.CloudEvents.QueueCloudEvent(db, "sale.returned", ret.Id, clock.UtcNow.UtcDateTime); // sent to ERP SaaS (same transaction)
                 return new PosSaleResult(true, null, null, ret.Id, ret.Number, ret.Total);
             }
 
@@ -619,6 +628,7 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
             treasury.Post(new MoneyPost(SourceType, ret.Id, today, shift.Id, ret.Number, money));
 
             ret.Paid = ret.Total;
+            ErpPos.Platform.Data.Platform.CloudEvents.QueueCloudEvent(db, "sale.returned", ret.Id, clock.UtcNow.UtcDateTime); // sent to ERP SaaS (same transaction)
             return new PosSaleResult(true, null, null, ret.Id, ret.Number, ret.Total);
         }, ct).ConfigureAwait(false);
     }

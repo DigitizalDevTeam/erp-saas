@@ -17,6 +17,26 @@ public sealed class StockGateway(ErpPosDbContext db, StockService stock, Consump
         await db.Set<Warehouse>().AsNoTracking().Where(w => w.BranchId == branchId && w.IsActive && w.AllowSales && !w.IsDeleted)
             .OrderBy(w => w.Sort).ThenBy(w => w.Name).Select(w => w.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
 
+    public async Task<Guid> EnsureSellingWarehouseAsync(Guid branchId, string branchCode, string branchName, CancellationToken cancellationToken = default)
+    {
+        if ((await SellingWarehousesAsync(branchId, cancellationToken).ConfigureAwait(false)) is [var first, ..])
+        {
+            return first;
+        }
+
+        // Same default as InventorySetupService.EnsureDefaultsAsync gives every branch at server start.
+        var code = $"{branchCode}-A".ToUpperInvariant(); // warehouse codes are stored upper-case
+        if (await db.Set<Warehouse>().AnyAsync(w => w.Code == code, cancellationToken).ConfigureAwait(false))
+        {
+            code = $"{branchCode}-{Guid.NewGuid().ToString("N")[..4]}";
+        }
+
+        var store = new Warehouse(code, $"Store {branchName}", branchId, WarehouseKind.Store);
+        db.Add(store);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return store.Id;
+    }
+
     public async Task<ProductPricing?> PricingAsync(Guid productId, Guid? variantId, IReadOnlyList<ChosenOption>? options, Guid warehouseId, CancellationToken cancellationToken = default)
     {
         var p = await db.Set<Product>().AsNoTracking().FirstOrDefaultAsync(x => x.Id == productId && !x.IsDeleted, cancellationToken).ConfigureAwait(false);

@@ -48,6 +48,9 @@ public static class RestaurantEndpoints
         app.MapPost("/api/v1/restaurant/orders/{id:guid}/split", async (Guid id, SplitOrderRequest r, RestaurantService s, CancellationToken ct) =>
             Results.Ok(await s.SplitAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(RestaurantPermissions.TableTransfer);
 
+        app.MapPost("/api/v1/restaurant/orders/{id:guid}/close", async (Guid id, RestaurantService s, CancellationToken ct) =>
+            Results.Ok(await s.CloseTableAsync(id, ct).ConfigureAwait(false))).RequirePermission(RestaurantPermissions.TableClose);
+
         // Voids: sensitive actions ("with approval" users send a manager approval).
         app.MapPost("/api/v1/restaurant/orders/{id:guid}/cancel", async (Guid id, CancelOrderRequest r, HttpContext http, RestaurantService s, CancellationToken ct) =>
             Results.Ok(await s.CancelAsync(id, r, SalesEndpoints.ApprovalOf(http), ct).ConfigureAwait(false))).RequireAction(SalesPermissions.Void);
@@ -57,7 +60,7 @@ public static class RestaurantEndpoints
             Results.Ok(await s.SetLineStatusAsync(id, r, ct).ConfigureAwait(false))).RequireAnyPermission(SalesPermissions.Sell, RestaurantPermissions.ProductionScreen);
 
         app.MapPost("/api/v1/restaurant/orders/{id:guid}/pay", async (Guid id, PayOrderRequest r, HttpContext http, RestaurantService s, CancellationToken ct) =>
-            Results.Ok(await s.PayAsync(id, r, SalesEndpoints.Authorizer(http), ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Sell);
+            Results.Ok(await s.PayAsync(id, r, SalesEndpoints.Authorizer(http), ct).ConfigureAwait(false))).RequirePermission(RestaurantPermissions.Pay);
 
         app.MapGet(RestaurantApi.Production, async (int? zone, RestaurantService s, ErpPosDbContext db, CancellationToken ct) =>
             Results.Ok(await s.ProductionAsync(zone ?? 0, SalesEndpoints.Names(db), ct).ConfigureAwait(false)))
@@ -68,16 +71,6 @@ public static class RestaurantEndpoints
             Results.Ok(await s.LineIngredientsAsync(id, ct).ConfigureAwait(false))).RequireAnyPermission(RestaurantPermissions.ProductionScreen, SalesPermissions.Sell);
         app.MapPost("/api/v1/restaurant/lines/{id:guid}/substitute", async (Guid id, SubstituteRequest r, RestaurantService s, CancellationToken ct) =>
             Results.Ok(await s.SubstituteAsync(id, r, ct).ConfigureAwait(false))).RequireAnyPermission(RestaurantPermissions.ProductionScreen, SalesPermissions.Sell);
-
-        // ---- reports (erp-saas Restaurant Reports): managers who close shifts or days ----
-        app.MapGet("/api/v1/restaurant/reports/{kind}", async (string kind, DateOnly? from, DateOnly? to, Guid? branchId, RestaurantReportService s, ErpPosDbContext db,
-            CancellationToken ct) =>
-        {
-            var end = to ?? DateOnly.FromDateTime(DateTime.UtcNow);
-            return RestaurantReports.All.Contains(kind)
-                ? Results.Ok(await s.ReportAsync(kind, from ?? new DateOnly(end.Year, end.Month, 1), end, branchId, SalesEndpoints.Names(db), ct).ConfigureAwait(false))
-                : Results.NotFound();
-        }).RequireAnyPermission(SalesPermissions.ShiftClose, SalesPermissions.DayClose);
 
         // ---- prints ----
         app.MapGet("/api/v1/restaurant/orders/{id:guid}/ticket", async (Guid id, int round, int zone, RestaurantService s, RestaurantPrints prints, ErpPosDbContext db,

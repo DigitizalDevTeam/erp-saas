@@ -3,7 +3,7 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:loc="clr-namespace:ErpPos.Desktop.Localization"
-                 Title="ERPPOS" Width="900" Height="780" MinWidth="520" MinHeight="420"
+                 Title="ERP SAAS CASHIER APP" Width="900" Height="780" MinWidth="520" MinHeight="420"
                  WindowStartupLocation="CenterOwner" ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica">
     <ui:FluentWindow.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />

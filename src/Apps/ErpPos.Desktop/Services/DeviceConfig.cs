@@ -19,6 +19,9 @@ public sealed class DeviceConfig
 
     public string Language { get; set; } = "en";
 
+    /// <summary>The screen this PC opens after login (<see cref="DeviceScreens"/>): a till or production screen goes straight in.</summary>
+    public string Screen { get; set; } = DeviceScreens.Menu;
+
     /// <summary>Fingerprint of the server.s HTTPS certificate, pinned at pairing; any other server is refused.</summary>
     public string? ServerFingerprint { get; set; }
 
@@ -33,13 +36,34 @@ public sealed class DeviceConfig
     public bool IsServerPc => Role is "Server" or "Standalone";
 }
 
+/// <summary>What a PC is used for (POS-LAN-PLAN.md §3, §5A).</summary>
+public static class DeviceScreens
+{
+    /// <summary>The admin menu (server PC, back-office use).</summary>
+    public const string Menu = "menu";
+
+    public const string Retail = "retail";
+
+    public const string Restaurant = "restaurant";
+
+    /// <summary>Kitchen / bar production screen.</summary>
+    public const string Production = "production";
+
+    public static IReadOnlyList<string> All { get; } = [Menu, Retail, Restaurant, Production];
+}
+
 public sealed class DeviceConfigStore
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
     private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("ERPPOS-device-key-v1");
 
+    // ERPPOS_DESKTOP_DIR (development only): a separate settings folder, so a dev build can run next to
+    // an installed copy without sharing its server and pairing.
     private readonly string _path = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ErpPos", "desktop.json");
+        Environment.GetEnvironmentVariable("ERPPOS_DESKTOP_DIR") is { Length: > 0 } dir
+            ? dir
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ErpPos"),
+        "desktop.json");
 
     public DeviceConfig Current { get; private set; } = new();
 

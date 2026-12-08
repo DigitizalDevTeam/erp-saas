@@ -12,6 +12,76 @@
         <!-- Cards wrap: side by side on wide screens, stacked on narrow ones. -->
         <WrapPanel Margin="{StaticResource Page.Padding}">
 
+            <!-- ERP SaaS link: pair this Server PC with the company in ERP SaaS -->
+            <ui:Card Width="440" Margin="0,0,16,16" VerticalAlignment="Top"
+                     Visibility="{Binding HasCloud, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="Cloud24" Margin="0,0,8,0" />
+                        <TextBlock Text="{loc:Loc Cloud_Title}" FontWeight="SemiBold" FontSize="{StaticResource Font.Subtitle}" />
+                    </StackPanel>
+
+                    <!-- Not paired: address + code -->
+                    <StackPanel Visibility="{Binding CloudNotPaired, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{loc:Loc Cloud_PairHint}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="{loc:Loc Cloud_Url}" Margin="0,10,0,4" />
+                        <ui:TextBox Text="{Binding CloudUrl, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="https://erp.example.com" AutomationProperties.Name="{loc:Loc Cloud_Url}" />
+                        <TextBlock Text="{loc:Loc Cloud_Code}" Margin="0,10,0,4" />
+                        <ui:TextBox Text="{Binding CloudCode, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" FontSize="20" CharacterCasing="Upper"
+                                    PlaceholderText="XXXX-XXXX" AutomationProperties.Name="{loc:Loc Cloud_Code}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <ui:Button Appearance="Primary" Content="{loc:Loc Cloud_Connect}" Icon="{ui:SymbolIcon PlugConnected24}" Command="{Binding CloudPairCommand}" />
+                            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="12,0,0,0"
+                                             Visibility="{Binding CloudBusy, Converter={StaticResource BoolToVisibility}}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Paired: status -->
+                    <StackPanel Visibility="{Binding CloudPaired, Converter={StaticResource BoolToVisibility}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="{loc:Loc Cloud_Company}" Margin="0,2,16,2" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Cloud.CompanyName}" FontWeight="SemiBold" Margin="0,2" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="1" Text="{loc:Loc Cloud_Url}" Margin="0,2,16,2" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Cloud.BaseUrl}" Margin="0,2" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="2" Text="{loc:Loc Cloud_Branches}" Margin="0,2,16,2" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CloudBranches}" Margin="0,2" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="3" Text="{loc:Loc Col_Status}" Margin="0,2,16,2" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{loc:LocKey CloudStateKey}" FontWeight="SemiBold" Margin="0,2" />
+                            <TextBlock Grid.Row="4" Text="{loc:Loc Cloud_LastSync}" Margin="0,2,16,2" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding CloudLastSync}" Margin="0,2" />
+                        </Grid>
+                        <TextBlock Text="{Binding Cloud.LastError}" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                        <TextBlock Text="{Binding CloudErrors}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                        <!-- Sales made here → ERP SaaS (P4) -->
+                        <TextBlock Text="{Binding CloudOutboxText}" FontWeight="SemiBold" Margin="0,8,0,2" />
+                        <ItemsControl ItemsSource="{Binding CloudProblems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ui:Button Margin="0,6,0,0" Content="{loc:Loc Cloud_Retry}" Icon="{ui:SymbolIcon ArrowRepeatAll24}" Command="{Binding CloudRetryCommand}"
+                                   Visibility="{Binding HasCloudQuarantine, Converter={StaticResource BoolToVisibility}}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <ui:Button Appearance="Primary" Content="{loc:Loc Cloud_PullCatalog}" Icon="{ui:SymbolIcon CloudArrowDown24}" Command="{Binding CloudPullCatalogCommand}"
+                                       ToolTip="{loc:Loc Cloud_PullCatalogHint}" />
+                            <ui:Button Margin="8,0,0,0" Content="{loc:Loc Cloud_SyncNow}" Icon="{ui:SymbolIcon ArrowSync24}" Command="{Binding CloudSyncNowCommand}" />
+                            <ui:Button Margin="8,0,0,0" Content="{loc:Loc Cloud_Unpair}" Icon="{ui:SymbolIcon PlugDisconnected24}" Command="{Binding CloudUnpairCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding CloudMessage}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                </StackPanel>
+            </ui:Card>
+
             <!-- Connection card -->
             <ui:Card Width="440" Margin="0,0,16,16" VerticalAlignment="Top">
                 <StackPanel>
@@ -55,6 +125,24 @@
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                     </StackPanel>
+                </StackPanel>
+            </ui:Card>
+
+            <!-- This PC: which screen it opens after login -->
+            <ui:Card Width="440" Margin="0,0,16,16" VerticalAlignment="Top">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="Desktop24" Margin="0,0,8,0" />
+                        <TextBlock Text="{loc:Loc DeviceScreen_Title}" FontWeight="SemiBold" FontSize="{StaticResource Font.Subtitle}" />
+                    </StackPanel>
+                    <TextBlock Text="{loc:Loc DeviceScreen_Hint}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <ComboBox Width="240" ItemsSource="{Binding ScreenOptions}" SelectedItem="{Binding SelectedScreen}" DisplayMemberPath="Label"
+                                  AutomationProperties.Name="{loc:Loc DeviceScreen_Title}" />
+                        <ui:Button Margin="8,0,0,0" Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Command="{Binding SaveScreenCommand}" />
+                    </StackPanel>
+                    <TextBlock Margin="0,8,0,0" Text="{loc:Loc DeviceScreen_Saved}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                               Visibility="{Binding ScreenSaved, Converter={StaticResource BoolToVisibility}}" />
                 </StackPanel>
             </ui:Card>
 

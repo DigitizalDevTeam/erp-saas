@@ -3,6 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
@@ -12,53 +15,35 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="{StaticResource Page.Padding}" MaxWidth="720" HorizontalAlignment="Left">
                 <TextBlock Text="{loc:Loc Setup_Title}" FontSize="{StaticResource Font.Title}" FontWeight="SemiBold" />
-                <TextBlock Text="{loc:Loc Setup_Subtitle}" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                <TextBlock Text="{loc:Loc Setup_CloudSubtitle}" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                            TextWrapping="Wrap" Margin="0,4,0,16" />
 
-                <ui:Card Margin="0,0,0,12">
-                    <StackPanel>
-                        <TextBlock Text="{loc:Loc Setup_Company}" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <!-- Two columns on wide screens; wraps to one column on narrow screens. -->
-                        <WrapPanel>
-                            <StackPanel Width="300" Margin="0,0,12,8">
-                                <TextBlock Text="{loc:Loc Setup_CompanyName}" Margin="0,0,0,4" />
-                                <ui:TextBox Text="{Binding CompanyName, UpdateSourceTrigger=PropertyChanged}" />
-                            </StackPanel>
-                            <StackPanel Width="200" Margin="0,0,12,8">
-                                <TextBlock Text="{loc:Loc Setup_TaxNumber}" Margin="0,0,0,4" />
-                                <ui:TextBox Text="{Binding TaxNumber, UpdateSourceTrigger=PropertyChanged}" />
-                            </StackPanel>
-                            <StackPanel Width="120" Margin="0,0,12,8">
-                                <TextBlock Text="{loc:Loc Setup_Currency}" Margin="0,0,0,4" />
-                                <ui:TextBox Text="{Binding Currency, UpdateSourceTrigger=PropertyChanged}" MaxLength="3" />
-                            </StackPanel>
-                            <StackPanel Width="300" Margin="0,0,12,8">
-                                <TextBlock Text="{loc:Loc Setup_BranchName}" Margin="0,0,0,4" />
-                                <ui:TextBox Text="{Binding BranchName, UpdateSourceTrigger=PropertyChanged}" />
-                            </StackPanel>
-                        </WrapPanel>
-                    </StackPanel>
-                </ui:Card>
-
+                <!-- ERP SaaS is required: company, branches, users and all POS data come from it -->
                 <ui:Card>
                     <StackPanel>
-                        <TextBlock Text="{loc:Loc Setup_Admin}" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <TextBlock Text="{loc:Loc Setup_AdminHint}" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <ui:SymbolIcon Symbol="Cloud24" Margin="0,0,8,0" />
+                            <TextBlock Text="{loc:Loc Setup_CloudTitle}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <TextBlock Text="{loc:Loc Setup_CloudHint}" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                    TextWrapping="Wrap" Margin="0,0,0,8" />
-                        <WrapPanel>
+                        <TextBlock Text="{loc:Loc Cloud_Url}" Margin="0,4,0,4" />
+                        <ui:TextBox Width="420" HorizontalAlignment="Left" Text="{Binding CloudUrl, UpdateSourceTrigger=PropertyChanged}"
+                                    PlaceholderText="https://erp.example.com" AutomationProperties.Name="{loc:Loc Cloud_Url}" />
+                        <WrapPanel Margin="0,8,0,0">
                             <StackPanel Width="300" Margin="0,0,12,8">
-                                <TextBlock Text="{loc:Loc Setup_AdminName}" Margin="0,0,0,4" />
-                                <ui:TextBox Text="{Binding AdminName, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="{loc:Loc Login_Email}" Margin="0,0,0,4" />
+                                <ui:TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Login_Email}" />
                             </StackPanel>
-                            <StackPanel Width="140" Margin="0,0,12,8">
-                                <TextBlock Text="{loc:Loc Setup_Pin}" Margin="0,0,0,4" />
-                                <ui:PasswordBox Password="{Binding Pin, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="6" />
-                            </StackPanel>
-                            <StackPanel Width="140" Margin="0,0,12,8">
-                                <TextBlock Text="{loc:Loc Setup_PinRepeat}" Margin="0,0,0,4" />
-                                <ui:PasswordBox Password="{Binding PinRepeat, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="6" />
+                            <StackPanel Width="200" Margin="0,0,12,8">
+                                <TextBlock Text="{loc:Loc Login_Password}" Margin="0,0,0,4" />
+                                <ui:PasswordBox Password="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Login_Password}" />
                             </StackPanel>
                         </WrapPanel>
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+                            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,8,0" />
+                            <TextBlock Text="{loc:Loc Login_Connecting}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </StackPanel>
                     </StackPanel>
                 </ui:Card>
             </StackPanel>
@@ -66,8 +51,8 @@
 
         <Border Grid.Row="1" Padding="16,10" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
             <DockPanel>
-                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Setup_Create}" Appearance="Primary" MinWidth="140"
-                           Command="{Binding CreateCommand}" />
+                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Setup_CloudConnect}" Appearance="Primary" MinWidth="180"
+                           Icon="{ui:SymbolIcon PlugConnected24}" Command="{Binding ConnectCommand}" IsDefault="True" />
                 <TextBlock Text="{Binding Error}" Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                            VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
             </DockPanel>

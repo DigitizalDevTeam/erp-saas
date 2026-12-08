@@ -17,20 +17,20 @@
             <DockPanel x:Name="Row" Height="{StaticResource Row.Compact}" ToolTip="{loc:LocKey TitleKey}" LastChildFill="True">
                 <ui:SymbolIcon x:Name="Chevron" DockPanel.Dock="Right" Symbol="ChevronRight16" FontSize="12" VerticalAlignment="Center" Margin="0,0,4,0"
                                Visibility="Collapsed" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                <StackPanel x:Name="Body" Orientation="Horizontal">
-                    <StackPanel.Margin>
+                <DockPanel x:Name="Body" LastChildFill="True">
+                    <DockPanel.Margin>
                         <MultiBinding Converter="{StaticResource NavIndent}">
                             <Binding Path="Depth" />
                             <Binding Path="DataContext.IsCompact" RelativeSource="{RelativeSource AncestorType=UserControl}" />
                         </MultiBinding>
-                    </StackPanel.Margin>
-                    <Ellipse x:Name="Dot" Width="6" Height="6" Margin="10,0,16,0" VerticalAlignment="Center" Visibility="Collapsed"
+                    </DockPanel.Margin>
+                    <Ellipse x:Name="Dot" Width="5" Height="5" Margin="4,0,10,0" VerticalAlignment="Center" Visibility="Collapsed"
                              Fill="{DynamicResource TextFillColorTertiaryBrush}" />
                     <ui:SymbolIcon x:Name="Icon" Symbol="{Binding Icon}" FontSize="18" Margin="4,0,12,0" VerticalAlignment="Center" />
                     <TextBlock x:Name="Label" Text="{loc:LocKey TitleKey}" VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis" MaxWidth="150"
+                               TextTrimming="CharacterEllipsis"
                                Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolToVisibility}}" />
-                </StackPanel>
+                </DockPanel>
             </DockPanel>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsHeader}" Value="True">
@@ -40,7 +40,31 @@
                 <DataTrigger Binding="{Binding IsExpanded}" Value="True">
                     <Setter TargetName="Chevron" Property="Symbol" Value="ChevronDown16" />
                 </DataTrigger>
-                <!-- "POS System" entries: a dot instead of the icon, like the erp-saas menu (icons stay in the narrow menu). -->
+                <!-- System dropdowns (erp-saas Dashboard, HRM System, …): taller rows, icon + bold text + chevron. -->
+                <DataTrigger Binding="{Binding IsRoot}" Value="True">
+                    <Setter TargetName="Row" Property="Height" Value="38" />
+                    <Setter TargetName="Label" Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+                <!-- The system holding the open page: white text on the accent (erp-saas active menu). -->
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsRoot}" Value="True" />
+                        <Condition Binding="{Binding IsActiveBranch}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="Label" Property="Foreground" Value="White" />
+                    <Setter TargetName="Icon" Property="Foreground" Value="White" />
+                    <Setter TargetName="Chevron" Property="Foreground" Value="White" />
+                </MultiDataTrigger>
+                <!-- A dropdown inside a system holding the open page: accent text. -->
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsRoot}" Value="False" />
+                        <Condition Binding="{Binding IsActiveBranch}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    <Setter TargetName="Label" Property="FontWeight" Value="SemiBold" />
+                </MultiDataTrigger>
+                <!-- Page entries inside dropdowns: a dot instead of the icon, like the erp-saas menu (icons stay in the narrow menu). -->
                 <MultiDataTrigger>
                     <MultiDataTrigger.Conditions>
                         <Condition Binding="{Binding IsDotted}" Value="True" />
@@ -54,7 +78,6 @@
                     <Setter TargetName="Row" Property="Height" Value="24" />
                     <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="Label" Property="FontSize" Value="13" />
-                    <Setter TargetName="Label" Property="MaxWidth" Value="150" />
                 </DataTrigger>
                 <!-- Narrow menu (icons only): a sub-menu entry keeps a small icon, or it would be blank. -->
                 <MultiDataTrigger>
@@ -71,6 +94,7 @@
         <!-- Menu entry container: subtle highlight + accent bar on the left when selected. -->
         <Style x:Key="NavItemContainer" TargetType="ListBoxItem">
             <Setter Property="Margin" Value="0,1" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="AutomationProperties.Name" Value="{loc:LocKey TitleKey}" />
             <Setter Property="Template">
@@ -87,6 +111,10 @@
                                 <Setter TargetName="Content" Property="Margin" Value="8,0" />
                                 <Setter TargetName="Bar" Property="Height" Value="12" />
                             </DataTrigger>
+                            <DataTrigger Binding="{Binding IsRoot}" Value="True">
+                                <Setter TargetName="Bg" Property="CornerRadius" Value="6" />
+                                <Setter Property="Margin" Value="0,2" />
+                            </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
                             </Trigger>
@@ -94,6 +122,14 @@
                                 <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
                                 <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
                             </Trigger>
+                            <!-- Last: the active system keeps its accent even under the mouse. -->
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsRoot}" Value="True" />
+                                    <Condition Binding="{Binding IsActiveBranch}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                            </MultiDataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -120,7 +156,8 @@
                 Background="{DynamicResource LayerFillColorDefaultBrush}">
             <Border.Style>
                 <Style TargetType="Border">
-                    <Setter Property="Width" Value="220" />
+                    <!-- Width set by dragging the right edge (remembered); the narrow window forces icons only. -->
+                    <Setter Property="Width" Value="{Binding SidebarWidth}" />
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsCompact}" Value="True">
                             <Setter Property="Width" Value="56" />
@@ -128,35 +165,18 @@
                     </Style.Triggers>
                 </Style>
             </Border.Style>
-            <DockPanel Margin="4,8">
-                <!-- One list in erp-saas order; a small label above each group (a line when the menu is narrow). -->
-                <ListBox Style="{StaticResource NavList}" ItemsSource="{Binding MenuView}" SelectedItem="{Binding SelectedMainItem}"
-                         ScrollViewer.VerticalScrollBarVisibility="Auto">
-                    <ListBox.GroupStyle>
-                        <GroupStyle>
-                            <GroupStyle.HeaderTemplate>
-                                <DataTemplate>
-                                    <Grid Margin="10,12,4,2">
-                                        <Grid.Style>
-                                            <Style TargetType="Grid">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Name}" Value="{x:Null}">
-                                                        <Setter Property="Visibility" Value="Collapsed" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Grid.Style>
-                                        <TextBlock Text="{loc:LocKey Name}" FontSize="{StaticResource Font.Caption}" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis"
-                                                   Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolToVisibility}}" />
-                                        <Separator Margin="2,0" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
-                                    </Grid>
-                                </DataTemplate>
-                            </GroupStyle.HeaderTemplate>
-                        </GroupStyle>
-                    </ListBox.GroupStyle>
-                </ListBox>
-            </DockPanel>
+            <Grid>
+                <DockPanel Margin="4,8">
+                    <!-- One list in erp-saas order: a dropdown per system, its menus nested inside. -->
+                    <ListBox Style="{StaticResource NavList}" ItemsSource="{Binding MenuView}" SelectedItem="{Binding SelectedMainItem}"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    </ListBox>
+                </DockPanel>
+                <!-- Drag handle on the right edge: resizes the menu. -->
+                <Thumb Width="6" HorizontalAlignment="Right" Cursor="SizeWE" Margin="0,0,-3,0" Opacity="0"
+                       DragDelta="OnSidebarDrag" DragCompleted="OnSidebarDragDone" ToolTip="{loc:Loc Shell_ResizeMenu}"
+                       Visibility="{Binding IsCompact, Converter={StaticResource InverseBoolToVisibility}}" />
+            </Grid>
         </Border>
 
         <!-- Top bar + page -->
@@ -169,6 +189,16 @@
             <Border Grid.Row="0" Padding="16,6" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <!-- ERP SaaS sync: state at a glance; click → Server & devices (Pull catalog, Sync now) -->
+                        <ui:Button Appearance="Transparent" Padding="6,4" Margin="0,0,12,0" VerticalAlignment="Center"
+                                   Command="{Binding OpenCloudSettingsCommand}" ToolTip="{loc:LocKey CloudIconKey}"
+                                   AutomationProperties.Name="{loc:Loc Cloud_Title}"
+                                   Visibility="{Binding HasCloudIcon, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="{Binding CloudIconSymbol}" Margin="0,0,6,0" />
+                                <TextBlock Text="{loc:LocKey CloudIconKey}" FontSize="{StaticResource Font.Caption}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ui:Button>
                         <!-- Server status -->
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0"
                                     ToolTip="{loc:Loc Shell_ServerOnline}">
@@ -237,12 +267,37 @@
                         <ui:Button Icon="{ui:SymbolIcon PersonSwap24}" Content="{loc:Loc Home_SwitchUser}"
                                    Command="{Binding SwitchUserCommand}" />
                     </StackPanel>
-                    <TextBlock Text="{loc:LocKey SelectedItem.TitleKey}"
-                               FontSize="{StaticResource Font.Subtitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <!-- erp-saas page header: title with the breadcrumb (Dashboard › Accounting › …) under it. -->
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{loc:LocKey SelectedItem.TitleKey}"
+                                   FontSize="{StaticResource Font.Subtitle}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Breadcrumb}" FontSize="{StaticResource Font.Caption}" Margin="0,1,0,0"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
                 </DockPanel>
             </Border>
 
-            <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" Focusable="False" />
+            <!-- The page sits on a card over the shaded background, like the erp-saas content cards. -->
+            <Border Grid.Row="1" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
+                <Border Margin="12" CornerRadius="8" BorderThickness="1" ClipToBounds="True"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                    <DockPanel>
+                        <!-- Admins: this Server PC is not linked to ERP SaaS yet. -->
+                        <Border DockPanel.Dock="Top" Padding="12,8" Margin="4,4,4,0" CornerRadius="6"
+                                Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
+                                Visibility="{Binding ShowCloudBanner, Converter={StaticResource BoolToVisibility}}">
+                            <DockPanel>
+                                <ui:Button DockPanel.Dock="Right" Appearance="Primary" Content="{loc:Loc Cloud_Connect}"
+                                           Icon="{ui:SymbolIcon PlugConnected24}" Command="{Binding OpenCloudSettingsCommand}" />
+                                <ui:SymbolIcon Symbol="CloudOff24" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Loc Cloud_Banner}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                        <ContentControl Content="{Binding CurrentPage}" Focusable="False" Margin="4" />
+                    </DockPanel>
+                </Border>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

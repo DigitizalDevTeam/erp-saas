@@ -46,7 +46,7 @@ public partial class App : Application
             {
                 System.Windows.MessageBox.Show(
                     LocalizationManager.Instance["Common_Error"] + "\n\n" + args.Exception.Message,
-                    "ERPPOS", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    "ERP SAAS CASHIER APP", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             finally
             {
@@ -80,44 +80,26 @@ public partial class App : Application
                 services.AddTransient<RecoveryKeyViewModel>();
                 services.AddTransient<LoginViewModel>();
                 services.AddTransient<AppShellViewModel>();
-                services.AddTransient<Pages.DashboardViewModel>();
                 services.AddTransient<Pages.ServerSettingsViewModel>();
                 services.AddTransient<Pages.UsersViewModel>();
                 services.AddTransient<Pages.RolesViewModel>();
                 services.AddTransient<Pages.SettingsViewModel>();
                 services.AddTransient<Pages.AuditViewModel>();
-                services.AddTransient<Pages.EmployeesViewModel>();
-                services.AddTransient<Pages.PayrollViewModel>();
-                services.AddTransient<Pages.TimeViewModel>();
                 services.AddTransient<Pages.BackupsViewModel>();
                 services.AddTransient<Pages.ProductsViewModel>();
                 services.AddSingleton<Pages.RestaurantViewModel>();
                 services.AddSingleton<Pages.PosViewModel>(); // one per PC: the cart and parked carts survive leaving the page
                 services.AddSingleton<Pages.PosWindowService>();
                 services.AddTransient<Pages.PosLauncherViewModel>();
+                services.AddTransient<Pages.PosHomeViewModel>();
                 services.AddSingleton<Pages.KitchenViewModel>();
                 services.AddSingleton<Pages.KitchenWindowService>();
                 services.AddTransient<Pages.KitchenLauncherViewModel>();
-                services.AddTransient<Pages.ProductionViewModel>();
                 services.AddTransient<Pages.PosSetupViewModel>();
                 services.AddTransient<Pages.PosShiftsViewModel>();
-                services.AddTransient<Pages.RestaurantReportsViewModel>();
-                services.AddTransient<Pages.CostControlViewModel>();
-                services.AddTransient<Pages.DailySpecialsViewModel>();
-                services.AddTransient<Pages.BuffetViewModel>();
-                services.AddTransient<Pages.PrintBarcodeViewModel>();
-                services.AddTransient<Pages.FixedAssetsViewModel>();
-                services.AddTransient<Pages.BillingContractsViewModel>();
-                services.AddTransient<Pages.PaymentsViewModel>();
-                services.AddTransient<Pages.CostCentresViewModel>();
-                services.AddTransient<Pages.SalesDocsViewModel>();
-                services.AddTransient<Pages.PurchasesViewModel>();
-                services.AddTransient<Pages.InvoicesViewModel>();
-                services.AddTransient<Pages.TreasuryViewModel>();
-                services.AddTransient<Pages.AccountingViewModel>();
                 services.AddTransient<Pages.InventorySetupViewModel>();
-                services.AddTransient<Pages.StockViewModel>();
                 services.AddSingleton<Services.LiveConnection>();
+                services.AddSingleton<Services.DeviceScreenLauncher>();
                 services.AddSingleton<Approvals.ApprovalPrompt>();
                 services.AddTransient<ChangePinViewModel>();
                 services.AddTransient<RecoverPinViewModel>();

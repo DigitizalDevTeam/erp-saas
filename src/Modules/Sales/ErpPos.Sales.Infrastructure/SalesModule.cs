@@ -10,18 +10,19 @@ public static class SalesModule
         services.AddSingleton<IModuleModel, SalesModel>();
         services.AddScoped<SalesSetupService>();
         services.AddScoped<CustomerService>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, DiningAreaCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, DiningTableCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudEventSource, SalesCloudEvents>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudStockWindow, SalesStockWindow>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, PriceLevelCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, CustomerCloudImporter>();
         services.AddScoped<PosSaleService>();
         services.AddScoped<PosPrints>();
         services.AddScoped<InvoiceService>();
-        services.AddScoped<SalesDocService>();
-        services.AddScoped<BillingService>();
-        services.AddScoped<SalesDocPrints>();
-        services.AddScoped<SalesTargetService>();
         services.AddScoped<PosCatalogService>();
         services.AddScoped<ShiftService>();
         services.AddScoped<ShiftPrints>();
         services.AddScoped<RestaurantService>();
-        services.AddScoped<RestaurantReportService>();
         services.AddScoped<RestaurantPrints>();
         return services;
     }

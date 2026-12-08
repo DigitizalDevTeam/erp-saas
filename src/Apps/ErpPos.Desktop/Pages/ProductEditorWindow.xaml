@@ -3,6 +3,7 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:loc="clr-namespace:ErpPos.Desktop.Localization"
+             xmlns:shell="clr-namespace:ErpPos.Desktop.Shell"
                  Title="{loc:Loc Products_EditorTitle}" Width="1180" Height="820" MinWidth="900" MinHeight="600"
                  WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
                  ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica">
@@ -111,82 +112,94 @@
                     <TextBlock Text="{loc:Loc ProdForm_Product}" Style="{StaticResource Section}" Margin="0,4,0,10" />
                     <UniformGrid Columns="2">
                         <StackPanel Style="{StaticResource Cell}">
-                            <TextBlock Text="{loc:Loc Products_Name}" Style="{StaticResource Label}" />
-                            <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="150" />
+                            <shell:Field Label="{loc:Loc Products_Name}">
+                                <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="150" />
+                            </shell:Field>
                         </StackPanel>
                         <StackPanel Style="{StaticResource Cell}">
-                            <TextBlock Text="{loc:Loc Products_Code}" Style="{StaticResource Label}" />
-                            <ui:TextBox Text="{Binding Code}" MaxLength="30" PlaceholderText="{loc:Loc Hrm_CodeAuto}" />
+                            <shell:Field Label="{loc:Loc Products_Code}">
+                                <ui:TextBox Text="{Binding Code}" MaxLength="30" PlaceholderText="{loc:Loc Hrm_CodeAuto}" />
+                            </shell:Field>
                         </StackPanel>
                         <StackPanel Style="{StaticResource Cell}">
-                            <TextBlock Text="{loc:Loc Products_SalePrice}" Style="{StaticResource Label}" />
-                            <ui:NumberBox Value="{Binding SalePrice, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" />
+                            <shell:Field Label="{loc:Loc Products_SalePrice}">
+                                <ui:NumberBox Value="{Binding SalePrice, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" />
+                            </shell:Field>
                         </StackPanel>
                         <StackPanel Style="{StaticResource Cell}">
-                            <TextBlock Text="{loc:Loc Products_PurchasePrice}" Style="{StaticResource Label}" />
-                            <ui:NumberBox Value="{Binding CostPrice, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" />
+                            <shell:Field Label="{loc:Loc Products_PurchasePrice}">
+                                <ui:NumberBox Value="{Binding CostPrice, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" />
+                            </shell:Field>
                         </StackPanel>
                         <StackPanel Style="{StaticResource Cell}">
-                            <TextBlock Text="{loc:Loc ProdForm_PriceIncludesVat}" Style="{StaticResource Label}" />
-                            <CheckBox Content="{loc:Loc Products_PriceIncludesTax}" IsChecked="{Binding PriceIncludesTax}" />
+                            <shell:Field Label="{loc:Loc ProdForm_PriceIncludesVat}">
+                                <CheckBox Content="{loc:Loc Products_PriceIncludesTax}" IsChecked="{Binding PriceIncludesTax}" />
+                            </shell:Field>
                         </StackPanel>
                         <StackPanel Style="{StaticResource Cell}">
-                            <TextBlock Text="{loc:Loc Products_Tax}" Style="{StaticResource Label}" />
-                            <ItemsControl ItemsSource="{Binding Taxes}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,0,16,4" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <shell:Field Label="{loc:Loc Products_Tax}">
+                                <ItemsControl ItemsSource="{Binding Taxes}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,0,16,4" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </shell:Field>
                         </StackPanel>
                         <StackPanel Style="{StaticResource Cell}">
-                            <TextBlock Text="{loc:Loc Products_Category}" Style="{StaticResource Label}" />
-                            <ComboBox ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding Category}" DisplayMemberPath="Label" />
+                            <shell:Field Label="{loc:Loc Products_Category}">
+                                <ComboBox ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding Category}" DisplayMemberPath="Label" />
+                            </shell:Field>
                         </StackPanel>
                         <StackPanel Style="{StaticResource Cell}">
-                            <TextBlock Text="{loc:Loc Products_Brand}" Style="{StaticResource Label}" />
-                            <ui:TextBox Text="{Binding Brand}" MaxLength="60" />
+                            <shell:Field Label="{loc:Loc Products_Brand}">
+                                <ui:TextBox Text="{Binding Brand}" MaxLength="60" />
+                            </shell:Field>
                         </StackPanel>
                         <StackPanel Style="{StaticResource Cell}">
-                            <TextBlock Text="{loc:Loc Products_BaseUnit}" Style="{StaticResource Label}" />
-                            <ComboBox ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding BaseUnit}" DisplayMemberPath="Label" />
+                            <shell:Field Label="{loc:Loc Products_BaseUnit}">
+                                <ComboBox ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding BaseUnit}" DisplayMemberPath="Label" />
+                            </shell:Field>
                         </StackPanel>
                         <UniformGrid Columns="2">
                             <StackPanel Style="{StaticResource Cell}">
-                                <TextBlock Text="{loc:Loc Products_SaleUnit}" Style="{StaticResource Label}" />
-                                <ComboBox ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding SaleUnit}" DisplayMemberPath="Label" />
+                                <shell:Field Label="{loc:Loc Products_SaleUnit}">
+                                    <ComboBox ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding SaleUnit}" DisplayMemberPath="Label" />
+                                </shell:Field>
                             </StackPanel>
                             <StackPanel Style="{StaticResource Cell}">
-                                <TextBlock Text="{loc:Loc Products_PurchaseUnit}" Style="{StaticResource Label}" />
-                                <ComboBox ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding PurchaseUnit}" DisplayMemberPath="Label" />
+                                <shell:Field Label="{loc:Loc Products_PurchaseUnit}">
+                                    <ComboBox ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding PurchaseUnit}" DisplayMemberPath="Label" />
+                                </shell:Field>
                             </StackPanel>
                         </UniformGrid>
                     </UniformGrid>
 
                     <!-- Type (radio buttons, like erp-saas) -->
-                    <TextBlock Text="{loc:Loc Products_Type}" Style="{StaticResource Label}" />
-                    <ListBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" BorderThickness="0" Background="Transparent" Margin="0,0,0,8"
-                             AutomationProperties.Name="{loc:Loc Products_Type}">
-                        <ListBox.ItemsPanel>
-                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                        </ListBox.ItemsPanel>
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="ListBoxItem">
-                                            <RadioButton Content="{Binding Label}" GroupName="ProductKind" Margin="0,0,20,4"
-                                                         IsChecked="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </ListBox.ItemContainerStyle>
-                    </ListBox>
+                    <shell:Field Label="{loc:Loc Products_Type}">
+                        <ListBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" BorderThickness="0" Background="Transparent" Margin="0,0,0,8"
+                                 AutomationProperties.Name="{loc:Loc Products_Type}">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <RadioButton Content="{Binding Label}" GroupName="ProductKind" Margin="0,0,20,4"
+                                                             IsChecked="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>
+                    </shell:Field>
 
                     <!-- POS & restaurant -->
                     <TextBlock Text="{loc:Loc ProdForm_Pos}" Style="{StaticResource Section}" />
@@ -194,16 +207,19 @@
                         <CheckBox Content="{loc:Loc Products_ShowOnPos}" IsChecked="{Binding ShowOnPos}" Style="{StaticResource CheckCell}" />
                         <CheckBox Content="{loc:Loc Common_Active}" IsChecked="{Binding IsActive}" Style="{StaticResource CheckCell}" />
                         <StackPanel Style="{StaticResource Cell}">
-                            <TextBlock Text="{loc:Loc Products_Zone}" Style="{StaticResource Label}" />
-                            <ComboBox ItemsSource="{Binding Zones}" SelectedItem="{Binding Zone}" DisplayMemberPath="Label" />
+                            <shell:Field Label="{loc:Loc Products_Zone}">
+                                <ComboBox ItemsSource="{Binding Zones}" SelectedItem="{Binding Zone}" DisplayMemberPath="Label" />
+                            </shell:Field>
                         </StackPanel>
                         <StackPanel Style="{StaticResource Cell}">
-                            <TextBlock Text="{loc:Loc Products_PosColor}" Style="{StaticResource Label}" />
-                            <ui:TextBox Text="{Binding PosColor}" MaxLength="7" PlaceholderText="#1F4E79" />
+                            <shell:Field Label="{loc:Loc Products_PosColor}">
+                                <ui:TextBox Text="{Binding PosColor}" MaxLength="7" PlaceholderText="#1F4E79" />
+                            </shell:Field>
                         </StackPanel>
                         <StackPanel Style="{StaticResource Cell}">
-                            <TextBlock Text="{loc:Loc Products_PrepMinutes}" Style="{StaticResource Label}" />
-                            <ui:NumberBox Value="{Binding PrepMinutes, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="600" MaxDecimalPlaces="0" />
+                            <shell:Field Label="{loc:Loc Products_PrepMinutes}">
+                                <ui:NumberBox Value="{Binding PrepMinutes, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="600" MaxDecimalPlaces="0" />
+                            </shell:Field>
                         </StackPanel>
                     </UniformGrid>
 
@@ -225,24 +241,29 @@
                         <CheckBox Content="{loc:Loc Products_AllowNegative}" IsChecked="{Binding AllowNegative}" Style="{StaticResource CheckCell}" />
                         <UniformGrid Columns="2">
                             <StackPanel Style="{StaticResource Cell}">
-                                <TextBlock Text="{loc:Loc Products_Tracking}" Style="{StaticResource Label}" />
-                                <ComboBox ItemsSource="{Binding Trackings}" SelectedItem="{Binding Tracking}" DisplayMemberPath="Label" />
+                                <shell:Field Label="{loc:Loc Products_Tracking}">
+                                    <ComboBox ItemsSource="{Binding Trackings}" SelectedItem="{Binding Tracking}" DisplayMemberPath="Label" />
+                                </shell:Field>
                             </StackPanel>
                             <StackPanel Style="{StaticResource Cell}" Visibility="{Binding IsLot, Converter={StaticResource BoolToVisibility}}">
-                                <TextBlock Text="{loc:Loc Products_LotPolicy}" Style="{StaticResource Label}" />
-                                <ComboBox ItemsSource="{Binding LotPolicies}" SelectedItem="{Binding LotPolicy}" DisplayMemberPath="Label" />
+                                <shell:Field Label="{loc:Loc Products_LotPolicy}">
+                                    <ComboBox ItemsSource="{Binding LotPolicies}" SelectedItem="{Binding LotPolicy}" DisplayMemberPath="Label" />
+                                </shell:Field>
                             </StackPanel>
                             <StackPanel Style="{StaticResource Cell}" Visibility="{Binding IsLot, Converter={StaticResource BoolToVisibility}}">
-                                <TextBlock Text="{loc:Loc Products_ExpiryAlert}" Style="{StaticResource Label}" />
-                                <ui:NumberBox Value="{Binding ExpiryAlertDays, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="3650" MaxDecimalPlaces="0" />
+                                <shell:Field Label="{loc:Loc Products_ExpiryAlert}">
+                                    <ui:NumberBox Value="{Binding ExpiryAlertDays, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="3650" MaxDecimalPlaces="0" />
+                                </shell:Field>
                             </StackPanel>
                             <StackPanel Style="{StaticResource Cell}" Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}">
-                                <TextBlock Text="{loc:Loc Products_SerialKind}" Style="{StaticResource Label}" />
-                                <ComboBox ItemsSource="{Binding SerialKinds}" SelectedItem="{Binding SerialKind}" DisplayMemberPath="Label" />
+                                <shell:Field Label="{loc:Loc Products_SerialKind}">
+                                    <ComboBox ItemsSource="{Binding SerialKinds}" SelectedItem="{Binding SerialKind}" DisplayMemberPath="Label" />
+                                </shell:Field>
                             </StackPanel>
                             <StackPanel Style="{StaticResource Cell}" Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}">
-                                <TextBlock Text="{loc:Loc Products_Warranty}" Style="{StaticResource Label}" />
-                                <ui:NumberBox Value="{Binding WarrantyDays, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" />
+                                <shell:Field Label="{loc:Loc Products_Warranty}">
+                                    <ui:NumberBox Value="{Binding WarrantyDays, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" />
+                                </shell:Field>
                             </StackPanel>
                         </UniformGrid>
                     </StackPanel>

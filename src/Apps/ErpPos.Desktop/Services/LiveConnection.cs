@@ -18,6 +18,22 @@ public sealed class LiveConnection(IdentityApi api, ErpPos.Platform.Client.Pinne
     /// <summary>Raised on the UI thread when a notification arrives or after a reconnect.</summary>
     public event EventHandler? NotificationsChanged;
 
+    /// <summary>Raised on the UI thread with the topic of a change notice, e.g. <see cref="CloudRoutes.CatalogTopic"/>.</summary>
+    public event EventHandler<string>? Changed;
+
+    private string? _token;
+
+    /// <summary>Starts the link if it isn't running for the signed-in user (the POS opens without the back office).</summary>
+    public async Task EnsureStartedAsync()
+    {
+        if (_connection is not null && _token == api.Token)
+        {
+            return;
+        }
+
+        await StartAsync().ConfigureAwait(true);
+    }
+
     public async Task StartAsync()
     {
         await StopAsync().ConfigureAwait(true);
@@ -43,6 +59,8 @@ public sealed class LiveConnection(IdentityApi api, ErpPos.Platform.Client.Pinne
             .WithAutomaticReconnect([TimeSpan.Zero, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(30)])
             .Build();
         connection.On(LiveHub.NotificationEvent, Raise);
+        connection.On<ChangeNotice>(LiveHub.ChangedEvent, notice =>
+            Application.Current?.Dispatcher.BeginInvoke(() => Changed?.Invoke(this, notice.Topic)));
         connection.Reconnected += _ =>
         {
             Raise();
@@ -50,6 +68,7 @@ public sealed class LiveConnection(IdentityApi api, ErpPos.Platform.Client.Pinne
         };
 
         _connection = connection;
+        _token = api.Token;
         try
         {
             await connection.StartAsync().ConfigureAwait(true);

@@ -2,8 +2,10 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-             xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
+             xmlns:loc="clr-namespace:ErpPos.Desktop.Localization"
+             xmlns:shell="clr-namespace:ErpPos.Desktop.Shell">
     <UserControl.Resources>
+        <shell:NotNullConverter x:Key="NotNull" />
         <!-- Editable tables: a header row with column titles, then one row per record with the same column widths. -->
         <Style x:Key="TableScroll" TargetType="ScrollViewer">
             <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
@@ -29,50 +31,45 @@
             <!-- Categories -->
             <TabItem Header="{loc:Loc InvSetup_TabCategories}">
                 <DockPanel Margin="0,12,0,0">
-                    <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8" Command="{Binding AddCategoryCommand}" />
-                    <ScrollViewer Style="{StaticResource TableScroll}">
-                        <StackPanel>
-                            <Border Style="{StaticResource TableHeader}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="2*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="1.4*" />
-                                        <ColumnDefinition Width="96" /><ColumnDefinition Width="64" /><ColumnDefinition Width="72" /><ColumnDefinition Width="44" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{loc:Loc Hrm_Name}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="1" Text="{loc:Loc InvSetup_Parent}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="2" Text="{loc:Loc Products_Zone}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="3" Text="{loc:Loc Products_ShowOnPos}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="4" Text="{loc:Loc Common_Active}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="5" Text="{loc:Loc InvSetup_ColProducts}" Style="{StaticResource Th}" />
-                                </Grid>
-                            </Border>
-                            <ItemsControl ItemsSource="{Binding Categories}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Style="{StaticResource TableRow}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="2*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="1.4*" />
-                                                    <ColumnDefinition Width="96" /><ColumnDefinition Width="64" /><ColumnDefinition Width="72" /><ColumnDefinition Width="44" />
-                                                </Grid.ColumnDefinitions>
-                                                <ui:TextBox Grid.Column="0" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" Margin="0,1,8,1"
-                                                            PlaceholderText="{loc:Loc Hrm_Name}" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
-                                                <ComboBox Grid.Column="1" ItemsSource="{Binding Parents}" SelectedItem="{Binding Parent}" DisplayMemberPath="Label" Margin="0,1,8,1"
-                                                          AutomationProperties.Name="{loc:Loc InvSetup_Parent}" />
-                                                <ComboBox Grid.Column="2" ItemsSource="{Binding Zones}" SelectedItem="{Binding Zone}" DisplayMemberPath="Label" Margin="0,1,8,1"
-                                                          AutomationProperties.Name="{loc:Loc Products_Zone}" />
-                                                <CheckBox Grid.Column="3" IsChecked="{Binding ShowOnPos}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Products_ShowOnPos}" />
-                                                <CheckBox Grid.Column="4" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
-                                                <TextBlock Grid.Column="5" Text="{Binding Products}" VerticalAlignment="Center" Margin="2,0,8,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                                <ui:Button Grid.Column="6" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
-                                                           Command="{Binding DataContext.SaveCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </ScrollViewer>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                        <ui:Button Content="{loc:Loc Form_Edit}" Icon="{ui:SymbolIcon Edit24}" Margin="0,0,6,0"
+                                   IsEnabled="{Binding SelectedItem, ElementName=CategoryGrid, Converter={StaticResource NotNull}}" shell:Form.Edits="{Binding ElementName=CategoryForm}" />
+                        <ui:Button Content="{loc:Loc Form_Create}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary"
+                                   Command="{Binding AddCategoryCommand}" shell:Form.Opens="{Binding ElementName=CategoryForm}" />
+                    </StackPanel>
+                    <shell:FormHost x:Name="CategoryForm" Title="{loc:Loc InvSetup_TabCategories}" FormWidth="520" PerItem="True"
+                                    NewItems="{Binding Categories}" SelectedItem="{Binding SelectedItem, ElementName=CategoryGrid}" SaveCommand="{Binding SaveCategoryCommand}">
+                        <shell:FormHost.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <shell:Field Label="{loc:Loc Hrm_Name}">
+                                        <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc InvSetup_Parent}">
+                                        <ComboBox ItemsSource="{Binding Parents}" SelectedItem="{Binding Parent}" DisplayMemberPath="Label"
+                                        AutomationProperties.Name="{loc:Loc InvSetup_Parent}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc Products_Zone}">
+                                        <ComboBox ItemsSource="{Binding Zones}" SelectedItem="{Binding Zone}" DisplayMemberPath="Label"
+                                        AutomationProperties.Name="{loc:Loc Products_Zone}" />
+                                    </shell:Field>
+                                    <CheckBox Content="{loc:Loc Products_ShowOnPos}" Margin="0,0,0,10" IsChecked="{Binding ShowOnPos}" AutomationProperties.Name="{loc:Loc Products_ShowOnPos}" />
+                                    <CheckBox Content="{loc:Loc Common_Active}" Margin="0,0,0,10" IsChecked="{Binding IsActive}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </shell:FormHost.ContentTemplate>
+                    </shell:FormHost>
+                    <DataGrid x:Name="CategoryGrid" ItemsSource="{Binding Categories}" IsReadOnly="True" AutoGenerateColumns="False"
+                              shell:Form.EditOnDoubleClick="{Binding ElementName=CategoryForm}" AutomationProperties.Name="{loc:Loc InvSetup_TabCategories}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Hrm_Name}" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc InvSetup_Parent}" Binding="{Binding Parent.Label}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Products_Zone}" Binding="{Binding Zone.Label}" Width="*" />
+                            <DataGridCheckBoxColumn Header="{loc:Loc Products_ShowOnPos}" Binding="{Binding ShowOnPos, Mode=OneWay}" Width="90" />
+                            <DataGridCheckBoxColumn Header="{loc:Loc Common_Active}" Binding="{Binding IsActive, Mode=OneWay}" Width="90" />
+                            <DataGridTextColumn Header="{loc:Loc InvSetup_ColProducts}" Binding="{Binding Products}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </DockPanel>
             </TabItem>
 
@@ -80,86 +77,87 @@
             <TabItem Header="{loc:Loc InvSetup_TabUnits}">
                 <ScrollViewer Margin="0,12,0,0" Style="{StaticResource TableScroll}">
                     <StackPanel>
-                        <ui:Button HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8" Command="{Binding AddUnitCommand}" />
-                        <Border Style="{StaticResource TableHeader}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.5*" />
-                                    <ColumnDefinition Width="96" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{loc:Loc Hrm_Name}" Style="{StaticResource Th}" />
-                                <TextBlock Grid.Column="1" Text="{loc:Loc InvSetup_Symbol}" Style="{StaticResource Th}" />
-                                <TextBlock Grid.Column="2" Text="{loc:Loc InvSetup_UnitKind}" Style="{StaticResource Th}" />
-                                <TextBlock Grid.Column="3" Text="{loc:Loc InvSetup_Decimals}" Style="{StaticResource Th}" />
-                                <TextBlock Grid.Column="4" Text="{loc:Loc Common_Active}" Style="{StaticResource Th}" />
-                            </Grid>
-                        </Border>
-                        <ItemsControl ItemsSource="{Binding Units}">
-                            <ItemsControl.ItemTemplate>
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                            <ui:Button Content="{loc:Loc Form_Edit}" Icon="{ui:SymbolIcon Edit24}" Margin="0,0,6,0"
+                                       IsEnabled="{Binding SelectedItem, ElementName=UnitGrid, Converter={StaticResource NotNull}}" shell:Form.Edits="{Binding ElementName=UnitForm}" />
+                            <ui:Button Content="{loc:Loc Form_Create}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary"
+                                       Command="{Binding AddUnitCommand}" shell:Form.Opens="{Binding ElementName=UnitForm}" />
+                        </StackPanel>
+                        <shell:FormHost x:Name="UnitForm" Title="{loc:Loc InvSetup_TabUnits}" FormWidth="520" PerItem="True"
+                                        NewItems="{Binding Units}" SelectedItem="{Binding SelectedItem, ElementName=UnitGrid}" SaveCommand="{Binding SaveUnitCommand}">
+                            <shell:FormHost.ContentTemplate>
                                 <DataTemplate>
-                                    <Border Style="{StaticResource TableRow}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.5*" />
-                                                <ColumnDefinition Width="96" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" />
-                                            </Grid.ColumnDefinitions>
-                                            <ui:TextBox Grid.Column="0" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" Margin="0,1,8,1"
-                                                        PlaceholderText="{loc:Loc Hrm_Name}" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
-                                            <ui:TextBox Grid.Column="1" Text="{Binding Symbol, UpdateSourceTrigger=PropertyChanged}" MaxLength="10" Margin="0,1,8,1"
-                                                        AutomationProperties.Name="{loc:Loc InvSetup_Symbol}" />
-                                            <ComboBox Grid.Column="2" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" DisplayMemberPath="Label" Margin="0,1,8,1"
-                                                      AutomationProperties.Name="{loc:Loc InvSetup_UnitKind}" />
-                                            <ui:NumberBox Grid.Column="3" Value="{Binding Decimals, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="6" MaxDecimalPlaces="0" MinWidth="0" Margin="0,1,8,1"
-                                                          AutomationProperties.Name="{loc:Loc InvSetup_Decimals}" />
-                                            <CheckBox Grid.Column="4" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
-                                            <ui:Button Grid.Column="5" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
-                                                       Command="{Binding DataContext.SaveUnitCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                        </Grid>
-                                    </Border>
+                                    <StackPanel>
+                                        <shell:Field Label="{loc:Loc Hrm_Name}">
+                                            <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
+                                        </shell:Field>
+                                        <shell:Field Label="{loc:Loc InvSetup_Symbol}">
+                                            <ui:TextBox Text="{Binding Symbol, UpdateSourceTrigger=PropertyChanged}" MaxLength="10"
+                                            AutomationProperties.Name="{loc:Loc InvSetup_Symbol}" />
+                                        </shell:Field>
+                                        <shell:Field Label="{loc:Loc InvSetup_UnitKind}">
+                                            <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" DisplayMemberPath="Label"
+                                            AutomationProperties.Name="{loc:Loc InvSetup_UnitKind}" />
+                                        </shell:Field>
+                                        <shell:Field Label="{loc:Loc InvSetup_Decimals}">
+                                            <ui:NumberBox Value="{Binding Decimals, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="6" MaxDecimalPlaces="0" MinWidth="0"
+                                            AutomationProperties.Name="{loc:Loc InvSetup_Decimals}" />
+                                        </shell:Field>
+                                        <CheckBox Content="{loc:Loc Common_Active}" Margin="0,0,0,10" IsChecked="{Binding IsActive}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                    </StackPanel>
                                 </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                            </shell:FormHost.ContentTemplate>
+                        </shell:FormHost>
+                        <DataGrid x:Name="UnitGrid" ItemsSource="{Binding Units}" IsReadOnly="True" AutoGenerateColumns="False"
+                                  shell:Form.EditOnDoubleClick="{Binding ElementName=UnitForm}" AutomationProperties.Name="{loc:Loc InvSetup_TabUnits}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Loc Hrm_Name}" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc InvSetup_Symbol}" Binding="{Binding Symbol}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc InvSetup_UnitKind}" Binding="{Binding Kind.Label}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc InvSetup_Decimals}" Binding="{Binding Decimals}" Width="*" />
+                                <DataGridCheckBoxColumn Header="{loc:Loc Common_Active}" Binding="{Binding IsActive, Mode=OneWay}" Width="90" />
+                            </DataGrid.Columns>
+                        </DataGrid>
 
                         <DockPanel Margin="0,20,0,8">
-                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddConversionCommand}" Margin="16,0,0,0" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                                <ui:Button Content="{loc:Loc Form_Edit}" Icon="{ui:SymbolIcon Edit24}" Margin="0,0,6,0"
+                                           IsEnabled="{Binding SelectedItem, ElementName=ConversionGrid, Converter={StaticResource NotNull}}" shell:Form.Edits="{Binding ElementName=ConversionForm}" />
+                                <ui:Button Content="{loc:Loc Form_Create}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary"
+                                           Command="{Binding AddConversionCommand}" shell:Form.Opens="{Binding ElementName=ConversionForm}" />
+                            </StackPanel>
                             <TextBlock Text="{loc:Loc InvSetup_Conversions}" FontWeight="SemiBold" VerticalAlignment="Center" />
                         </DockPanel>
                         <!-- 1 [from] = [factor] [to] -->
-                        <Border Style="{StaticResource TableHeader}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="24" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="24" />
-                                    <ColumnDefinition Width="1.4*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="44" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="1" Text="{loc:Loc InvSetup_From}" Style="{StaticResource Th}" />
-                                <TextBlock Grid.Column="3" Text="{loc:Loc InvSetup_Factor}" Style="{StaticResource Th}" />
-                                <TextBlock Grid.Column="4" Text="{loc:Loc InvSetup_To}" Style="{StaticResource Th}" />
-                            </Grid>
-                        </Border>
-                        <ItemsControl ItemsSource="{Binding Conversions}">
-                            <ItemsControl.ItemTemplate>
+                        <shell:FormHost x:Name="ConversionForm" Title="{loc:Loc InvSetup_Conversions}" FormWidth="520" PerItem="True"
+                                        NewItems="{Binding Conversions}" SelectedItem="{Binding SelectedItem, ElementName=ConversionGrid}" SaveCommand="{Binding SaveConversionCommand}">
+                            <shell:FormHost.ContentTemplate>
                                 <DataTemplate>
-                                    <Border Style="{StaticResource TableRow}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="24" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="24" />
-                                                <ColumnDefinition Width="1.4*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="44" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="1" VerticalAlignment="Center" Margin="2,0,0,0" />
-                                            <ComboBox Grid.Column="1" ItemsSource="{Binding Units}" SelectedItem="{Binding From}" DisplayMemberPath="Label" Margin="0,1,8,1"
-                                                      IsEnabled="{Binding IsNew}" AutomationProperties.Name="{loc:Loc InvSetup_From}" />
-                                            <TextBlock Grid.Column="2" Text="=" VerticalAlignment="Center" />
-                                            <ui:NumberBox Grid.Column="3" Value="{Binding Factor, UpdateSourceTrigger=PropertyChanged}" Minimum="0.000001" MaxDecimalPlaces="6" MinWidth="0" Margin="0,1,8,1"
-                                                          AutomationProperties.Name="{loc:Loc InvSetup_Factor}" />
-                                            <ComboBox Grid.Column="4" ItemsSource="{Binding Units}" SelectedItem="{Binding To}" DisplayMemberPath="Label" Margin="0,1,8,1"
-                                                      IsEnabled="{Binding IsNew}" AutomationProperties.Name="{loc:Loc InvSetup_To}" />
-                                            <ui:Button Grid.Column="5" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
-                                                       Command="{Binding DataContext.SaveConversionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                        </Grid>
-                                    </Border>
+                                    <StackPanel>
+                                        <shell:Field Label="{loc:Loc InvSetup_From}">
+                                            <ComboBox ItemsSource="{Binding Units}" SelectedItem="{Binding From}" DisplayMemberPath="Label"
+                                            IsEnabled="{Binding IsNew}" AutomationProperties.Name="{loc:Loc InvSetup_From}" />
+                                        </shell:Field>
+                                        <shell:Field Label="{loc:Loc InvSetup_Factor}">
+                                            <ui:NumberBox Value="{Binding Factor, UpdateSourceTrigger=PropertyChanged}" Minimum="0.000001" MaxDecimalPlaces="6" MinWidth="0"
+                                            AutomationProperties.Name="{loc:Loc InvSetup_Factor}" />
+                                        </shell:Field>
+                                        <shell:Field Label="{loc:Loc InvSetup_To}">
+                                            <ComboBox ItemsSource="{Binding Units}" SelectedItem="{Binding To}" DisplayMemberPath="Label"
+                                            IsEnabled="{Binding IsNew}" AutomationProperties.Name="{loc:Loc InvSetup_To}" />
+                                        </shell:Field>
+                                    </StackPanel>
                                 </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                            </shell:FormHost.ContentTemplate>
+                        </shell:FormHost>
+                        <DataGrid x:Name="ConversionGrid" ItemsSource="{Binding Conversions}" IsReadOnly="True" AutoGenerateColumns="False"
+                                  shell:Form.EditOnDoubleClick="{Binding ElementName=ConversionForm}" AutomationProperties.Name="{loc:Loc InvSetup_Conversions}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Loc InvSetup_From}" Binding="{Binding From.Label}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc InvSetup_Factor}" Binding="{Binding Factor}" Width="*" />
+                                <DataGridTextColumn Header="{loc:Loc InvSetup_To}" Binding="{Binding To.Label}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -167,51 +165,49 @@
             <!-- Warehouses -->
             <TabItem Header="{loc:Loc InvSetup_TabWarehouses}">
                 <DockPanel Margin="0,12,0,0">
-                    <ui:Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{loc:Loc Hrm_Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,0,8" Command="{Binding AddWarehouseCommand}" />
-                    <ScrollViewer Style="{StaticResource TableScroll}">
-                        <StackPanel>
-                            <Border Style="{StaticResource TableHeader}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="1.6*" />
-                                        <ColumnDefinition Width="1.3*" /><ColumnDefinition Width="96" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{loc:Loc InvSetup_Code}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="1" Text="{loc:Loc Hrm_Name}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="2" Text="{loc:Loc Hrm_Branch}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="3" Text="{loc:Loc InvSetup_WarehouseKind}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="4" Text="{loc:Loc InvSetup_AllowSales}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="5" Text="{loc:Loc Common_Active}" Style="{StaticResource Th}" />
-                                </Grid>
-                            </Border>
-                            <ItemsControl ItemsSource="{Binding Warehouses}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Style="{StaticResource TableRow}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="1.6*" />
-                                                    <ColumnDefinition Width="1.3*" /><ColumnDefinition Width="96" /><ColumnDefinition Width="64" /><ColumnDefinition Width="44" />
-                                                </Grid.ColumnDefinitions>
-                                                <ui:TextBox Grid.Column="0" Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" MaxLength="10" Margin="0,1,8,1"
-                                                            AutomationProperties.Name="{loc:Loc InvSetup_Code}" />
-                                                <ui:TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" Margin="0,1,8,1"
-                                                            PlaceholderText="{loc:Loc Hrm_Name}" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
-                                                <ComboBox Grid.Column="2" ItemsSource="{Binding Branches}" SelectedItem="{Binding Branch}" DisplayMemberPath="Label" Margin="0,1,8,1"
-                                                          AutomationProperties.Name="{loc:Loc Hrm_Branch}" />
-                                                <ComboBox Grid.Column="3" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" DisplayMemberPath="Label" Margin="0,1,8,1"
-                                                          AutomationProperties.Name="{loc:Loc InvSetup_WarehouseKind}" />
-                                                <CheckBox Grid.Column="4" IsChecked="{Binding AllowSales}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc InvSetup_AllowSales}" />
-                                                <CheckBox Grid.Column="5" IsChecked="{Binding IsActive}" Style="{StaticResource TableCheck}" AutomationProperties.Name="{loc:Loc Common_Active}" />
-                                                <ui:Button Grid.Column="6" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
-                                                           Command="{Binding DataContext.SaveWarehouseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </ScrollViewer>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                        <ui:Button Content="{loc:Loc Form_Edit}" Icon="{ui:SymbolIcon Edit24}" Margin="0,0,6,0"
+                                   IsEnabled="{Binding SelectedItem, ElementName=WarehouseGrid, Converter={StaticResource NotNull}}" shell:Form.Edits="{Binding ElementName=WarehouseForm}" />
+                        <ui:Button Content="{loc:Loc Form_Create}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary"
+                                   Command="{Binding AddWarehouseCommand}" shell:Form.Opens="{Binding ElementName=WarehouseForm}" />
+                    </StackPanel>
+                    <shell:FormHost x:Name="WarehouseForm" Title="{loc:Loc InvSetup_TabWarehouses}" FormWidth="520" PerItem="True"
+                                    NewItems="{Binding Warehouses}" SelectedItem="{Binding SelectedItem, ElementName=WarehouseGrid}" SaveCommand="{Binding SaveWarehouseCommand}">
+                        <shell:FormHost.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <shell:Field Label="{loc:Loc InvSetup_Code}">
+                                        <ui:TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" MaxLength="10"
+                                        AutomationProperties.Name="{loc:Loc InvSetup_Code}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc Hrm_Name}">
+                                        <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" AutomationProperties.Name="{loc:Loc Hrm_Name}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc Hrm_Branch}">
+                                        <ComboBox ItemsSource="{Binding Branches}" SelectedItem="{Binding Branch}" DisplayMemberPath="Label"
+                                        AutomationProperties.Name="{loc:Loc Hrm_Branch}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc InvSetup_WarehouseKind}">
+                                        <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" DisplayMemberPath="Label"
+                                        AutomationProperties.Name="{loc:Loc InvSetup_WarehouseKind}" />
+                                    </shell:Field>
+                                    <CheckBox Content="{loc:Loc InvSetup_AllowSales}" Margin="0,0,0,10" IsChecked="{Binding AllowSales}" AutomationProperties.Name="{loc:Loc InvSetup_AllowSales}" />
+                                    <CheckBox Content="{loc:Loc Common_Active}" Margin="0,0,0,10" IsChecked="{Binding IsActive}" AutomationProperties.Name="{loc:Loc Common_Active}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </shell:FormHost.ContentTemplate>
+                    </shell:FormHost>
+                    <DataGrid x:Name="WarehouseGrid" ItemsSource="{Binding Warehouses}" IsReadOnly="True" AutoGenerateColumns="False"
+                              shell:Form.EditOnDoubleClick="{Binding ElementName=WarehouseForm}" AutomationProperties.Name="{loc:Loc InvSetup_TabWarehouses}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc InvSetup_Code}" Binding="{Binding Code}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Hrm_Name}" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Hrm_Branch}" Binding="{Binding Branch.Label}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc InvSetup_WarehouseKind}" Binding="{Binding Kind.Label}" Width="*" />
+                            <DataGridCheckBoxColumn Header="{loc:Loc InvSetup_AllowSales}" Binding="{Binding AllowSales, Mode=OneWay}" Width="90" />
+                            <DataGridCheckBoxColumn Header="{loc:Loc Common_Active}" Binding="{Binding IsActive, Mode=OneWay}" Width="90" />
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </DockPanel>
             </TabItem>
 
@@ -220,40 +216,35 @@
                 <DockPanel Margin="0,12,0,0">
                     <TextBlock DockPanel.Dock="Top" Text="{loc:Loc InvSetup_ZonesHint}" TextWrapping="Wrap" Margin="0,0,0,8"
                                FontSize="{StaticResource Font.Caption}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <ScrollViewer Style="{StaticResource TableScroll}">
-                        <StackPanel>
-                            <Border Style="{StaticResource TableHeader}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="44" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{loc:Loc Hrm_Branch}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="1" Text="{loc:Loc Zone_1}" Style="{StaticResource Th}" />
-                                    <TextBlock Grid.Column="2" Text="{loc:Loc Zone_2}" Style="{StaticResource Th}" />
-                                </Grid>
-                            </Border>
-                            <ItemsControl ItemsSource="{Binding ZoneSources}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Style="{StaticResource TableRow}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="44" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Grid.Column="0" Text="{Binding Branch}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="2,0,8,0" TextTrimming="CharacterEllipsis" />
-                                                <ComboBox Grid.Column="1" ItemsSource="{Binding Options}" SelectedItem="{Binding Kitchen}" DisplayMemberPath="Label" Margin="0,1,8,1"
-                                                          AutomationProperties.Name="{loc:Loc Zone_1}" />
-                                                <ComboBox Grid.Column="2" ItemsSource="{Binding Options}" SelectedItem="{Binding Bar}" DisplayMemberPath="Label" Margin="0,1,8,1"
-                                                          AutomationProperties.Name="{loc:Loc Zone_2}" />
-                                                <ui:Button Grid.Column="3" Icon="{ui:SymbolIcon Save24}" AutomationProperties.Name="{loc:Loc Common_Save}" ToolTip="{loc:Loc Common_Save}"
-                                                           Command="{Binding DataContext.SaveZoneSourceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </ScrollViewer>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                        <ui:Button Content="{loc:Loc Form_Edit}" Icon="{ui:SymbolIcon Edit24}" Appearance="Primary"
+                                   IsEnabled="{Binding SelectedItem, ElementName=ZoneSourceGrid, Converter={StaticResource NotNull}}" shell:Form.Edits="{Binding ElementName=ZoneSourceForm}" />
+                    </StackPanel>
+                    <shell:FormHost x:Name="ZoneSourceForm" Title="{loc:Loc InvSetup_TabZones}" FormWidth="520" PerItem="True"
+                                    NewItems="{Binding ZoneSources}" SelectedItem="{Binding SelectedItem, ElementName=ZoneSourceGrid}" SaveCommand="{Binding SaveZoneSourceCommand}">
+                        <shell:FormHost.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <shell:Field Label="{loc:Loc Zone_1}">
+                                        <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Kitchen}" DisplayMemberPath="Label"
+                                        AutomationProperties.Name="{loc:Loc Zone_1}" />
+                                    </shell:Field>
+                                    <shell:Field Label="{loc:Loc Zone_2}">
+                                        <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Bar}" DisplayMemberPath="Label"
+                                        AutomationProperties.Name="{loc:Loc Zone_2}" />
+                                    </shell:Field>
+                                </StackPanel>
+                            </DataTemplate>
+                        </shell:FormHost.ContentTemplate>
+                    </shell:FormHost>
+                    <DataGrid x:Name="ZoneSourceGrid" ItemsSource="{Binding ZoneSources}" IsReadOnly="True" AutoGenerateColumns="False"
+                              shell:Form.EditOnDoubleClick="{Binding ElementName=ZoneSourceForm}" AutomationProperties.Name="{loc:Loc InvSetup_TabZones}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Hrm_Branch}" Binding="{Binding Branch}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Zone_1}" Binding="{Binding Kitchen.Label}" Width="*" />
+                            <DataGridTextColumn Header="{loc:Loc Zone_2}" Binding="{Binding Bar.Label}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </DockPanel>
             </TabItem>
 

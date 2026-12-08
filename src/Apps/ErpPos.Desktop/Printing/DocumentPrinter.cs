@@ -155,7 +155,7 @@ public sealed class DocumentPrinter(IdentityApi api)
             return t["Print_DrawerNeedsLocal"];
         }
 
-        var error = await Task.Run(() => RawPrinter.Send(printer, RawPrinter.DrawerPulse, "ERPPOS drawer")).ConfigureAwait(true);
+        var error = await Task.Run(() => RawPrinter.Send(printer, RawPrinter.DrawerPulse, "ERP SAAS CASHIER APP drawer")).ConfigureAwait(true);
         return error is null ? null : string.Format(t.Culture, t["Print_Failed"], error);
     }
 

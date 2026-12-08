@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:shell="clr-namespace:ErpPos.Desktop.Shell">
     <!--
         Shared control styles of the ERPPOS design system. Screens use these instead of local styles,
         so every list and form looks the same (PLAN §2.4).
@@ -146,6 +147,101 @@
     <Style x:Key="TextCell" TargetType="TextBlock">
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <!--
+        Page tabs look like the erp-saas nav pills: rounded buttons in a row, the open one filled with the
+        accent and white text, a line under the row. Every page with tabs gets this.
+    -->
+    <Style TargetType="TabControl">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0,10,0,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <DockPanel KeyboardNavigation.TabNavigation="Local">
+                        <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" Padding="0,0,0,6"
+                                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                            <WrapPanel IsItemsHost="True" />
+                        </Border>
+                        <ContentPresenter ContentSource="SelectedContent" Margin="{TemplateBinding Padding}" />
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="TabItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border x:Name="Pill" CornerRadius="6" Padding="14,6" Margin="0,2,6,2" Background="Transparent">
+                        <ContentPresenter x:Name="Header" ContentSource="Header" VerticalAlignment="Center"
+                                          TextElement.FontWeight="SemiBold" RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Pill" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Pill" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                            <Setter TargetName="Header" Property="TextElement.Foreground" Value="White" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Header" Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        erp-saas form field: the label above the input (bold, small), a red * when required, spacing under it.
+        Inside a form window fields sit in two columns (FormGrid).
+    -->
+    <Style TargetType="shell:Field">
+        <Setter Property="Margin" Value="0,0,0,12" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="shell:Field">
+                    <StackPanel>
+                        <TextBlock Margin="0,0,0,5" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis">
+                            <Run Text="{Binding Label, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" /><Run x:Name="Star" Text=" *" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                        </TextBlock>
+                        <ContentPresenter />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsRequired" Value="False">
+                            <Setter TargetName="Star" Property="Text" Value="" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Two columns of fields in a form window (erp-saas .row > .col-md-6). Span a field with Grid.ColumnSpan is not needed: put wide fields outside. -->
+    <Style x:Key="FormGrid" TargetType="UniformGrid">
+        <Setter Property="Columns" Value="2" />
+        <Style.Resources>
+            <Style TargetType="shell:Field" BasedOn="{StaticResource {x:Type shell:Field}}">
+                <Setter Property="Margin" Value="0,0,14,12" />
+            </Style>
+        </Style.Resources>
+    </Style>
+
+    <!-- Title of a block of fields inside a form window. -->
+    <Style x:Key="FormSection" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Margin" Value="0,4,0,10" />
     </Style>
 
     <!-- Read-only lists shown as a table (title row + rows), e.g. branches, taxes. -->

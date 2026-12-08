@@ -14,8 +14,17 @@ public partial class LoginView
 
     private LoginViewModel? ViewModel => DataContext as LoginViewModel;
 
+    /// <summary>Keys typed into the e-mail or password box belong to that box, not the PIN pad.</summary>
+    private static bool IsTyping(RoutedEventArgs e) =>
+        e.OriginalSource is System.Windows.Controls.TextBox or System.Windows.Controls.PasswordBox; // WPF-UI's PasswordBox is a TextBox
+
     private void OnPreviewTextInput(object sender, TextCompositionEventArgs e)
     {
+        if (IsTyping(e) || ViewModel is not { ShowPinPad: true })
+        {
+            return;
+        }
+
         if (e.Text.Length == 1 && char.IsAsciiDigit(e.Text[0]))
         {
             ViewModel?.DigitCommand.Execute(e.Text);
@@ -25,7 +34,7 @@ public partial class LoginView
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (ViewModel is not { } vm)
+        if (ViewModel is not { } vm || IsTyping(e) || !vm.ShowPinPad)
         {
             return;
         }

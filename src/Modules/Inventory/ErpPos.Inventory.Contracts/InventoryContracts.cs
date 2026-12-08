@@ -151,7 +151,8 @@ public interface IProductDirectory
     Task<ProductSummary?> FindByBarcodeAsync(string barcode, CancellationToken cancellationToken = default);
 
     /// <summary>What the POS shows: categories and products marked "show on POS", with variants and barcodes.</summary>
-    Task<PosCatalogDto> PosCatalogAsync(CancellationToken cancellationToken = default);
+    /// <param name="warehouseId">The till's warehouse: each product's sellable stock there (null: no stock figures).</param>
+    Task<PosCatalogDto> PosCatalogAsync(Guid? warehouseId = null, CancellationToken cancellationToken = default);
 
     /// <summary>Category name of each product (reports group sales by it); products without one are left out.</summary>
     Task<IReadOnlyDictionary<Guid, string>> CategoryNamesAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken = default);
@@ -477,6 +478,12 @@ public interface IStockGateway
     /// <summary>The branch's active warehouses that allow sales, in their sort order (the first is the default for a new till).</summary>
     Task<IReadOnlyList<Guid>> SellingWarehousesAsync(Guid branchId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The branch's default selling warehouse; when the branch has none yet (a branch added after the
+    /// server started), its "Store" warehouse is created first. Saved at once.
+    /// </summary>
+    Task<Guid> EnsureSellingWarehouseAsync(Guid branchId, string branchCode, string branchName, CancellationToken cancellationToken = default);
+
     /// <summary>Takes the lines from stock (options, kits, recipes resolved); cost per line comes back.</summary>
     Task<SaleStockResult> IssueAsync(SaleStockRequest request, CancellationToken cancellationToken = default);
 
@@ -507,8 +514,15 @@ public sealed record PosVariantDto(Guid Id, string Code, string Label, decimal P
 /// <param name="Qty">Base units per scan (1, or 12 for a box barcode).</param>
 public sealed record PosBarcodeDto(string Value, Guid? VariantId, decimal Qty);
 
+/// <param name="Stock">What the active warehouse can sell now (as the ERP SaaS product card): own stock; a dish = servings its
+/// ingredients allow; a kit = the scarcest component; null = no warehouse or no stock kept (service).</param>
+/// <param name="AffectsStock">False for kits and products marked "does not affect stock" (tag on the card).</param>
+/// <param name="AllowNegative">May be sold below zero without a manager.</param>
+/// <param name="NeverNegative">Batch / serial product: never sold below zero, not even with a manager.</param>
 public sealed record PosProductDto(Guid Id, string Code, string Name, Guid? CategoryId, int Kind, decimal Price, bool PriceIncludesTax, string? PosColor,
-    bool TrackStock, bool HasOptions, IReadOnlyList<PosVariantDto> Variants, IReadOnlyList<PosBarcodeDto> Barcodes);
+    bool TrackStock, bool HasOptions, IReadOnlyList<PosVariantDto> Variants, IReadOnlyList<PosBarcodeDto> Barcodes,
+    string? Unit = null, decimal? Stock = null, bool AffectsStock = true, bool AllowNegative = false, bool NeverNegative = false,
+    int OptionsCount = 0, int IngredientsCount = 0, int VariantsCount = 0);
 
 public sealed record PosCatalogDto(IReadOnlyList<PosCategoryDto> Categories, IReadOnlyList<PosProductDto> Products);
 

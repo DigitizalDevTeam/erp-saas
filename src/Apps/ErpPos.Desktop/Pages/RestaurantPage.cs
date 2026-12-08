@@ -50,6 +50,14 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
     [ObservableProperty]
     public partial OptionItem? Category { get; set; }
 
+    /// <summary>Second bar (ERP SaaS): subcategories of the chosen category, shown only when it has some.</summary>
+    public ObservableCollection<OptionItem> Subcategories { get; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? Subcategory { get; set; }
+
+    public bool HasSubcategories => Subcategories.Count > 0;
+
     [ObservableProperty]
     public partial string? Search { get; set; }
 
@@ -79,6 +87,29 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
 
     public bool HasOrder => _order is not null;
 
+    // ---- permissions (erp-saas roles; the Hub checks again) -------------------------------------
+
+    /// <summary>Pay / issue invoice: cashier and manager; the waiter has no Pay button (erp-saas).</summary>
+    public bool CanPayOrder => HasOrder && api.Can(RestaurantPermissions.Pay);
+
+    /// <summary>Join, move, transfer items, split.</summary>
+    public bool CanTableTools => HasOrder && api.Can(RestaurantPermissions.TableTransfer);
+
+    /// <summary>Cancel the whole order: directly or with a manager approval.</summary>
+    public bool CanCancelOrder => HasOrder && api.PermissionLevel(SalesPermissions.Void) != PermissionMode.None;
+
+    /// <summary>Void a sent line: directly or with a manager approval (erp-saas: manager password).</summary>
+    public bool CanVoidLines => api.PermissionLevel(RestaurantPermissions.LineVoid) != PermissionMode.None;
+
+    private void NotifyPermissions()
+    {
+        OnPropertyChanged(nameof(CanPayOrder));
+        OnPropertyChanged(nameof(CanTableTools));
+        OnPropertyChanged(nameof(CanCancelOrder));
+        OnPropertyChanged(nameof(CanVoidLines));
+        OnPropertyChanged(nameof(CanCloseTable));
+    }
+
     public bool HasNew => New.Count > 0;
 
     public bool HasChecks => Checks.Count > 1;
@@ -87,6 +118,12 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
 
     /// <summary>Called when the POS switches to restaurant mode.</summary>
     public async Task ActivateAsync()
+    {
+        NotifyPermissions(); // another user may have signed in (Switch user)
+        await StartAsync().ConfigureAwait(true);
+    }
+
+    private async Task StartAsync()
     {
         if (_timer is null)
         {
@@ -98,10 +135,12 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
         _timer.Start();
         try
         {
+            _till ??= await api.GetAsync<TillDto>(SalesApi.MyTill).ConfigureAwait(true);
             _catalog = await api.GetAsync<PosCatalogDto>(SalesApi.Catalog).ConfigureAwait(true) ?? new([], []);
             var keep = Category?.Id;
-            Categories.ReplaceAll([new OptionItem(null, "Pos_AllProducts"), .. _catalog.Categories.Select(c => new OptionItem(c.Id, c.Id == DailySpecialApi.CategoryId ? "Special_Category" : c.Name))]);
+            Categories.ReplaceAll(PosCategories.TopLevel(_catalog));
             Category = Categories.FirstOrDefault(c => c.Id == keep) ?? Categories[0];
+            OnCategoryChanged(Category); // same value after a reload: refresh its subcategories anyway
         }
         catch (HttpRequestException)
         {
@@ -112,6 +151,45 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
     }
 
     public void Deactivate() => _timer?.Stop();
+
+    /// <summary>Menu, prices and floor again from the server (after ERP SaaS changes arrive).</summary>
+    public Task ReloadAsync() => StartAsync();
+
+    [ObservableProperty]
+    public partial bool IsCloudRefreshing { get; set; }
+
+    /// <summary>
+    /// Refresh button: the server downloads everything from ERP SaaS again (users, products, prices, tables, stock…)
+    /// and updates it in place — sales and other local records are never deleted — then this screen reloads.
+    /// </summary>
+    [RelayCommand]
+    private async Task RefreshCloudAsync()
+    {
+        if (IsCloudRefreshing)
+        {
+            return;
+        }
+
+        IsCloudRefreshing = true;
+        var t = LocalizationManager.Instance;
+        try
+        {
+            Show(t["Cloud_Refreshing"], error: false);
+            var result = await api.SendJsonLongAsync<ErpPos.Platform.Contracts.CloudResult>(HttpMethod.Post, ErpPos.Platform.Contracts.CloudRoutes.Refresh, new { })
+                .ConfigureAwait(true);
+            Show(result is { Success: true } ? t["Cloud_Refreshed"] : result?.ErrorMessage ?? t["Cloud_RefreshFailed"], error: result is not { Success: true });
+        }
+        catch (HttpRequestException)
+        {
+            Show(t["Server_Unreachable"], error: true);
+        }
+        finally
+        {
+            IsCloudRefreshing = false;
+        }
+
+        await StartAsync().ConfigureAwait(true);
+    }
 
     private async Task RefreshAsync()
     {
@@ -167,7 +245,16 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
 
     public double LayoutHeight => Tables.Count == 0 ? 0 : Tables.Max(t => t.Top + t.PxHeight) + 20;
 
-    partial void OnCategoryChanged(OptionItem? value) => FilterTiles();
+    partial void OnCategoryChanged(OptionItem? value)
+    {
+        var keep = Subcategory?.Id;
+        Subcategories.ReplaceAll(PosCategories.Children(_catalog, value?.Id));
+        Subcategory = Subcategories.FirstOrDefault(c => c.Id == keep) ?? Subcategories.FirstOrDefault();
+        OnPropertyChanged(nameof(HasSubcategories));
+        FilterTiles();
+    }
+
+    partial void OnSubcategoryChanged(OptionItem? value) => FilterTiles();
 
     partial void OnSearchChanged(string? value) => FilterTiles();
 
@@ -175,9 +262,9 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
     {
         var s = Search?.Trim();
         IEnumerable<PosProductDto> list = _catalog.Products;
-        if (Category?.Id is { } c && string.IsNullOrEmpty(s))
+        if (PosCategories.WithDescendants(_catalog, Subcategory?.Id ?? Category?.Id) is { } ids && string.IsNullOrEmpty(s))
         {
-            list = list.Where(p => p.CategoryId == c);
+            list = list.Where(p => p.CategoryId is { } pc && ids.Contains(pc));
         }
 
         if (!string.IsNullOrEmpty(s))
@@ -206,6 +293,7 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
 
         (_tableId, _orderType) = (tile.Id, 0);
         New.Clear();
+        _stockApprovals.Clear();
         Checks.ReplaceAll(tile.Table.Orders);
         if (tile.Table.Orders.Count > 0)
         {
@@ -232,6 +320,7 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
 
         (_tableId, _orderType) = (order.TableId, order.Type);
         New.Clear();
+        _stockApprovals.Clear();
         await LoadOrderAsync(order.Id).ConfigureAwait(true);
         IsOrder = true;
     }
@@ -241,6 +330,7 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
     {
         (_tableId, _orderType, _order) = (null, int.TryParse(type, out var t) ? t : 1, null);
         New.Clear();
+        _stockApprovals.Clear();
         Sent.Clear();
         Checks.Clear();
         (OrderTitle, OrderInfo) = (LocalizationManager.Instance["Rest_Type_" + _orderType], LocalizationManager.Instance["Rest_NewOrder"]);
@@ -291,6 +381,7 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
         {
             Show(LocalizationManager.Instance["Rest_UnsentLeft"], error: true);
             New.Clear();
+            _stockApprovals.Clear();
         }
 
         IsOrder = false;
@@ -306,6 +397,7 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
         OnPropertyChanged(nameof(HasOrder));
         OnPropertyChanged(nameof(HasNew));
         OnPropertyChanged(nameof(HasChecks));
+        NotifyPermissions();
     }
 
     // ---- adding lines ---------------------------------------------------------------------------
@@ -324,7 +416,53 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
             return;
         }
 
-        Add(tile.Product, null, null, null);
+        if (await StockGateAsync(tile.Product, null, null, 1).ConfigureAwait(true))
+        {
+            Add(tile.Product, null, null, null);
+        }
+    }
+
+    private TillDto? _till;
+
+    /// <summary>Manager approvals given while adding (selling below zero), sent with the kitchen order.</summary>
+    private readonly List<ApprovalRef> _stockApprovals = [];
+
+    /// <summary>
+    /// As ERP SaaS when a product is added (PosWarehouseAvailabilityService + negativeStockGate): can the till's
+    /// warehouse cover it (recipe, options, kit included)? If not: allowed negative / out of stock / manager now.
+    /// </summary>
+    private async Task<bool> StockGateAsync(PosProductDto product, PosVariantDto? variant, IReadOnlyList<ChosenOption>? options, decimal adding)
+    {
+        if (product.Kind == 1 || _till is not { WarehouseId: { } warehouse })
+        {
+            return true; // a service; or no till warehouse (the server checks again when sending)
+        }
+
+        var already = New.Where(n => n.Product.Id == product.Id && n.Variant?.Id == variant?.Id && n.Options is null && options is null).Sum(n => n.Qty);
+        WarehouseAvailability? at = null;
+        try
+        {
+            var list = await api.SendJsonAsync<List<WarehouseAvailability>>(HttpMethod.Post, CompositionApi.Availability,
+                new AvailabilityRequest(new SaleLineRequest(product.Id, variant?.Id, already + adding, options), [warehouse], _till.BranchId, warehouse)).ConfigureAwait(true);
+            at = list?.FirstOrDefault(w => w.WarehouseId == warehouse);
+        }
+        catch (Exception e) when (e is HttpRequestException or System.Text.Json.JsonException)
+        {
+            // No answer: add; the server checks again when the order is sent.
+        }
+
+        var (outcome, approval) = await PosStockGate.CheckAsync(approvals, product, at, already + adding).ConfigureAwait(true);
+        if (outcome == PosStockGate.Outcome.OutOfStock)
+        {
+            Show(LocalizationManager.Instance["Pos_OutOfStock"], error: true);
+        }
+
+        if (approval is not null)
+        {
+            _stockApprovals.Add(approval);
+        }
+
+        return outcome == PosStockGate.Outcome.Proceed;
     }
 
     private void Add(PosProductDto product, PosVariantDto? variant, IReadOnlyList<ChosenOption>? options, string? optionsText)
@@ -343,9 +481,9 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
     }
 
     [RelayCommand]
-    private void More(NewLine? line)
+    private async Task MoreAsync(NewLine? line)
     {
-        if (line is not null)
+        if (line is not null && await StockGateAsync(line.Product, line.Variant, line.Options, 1).ConfigureAwait(true))
         {
             line.Qty++;
             Recalc();
@@ -417,7 +555,7 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
     }
 
     [RelayCommand]
-    private void ConfirmPick()
+    private async Task ConfirmPickAsync()
     {
         if (_picking is null)
         {
@@ -444,7 +582,14 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
 
         var choices = PickGroups.SelectMany(g => g.Choices.Where(c => c.IsSelected)).ToList();
         IsPicking = false;
-        Add(_picking, variant, choices.Count > 0 ? choices.Select(c => new ChosenOption(c.Choice.Id!.Value)).ToList() : null,
+        var product = _picking;
+        var picked = choices.Count > 0 ? choices.Select(c => new ChosenOption(c.Choice.Id!.Value)).ToList() : null;
+        if (!await StockGateAsync(product, variant, picked, 1).ConfigureAwait(true))
+        {
+            return;
+        }
+
+        Add(product, variant, choices.Count > 0 ? choices.Select(c => new ChosenOption(c.Choice.Id!.Value)).ToList() : null,
             choices.Count > 0 ? string.Join(", ", choices.Select(c => c.Choice.Product)) : null);
     }
 
@@ -462,7 +607,7 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
         }
 
         var t = LocalizationManager.Instance;
-        var approvalsGiven = new List<ApprovalRef>();
+        var approvalsGiven = new List<ApprovalRef>(_stockApprovals);
         IsBusy = true;
         try
         {
@@ -491,7 +636,10 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
                 }
 
                 New.Clear();
+                _stockApprovals.Clear();
                 Show(t["Rest_Sent"], error: false);
+                _catalog = await api.GetAsync<PosCatalogDto>(SalesApi.Catalog).ConfigureAwait(true) ?? _catalog; // stock on the cards
+                FilterTiles();
                 await LoadFloorAsync().ConfigureAwait(true);
                 await LoadOrderAsync(orderId).ConfigureAwait(true);
                 await PrintTicketsAsync(orderId, r.Round, r.Zones ?? []).ConfigureAwait(true);
@@ -1100,6 +1248,44 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
         {
             Show(LocalizationManager.Instance["Server_Unreachable"], error: true);
             return false;
+        }
+    }
+
+    // ---- close table (erp-saas: manager / emergency) --------------------------------------------
+
+    /// <summary>Close table: only for a dine-in check with nothing left to bill (Cashier / Manager).</summary>
+    public bool CanCloseTable => HasOrder && _order!.Summary.TableId is not null && api.Can(RestaurantPermissions.TableClose);
+
+    [RelayCommand]
+    private async Task CloseTableAsync()
+    {
+        if (_order is null)
+        {
+            return;
+        }
+
+        var t = LocalizationManager.Instance;
+        if (System.Windows.MessageBox.Show(t["Rest_CloseTableConfirm"], t["Rest_CloseTable"], System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        try
+        {
+            var (result, _) = await api.SendActionAsync<RestaurantResult>(HttpMethod.Post, RestaurantApi.Close(_order.Summary.Id), new { }, null).ConfigureAwait(true);
+            if (result is not { Success: true })
+            {
+                Show(ErrorText(result?.ErrorCode, result?.ErrorMessage), error: true);
+                return;
+            }
+
+            await BackToFloorAsync().ConfigureAwait(true);
+            Show(t["Rest_TableClosed"], error: false);
+        }
+        catch (HttpRequestException)
+        {
+            Show(t["Server_Unreachable"], error: true);
         }
     }
 

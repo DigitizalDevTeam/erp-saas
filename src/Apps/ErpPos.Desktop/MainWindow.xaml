@@ -8,7 +8,7 @@
                  xmlns:pairing="clr-namespace:ErpPos.Desktop.Pairing"
                  xmlns:shell="clr-namespace:ErpPos.Desktop.Shell"
                  xmlns:pages="clr-namespace:ErpPos.Desktop.Pages"
-                 Title="ERPPOS"
+                 Title="ERP SAAS CASHIER APP"
                  Width="1100" Height="720" MinWidth="720" MinHeight="560"
                  WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="True"
@@ -20,38 +20,19 @@
         <DataTemplate DataType="{x:Type setup:RecoveryKeyViewModel}"><setup:RecoveryKeyView /></DataTemplate>
         <DataTemplate DataType="{x:Type login:LoginViewModel}"><login:LoginView /></DataTemplate>
         <DataTemplate DataType="{x:Type shell:AppShellViewModel}"><shell:AppShellView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:DashboardViewModel}"><pages:DashboardView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:ServerSettingsViewModel}"><pages:ServerSettingsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:UsersViewModel}"><pages:UsersView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:RolesViewModel}"><pages:RolesView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:SettingsViewModel}"><pages:SettingsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:AuditViewModel}"><pages:AuditView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:EmployeesViewModel}"><pages:EmployeesView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:PayrollViewModel}"><pages:PayrollView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:TimeViewModel}"><pages:TimeView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:BackupsViewModel}"><pages:BackupsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:ProductsViewModel}"><pages:ProductsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:PosLauncherViewModel}"><pages:PosLauncherView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:PosHomeViewModel}"><pages:PosHomeView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:InventorySetupViewModel}"><pages:InventorySetupView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:StockViewModel}"><pages:StockView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:PosSetupViewModel}"><pages:PosSetupView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:KitchenLauncherViewModel}"><pages:KitchenLauncherView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:TreasuryViewModel}"><pages:TreasuryView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:AccountingViewModel}"><pages:AccountingView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:InvoicesViewModel}"><pages:InvoicesView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:ProductionViewModel}"><pages:ProductionView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:PosShiftsViewModel}"><pages:PosShiftsView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:RestaurantReportsViewModel}"><pages:RestaurantReportsView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:CostControlViewModel}"><pages:CostControlView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:DailySpecialsViewModel}"><pages:DailySpecialsView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:BuffetViewModel}"><pages:BuffetView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:PrintBarcodeViewModel}"><pages:PrintBarcodeView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:FixedAssetsViewModel}"><pages:FixedAssetsView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:BillingContractsViewModel}"><pages:BillingContractsView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:PaymentsViewModel}"><pages:PaymentsView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:CostCentresViewModel}"><pages:CostCentresView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:PurchasesViewModel}"><pages:PurchasesView /></DataTemplate>
-        <DataTemplate DataType="{x:Type pages:SalesDocsViewModel}"><pages:SalesDocsView /></DataTemplate>
         <DataTemplate DataType="{x:Type login:ChangePinViewModel}"><login:ChangePinView /></DataTemplate>
         <DataTemplate DataType="{x:Type login:RecoverPinViewModel}"><login:RecoverPinView /></DataTemplate>
         <DataTemplate DataType="{x:Type pairing:PairingViewModel}"><pairing:PairingView /></DataTemplate>
@@ -62,7 +43,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <ui:TitleBar Grid.Row="0" Title="ERPPOS" />
+        <ui:TitleBar Grid.Row="0" Title="ERP SAAS CASHIER APP" />
         <!-- Language switch on every screen: in the title bar, left of the window buttons. -->
         <shell:LanguageSwitcher Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,150,0"
                                 WindowChrome.IsHitTestVisibleInChrome="True" />

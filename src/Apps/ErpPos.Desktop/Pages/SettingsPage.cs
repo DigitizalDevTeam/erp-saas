@@ -521,7 +521,7 @@ public sealed partial class SettingsViewModel(IdentityApi api) : ObservableObjec
             }
 
             var result = await api.SendJsonAsync<ServerPrintResult>(HttpMethod.Post, PrinterApi.TestPrint,
-                new ServerPrintRequest(row.PrinterName, "ERPPOS test", document.PagesPngBase64, document.RasterDpi, 1)).ConfigureAwait(true);
+                new ServerPrintRequest(row.PrinterName, "ERP SAAS CASHIER APP test", document.PagesPngBase64, document.RasterDpi, 1)).ConfigureAwait(true);
             if (result is { Success: true })
             {
                 Show(string.Format(t.Culture, t["Print_SentServer"], row.Label), error: false);

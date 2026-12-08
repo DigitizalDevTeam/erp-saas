@@ -101,10 +101,41 @@ public sealed class LoginService(
     public async Task<LoginResult> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var now = clock.UtcNow.UtcDateTime;
-
         var user = await db.Set<User>().FirstOrDefaultAsync(u => u.Id == request.UserId, cancellationToken)
             .ConfigureAwait(false);
+        return await LoginAsync(user, u => hasher.Verify(u.PinHash, request.Pin ?? string.Empty), "pin.wrong", cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// E-mail and password of an ERP SaaS user, checked against the hash downloaded from ERP SaaS,
+    /// so it works without internet. Same lock-out as the PIN.
+    /// </summary>
+    public async Task<LoginResult> PasswordLoginAsync(PasswordLoginRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var email = (request.Email ?? string.Empty).Trim().ToLowerInvariant();
+        if (email.Length == 0)
+        {
+            return LoginResult.Failed("password.wrong");
+        }
+
+        var user = await db.Set<User>().FirstOrDefaultAsync(u => u.Email == email && u.PasswordHash != null, cancellationToken)
+            .ConfigureAwait(false);
+        if (user is null)
+        {
+            // No ERP SaaS account on this server at all: it isn't connected (or hasn't downloaded yet).
+            // Says nothing about which e-mails exist.
+            var anyAccounts = await db.Set<User>().AnyAsync(u => u.PasswordHash != null, cancellationToken).ConfigureAwait(false);
+            return LoginResult.Failed(anyAccounts ? "password.wrong" : "password.not_synced");
+        }
+
+        return await LoginAsync(user, u => hasher.Verify(u.PasswordHash!, request.Password ?? string.Empty), "password.wrong", cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private async Task<LoginResult> LoginAsync(User? user, Func<User, bool> verify, string wrongCode, CancellationToken cancellationToken)
+    {
+        var now = clock.UtcNow.UtcDateTime;
         if (user is null || !user.IsActive)
         {
             return LoginResult.Failed("user.inactive");
@@ -115,7 +146,7 @@ public sealed class LoginService(
             return LoginResult.Failed("user.locked", new DateTimeOffset(user.LockedUntilUtc!.Value, TimeSpan.Zero));
         }
 
-        if (!hasher.Verify(user.PinHash, request.Pin ?? string.Empty))
+        if (!verify(user))
         {
             user.RegisterFailedAttempt(now);
             var locked = user.IsLocked(now);
@@ -124,7 +155,7 @@ public sealed class LoginService(
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             if (!locked)
             {
-                return LoginResult.Failed("pin.wrong");
+                return LoginResult.Failed(wrongCode);
             }
 
             if (notifier is not null)
@@ -162,6 +193,7 @@ public static class IdentityApplicationRegistration
         services.AddScoped<PermissionService>();
         services.AddScoped<IdentitySetupService>();
         services.AddScoped<LoginService>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, UserCloudImporter>();
         services.AddScoped<ErpPos.Platform.Data.Platform.INotificationAudience, NotificationAudience>();
         return services;
     }

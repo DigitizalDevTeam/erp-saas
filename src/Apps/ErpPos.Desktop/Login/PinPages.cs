@@ -37,7 +37,7 @@ public sealed partial class ChangePinViewModel(IdentityApi api, ShellViewModel s
             var result = await api.ChangeOwnPinAsync(NewPin).ConfigureAwait(true);
             if (result.Success)
             {
-                shell.Navigate<AppShellViewModel>();
+                shell.Navigate<Pages.PosHomeViewModel>();
                 return;
             }
 

@@ -10,8 +10,8 @@ public sealed class PosCatalogService(ErpPosDbContext db, IProductDirectory prod
 {
     public async Task<PosCatalogDto> CatalogAsync(CancellationToken ct = default)
     {
-        var catalog = await products.PosCatalogAsync(ct).ConfigureAwait(false);
         var till = await setup.CurrentTillAsync(ct).ConfigureAwait(false);
+        var catalog = await products.PosCatalogAsync(till?.WarehouseId, ct).ConfigureAwait(false); // stock of the till's warehouse
         if (till is null)
         {
             return catalog;

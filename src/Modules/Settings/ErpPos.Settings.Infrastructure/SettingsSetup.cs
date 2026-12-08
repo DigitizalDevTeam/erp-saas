@@ -46,6 +46,9 @@ public static class SettingsModule
         services.AddScoped<IBranchDirectory, BranchDirectory>();
         services.AddScoped<ITaxDirectory, TaxDirectory>();
         services.AddScoped<SettingsService>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, BranchCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, TaxCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, CompanySettingsCloudImporter>();
         services.AddScoped<PrinterService>();
         services.AddScoped<DevicePrinterService>();
         services.AddScoped<IDocumentNumbering, DocumentNumbering>();

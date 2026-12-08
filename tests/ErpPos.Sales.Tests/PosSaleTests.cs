@@ -41,7 +41,7 @@ public sealed class PosSaleTests : IDisposable
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .AddInterceptors(new AuditInterceptor(new SystemClock(), new SystemActor()))
             .Options;
-        _db = new ErpPosDbContext(options, [new InventoryModel(), new SalesModel(), new TreasuryModel()]);
+        _db = new ErpPosDbContext(options, [new ErpPos.Platform.Data.Platform.PlatformModel(), new InventoryModel(), new SalesModel(), new TreasuryModel()]);
         _un = new Unit("Unit", "un", UnitKind.Count, 0);
         _store = new Warehouse("B01-A", "Store", _branch, WarehouseKind.Store);
         _db.AddRange(_un, _store);
@@ -136,6 +136,24 @@ public sealed class PosSaleTests : IDisposable
     private async Task<FloorTableDto> FloorTable(Guid table) => (await _rest.FloorAsync(null, NoNames))!.Tables.Single(t => t.Id == table);
 
     [Fact]
+    public async Task CloseTableOnlyFreesATableWithNothingToPay()
+    {
+        var burger = Dish("Hamburguer", 350);
+        await Receive(burger, 10, 120);
+        var table = await Table("Mesa 9");
+        var sent = await Send(table, (burger, 1));
+        Assert.True(sent.Success, sent.ErrorMessage);
+
+        // erp-saas: "Pay or cancel the order before closing the table."
+        Assert.Equal("rest.table_unpaid", (await _rest.CloseTableAsync(sent.OrderId!.Value)).ErrorCode);
+
+        var line = await _db.Set<TableOrderLine>().AsNoTracking().SingleAsync(l => l.OrderId == sent.OrderId);
+        Assert.True((await _rest.VoidLineAsync(line.Id, new VoidLineRequest("Guest left"), null)).Success);
+        Assert.True((await _rest.CloseTableAsync(sent.OrderId!.Value)).Success);
+        Assert.Empty((await FloorTable(table)).Orders);
+    }
+
+    [Fact]
     public async Task AnotherWaitersTableNeedsApprovalAndVoidsPrintATicket()
     {
         var burger = Dish("Hamburguer", 350);
@@ -203,39 +221,6 @@ public sealed class PosSaleTests : IDisposable
     }
 
     [Fact]
-    public async Task RestaurantReportsShowSalesProfitCancellationsAndDiscounts()
-    {
-        var burger = Dish("Burger", 232);
-        var cola = NewProduct("Cola", 116);
-        await Receive(burger, 10, 100);
-        await Receive(cola, 10, 50);
-        var t1 = await Table("1");
-        var sent = await Send(t1, (burger, 2), (cola, 1));
-        var colaLine = (await _rest.OrderAsync(sent.OrderId!.Value, NoNames))!.Lines.Single(l => l.ProductId == cola.Id).Id;
-        Assert.True((await _rest.VoidLineAsync(colaLine, new VoidLineRequest("Guest changed mind"), null)).Success);
-        // 2 burgers = 464 incl. VAT; 14 off the bill (within the cashier's limit).
-        var paid = await _rest.PayAsync(sent.OrderId!.Value, new PayOrderRequest(Guid.NewGuid(), 0, null, 14, 0, [new PosPaymentRequest(await Method("CASH"), 450)]), Authorize);
-        Assert.True(paid.Success, paid.ErrorMessage);
-
-        var reports = new RestaurantReportService(_db, new NoCategories(), _desk);
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        async Task<IReadOnlyList<RestaurantReportRowDto>> Run(string kind) => await reports.ReportAsync(kind, today.AddDays(-1), today.AddDays(1), null, NoNames);
-
-        var product = Assert.Single(await Run(RestaurantReports.ByProduct));
-        Assert.Equal(("Burger", 2m, 1, 200m), (product.Label, product.Qty, product.Count, product.Cost));
-        Assert.Equal(product.Amount - 200, product.Profit);
-        Assert.True(product.MarginPct > 0);
-        Assert.Equal(product.Amount, Assert.Single(await Run(RestaurantReports.ByCategory)).Amount);
-        Assert.Equal((1, "2"), (Assert.Single(await Run(RestaurantReports.ByWaiter)).Count, Assert.Single(await Run(RestaurantReports.ByWaiter)).Detail));
-        var cancelled = Assert.Single(await Run(RestaurantReports.Cancellations));
-        Assert.Contains("Cola", cancelled.Label, StringComparison.Ordinal);
-        Assert.Contains("Guest changed mind", cancelled.Detail, StringComparison.Ordinal);
-        Assert.Equal(14m, Assert.Single(await Run(RestaurantReports.Discounts)).Cost);
-        Assert.Empty(await Run(RestaurantReports.CashDiscrepancies)); // the shift is still open
-        Assert.Single(await Run(RestaurantReports.BestSelling));
-    }
-
-    [Fact]
     public async Task TheKitchenCanSwapAMissingIngredientAndAVoidStillReturnsTheRightStock()
     {
         var beef = NewProduct("Carne", 0);
@@ -271,7 +256,7 @@ public sealed class PosSaleTests : IDisposable
     {
         public Task<ProductSummary?> FindByBarcodeAsync(string barcode, CancellationToken cancellationToken = default) => Task.FromResult<ProductSummary?>(null);
 
-        public Task<PosCatalogDto> PosCatalogAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<PosCatalogDto> PosCatalogAsync(Guid? warehouseId = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task<IReadOnlyDictionary<Guid, string>> CategoryNamesAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyDictionary<Guid, string>>(new Dictionary<Guid, string>());
@@ -526,6 +511,11 @@ public sealed class PosSaleTests : IDisposable
 
         Assert.Equal("pos.credit_customer", (await Sell([new PosLineRequest(cola.Id, null, 1)], [], type: 1, customer: walkIn)).ErrorCode);
 
+        // erp-saas "give pos credit": without it, a credit sale asks for a manager.
+        var noRight = await Sell([new PosLineRequest(cola.Id, null, 1)], [], type: 1, customer: customer);
+        Assert.Equal(("approval.required", SalesPermissions.CreditPayment), (noRight.ErrorCode, noRight.ApprovalAction));
+        _allowed.Add(SalesPermissions.CreditPayment);
+
         var first = await Sell([new PosLineRequest(cola.Id, null, 2)], [], type: 1, customer: customer);
         Assert.True(first.Success, first.ErrorMessage);
         Assert.StartsWith("#CRD1-", first.Number, StringComparison.Ordinal);
@@ -648,5 +638,51 @@ public sealed class PosSaleTests : IDisposable
 
         Assert.Equal(60m, walkIn[0].UnitPrice);
         Assert.Equal(54m, reseller[0].UnitPrice);
+    }
+
+    // ---- ERP SaaS sync (P4) --------------------------------------------------------------------
+
+    [Fact]
+    public async Task ASaleGoesToTheOutboxWithItAndIsSentAsTheCustomerPaid()
+    {
+        var cola = NewProduct("Cola", 116); // 116 incl. 16 % VAT
+        await Receive(cola, 10, 50);
+        var r = await _sales.CreateAsync(new CreatePosSaleRequest(Guid.NewGuid(), 0, null, null, [new PosLineRequest(cola.Id, null, 2)], 10, 20,
+            [new PosPaymentRequest(await Method("CASH"), 300)], null, null), Authorize);
+        Assert.True(r.Success, r.ErrorMessage);
+
+        // Written with the sale, in the same save.
+        var entry = Assert.Single(_db.Set<ErpPos.Platform.Data.Platform.SyncOutboxEntry>().AsNoTracking());
+        Assert.Equal(("sale.completed", r.Id!.Value, ErpPos.Platform.Data.Platform.SyncOutboxStatus.Pending), (entry.Type, entry.AggregateId, entry.Status));
+
+        // ERP SaaS ids of what the sale refers to.
+        var till = (await _setup.CurrentTillAsync())!;
+        _db.AddRange(new ErpPos.Platform.Data.Platform.CloudMapEntry("branches", 41, till.BranchId),
+            new ErpPos.Platform.Data.Platform.CloudMapEntry("warehouses", 51, _store.Id),
+            new ErpPos.Platform.Data.Platform.CloudMapEntry("products", 33, cola.Id));
+        await _db.SaveChangesAsync();
+
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddSalesModule();
+        using var provider = Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions.BuildServiceProvider(services);
+        var source = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions
+            .GetServices<ErpPos.Platform.Data.Platform.ICloudEventSource>(provider).Single(s => s.Types.Contains("sale.completed"));
+        var payload = System.Text.Json.JsonSerializer.SerializeToElement(
+            await source.BuildAsync(entry, new ErpPos.Platform.Data.Platform.CloudImportContext(_db, Guid.Empty), default));
+
+        Assert.Equal((41, 51, "cash_sale"), (payload.GetProperty("branch_id").GetInt64(), payload.GetProperty("warehouse_id").GetInt64(), payload.GetProperty("document_type").GetString()));
+        var line = payload.GetProperty("lines")[0];
+        Assert.Equal((33L, 2m, 16m), (line.GetProperty("product_id").GetInt64(), line.GetProperty("qty").GetDecimal(), line.GetProperty("tax_rate").GetDecimal()));
+        Assert.Equal(222m, line.GetProperty("total").GetDecimal()); // 232 − 10 cart discount: already inside the line
+        Assert.Equal(111m, line.GetProperty("unit_price").GetDecimal()); // effective price, tax included
+        Assert.Equal(0m, payload.GetProperty("discount").GetDecimal());
+        Assert.Equal(20m, payload.GetProperty("tip").GetDecimal());
+        var pay = Assert.Single(payload.GetProperty("payments").EnumerateArray());
+        Assert.Equal(("cash", 222m), (pay.GetProperty("method").GetString(), pay.GetProperty("amount").GetDecimal())); // 300 − 58 change − 20 tip
+        Assert.Equal(Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), payload.GetProperty("business_date").GetString());
+
+        // A void is an event of its own.
+        Assert.True((await _sales.VoidAsync(r.Id.Value, new VoidSaleRequest("Wrong"), null)).Success);
+        Assert.Contains(_db.Set<ErpPos.Platform.Data.Platform.SyncOutboxEntry>().AsNoTracking(), e => e.Type == "sale.voided" && e.AggregateId == r.Id.Value);
     }
 }

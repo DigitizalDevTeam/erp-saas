@@ -1,9 +1,9 @@
 <Project>
   <!-- One place for the product name. Rename the product here only. -->
   <PropertyGroup>
-    <Product>ERPPOS</Product>
-    <Company>ERPPOS</Company>
-    <Copyright>© ERPPOS</Copyright>
+    <Product>ERP SAAS CASHIER APP</Product>
+    <Company>ERP SAAS</Company>
+    <Copyright>© ERP SAAS</Copyright>
     <Version>0.1.0</Version>
 
     <LangVersion>latest</LangVersion>

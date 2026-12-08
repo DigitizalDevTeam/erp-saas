@@ -23,6 +23,36 @@ public sealed class PlatformModel : IModuleModel
             e.HasIndex(x => x.UserId);
         });
 
+        // ERP SaaS sync (POS-LAN-PLAN §6): cloud id → local id, and the pull cursor of each entity.
+        modelBuilder.Entity<CloudMapEntry>(e =>
+        {
+            e.ToTable("sys_cloud_map");
+            e.Property(x => x.Entity).HasMaxLength(40).IsRequired();
+            e.HasIndex(x => new { x.Entity, x.CloudId }).IsUnique();
+            e.HasIndex(x => new { x.Entity, x.LocalId });
+        });
+
+        modelBuilder.Entity<CloudCursor>(e =>
+        {
+            e.ToTable("sys_cloud_cursor");
+            e.Property(x => x.Entity).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Cursor).HasMaxLength(60);
+            e.Property(x => x.LastError).HasMaxLength(1000);
+            e.HasIndex(x => x.Entity).IsUnique();
+        });
+
+        // Changes to send to ERP SaaS, written in the same transaction as the change (POS-LAN-PLAN §6.1).
+        modelBuilder.Entity<SyncOutboxEntry>(e =>
+        {
+            e.ToTable("sys_sync_outbox");
+            e.Property(x => x.Type).HasMaxLength(40).IsRequired();
+            e.Property(x => x.LastError).HasMaxLength(1000);
+            e.Property(x => x.NextAttemptAtUtc).HasPrecision(6);
+            e.Property(x => x.AckedAtUtc).HasPrecision(6);
+            e.HasIndex(x => new { x.Status, x.Seq });
+            e.HasIndex(x => new { x.Type, x.AggregateId }).IsUnique(); // one event per change
+        });
+
         modelBuilder.Entity<Notification>(e =>
         {
             e.ToTable("sys_notification");

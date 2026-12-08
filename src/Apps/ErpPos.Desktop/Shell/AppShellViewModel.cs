@@ -30,7 +30,6 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
         _live = live;
         _allItems = items.OrderBy(i => NavGroups.OrderOf(i.Group)).ThenBy(i => i.Order).ToList();
         MenuView = System.Windows.Data.CollectionViewSource.GetDefaultView(MainItems);
-        MenuView.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(NavItem.GroupKey)));
     }
 
     public ObservableCollection<NavItem> MainItems { get; } = [];
@@ -65,8 +64,14 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
         if (value.IsHeader)
         {
             // A sub-menu header opens / closes its entries; the open page stays selected.
+            // Accordion like erp-saas: opening a dropdown closes its siblings (and everything inside them).
             if (!_expanded.Remove(value.TitleKey))
             {
+                foreach (var sibling in _headers.Values.Where(h => h.Parent == value.Parent && h.TitleKey != value.TitleKey))
+                {
+                    Collapse(sibling.TitleKey);
+                }
+
                 _expanded.Add(value.TitleKey);
             }
 
@@ -77,6 +82,21 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
         SelectedFooterItem = null;
         SelectedItem = value;
     }
+
+    private void Collapse(string key)
+    {
+        if (_expanded.Remove(key))
+        {
+            foreach (var child in _headers.Values.Where(h => h.Parent == key))
+            {
+                Collapse(child.TitleKey);
+            }
+        }
+    }
+
+    /// <summary>"Dashboard › Accounting › Reports": the dropdowns above the open page (the erp-saas breadcrumb).</summary>
+    [ObservableProperty]
+    public partial string Breadcrumb { get; set; } = string.Empty;
 
     /// <summary>Open sub-menus (by header title key).</summary>
     private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
@@ -126,6 +146,61 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
 
     [ObservableProperty]
     public partial object? CurrentPage { get; set; }
+
+    private const double SidebarMin = 180;
+    private const double SidebarMax = 480;
+
+    private static string SidebarFile =>
+        System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ErpPos", "sidebar-width.txt");
+
+    /// <summary>Menu width, dragged on its right edge (180–480) and remembered on this PC.</summary>
+    [ObservableProperty]
+    public partial double SidebarWidth { get; set; } = LoadSidebarWidth();
+
+    partial void OnSidebarWidthChanged(double value)
+    {
+        var clamped = Math.Clamp(value, SidebarMin, SidebarMax);
+        if (clamped != value)
+        {
+            SidebarWidth = clamped;
+        }
+    }
+
+    private static double LoadSidebarWidth()
+    {
+        try
+        {
+            return System.IO.File.Exists(SidebarFile)
+                && double.TryParse(System.IO.File.ReadAllText(SidebarFile), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var w)
+                ? Math.Clamp(w, SidebarMin, SidebarMax)
+                : 240;
+        }
+        catch (System.IO.IOException)
+        {
+            return 240;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return 240;
+        }
+    }
+
+    public void SaveSidebarWidth()
+    {
+        try
+        {
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(SidebarFile)!);
+            System.IO.File.WriteAllText(SidebarFile, SidebarWidth.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+        catch (System.IO.IOException)
+        {
+            // not remembered: the default width next time
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // not remembered
+        }
+    }
 
     /// <summary>True on narrow windows: menu shows icons only.</summary>
     [ObservableProperty]
@@ -184,6 +259,89 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
         _live.NotificationsChanged += OnNotificationsChanged;
         _ = _live.StartAsync();
         _ = RefreshUnreadAsync();
+        _ = CheckCloudAsync();
+    }
+
+
+    /// <summary>Admins see a banner until this Server PC is paired with ERP SaaS (POS-LAN-PLAN §5A step 1).</summary>
+    [ObservableProperty]
+    public partial bool ShowCloudBanner { get; set; }
+
+    /// <summary>Top bar ERP SaaS icon (admins): not connected / connected / downloading / offline.</summary>
+    [ObservableProperty]
+    public partial bool HasCloudIcon { get; set; }
+
+    [ObservableProperty]
+    public partial Wpf.Ui.Controls.SymbolRegular CloudIconSymbol { get; set; } = Wpf.Ui.Controls.SymbolRegular.Cloud24;
+
+    [ObservableProperty]
+    public partial string CloudIconKey { get; set; } = "Cloud_Title";
+
+    private System.Windows.Threading.DispatcherTimer? _cloudTimer;
+
+    private async Task CheckCloudAsync()
+    {
+        if (_cloudTimer is null)
+        {
+            _cloudTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
+            _cloudTimer.Tick += async (_, _) => await RefreshCloudIconAsync().ConfigureAwait(true);
+            _cloudTimer.Start();
+        }
+
+        await RefreshCloudIconAsync().ConfigureAwait(true);
+    }
+
+    private async Task RefreshCloudIconAsync()
+    {
+        try
+        {
+            var status = _api.Session is not null && _api.Can("settings.manage")
+                ? await _api.GetAsync<CloudStatusDto>(CloudRoutes.Status).ConfigureAwait(true)
+                : null;
+            HasCloudIcon = status is not null;
+            ShowCloudBanner = status is { Paired: false } && !_bannerDismissed;
+            (CloudIconSymbol, CloudIconKey) = status switch
+            {
+                null or { Paired: false } => (Wpf.Ui.Controls.SymbolRegular.CloudOff24, "Cloud_NotConnected"),
+                { Syncing: true } => (Wpf.Ui.Controls.SymbolRegular.CloudArrowDown24, "Cloud_Syncing"),
+                { Online: true, LastError: null } => (Wpf.Ui.Controls.SymbolRegular.CloudCheckmark24, "Cloud_Online"),
+                { Online: true } => (Wpf.Ui.Controls.SymbolRegular.CloudDismiss24, "Cloud_SyncError"),
+                _ => (Wpf.Ui.Controls.SymbolRegular.CloudOff24, "Cloud_Offline"),
+            };
+        }
+        catch (HttpRequestException)
+        {
+            HasCloudIcon = false;
+        }
+    }
+
+    private bool _bannerDismissed;
+
+    [RelayCommand]
+    private void OpenCloudSettings()
+    {
+        _bannerDismissed = true;
+        ShowCloudBanner = false;
+        OpenPage(typeof(Pages.ServerSettingsViewModel));
+    }
+
+    /// <summary>Selects a page's menu entry, opening the dropdowns above it first. False when the user may not open it.</summary>
+    private bool OpenPage(Type pageType)
+    {
+        var item = _permitted.FirstOrDefault(i => !i.IsHeader && i.PageType == pageType);
+        if (item is null)
+        {
+            return false;
+        }
+
+        for (var parent = item.Parent; parent is not null; parent = _headers.GetValueOrDefault(parent)?.Parent)
+        {
+            _expanded.Add(parent);
+        }
+
+        RebuildMenu();
+        SelectedMainItem = item;
+        return true;
     }
 
     partial void OnSelectedItemChanged(NavItem? value)
@@ -192,6 +350,21 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
         {
             return;
         }
+
+        // Highlight the dropdowns above the page and show them as the breadcrumb.
+        var chain = new List<string>();
+        for (var parent = value.Parent; parent is not null; parent = _headers.GetValueOrDefault(parent)?.Parent)
+        {
+            chain.Insert(0, parent);
+        }
+
+        foreach (var header in _headers.Values)
+        {
+            header.IsActiveBranch = chain.Contains(header.TitleKey);
+        }
+
+        var t = Localization.LocalizationManager.Instance;
+        Breadcrumb = string.Join("  ›  ", chain.Select(k => t[k]));
 
         var page = _services.GetRequiredService(value.PageType);
         CurrentPage = page;
@@ -302,13 +475,19 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
             "users" => typeof(Pages.UsersViewModel),
             "server" => typeof(Pages.ServerSettingsViewModel),
             "backups" => typeof(Pages.BackupsViewModel),
-            "stock" => typeof(Pages.StockViewModel),
             _ => null,
         };
-        var item = target is null ? null : FooterItems.Concat(MainItems).FirstOrDefault(i => i.PageType == target);
+        var item = target is null ? null : _permitted.FirstOrDefault(i => !i.IsHeader && i.PageType == target);
         if (item is not null)
         {
             IsNotificationsOpen = false;
+            // The entry may sit in a closed dropdown: open the dropdowns above it first.
+            for (var parent = item.Parent; parent is not null; parent = _headers.GetValueOrDefault(parent)?.Parent)
+            {
+                _expanded.Add(parent);
+            }
+
+            RebuildMenu();
             SelectedMainItem = item;
         }
     }

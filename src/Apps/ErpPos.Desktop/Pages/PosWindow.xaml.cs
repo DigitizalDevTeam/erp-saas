@@ -27,6 +27,24 @@ public partial class PosWindow : FluentWindow
         }
     }
 
+    /// <summary>
+    /// Like erp-saas "Switch user": the next person signs in with a PIN. Open tables and orders stay on
+    /// the server, so nothing is lost; logging out closes this window and the login screen comes up.
+    /// </summary>
+    private void OnSwitchUser(object sender, RoutedEventArgs e)
+    {
+        if (App.Services is not { } services)
+        {
+            return;
+        }
+
+        var api = (IdentityApi)services.GetService(typeof(IdentityApi))!;
+        var shell = (Shell.ShellViewModel)services.GetService(typeof(Shell.ShellViewModel))!;
+        api.Logout();
+        shell.Navigate<Login.LoginViewModel>();
+        OnBackOffice(sender, e);
+    }
+
     private void OnExit(object sender, RoutedEventArgs e) => Close();
 }
 

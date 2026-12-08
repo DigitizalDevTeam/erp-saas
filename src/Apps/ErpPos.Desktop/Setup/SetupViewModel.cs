@@ -5,33 +5,24 @@ using ErpPos.Desktop.Localization;
 using ErpPos.Desktop.Login;
 using ErpPos.Desktop.Services;
 using ErpPos.Desktop.Shell;
-using ErpPos.Identity.Contracts;
+using ErpPos.Platform.Contracts;
 
 namespace ErpPos.Desktop.Setup;
 
-/// <summary>Server setup: company, first branch and the first admin (name + PIN). Only on the server PC.</summary>
+/// <summary>
+/// Server setup (server PC only, first run): ERP SaaS is required. The owner's (or a POS manager's) ERP SaaS
+/// address, e-mail and password connect this server; the company, branches, users and all POS data come from it.
+/// </summary>
 public sealed partial class SetupViewModel(IdentityApi api, ShellViewModel shell) : ObservableObject
 {
     [ObservableProperty]
-    public partial string CompanyName { get; set; } = string.Empty;
+    public partial string CloudUrl { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string TaxNumber { get; set; } = string.Empty;
+    public partial string Email { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string Currency { get; set; } = "MZN";
-
-    [ObservableProperty]
-    public partial string BranchName { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string AdminName { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string Pin { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string PinRepeat { get; set; } = string.Empty;
+    public partial string Password { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string? Error { get; set; }
@@ -40,42 +31,36 @@ public sealed partial class SetupViewModel(IdentityApi api, ShellViewModel shell
     public partial bool IsBusy { get; set; }
 
     [RelayCommand]
-    private async Task CreateAsync()
+    private async Task ConnectAsync()
     {
-        Error = null;
         var t = LocalizationManager.Instance;
-        if (string.IsNullOrWhiteSpace(CompanyName) || string.IsNullOrWhiteSpace(BranchName) || string.IsNullOrWhiteSpace(AdminName))
+        if (string.IsNullOrWhiteSpace(CloudUrl) || !Email.Contains('@', StringComparison.Ordinal) || Password.Length == 0)
         {
-            Error = t["Setup_Required"];
-            return;
-        }
-
-        if (Pin != PinRepeat)
-        {
-            Error = t["Setup_PinMismatch"];
+            Error = t["Setup_CloudRequired"];
             return;
         }
 
         IsBusy = true;
+        Error = null;
         try
         {
-            var result = await api.RunSetupAsync(new SetupRequest(
-                CompanyName, TaxNumber, Currency, LocalizationManager.Instance.Culture.TwoLetterISOLanguageName,
-                BranchName, AdminName, Pin)).ConfigureAwait(true);
-
+            var result = await api.RunCloudSetupAsync(new CloudSetupRequest(CloudUrl.Trim(), Email.Trim(), Password)).ConfigureAwait(true);
             if (!result.Success)
             {
                 Error = result.ErrorCode switch
                 {
-                    "pin.format" => t["Pin_Format"],
-                    "pin.trivial" => t["Pin_Trivial"],
+                    "password.wrong" => t["Login_WrongPassword"],
+                    "cloud.forbidden" => t["Login_CloudForbidden"],
+                    "cloud.certificate" => t["Cloud_Certificate"],
+                    "cloud.connect" => t["Cloud_PairFailed"],
                     "setup.done" => t["Setup_AlreadyDone"],
                     _ => result.ErrorMessage ?? t["Common_Error"],
                 };
                 return;
             }
 
-            shell.Navigate<RecoveryKeyViewModel>().RecoveryKey = result.RecoveryKey ?? string.Empty;
+            Password = string.Empty;
+            shell.Navigate<LoginViewModel>(); // every ERP SaaS user can sign in now (e-mail + password, or PIN)
         }
         catch (HttpRequestException)
         {
