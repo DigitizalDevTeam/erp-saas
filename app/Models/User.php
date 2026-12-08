@@ -55,9 +55,30 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
         'remember_token',
         'pos_pin',
+        'pos_pin_hash',
         'two_factor_secret',
         'two_factor_recovery_codes',
     ];
+
+    /**
+     * Keep users.pos_pin_hash (bcrypt) in step with the POS PIN: the LAN cashier app checks PINs
+     * offline from the hash and never receives the plain PIN.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (self $user) {
+            if (! $user->isDirty('pos_pin') || ! self::hasPinHashColumn()) {
+                return;
+            }
+            $pin = (string) ($user->pos_pin ?? '');
+            $user->pos_pin_hash = $pin === '' ? null : \Illuminate\Support\Facades\Hash::make($pin);
+        });
+    }
+
+    private static function hasPinHashColumn(): bool
+    {
+        return \Illuminate\Support\Facades\Schema::hasColumn('users', 'pos_pin_hash');
+    }
 
     protected $casts = [
         'email_verified_at' => 'datetime',
