@@ -61,7 +61,7 @@ return new class extends Migration
                 $table->string('device_uid', 64);
                 $table->string('app_id', 16)->nullable();
                 $table->string('name');
-                $table->string('type', 20)->default('retail'); // server, retail, restaurant, production
+                $table->string('type', 20)->default('retail'); // server, backoffice, pos, retail, restaurant, production
                 $table->unsignedBigInteger('branch_id')->nullable();
                 $table->json('zones')->nullable();
                 $table->string('status', 20)->default('offline');

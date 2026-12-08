@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** A till or production screen paired with a hub over the LAN (reported in the hub's heartbeat). */
 class PosHubDevice extends Model
 {
-    public const TYPES = ['server', 'retail', 'restaurant', 'production'];
+    public const TYPES = ['server', 'backoffice', 'pos', 'retail', 'restaurant', 'production'];
 
     protected $fillable = [
         'pos_hub_id', 'created_by', 'device_uid', 'app_id', 'name', 'type', 'branch_id', 'zones',
