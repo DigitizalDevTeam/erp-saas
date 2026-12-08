@@ -195,12 +195,26 @@ public sealed class SalesSetupService(ErpPosDbContext db, IDocumentNumbering num
         }
 
         var till = await db.Set<Till>().FirstOrDefaultAsync(t => t.PairedDeviceId == device, ct).ConfigureAwait(false);
-        if (till is not null || !register)
+        if (till is not null)
         {
+            // A till made before its branch had a selling warehouse: give it the branch's default now.
+            if (till.WarehouseId is null && register
+                && (await branches.ListActiveAsync(ct).ConfigureAwait(false)).FirstOrDefault(b => b.Id == till.BranchId) is { } own)
+            {
+                till.WarehouseId = await stock.EnsureSellingWarehouseAsync(own.Id, own.Code, own.Name, ct).ConfigureAwait(false);
+                await db.SaveChangesAsync(ct).ConfigureAwait(false);
+            }
+
             return till;
         }
 
-        // A new till goes to the main branch (lowest code) and sells from its first selling warehouse; both can be changed in POS setup.
+        if (!register)
+        {
+            return null;
+        }
+
+        // A new till goes to the main branch (lowest code) and sells from its first selling warehouse
+        // (created when the branch has none yet); both can be changed in POS setup.
         var active = await branches.ListActiveAsync(ct).ConfigureAwait(false);
         var branch = active.OrderBy(b => b.Code, StringComparer.OrdinalIgnoreCase).FirstOrDefault();
         if (branch is null)
@@ -212,7 +226,7 @@ public sealed class SalesSetupService(ErpPosDbContext db, IDocumentNumbering num
         var next = codes.Select(c => int.TryParse(c, out var n) ? n : 0).DefaultIfEmpty(0).Max() + 1;
         till = new Till(device, branch.Id, next.ToString(System.Globalization.CultureInfo.InvariantCulture), $"Caixa {next}")
         {
-            WarehouseId = (await stock.SellingWarehousesAsync(branch.Id, ct).ConfigureAwait(false)).Cast<Guid?>().FirstOrDefault(),
+            WarehouseId = await stock.EnsureSellingWarehouseAsync(branch.Id, branch.Code, branch.Name, ct).ConfigureAwait(false),
         };
         db.Add(till);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);

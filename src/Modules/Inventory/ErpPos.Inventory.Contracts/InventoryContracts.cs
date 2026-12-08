@@ -477,6 +477,12 @@ public interface IStockGateway
     /// <summary>The branch's active warehouses that allow sales, in their sort order (the first is the default for a new till).</summary>
     Task<IReadOnlyList<Guid>> SellingWarehousesAsync(Guid branchId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The branch's default selling warehouse; when the branch has none yet (a branch added after the
+    /// server started), its "Store" warehouse is created first. Saved at once.
+    /// </summary>
+    Task<Guid> EnsureSellingWarehouseAsync(Guid branchId, string branchCode, string branchName, CancellationToken cancellationToken = default);
+
     /// <summary>Takes the lines from stock (options, kits, recipes resolved); cost per line comes back.</summary>
     Task<SaleStockResult> IssueAsync(SaleStockRequest request, CancellationToken cancellationToken = default);
 
