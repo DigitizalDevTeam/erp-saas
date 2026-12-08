@@ -4,7 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:loc="clr-namespace:ErpPos.Desktop.Localization"
                  xmlns:shell="clr-namespace:ErpPos.Desktop.Shell"
-                 Title="ERPPOS" Width="460" SizeToContent="Height" ResizeMode="NoResize"
+                 Title="ERP SAAS CASHIER APP" Width="460" SizeToContent="Height" ResizeMode="NoResize"
                  WindowStartupLocation="CenterOwner" ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica"
                  PreviewTextInput="OnPreviewTextInput" PreviewKeyDown="OnPreviewKeyDown">
     <ui:FluentWindow.Resources>

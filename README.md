@@ -1,10 +1,10 @@
 # ERPPOS
 
-Windows desktop ERP + POS for shops and restaurants (working name). One MariaDB database on a
+Windows POS for shops and restaurants: Retail POS, Restaurant POS and the kitchen / bar production screen. One MariaDB database on a
 server PC in the shop, all PCs live over the LAN, POS tills keep selling offline.
 English and Portuguese.
 
-Plan, specs and phases: `C:\laragon\www\erp-saas\wpf-desktop-plan\` (PLAN.md, specs/, phases/).
+Plan: `POS-LAN-PLAN.md` (POS-only scope, LAN, offline, cloud sync to erp-saas). The full-ERP plan in `wpf-desktop-plan/` and the branch `archive/full-erp` are history.
 
 ## Solution layout
 
@@ -22,13 +22,13 @@ Needs the .NET 10 SDK and a local MySQL 8 / MariaDB (Laragon's MySQL works: root
 ```powershell
 dotnet tool restore
 dotnet build ErpPos.slnx
-dotnet run --project src/Platform/ErpPos.Platform.Hub   # server on :5080, creates database erppos_dev
+dotnet run --project src/Platform/ErpPos.Platform.Hub   # server on :5080, creates database erppos_pos
 dotnet run --project src/Apps/ErpPos.Desktop             # desktop app
 dotnet test ErpPos.slnx
 ```
 
 First run: choose **Make this PC the server** → set up company + admin (name + PIN) → save the
-recovery key → log in with the PIN. To start over in development: drop database `erppos_dev` and
+recovery key → log in with the PIN. To start over in development: drop database `erppos_pos` and
 delete `%LocalAppData%\ErpPos\desktop.json`.
 
 ## Database changes

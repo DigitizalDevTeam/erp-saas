@@ -13,7 +13,7 @@ namespace ErpPos.Desktop.Login;
 /// Login screen: tap your tile, enter your PIN (LOGIN-POS-SECURITY §3.1). No email, no sign-up.
 /// The PIN can be typed on the keyboard or on the on-screen pad (touch).
 /// </summary>
-public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell) : ObservableObject, IPageActivated
+public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell, DeviceScreenLauncher screens) : ObservableObject, IPageActivated
 {
     private const int MaxPinLength = 6;
 
@@ -140,6 +140,7 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
                 else
                 {
                     shell.Navigate<AppShellViewModel>();
+                    screens.OpenForThisPc(); // a till or production screen goes straight into its screen
                 }
                 return;
             }

@@ -19,7 +19,7 @@
   <data name="Servers_None" xml:space="preserve"><value>No server found. Check that the server PC is on, on the same network, or enter its address.</value></data>
   <data name="Servers_Manual" xml:space="preserve"><value>Server address (IP:port)</value></data>
   <data name="Servers_Check" xml:space="preserve"><value>Check</value></data>
-  <data name="Servers_ManualNotFound" xml:space="preserve"><value>No ERPPOS server answered at that address.</value></data>
+  <data name="Servers_ManualNotFound" xml:space="preserve"><value>No ERP SAAS CASHIER APP server answered at that address.</value></data>
   <data name="Common_Back" xml:space="preserve"><value>Back</value></data>
   <data name="Common_Next" xml:space="preserve"><value>Next</value></data>
   <data name="Common_Error" xml:space="preserve"><value>Something went wrong. Please try again.</value></data>
@@ -79,7 +79,7 @@
   <data name="Conn_SecurityCodeHint" xml:space="preserve"><value>A PC being paired shows the server's security code. If it is different, the PC is not talking to this server: don't pair it.</value></data>
   <data name="Pair_SecurityHint" xml:space="preserve"><value>Check that this code is the same as the "Security code" on the server PC's connection card. If it is different, don't pair.</value></data>
   <data name="Pair_Err_pair_proof_required" xml:space="preserve"><value>This app is too old for the server. Update it and try again.</value></data>
-  <data name="Conn_PairHint" xml:space="preserve"><value>To add another PC: install ERPPOS on it, choose "Connect to a server on the network" and enter a pairing code from here. Codes are valid for 10 minutes and work once.</value></data>
+  <data name="Conn_PairHint" xml:space="preserve"><value>To add another PC: install ERP SAAS CASHIER APP on it, choose "Connect to a server on the network" and enter a pairing code from here. Codes are valid for 10 minutes and work once.</value></data>
   <data name="Conn_NewCode" xml:space="preserve"><value>New pairing code</value></data>
   <data name="Nav_Home" xml:space="preserve"><value>Home</value></data>
   <data name="Nav_ServerDevices" xml:space="preserve"><value>Server &amp; PCs</value></data>
@@ -443,8 +443,8 @@
   <data name="Backup_Err_backup_failed" xml:space="preserve"><value>The backup failed:</value></data>
   <data name="Backup_Err_backup_time" xml:space="preserve"><value>Use a time like 02:00.</value></data>
   <data name="Backup_Err_backup_keep" xml:space="preserve"><value>Keep between 1 and 365 backups.</value></data>
-  <data name="Backup_Err_backup_invalid" xml:space="preserve"><value>This file is not an ERPPOS backup.</value></data>
-  <data name="Backup_Err_backup_newer" xml:space="preserve"><value>This backup comes from a newer version of ERPPOS. Update this server first.</value></data>
+  <data name="Backup_Err_backup_invalid" xml:space="preserve"><value>This file is not an ERP SAAS CASHIER APP backup.</value></data>
+  <data name="Backup_Err_backup_newer" xml:space="preserve"><value>This backup comes from a newer version of ERP SAAS CASHIER APP. Update this server first.</value></data>
   <data name="Backup_Err_backup_server_only" xml:space="preserve"><value>Restore is only possible on the server PC.</value></data>
   <data name="Backup_Err_backup_restore_failed" xml:space="preserve"><value>The restore failed and the previous data was put back.</value></data>
   <data name="Backup_Err_pin_wrong" xml:space="preserve"><value>Wrong PIN.</value></data>
@@ -1414,7 +1414,7 @@
   <data name="PurErr_expense_category_name" xml:space="preserve"><value>Enter the category name.</value></data>
   <data name="PurErr_expense_category_exists" xml:space="preserve"><value>Another category has this name.</value></data>
   <data name="Email_Tab" xml:space="preserve"><value>Email</value></data>
-  <data name="Email_Enabled" xml:space="preserve"><value>Send emails from ERPPOS</value></data>
+  <data name="Email_Enabled" xml:space="preserve"><value>Send emails from ERP SAAS CASHIER APP</value></data>
   <data name="Email_Host" xml:space="preserve"><value>Mail server (SMTP)</value></data>
   <data name="Email_Port" xml:space="preserve"><value>Port</value></data>
   <data name="Email_Ssl" xml:space="preserve"><value>Secure connection (SSL / TLS)</value></data>
@@ -2470,4 +2470,11 @@
   <data name="Form_Create" xml:space="preserve"><value>Create</value></data>
   <data name="Form_Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Time_Day" xml:space="preserve"><value>Day</value></data>
+  <data name="DeviceScreen_Title" xml:space="preserve"><value>This PC opens</value></data>
+  <data name="DeviceScreen_Hint" xml:space="preserve"><value>After login this PC goes straight into the chosen screen, full screen. Choose Menu for the server or back-office PC.</value></data>
+  <data name="DeviceScreen_menu" xml:space="preserve"><value>Menu (admin)</value></data>
+  <data name="DeviceScreen_retail" xml:space="preserve"><value>Retail POS</value></data>
+  <data name="DeviceScreen_restaurant" xml:space="preserve"><value>Restaurant POS</value></data>
+  <data name="DeviceScreen_production" xml:space="preserve"><value>Production screen (kitchen / bar)</value></data>
+  <data name="DeviceScreen_Saved" xml:space="preserve"><value>Saved. It applies from the next login.</value></data>
 </root>

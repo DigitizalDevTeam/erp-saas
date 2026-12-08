@@ -4,7 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:loc="clr-namespace:ErpPos.Desktop.Localization"
                  xmlns:pages="clr-namespace:ErpPos.Desktop.Pages"
-                 Title="ERPPOS · POS" Width="1280" Height="800" MinWidth="900" MinHeight="600"
+                 Title="ERP SAAS CASHIER APP" Width="1280" Height="800" MinWidth="900" MinHeight="600"
                  WindowState="Maximized" WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica">
     <ui:FluentWindow.Resources>
@@ -12,7 +12,7 @@
     </ui:FluentWindow.Resources>
     <!-- The POS in its own full-screen window, without the back-office menu (like erp-saas). -->
     <DockPanel>
-        <ui:TitleBar DockPanel.Dock="Top" Title="ERPPOS · POS" ShowMaximize="True" ShowMinimize="True" />
+        <ui:TitleBar DockPanel.Dock="Top" Title="ERP SAAS CASHIER APP" ShowMaximize="True" ShowMinimize="True" />
         <Border DockPanel.Dock="Top" Padding="16,6" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">

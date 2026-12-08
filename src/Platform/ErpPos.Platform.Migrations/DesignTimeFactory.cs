@@ -17,18 +17,15 @@ public sealed class DesignTimeFactory : IDesignTimeDbContextFactory<ErpPosDbCont
         new SettingsModel(),
         new IdentityModel(),
         new ErpPos.Platform.Data.Platform.PlatformModel(),
-        new ErpPos.Hrm.Infrastructure.HrmModel(),
         new ErpPos.Inventory.Infrastructure.InventoryModel(),
         new ErpPos.Sales.Infrastructure.SalesModel(),
         new ErpPos.Treasury.Infrastructure.TreasuryModel(),
-        new ErpPos.Accounting.Infrastructure.AccountingModel(),
-        new ErpPos.Purchases.Infrastructure.PurchasesModel(),
     ];
 
     public ErpPosDbContext CreateDbContext(string[] args)
     {
         var connection = Environment.GetEnvironmentVariable("ERPPOS_DB")
-            ?? "Server=127.0.0.1;Port=3306;Database=erppos_dev;User=root;Password=;";
+            ?? "Server=127.0.0.1;Port=3306;Database=erppos_pos;User=root;Password=;";
         var options = new DbContextOptionsBuilder<ErpPosDbContext>();
         DataRegistration.ConfigureDb(options, connection, typeof(DesignTimeFactory).Assembly.GetName().Name!);
         return new ErpPosDbContext(options.Options, AllModules);

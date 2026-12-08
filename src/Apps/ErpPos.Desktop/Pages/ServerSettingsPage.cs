@@ -12,11 +12,33 @@ namespace ErpPos.Desktop.Pages;
 
 /// <summary>
 /// Settings → Server & devices (admin): the server connection card (PLAN §2.3 A.6) and the list of
-/// paired PCs with revoke.
+/// paired PCs with revoke, plus which screen this PC opens after login.
 /// </summary>
-public sealed partial class ServerSettingsViewModel(IdentityApi api, HubApiClient hub, DeviceConfigStore config)
+public sealed partial class ServerSettingsViewModel(IdentityApi api, HubApiClient hub, DeviceConfigStore config, DeviceScreenLauncher screens)
     : ObservableObject, IPageActivated
 {
+    /// <summary>"This PC opens": the admin menu, Retail POS, Restaurant POS or the production screen.</summary>
+    public IReadOnlyList<OptionItem> ScreenOptions { get; } =
+        [.. DeviceScreens.All.Select((s, i) => new OptionItem(null, "DeviceScreen_" + s, i))];
+
+    [ObservableProperty]
+    public partial OptionItem? SelectedScreen { get; set; }
+
+    [ObservableProperty]
+    public partial bool ScreenSaved { get; set; }
+
+    partial void OnSelectedScreenChanged(OptionItem? value) => ScreenSaved = false;
+
+    [RelayCommand]
+    private void SaveScreen()
+    {
+        if (SelectedScreen is { } s)
+        {
+            screens.Save(DeviceScreens.All[s.Value]);
+            ScreenSaved = true;
+        }
+    }
+
     public ObservableCollection<DeviceRow> Devices { get; } = [];
 
     [ObservableProperty]
@@ -35,7 +57,12 @@ public sealed partial class ServerSettingsViewModel(IdentityApi api, HubApiClien
 
     public bool HasPairingCode => PairingCode is not null;
 
-    public void OnActivated() => RefreshCommand.Execute(null);
+    public void OnActivated()
+    {
+        SelectedScreen = ScreenOptions[DeviceScreens.All.ToList().IndexOf(screens.Screen)];
+        ScreenSaved = false;
+        RefreshCommand.Execute(null);
+    }
 
     [RelayCommand]
     private async Task RefreshAsync()

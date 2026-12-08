@@ -58,6 +58,24 @@
                 </StackPanel>
             </ui:Card>
 
+            <!-- This PC: which screen it opens after login -->
+            <ui:Card Width="440" Margin="0,0,16,16" VerticalAlignment="Top">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="Desktop24" Margin="0,0,8,0" />
+                        <TextBlock Text="{loc:Loc DeviceScreen_Title}" FontWeight="SemiBold" FontSize="{StaticResource Font.Subtitle}" />
+                    </StackPanel>
+                    <TextBlock Text="{loc:Loc DeviceScreen_Hint}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <ComboBox Width="240" ItemsSource="{Binding ScreenOptions}" SelectedItem="{Binding SelectedScreen}" DisplayMemberPath="Label"
+                                  AutomationProperties.Name="{loc:Loc DeviceScreen_Title}" />
+                        <ui:Button Margin="8,0,0,0" Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Command="{Binding SaveScreenCommand}" />
+                    </StackPanel>
+                    <TextBlock Margin="0,8,0,0" Text="{loc:Loc DeviceScreen_Saved}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                               Visibility="{Binding ScreenSaved, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </ui:Card>
+
             <!-- Paired PCs -->
             <ui:Card Width="820" Margin="0,0,16,16" VerticalAlignment="Top">
                 <StackPanel>

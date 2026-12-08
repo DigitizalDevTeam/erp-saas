@@ -4,7 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:loc="clr-namespace:ErpPos.Desktop.Localization"
                  xmlns:controls="clr-namespace:ErpPos.Desktop.Controls"
-                 Title="ERPPOS · KDS" Width="1280" Height="800" MinWidth="800" MinHeight="500"
+                 Title="ERP SAAS CASHIER APP · Production screen" Width="1280" Height="800" MinWidth="800" MinHeight="500"
                  WindowState="Maximized" WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica">
     <ui:FluentWindow.Resources>
@@ -32,7 +32,7 @@
     </ui:FluentWindow.Resources>
     <!-- Kitchen / bar production screen: big, touch-friendly, refreshes by itself. -->
     <DockPanel>
-        <ui:TitleBar DockPanel.Dock="Top" Title="ERPPOS · KDS" />
+        <ui:TitleBar DockPanel.Dock="Top" Title="ERP SAAS CASHIER APP · Production screen" />
         <Border DockPanel.Dock="Top" Padding="16,8" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">

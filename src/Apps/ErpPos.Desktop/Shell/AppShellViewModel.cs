@@ -392,7 +392,6 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
             "users" => typeof(Pages.UsersViewModel),
             "server" => typeof(Pages.ServerSettingsViewModel),
             "backups" => typeof(Pages.BackupsViewModel),
-            "stock" => typeof(Pages.StockViewModel),
             _ => null,
         };
         var item = target is null ? null : _permitted.FirstOrDefault(i => !i.IsHeader && i.PageType == target);

@@ -27,7 +27,7 @@ public sealed class ApprovalPrompt(IdentityApi api)
 
         if (level == PermissionMode.None)
         {
-            MessageBox.Show(LocalizationManager.Instance["Approval_NotAllowed"], "ERPPOS", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(LocalizationManager.Instance["Approval_NotAllowed"], "ERP SAAS CASHIER APP", MessageBoxButton.OK, MessageBoxImage.Information);
             return null;
         }
 

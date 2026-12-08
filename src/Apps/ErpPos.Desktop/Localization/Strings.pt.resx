@@ -19,7 +19,7 @@
   <data name="Servers_None" xml:space="preserve"><value>Nenhum servidor encontrado. Verifique se o computador servidor está ligado e na mesma rede, ou introduza o endereço.</value></data>
   <data name="Servers_Manual" xml:space="preserve"><value>Endereço do servidor (IP:porta)</value></data>
   <data name="Servers_Check" xml:space="preserve"><value>Verificar</value></data>
-  <data name="Servers_ManualNotFound" xml:space="preserve"><value>Nenhum servidor ERPPOS respondeu nesse endereço.</value></data>
+  <data name="Servers_ManualNotFound" xml:space="preserve"><value>Nenhum servidor ERP SAAS CASHIER APP respondeu nesse endereço.</value></data>
   <data name="Common_Back" xml:space="preserve"><value>Voltar</value></data>
   <data name="Common_Next" xml:space="preserve"><value>Seguinte</value></data>
   <data name="Common_Error" xml:space="preserve"><value>Algo correu mal. Tente novamente.</value></data>
@@ -79,7 +79,7 @@
   <data name="Conn_SecurityCodeHint" xml:space="preserve"><value>Um PC a ser emparelhado mostra o código de segurança do servidor. Se for diferente, o PC não está a falar com este servidor: não o emparelhe.</value></data>
   <data name="Pair_SecurityHint" xml:space="preserve"><value>Confirme que este código é igual ao "Código de segurança" no cartão de ligação do PC servidor. Se for diferente, não emparelhe.</value></data>
   <data name="Pair_Err_pair_proof_required" xml:space="preserve"><value>Esta aplicação é demasiado antiga para o servidor. Atualize-a e tente outra vez.</value></data>
-  <data name="Conn_PairHint" xml:space="preserve"><value>Para adicionar outro computador: instale o ERPPOS, escolha "Ligar a um servidor na rede" e introduza um código daqui. Os códigos são válidos 10 minutos e funcionam uma vez.</value></data>
+  <data name="Conn_PairHint" xml:space="preserve"><value>Para adicionar outro computador: instale o ERP SAAS CASHIER APP, escolha "Ligar a um servidor na rede" e introduza um código daqui. Os códigos são válidos 10 minutos e funcionam uma vez.</value></data>
   <data name="Conn_NewCode" xml:space="preserve"><value>Novo código</value></data>
   <data name="Nav_Home" xml:space="preserve"><value>Início</value></data>
   <data name="Nav_ServerDevices" xml:space="preserve"><value>Servidor e PCs</value></data>
@@ -443,8 +443,8 @@
   <data name="Backup_Err_backup_failed" xml:space="preserve"><value>A cópia falhou:</value></data>
   <data name="Backup_Err_backup_time" xml:space="preserve"><value>Use uma hora como 02:00.</value></data>
   <data name="Backup_Err_backup_keep" xml:space="preserve"><value>Guarde entre 1 e 365 cópias.</value></data>
-  <data name="Backup_Err_backup_invalid" xml:space="preserve"><value>Este ficheiro não é uma cópia de segurança do ERPPOS.</value></data>
-  <data name="Backup_Err_backup_newer" xml:space="preserve"><value>Esta cópia vem de uma versão mais recente do ERPPOS. Atualize primeiro este servidor.</value></data>
+  <data name="Backup_Err_backup_invalid" xml:space="preserve"><value>Este ficheiro não é uma cópia de segurança do ERP SAAS CASHIER APP.</value></data>
+  <data name="Backup_Err_backup_newer" xml:space="preserve"><value>Esta cópia vem de uma versão mais recente do ERP SAAS CASHIER APP. Atualize primeiro este servidor.</value></data>
   <data name="Backup_Err_backup_server_only" xml:space="preserve"><value>Só é possível restaurar no PC servidor.</value></data>
   <data name="Backup_Err_backup_restore_failed" xml:space="preserve"><value>O restauro falhou e os dados anteriores foram repostos.</value></data>
   <data name="Backup_Err_pin_wrong" xml:space="preserve"><value>PIN errado.</value></data>
@@ -1414,7 +1414,7 @@
   <data name="PurErr_expense_category_name" xml:space="preserve"><value>Indique o nome da categoria.</value></data>
   <data name="PurErr_expense_category_exists" xml:space="preserve"><value>Outra categoria tem este nome.</value></data>
   <data name="Email_Tab" xml:space="preserve"><value>Email</value></data>
-  <data name="Email_Enabled" xml:space="preserve"><value>Enviar emails pelo ERPPOS</value></data>
+  <data name="Email_Enabled" xml:space="preserve"><value>Enviar emails pelo ERP SAAS CASHIER APP</value></data>
   <data name="Email_Host" xml:space="preserve"><value>Servidor de email (SMTP)</value></data>
   <data name="Email_Port" xml:space="preserve"><value>Porta</value></data>
   <data name="Email_Ssl" xml:space="preserve"><value>Ligação segura (SSL / TLS)</value></data>
@@ -2470,4 +2470,11 @@
   <data name="Form_Create" xml:space="preserve"><value>Criar</value></data>
   <data name="Form_Edit" xml:space="preserve"><value>Editar</value></data>
   <data name="Time_Day" xml:space="preserve"><value>Dia</value></data>
+  <data name="DeviceScreen_Title" xml:space="preserve"><value>Este PC abre</value></data>
+  <data name="DeviceScreen_Hint" xml:space="preserve"><value>Depois do login este PC entra directamente no ecrã escolhido, em ecrã inteiro. Escolha Menu para o servidor ou o PC de escritório.</value></data>
+  <data name="DeviceScreen_menu" xml:space="preserve"><value>Menu (administrador)</value></data>
+  <data name="DeviceScreen_retail" xml:space="preserve"><value>POS Retalho</value></data>
+  <data name="DeviceScreen_restaurant" xml:space="preserve"><value>POS Restaurante</value></data>
+  <data name="DeviceScreen_production" xml:space="preserve"><value>Ecrã de produção (cozinha / bar)</value></data>
+  <data name="DeviceScreen_Saved" xml:space="preserve"><value>Guardado. Aplica-se a partir do próximo login.</value></data>
 </root>

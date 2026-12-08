@@ -132,6 +132,12 @@ public sealed partial class FirstRunViewModel(
         NoServersFound = false;
     }
 
+    /// <summary>Port of the Hub on this PC. ERPPOS_HUB_PORT (development only) lets a dev Hub run beside an installed one.</summary>
+    private static int LocalHubPort =>
+        int.TryParse(Environment.GetEnvironmentVariable("ERPPOS_HUB_PORT"), out var port) && port > 0
+            ? port
+            : Platform.Contracts.Discovery.DefaultHubPort;
+
     private bool CanGoNext() => Role switch
     {
         PcRole.Server or PcRole.Standalone => true,
@@ -155,7 +161,7 @@ public sealed partial class FirstRunViewModel(
         // Windows service; in development it is started by hand.) Client: the server picked above.
         var address = Role == PcRole.Client
             ? SelectedServer!.BaseUri.ToString()
-            : $"https://127.0.0.1:{Platform.Contracts.Discovery.DefaultHubPort}";
+            : $"https://127.0.0.1:{LocalHubPort}";
 
         config.Current.ServerAddress = address;
         config.Current.ServerId = Role == PcRole.Client ? SelectedServer!.Info.ServerId : null;

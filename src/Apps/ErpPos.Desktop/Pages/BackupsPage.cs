@@ -156,7 +156,7 @@ public sealed partial class BackupsViewModel(IdentityApi api, ShellViewModel she
             return;
         }
 
-        var dialog = new Microsoft.Win32.SaveFileDialog { FileName = row.Name, Filter = "ERPPOS backup|*.zip", DefaultExt = ".zip" };
+        var dialog = new Microsoft.Win32.SaveFileDialog { FileName = row.Name, Filter = "ERP SAAS CASHIER APP backup|*.zip", DefaultExt = ".zip" };
         if (dialog.ShowDialog() != true)
         {
             return;
@@ -182,7 +182,7 @@ public sealed partial class BackupsViewModel(IdentityApi api, ShellViewModel she
     [RelayCommand]
     private async Task ImportAsync()
     {
-        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "ERPPOS backup|*.zip" };
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "ERP SAAS CASHIER APP backup|*.zip" };
         if (dialog.ShowDialog() != true)
         {
             return;

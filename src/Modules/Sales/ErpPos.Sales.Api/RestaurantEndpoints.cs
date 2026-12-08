@@ -69,16 +69,6 @@ public static class RestaurantEndpoints
         app.MapPost("/api/v1/restaurant/lines/{id:guid}/substitute", async (Guid id, SubstituteRequest r, RestaurantService s, CancellationToken ct) =>
             Results.Ok(await s.SubstituteAsync(id, r, ct).ConfigureAwait(false))).RequireAnyPermission(RestaurantPermissions.ProductionScreen, SalesPermissions.Sell);
 
-        // ---- reports (erp-saas Restaurant Reports): managers who close shifts or days ----
-        app.MapGet("/api/v1/restaurant/reports/{kind}", async (string kind, DateOnly? from, DateOnly? to, Guid? branchId, RestaurantReportService s, ErpPosDbContext db,
-            CancellationToken ct) =>
-        {
-            var end = to ?? DateOnly.FromDateTime(DateTime.UtcNow);
-            return RestaurantReports.All.Contains(kind)
-                ? Results.Ok(await s.ReportAsync(kind, from ?? new DateOnly(end.Year, end.Month, 1), end, branchId, SalesEndpoints.Names(db), ct).ConfigureAwait(false))
-                : Results.NotFound();
-        }).RequireAnyPermission(SalesPermissions.ShiftClose, SalesPermissions.DayClose);
-
         // ---- prints ----
         app.MapGet("/api/v1/restaurant/orders/{id:guid}/ticket", async (Guid id, int round, int zone, RestaurantService s, RestaurantPrints prints, ErpPosDbContext db,
             CancellationToken ct) =>
