@@ -8,6 +8,8 @@ use App\Models\PosHubDevice;
 use App\Models\PosHubPairingCode;
 use App\Models\User;
 use App\Services\PosSync\PosSyncEntities;
+use App\Services\PosSync\PosSyncRejected;
+use App\Services\PosSync\PosSyncSaleApplier;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -290,6 +292,81 @@ class PosSyncController extends Controller
         $row = DB::table('users')->where('id', $user->id)->get(['id', 'name', 'email', 'type', 'password', ...(Schema::hasColumn('users', 'pos_pin_hash') ? ['pos_pin_hash'] : [])]);
 
         return response()->json(['user' => PosSyncEntities::enrich('users', $row)->first()]);
+    }
+
+    /**
+     * Events from the Hub (P4): each one is stored first (pos_sync_inbox, event_id unique), then applied in its own
+     * DB transaction through the same code as the web POS. Result per event: applied (with the cloud id),
+     * duplicate (already applied — treated as success), or rejected (with the reason; the Hub quarantines it).
+     */
+    public function push(Request $request): JsonResponse
+    {
+        $hub = $this->hub($request);
+        $data = $request->validate([
+            'events' => 'required|array|max:200',
+            'events.*.event_id' => 'required|uuid',
+            'events.*.seq' => 'nullable|integer|min:0',
+            'events.*.type' => 'required|string|max:60',
+            'events.*.payload' => 'required|array',
+        ]);
+
+        $results = [];
+        foreach ($data['events'] as $event) {
+            $results[] = $this->applyEvent($hub, $event);
+        }
+
+        return response()->json(['results' => $results, 'server_time' => now()->toIso8601String()]);
+    }
+
+    private function applyEvent(PosHub $hub, array $event): array
+    {
+        $id = strtolower($event['event_id']);
+        $answer = fn (string $status, ?int $ref = null, ?string $error = null) => ['event_id' => $id, 'status' => $status, 'cloud_ref' => $ref, 'error' => $error];
+
+        $existing = DB::table('pos_sync_inbox')->where('event_id', $id)->first();
+        if ($existing && (int) $existing->pos_hub_id !== (int) $hub->id) {
+            return $answer('rejected', null, 'This event id belongs to another server.');
+        }
+        if ($existing && $existing->status === 'applied') {
+            return $answer('duplicate', $existing->cloud_ref ? (int) $existing->cloud_ref : null);
+        }
+
+        $row = [
+            'seq' => (int) ($event['seq'] ?? 0),
+            'type' => $event['type'],
+            'payload' => json_encode($event['payload']),
+            'status' => 'received',
+            'error' => null,
+            'updated_at' => now(),
+        ];
+        if ($existing) {
+            DB::table('pos_sync_inbox')->where('id', $existing->id)->update($row); // a rejected event sent again (fixed)
+        } else {
+            DB::table('pos_sync_inbox')->insertOrIgnore($row + [
+                'pos_hub_id' => $hub->id, 'event_id' => $id, 'created_by' => $hub->created_by, 'created_at' => now(),
+            ]);
+        }
+
+        try {
+            $ref = DB::transaction(fn () => match ($event['type']) {
+                'sale.completed' => app(PosSyncSaleApplier::class)->apply($hub, $event['payload']),
+                default => throw new PosSyncRejected("Event type {$event['type']} is not supported yet."),
+            });
+        } catch (PosSyncRejected $e) {
+            DB::table('pos_sync_inbox')->where('event_id', $id)->update(['status' => 'rejected', 'error' => $e->getMessage(), 'updated_at' => now()]);
+
+            return $answer('rejected', null, $e->getMessage());
+        } catch (\Throwable $e) {
+            report($e);
+            $message = mb_substr($e->getMessage(), 0, 1000);
+            DB::table('pos_sync_inbox')->where('event_id', $id)->update(['status' => 'rejected', 'error' => $message, 'updated_at' => now()]);
+
+            return $answer('rejected', null, $message);
+        }
+
+        DB::table('pos_sync_inbox')->where('event_id', $id)->update(['status' => 'applied', 'cloud_ref' => $ref, 'applied_at' => now(), 'updated_at' => now()]);
+
+        return $answer('applied', $ref);
     }
 
     // ---- helpers --------------------------------------------------------------------------------

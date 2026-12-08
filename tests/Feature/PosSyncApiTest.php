@@ -101,6 +101,13 @@ class PosSyncApiTest extends TestCase
         });
 
         (require base_path('database/migrations/2026_12_08_200000_create_pos_sync_tables.php'))->up();
+        Schema::create('pos', function ($t) {
+            $t->id();
+            $t->string('client_order_id')->nullable();
+            $t->integer('created_by')->default(0);
+            $t->timestamps();
+        });
+        (require base_path('database/migrations/2026_12_09_100000_create_pos_sync_inbox.php'))->up();
 
         DB::table('users')->insert([
             ['id' => self::COMPANY, 'name' => 'Sol Lda', 'email' => 'owner@sol.test', 'password' => Hash::make('secret'), 'type' => 'company', 'created_by' => 0],
@@ -339,5 +346,46 @@ class PosSyncApiTest extends TestCase
         $this->assertEqualsCanonicalizing([10, 11], collect($r->json('branches'))->pluck('id')->all()); // all of its own branches only
         $this->api($r->json('token'))->getJson('/api/pos-sync/v1/bootstrap?entity=branches')->assertOk();
         $this->assertSame('Caixa PC', PosHub::first()->name);
+    }
+
+    public function test_pushed_events_are_stored_applied_once_and_refused_with_a_reason(): void
+    {
+        // The real sale path runs the web POS code (checked end to end); here: inbox, duplicates, refusals.
+        $fake = new class extends \App\Services\PosSync\PosSyncSaleApplier {
+            public int $calls = 0;
+
+            public function apply(PosHub $hub, array $p): int
+            {
+                $this->calls++;
+                if (($p['client_order_id'] ?? '') === 'bad') {
+                    throw new \App\Services\PosSync\PosSyncRejected('A product of the sale is not in ERP SaaS (X).');
+                }
+
+                return 500 + $this->calls;
+            }
+        };
+        $this->app->instance(\App\Services\PosSync\PosSyncSaleApplier::class, $fake);
+        [$token, $hub] = $this->pairHub();
+        $sale = ['event_id' => '11111111-1111-4111-8111-111111111111', 'seq' => 1, 'type' => 'sale.completed', 'payload' => ['client_order_id' => 'a']];
+        $bad = ['event_id' => '22222222-2222-4222-8222-222222222222', 'seq' => 2, 'type' => 'sale.completed', 'payload' => ['client_order_id' => 'bad']];
+        $unknown = ['event_id' => '33333333-3333-4333-8333-333333333333', 'seq' => 3, 'type' => 'shift.opened', 'payload' => ['x' => 1]];
+
+        $r = $this->api($token)->postJson('/api/pos-sync/v1/push', ['events' => [$sale, $bad, $unknown]])->assertOk();
+        $this->assertSame(['applied', 'rejected', 'rejected'], collect($r->json('results'))->pluck('status')->all());
+        $this->assertSame(501, $r->json('results.0.cloud_ref'));
+        $this->assertStringContainsString('not in ERP SaaS', $r->json('results.1.error'));
+        $this->assertStringContainsString('not supported yet', $r->json('results.2.error'));
+
+        // Sent again (lost answer, retry): answered "duplicate", never applied twice.
+        $again = $this->api($token)->postJson('/api/pos-sync/v1/push', ['events' => [$sale]])->assertOk();
+        $this->assertSame('duplicate', $again->json('results.0.status'));
+        $this->assertSame(501, $again->json('results.0.cloud_ref'));
+        $this->assertSame(2, $fake->calls); // the sale once + the refused one; not the duplicate
+        $this->assertDatabaseHas('pos_sync_inbox', ['event_id' => $sale['event_id'], 'status' => 'applied', 'cloud_ref' => 501, 'pos_hub_id' => $hub->id]);
+        $this->assertDatabaseHas('pos_sync_inbox', ['event_id' => $bad['event_id'], 'status' => 'rejected']);
+
+        // Another server can't touch this server's events.
+        [$otherToken] = $this->pairHub();
+        $this->api($otherToken)->postJson('/api/pos-sync/v1/push', ['events' => [$sale]])->assertOk()->assertJsonPath('results.0.status', 'rejected');
     }
 }

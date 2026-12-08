@@ -1940,6 +1940,16 @@ class PosController extends Controller
     }
 
     /**
+     * POS LAN sync (api/pos-sync/v1/push): apply one sale made at a LAN till through the same code as the
+     * web POS, so stock, invoice, journal entries, cash/bank and reports update the same way. The caller sets
+     * the 'pos_sync' request attribute and the acting user.
+     */
+    public function applySyncedSale(Request $request)
+    {
+        return $this->processOneSale($request);
+    }
+
+    /**
      * Process a single POS sale (used by store and sync).
      *
      * @param  \Illuminate\Http\Request  $request  Must contain vc_name, warehouse_name, discount, payment_method; cart from request or session.
@@ -1949,6 +1959,10 @@ class PosController extends Controller
     {
         $discount = max(0, (float) ($request->discount ?? 0));
         $user_id = Auth::user()->creatorId();
+        // Set only by the POS LAN sync API (request attributes never come from a web form): a sale already
+        // made and paid at a LAN till. Its date, customer and warehouse are taken as sent, and the checks done
+        // at the till (manager approval, credit rules) are not asked again.
+        $sync = $request->attributes->get('pos_sync');
         $sales = $request->input('cart') ?: session()->get('pos');
 
         if ($request->quotation_id && (int) $request->quotation_id != 0) {
@@ -1959,7 +1973,7 @@ class PosController extends Controller
             }
         }
 
-        $customer_id = Customer::customer_id($request->vc_name);
+        $customer_id = $sync ? ((int) ($sync['customer_id'] ?? 0) ?: null) : Customer::customer_id($request->vc_name);
         $documentType = $this->resolvePosDocumentTypeFromRequest($request);
         $pos_id = $this->invoicePosNumber($documentType);
 
@@ -1994,7 +2008,7 @@ class PosController extends Controller
                     return response()->json(['code' => 400, 'error' => $e->getMessage()], 400);
                 }
             }
-            if ($cartProduct && ($cartProduct->options_enabled ?? false)) {
+            if (! $sync && $cartProduct && ($cartProduct->options_enabled ?? false)) { // LAN sales: options not sent yet
                 $sel = ProductOptionService::normalizeSelectedOptions($v['selected_options'] ?? $v['selected_options_json'] ?? null);
                 if ($sel === []) {
                     return response()->json(['code' => 400, 'error' => __('Select at least one product option.')], 400);
@@ -2010,7 +2024,7 @@ class PosController extends Controller
         // Block credit sale if customer has overdue invoice(s)
         $isCreditPayment = (strtolower($request->payment_method ?? '') === 'credit')
             || (is_array($request->input('payments')) && collect($request->input('payments'))->contains(fn ($p) => strtolower($p['payment_method'] ?? '') === 'credit'));
-        if ($customer_id && $isCreditPayment) {
+        if (! $sync && $customer_id && $isCreditPayment) {
             $overdue = (new Customer())->customerOverdue($customer_id);
             if ($overdue > 0) {
                 return response()->json(['code' => 403, 'error' => __('Account blocked: customer has overdue invoice(s). Please collect payment first.')], 403);
@@ -2019,7 +2033,7 @@ class PosController extends Controller
 
         // Phase 4: Discount above X% requires manager password
         $discountAmount = (float) $discount;
-        if ($discountAmount > 0) {
+        if ($discountAmount > 0 && ! $sync) {
             $subtotal = 0;
             foreach ($sales as $v) {
                 if (isset($v['subtotal'])) {
@@ -2050,8 +2064,8 @@ class PosController extends Controller
         }
 
         // Resolve warehouse_id: required, cannot be null. Use request value if valid, else branch default / first warehouse.
-        $warehouse_id = warehouse::warehouse_id($request->warehouse_name);
-        if (empty($request->warehouse_name) || $warehouse_id <= 0) {
+        $warehouse_id = $sync && ! empty($sync['warehouse_id']) ? (int) $sync['warehouse_id'] : warehouse::warehouse_id($request->warehouse_name);
+        if ((! $sync && empty($request->warehouse_name)) || $warehouse_id <= 0) {
             $fallbackBranchId = (int) ($request->branch_id ?? 0);
             $defaultWarehouse = null;
             if ($fallbackBranchId > 0) {
@@ -2085,7 +2099,7 @@ class PosController extends Controller
         $singleMethod = $request->payment_method ?? null;
         $wantsCredit = ($singleMethod === PosPayment::METHOD_CREDIT)
             || (is_array($paymentsInput) && collect($paymentsInput)->contains(fn ($p) => ($p['payment_method'] ?? '') === PosPayment::METHOD_CREDIT));
-        if ($wantsCredit && !Auth::user()->can('give pos credit') && !Auth::user()->can('manage pos')) {
+        if (! $sync && $wantsCredit && !Auth::user()->can('give pos credit') && !Auth::user()->can('manage pos')) {
             return response()->json(['code' => 403, 'error' => __('You are not allowed to give credit at POS.')], 403);
         }
 
@@ -2107,11 +2121,19 @@ class PosController extends Controller
         $pos->shift_id = $shiftId;
         $pos->customer_id = $customer_id;
         $pos->warehouse_id = $warehouse_id;
-        $pos->pos_date = date('Y-m-d');
+        $pos->pos_date = $sync['date'] ?? date('Y-m-d'); // a LAN sale counts on the day it was made
         $pos->payment_method = PosPayment::forcedMethodForDocumentType($documentType, $request->payment_method) ?? $request->payment_method;
         $pos->document_type = $documentType;
         $pos->created_by = $user_id;
         $pos->client_order_id = $clientOrderId;
+        if ($sync) {
+            $pos->pos_hub_id = $sync['hub_id'] ?? null;
+            $pos->hub_document_no = $sync['document_no'] ?? null;
+            $pos->pos_user_id = $sync['user_id'] ?? null;
+            if (! empty($sync['sold_at'])) {
+                $pos->created_at = $sync['sold_at'];
+            }
+        }
         $pos->save();
 
         if ($request->quotation_id && (int) $request->quotation_id != 0) {
@@ -2322,7 +2344,7 @@ class PosController extends Controller
         }
 
         // Phase 3: Close table after payment when all checks are paid (restaurant flow)
-        if ($pos->table_id) {
+        if ($pos->table_id && ! $sync) {
             $this->closeRestaurantTableIfFullyPaid((int) $pos->table_id, $user_id, $pos->shift_id ? (int) $pos->shift_id : null);
         }
 

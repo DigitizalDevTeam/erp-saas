@@ -45,6 +45,7 @@ Route::prefix('pos-sync/v1')->group(function () {
         Route::get('changes', [\App\Http\Controllers\Api\PosSync\PosSyncController::class, 'changes']);
         Route::get('ids', [\App\Http\Controllers\Api\PosSync\PosSyncController::class, 'ids']);
         Route::get('stock', [\App\Http\Controllers\Api\PosSync\PosSyncController::class, 'stock']);
+        Route::post('push', [\App\Http\Controllers\Api\PosSync\PosSyncController::class, 'push']);
         Route::post('auth/verify', [\App\Http\Controllers\Api\PosSync\PosSyncController::class, 'verify'])->middleware('throttle:30,1');
     });
 });
