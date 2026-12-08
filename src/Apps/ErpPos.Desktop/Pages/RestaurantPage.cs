@@ -79,6 +79,28 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
 
     public bool HasOrder => _order is not null;
 
+    // ---- permissions (erp-saas roles; the Hub checks again) -------------------------------------
+
+    /// <summary>Pay / issue invoice: cashier and manager; the waiter has no Pay button (erp-saas).</summary>
+    public bool CanPayOrder => HasOrder && api.Can(RestaurantPermissions.Pay);
+
+    /// <summary>Join, move, transfer items, split.</summary>
+    public bool CanTableTools => HasOrder && api.Can(RestaurantPermissions.TableTransfer);
+
+    /// <summary>Cancel the whole order: directly or with a manager approval.</summary>
+    public bool CanCancelOrder => HasOrder && api.PermissionLevel(SalesPermissions.Void) != PermissionMode.None;
+
+    /// <summary>Void a sent line: directly or with a manager approval (erp-saas: manager password).</summary>
+    public bool CanVoidLines => api.PermissionLevel(RestaurantPermissions.LineVoid) != PermissionMode.None;
+
+    private void NotifyPermissions()
+    {
+        OnPropertyChanged(nameof(CanPayOrder));
+        OnPropertyChanged(nameof(CanTableTools));
+        OnPropertyChanged(nameof(CanCancelOrder));
+        OnPropertyChanged(nameof(CanVoidLines));
+    }
+
     public bool HasNew => New.Count > 0;
 
     public bool HasChecks => Checks.Count > 1;
@@ -87,6 +109,12 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
 
     /// <summary>Called when the POS switches to restaurant mode.</summary>
     public async Task ActivateAsync()
+    {
+        NotifyPermissions(); // another user may have signed in (Switch user)
+        await StartAsync().ConfigureAwait(true);
+    }
+
+    private async Task StartAsync()
     {
         if (_timer is null)
         {
@@ -306,6 +334,7 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
         OnPropertyChanged(nameof(HasOrder));
         OnPropertyChanged(nameof(HasNew));
         OnPropertyChanged(nameof(HasChecks));
+        NotifyPermissions();
     }
 
     // ---- adding lines ---------------------------------------------------------------------------

@@ -61,6 +61,15 @@ public static class RestaurantPermissions
     /// <summary>Work on another waiter's table (send, pay) — or with a manager approval.</summary>
     public const string TableOthers = "pos.table.others";
     public const string ProductionScreen = "production.screen";
+
+    /// <summary>Take payment, issue the invoice (erp-saas: Cashier / Manager; the waiter has no Pay button).</summary>
+    public const string Pay = "pos.pay";
+
+    /// <summary>Close a table that still has an order (manager / emergency).</summary>
+    public const string TableClose = "pos.table.close";
+
+    /// <summary>Move tables from one waiter's shift to another (Manage tables).</summary>
+    public const string TableReassign = "pos.table.reassign";
 }
 
 public sealed record DiningAreaDto(Guid Id, Guid BranchId, string Name, int Sort, bool IsActive);

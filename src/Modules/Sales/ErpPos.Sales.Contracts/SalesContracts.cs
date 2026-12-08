@@ -75,6 +75,9 @@ public static class SalesPermissions
     public const string DiscountOverLimit = "pos.discount.over_limit";
     public const string PriceOverride = "pos.price.override";
     public const string CreditOverLimit = "pos.credit.over_limit";
+
+    /// <summary>Take a credit (on account) payment at the POS: erp-saas "give pos credit".</summary>
+    public const string CreditPayment = "pos.payment.credit";
     public const string NegativeStock = "pos.stock.negative";
     public const string Void = "pos.order.cancel";
     public const string Refund = "pos.refund";

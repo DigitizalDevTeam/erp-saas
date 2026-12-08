@@ -304,6 +304,12 @@ public sealed class PosSaleService(ErpPosDbContext db, IStockGateway stock, IDoc
             }
             else if (type == PosDocumentType.CreditSale)
             {
+                // erp-saas "give pos credit": only allowed users (or with a manager approval) sell on account.
+                if (!await authorize(SalesPermissions.CreditPayment, Approval(SalesPermissions.CreditPayment), ct).ConfigureAwait(false))
+                {
+                    return PosSaleResult.NeedsApproval(SalesPermissions.CreditPayment, "Credit payment needs permission.");
+                }
+
                 var balance = await customers.BalanceAsync(customer!.Id, ct).ConfigureAwait(false);
                 var over = (customer.CreditLimit > 0 && balance!.Outstanding + sale.Total > customer.CreditLimit) || balance!.Overdue > 0;
                 if (over)

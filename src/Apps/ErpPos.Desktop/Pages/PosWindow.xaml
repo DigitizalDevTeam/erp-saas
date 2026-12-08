@@ -22,6 +22,7 @@
                     </Border>
                     <TextBlock Text="{Binding UserName}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0" />
                     <ui:Button Content="{loc:Loc Pos_BackOffice}" Icon="{ui:SymbolIcon Apps24}" Margin="0,0,8,0" Click="OnBackOffice" />
+                    <ui:Button Content="{loc:Loc Home_SwitchUser}" Icon="{ui:SymbolIcon PersonSwap24}" Margin="0,0,8,0" Click="OnSwitchUser" />
                     <ui:Button Content="{loc:Loc Pos_Exit}" Icon="{ui:SymbolIcon SignOut24}" Click="OnExit" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">

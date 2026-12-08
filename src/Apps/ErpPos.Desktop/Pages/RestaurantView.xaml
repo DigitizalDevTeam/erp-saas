@@ -185,18 +185,18 @@
                             <ui:Button Grid.Column="1" Icon="{ui:SymbolIcon Print24}" MinHeight="44" Margin="0,0,4,0" Command="{Binding KitchenSlipCommand}" IsEnabled="{Binding HasOrder}"
                                        ToolTip="{loc:Loc Rest_KitchenSlip}" AutomationProperties.Name="{loc:Loc Rest_KitchenSlip}" />
                             <ui:Button Grid.Column="2" Content="{loc:Loc Pos_Pay}" Icon="{ui:SymbolIcon Payment24}" Appearance="Success" HorizontalAlignment="Stretch" MinHeight="44"
-                                       Command="{Binding StartPayCommand}" IsEnabled="{Binding HasOrder}" />
+                                       Command="{Binding StartPayCommand}" IsEnabled="{Binding CanPayOrder}" />
                         </Grid>
                         <!-- Table tools (erp-saas invoice tools) -->
                         <UniformGrid DockPanel.Dock="Top" Columns="3" Margin="0,0,0,6">
-                            <ui:Button Content="{loc:Loc Rest_Join}" Icon="{ui:SymbolIcon TableAdd24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartJoinCommand}" IsEnabled="{Binding HasOrder}" />
-                            <ui:Button Content="{loc:Loc Rest_Move}" Icon="{ui:SymbolIcon ArrowMove24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartMoveCommand}" IsEnabled="{Binding HasOrder}" />
-                            <ui:Button Content="{loc:Loc Rest_Transfer}" Icon="{ui:SymbolIcon ArrowSwap24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartSplitCommand}" IsEnabled="{Binding HasOrder}" />
-                            <ui:Button Content="{loc:Loc Rest_Split}" Icon="{ui:SymbolIcon SplitVertical24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartSplitCommand}" IsEnabled="{Binding HasOrder}" />
+                            <ui:Button Content="{loc:Loc Rest_Join}" Icon="{ui:SymbolIcon TableAdd24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartJoinCommand}" IsEnabled="{Binding CanTableTools}" />
+                            <ui:Button Content="{loc:Loc Rest_Move}" Icon="{ui:SymbolIcon ArrowMove24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartMoveCommand}" IsEnabled="{Binding CanTableTools}" />
+                            <ui:Button Content="{loc:Loc Rest_Transfer}" Icon="{ui:SymbolIcon ArrowSwap24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartSplitCommand}" IsEnabled="{Binding CanTableTools}" />
+                            <ui:Button Content="{loc:Loc Rest_Split}" Icon="{ui:SymbolIcon SplitVertical24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartSplitCommand}" IsEnabled="{Binding CanTableTools}" />
                             <ui:Button Content="{loc:Loc Rest_Empty}" Icon="{ui:SymbolIcon Eraser24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding EmptyNewCommand}" IsEnabled="{Binding HasNew}" />
                             <ui:Button Content="{loc:Loc Rest_ViewBill}" Icon="{ui:SymbolIcon Receipt24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding PrintBillCommand}" IsEnabled="{Binding HasOrder}" />
                             <ui:Button Content="{loc:Loc Rest_OpenDrawer}" Icon="{ui:SymbolIcon Money24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding OpenDrawerCommand}" />
-                            <ui:Button Content="{loc:Loc Common_Cancel}" Icon="{ui:SymbolIcon Delete24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartVoidCommand}" IsEnabled="{Binding HasOrder}"
+                            <ui:Button Content="{loc:Loc Common_Cancel}" Icon="{ui:SymbolIcon Delete24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartVoidCommand}" IsEnabled="{Binding CanCancelOrder}"
                                        AutomationProperties.Name="{loc:Loc Rest_CancelOrder}" ToolTip="{loc:Loc Rest_CancelOrder}" />
                         </UniformGrid>
                         <!-- Status legend -->
@@ -245,7 +245,7 @@
                                                                        Visibility="{Binding CanServe, Converter={StaticResource BoolToVisibility}}"
                                                                        Command="{Binding DataContext.ServeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                                             <ui:Button Icon="{ui:SymbolIcon DismissCircle24}" Padding="6,2" ToolTip="{loc:Loc Rest_VoidLine}" AutomationProperties.Name="{loc:Loc Rest_VoidLine}"
-                                                                       Visibility="{Binding CanVoid, Converter={StaticResource BoolToVisibility}}"
+                                                                       Visibility="{Binding CanVoid, Converter={StaticResource BoolToVisibility}}" IsEnabled="{Binding DataContext.CanVoidLines, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                        Command="{Binding DataContext.StartVoidCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                                         </StackPanel>
                                                         <StackPanel>

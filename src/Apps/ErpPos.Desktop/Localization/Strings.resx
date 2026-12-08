@@ -2481,4 +2481,8 @@
   <data name="PosHome_RetailHint" xml:space="preserve"><value>Shop counter: scan and sell</value></data>
   <data name="PosHome_RestaurantHint" xml:space="preserve"><value>Tables, orders and kitchen</value></data>
   <data name="PosHome_AdminMenu" xml:space="preserve"><value>Admin menu</value></data>
+  <data name="Perm_pos_pay" xml:space="preserve"><value>Take payment and issue the invoice</value></data>
+  <data name="Perm_pos_payment_credit" xml:space="preserve"><value>Sell on credit (customer account)</value></data>
+  <data name="Perm_pos_table_close" xml:space="preserve"><value>Close a table that still has an order (manager / emergency)</value></data>
+  <data name="Perm_pos_table_reassign" xml:space="preserve"><value>Move tables from one waiter's shift to another</value></data>
 </root>

@@ -493,6 +493,11 @@ public sealed class PosSaleTests : IDisposable
 
         Assert.Equal("pos.credit_customer", (await Sell([new PosLineRequest(cola.Id, null, 1)], [], type: 1, customer: walkIn)).ErrorCode);
 
+        // erp-saas "give pos credit": without it, a credit sale asks for a manager.
+        var noRight = await Sell([new PosLineRequest(cola.Id, null, 1)], [], type: 1, customer: customer);
+        Assert.Equal(("approval.required", SalesPermissions.CreditPayment), (noRight.ErrorCode, noRight.ApprovalAction));
+        _allowed.Add(SalesPermissions.CreditPayment);
+
         var first = await Sell([new PosLineRequest(cola.Id, null, 2)], [], type: 1, customer: customer);
         Assert.True(first.Success, first.ErrorMessage);
         Assert.StartsWith("#CRD1-", first.Number, StringComparison.Ordinal);

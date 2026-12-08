@@ -57,7 +57,7 @@ public static class RestaurantEndpoints
             Results.Ok(await s.SetLineStatusAsync(id, r, ct).ConfigureAwait(false))).RequireAnyPermission(SalesPermissions.Sell, RestaurantPermissions.ProductionScreen);
 
         app.MapPost("/api/v1/restaurant/orders/{id:guid}/pay", async (Guid id, PayOrderRequest r, HttpContext http, RestaurantService s, CancellationToken ct) =>
-            Results.Ok(await s.PayAsync(id, r, SalesEndpoints.Authorizer(http), ct).ConfigureAwait(false))).RequirePermission(SalesPermissions.Sell);
+            Results.Ok(await s.PayAsync(id, r, SalesEndpoints.Authorizer(http), ct).ConfigureAwait(false))).RequirePermission(RestaurantPermissions.Pay);
 
         app.MapGet(RestaurantApi.Production, async (int? zone, RestaurantService s, ErpPosDbContext db, CancellationToken ct) =>
             Results.Ok(await s.ProductionAsync(zone ?? 0, SalesEndpoints.Names(db), ct).ConfigureAwait(false)))

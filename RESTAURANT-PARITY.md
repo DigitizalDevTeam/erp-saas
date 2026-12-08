@@ -18,7 +18,7 @@ Legend: ✅ present · 🟡 partial · ❌ missing · ➖ deliberately not in th
 | Printer settings | 🟡 | lives in Settings → Kitchen printers; **add top-bar shortcut** |
 | Link to POS Restaurant / POS Retail | ✅ | mode switch in PosWindow |
 | Dashboard link | ✅ | Back office button |
-| Switch user (PIN) | ❌ | **add Switch user button: PIN pad, keeps the shift and open tables** |
+| Switch user (PIN) | ✅ | POS window top bar; open tables stay on the Hub |
 | Clock, user name | ✅ | |
 | Install app (PWA) | ➖ | native app |
 
@@ -40,7 +40,7 @@ Legend: ✅ present · 🟡 partial · ❌ missing · ➖ deliberately not in th
 |---|---|---|
 | Branch select | ➖ | the till is bound to one branch at pairing |
 | Warehouse select | 🟡 | till warehouse fixed; **per-product warehouse picker (warehouses-for-product) in restaurant** (retail has it) |
-| Order type dropdown: Dine in / Delivery / Takeaway | 🟡 | New takeaway exists; **add Delivery as its own type and the dropdown** |
+| Order type: Dine in / Delivery / Takeaway (+ Kiosk) | ✅ | buttons on the order header and floor |
 | Reset | ✅ | Empty / back to floor |
 | Open table (panel) | ✅ | floor tap |
 | Select table button | ✅ | |
@@ -67,7 +67,7 @@ Legend: ✅ present · 🟡 partial · ❌ missing · ➖ deliberately not in th
 | Area select | ✅ | |
 | Layout view with table status colours | ✅ | UseLayout |
 | Zoom − / + / Fit | ❌ | **add** |
-| New delivery/takeaway button | 🟡 | takeaway only; **add delivery** |
+| New delivery/takeaway button | ✅ | Takeaway, Delivery, Kiosk |
 | Open delivery/takeaway orders list | ✅ | "Others" list |
 | Open table modal: waiter, guests, customer name | ✅ | |
 
@@ -140,8 +140,8 @@ Legend: ✅ present · 🟡 partial · ❌ missing · ➖ deliberately not in th
 
 ## Work list (P3)
 
-1. Switch user (PIN) in the POS window.
-2. Order type dropdown with Delivery; guest email; new delivery button on the floor.
+1. ~~Switch user (PIN) in the POS window.~~ ✅
+2. Guest email (order types already present).
 3. Close table (manager approval).
 4. Manage tables + reassign tables between waiter shifts.
 5. Customer in the order header: select, change, add new, balance, pay balance.
@@ -155,3 +155,35 @@ Legend: ✅ present · 🟡 partial · ❌ missing · ➖ deliberately not in th
 13. Per-product warehouse picker in the restaurant.
 14. Manager-approved mark on lines; fullscreen (F11); printer settings shortcut.
 15. Offline / sync status badges (with P4/P5).
+
+## 12. Permissions (erp-saas roles → Hub permissions)
+
+erp-saas has the roles Cashier (`pos restaurant full`), Waiter (`pos restaurant waiter`), Manager
+(`pos restaurant manager`), Bar/Kitchen (`manage pos production`), plus `manage pos` and `give pos credit`.
+The Hub has the same roles with a level per action: **Yes**, **Ask** (a manager approves on the spot,
+like the erp-saas manager password / PIN) or **No**. The Hub checks every action; the screen also greys
+out buttons the user can't use.
+
+| Action | erp-saas rule | Hub permission | Manager | Cashier | Waiter | Status |
+|---|---|---|---|---|---|---|
+| Open the restaurant POS, send orders | any POS role | `pos.sell` | Yes | Yes | Yes | ✅ |
+| Join / move table, transfer items, split | any POS role | `pos.table.transfer` | Yes | Yes | Yes | ✅ |
+| Pay / issue invoice / bill payment | Cashier, Manager, `manage pos` (waiter has no Pay button) | `pos.pay` | Yes | Yes | No | ✅ new |
+| Credit (on account) sale | `give pos credit` or `manage pos` | `pos.payment.credit` | Yes | Ask | No | ✅ new |
+| Credit over the limit / overdue | — | `pos.credit.over_limit` | Ask | No | No | ✅ |
+| Void a sent line | Manager directly; others with manager password / PIN | `pos.line.void` | Yes | Ask | Ask | ✅ |
+| Delete sent lines | `manage pos` / company admin only | `pos.line.delete_sent` | Ask | No | No | ✅ |
+| Remove unsent lines | any POS role | `pos.line.remove_unsent` | Yes | Yes | Yes | ✅ |
+| Cancel the whole order | manager | `pos.order.cancel` | Yes | Ask | Ask | ✅ |
+| Work on another waiter's table | waiter sees only assigned tables | `pos.table.others` | Yes | Yes | Ask | ✅ |
+| Close table (emergency) | Cashier, Manager, `manage pos` | `pos.table.close` | Yes | Yes | No | ✅ permission; dialog = item 3 |
+| Reassign tables between waiter shifts | not waiter | `pos.table.reassign` | Yes | Yes | No | ✅ permission; dialog = item 4 |
+| Change / close shift | Cashier, Manager, `manage pos` | `pos.shift.close` | Yes | Yes | No | ✅ |
+| Day close / EOD | Manager | `pos.day.close` | Yes | No | No | ✅ |
+| Discount over limit, price override | — | `pos.discount.over_limit`, `pos.price.override` | Yes | Ask | Ask | ✅ |
+| Open drawer | — | `pos.drawer.open` | Yes | Ask | No | ✅ |
+| Production screen | Bar / Kitchen | `production.screen` | Yes | No | No | ✅ |
+
+When P1 syncs users and roles from erp-saas, a user's erp-saas permissions map onto these Hub roles
+(full → Cashier, waiter → Waiter, manager → Manager, manage pos → Manager + delete sent lines,
+give pos credit → `pos.payment.credit` = Yes).
