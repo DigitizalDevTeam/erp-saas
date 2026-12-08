@@ -38,14 +38,6 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config, ErpPo
     public async Task<SetupStatus?> GetSetupStatusAsync(CancellationToken ct = default) =>
         await http.GetFromJsonAsync<SetupStatus>(new Uri(Server, IdentityRoutes.SetupStatus), ct).ConfigureAwait(false);
 
-    public async Task<SetupResult> RunSetupAsync(SetupRequest request, CancellationToken ct = default)
-    {
-        using var response = await http.PostAsJsonAsync(new Uri(Server, IdentityRoutes.Setup), request, ct)
-            .ConfigureAwait(false);
-        return await response.Content.ReadFromJsonAsync<SetupResult>(ct).ConfigureAwait(false)
-            ?? new SetupResult(false, null, "setup.failed", null);
-    }
-
     /// <summary>First-run setup from ERP SaaS (connect, create, download everything); can take a few minutes.</summary>
     public async Task<SetupResult> RunCloudSetupAsync(Platform.Contracts.CloudSetupRequest request, CancellationToken ct = default)
     {

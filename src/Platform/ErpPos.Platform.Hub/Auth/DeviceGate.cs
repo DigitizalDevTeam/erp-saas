@@ -18,7 +18,6 @@ public sealed class DeviceGate(RequestDelegate next)
         ApiRoutes.Health,
         ApiRoutes.ServerInfo,
         IdentityRoutes.SetupStatus,
-        IdentityRoutes.Setup,
         CloudRoutes.Setup,
         DeviceRoutes.Pair,
         DeviceRoutes.PairLocal,
