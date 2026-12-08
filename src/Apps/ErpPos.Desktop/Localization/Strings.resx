@@ -2527,4 +2527,9 @@
   <data name="Login_Connecting" xml:space="preserve"><value>Connecting to ERP SaaS and downloading users, products and tables… this can take a few minutes.</value></data>
   <data name="Login_CloudForbidden" xml:space="preserve"><value>Only the company owner or a user who can manage the POS can connect this server.</value></data>
   <data name="Cloud_Certificate" xml:space="preserve"><value>The HTTPS certificate of this ERP SaaS address is not trusted on this PC. Use its real address with a valid certificate, or http:// for a local test server (e.g. http://localhost/erp-saas).</value></data>
+  <data name="Setup_CloudTitle" xml:space="preserve"><value>Connect to ERP SaaS (recommended)</value></data>
+  <data name="Setup_CloudHint" xml:space="preserve"><value>Sign in with the company owner's ERP SaaS account (or a POS manager). This server downloads the company, branches, all users, products, prices, tables, customers and stock into its own database. Then everyone signs in with their ERP SaaS e-mail and password (or PIN) on this PC and on the other PCs of the shop, even without internet.</value></data>
+  <data name="Setup_CloudConnect" xml:space="preserve"><value>Connect and download</value></data>
+  <data name="Setup_ToggleMode" xml:space="preserve"><value>Set up without ERP SaaS / with ERP SaaS</value></data>
+  <data name="Setup_CloudRequired" xml:space="preserve"><value>Enter the ERP SaaS address, your e-mail and password.</value></data>
 </root>

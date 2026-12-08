@@ -2527,4 +2527,9 @@
   <data name="Login_Connecting" xml:space="preserve"><value>A ligar ao ERP SaaS e a descarregar utilizadores, produtos e mesas… pode demorar alguns minutos.</value></data>
   <data name="Login_CloudForbidden" xml:space="preserve"><value>Só o dono da empresa ou um utilizador que gere o POS pode ligar este servidor.</value></data>
   <data name="Cloud_Certificate" xml:space="preserve"><value>O certificado HTTPS deste endereço do ERP SaaS não é de confiança neste PC. Use o endereço real com um certificado válido, ou http:// para um servidor de teste local (ex. http://localhost/erp-saas).</value></data>
+  <data name="Setup_CloudTitle" xml:space="preserve"><value>Ligar ao ERP SaaS (recomendado)</value></data>
+  <data name="Setup_CloudHint" xml:space="preserve"><value>Entre com a conta ERP SaaS do dono da empresa (ou de um gestor do POS). Este servidor descarrega a empresa, filiais, todos os utilizadores, produtos, preços, mesas, clientes e stock para a sua própria base de dados. Depois todos entram com o e-mail e palavra-passe do ERP SaaS (ou PIN) neste PC e nos outros PCs da loja, mesmo sem internet.</value></data>
+  <data name="Setup_CloudConnect" xml:space="preserve"><value>Ligar e descarregar</value></data>
+  <data name="Setup_ToggleMode" xml:space="preserve"><value>Configurar sem ERP SaaS / com ERP SaaS</value></data>
+  <data name="Setup_CloudRequired" xml:space="preserve"><value>Escreva o endereço do ERP SaaS, o seu e-mail e a palavra-passe.</value></data>
 </root>

@@ -39,6 +39,73 @@ public sealed partial class SetupViewModel(IdentityApi api, ShellViewModel shell
     [ObservableProperty]
     public partial bool IsBusy { get; set; }
 
+    // ---- From ERP SaaS (recommended): company, branch, users and all POS data come from the cloud ----
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UseManual))]
+    public partial bool UseCloud { get; set; } = true;
+
+    public bool UseManual => !UseCloud;
+
+    [ObservableProperty]
+    public partial string CloudUrl { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string Email { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string Password { get; set; } = string.Empty;
+
+    [RelayCommand]
+    private void ToggleMode()
+    {
+        UseCloud = !UseCloud;
+        Error = null;
+    }
+
+    [RelayCommand]
+    private async Task ConnectAsync()
+    {
+        var t = LocalizationManager.Instance;
+        if (string.IsNullOrWhiteSpace(CloudUrl) || !Email.Contains('@', StringComparison.Ordinal) || Password.Length == 0)
+        {
+            Error = t["Setup_CloudRequired"];
+            return;
+        }
+
+        IsBusy = true;
+        Error = t["Login_Connecting"];
+        try
+        {
+            var result = await api.RunCloudSetupAsync(new Platform.Contracts.CloudSetupRequest(CloudUrl.Trim(), Email.Trim(), Password)).ConfigureAwait(true);
+            if (!result.Success)
+            {
+                Error = result.ErrorCode switch
+                {
+                    "password.wrong" => t["Login_WrongPassword"],
+                    "cloud.forbidden" => t["Login_CloudForbidden"],
+                    "cloud.certificate" => t["Cloud_Certificate"],
+                    "cloud.connect" => t["Cloud_PairFailed"],
+                    "setup.done" => t["Setup_AlreadyDone"],
+                    _ => result.ErrorMessage ?? t["Common_Error"],
+                };
+                return;
+            }
+
+            Password = string.Empty;
+            Error = null;
+            shell.Navigate<LoginViewModel>(); // every ERP SaaS user can sign in now (e-mail + password, or PIN)
+        }
+        catch (HttpRequestException)
+        {
+            Error = t["Server_Unreachable"];
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
     [RelayCommand]
     private async Task CreateAsync()
     {

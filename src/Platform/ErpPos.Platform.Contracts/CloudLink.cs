@@ -13,6 +13,9 @@ public static class CloudRoutes
 
     /// <summary>Login screen, first run: connect with the owner's ERP SaaS e-mail and password, then sign in.</summary>
     public const string ConnectLogin = "/api/v1/cloud/connect-login";
+
+    /// <summary>First-run server setup from ERP SaaS (server PC only): company, branch, admin and all data come from the cloud.</summary>
+    public const string Setup = "/api/v1/setup/cloud";
 }
 
 /// <param name="BaseUrl">ERP SaaS address, e.g. https://erp.example.com</param>
@@ -20,6 +23,9 @@ public static class CloudRoutes
 public sealed record CloudPairRequest(string BaseUrl, string Code);
 
 public sealed record CloudConnectLoginRequest(string BaseUrl, string Email, string Password);
+
+/// <param name="Email">The company owner's (or a POS manager's) ERP SaaS login; that person becomes this server's first admin.</param>
+public sealed record CloudSetupRequest(string BaseUrl, string Email, string Password);
 
 public sealed record CloudBranchDto(long Id, string Name);
 

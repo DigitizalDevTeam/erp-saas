@@ -120,7 +120,7 @@ public static class CloudEndpoints
         return app;
     }
 
-    private static async Task SaveLinkAsync(JsonElement answer, string baseUrl, CloudLinkStore link, CloudSyncService sync, CancellationToken ct)
+    internal static async Task SaveLinkAsync(JsonElement answer, string baseUrl, CloudLinkStore link, CloudSyncService sync, CancellationToken ct)
     {
         var company = answer.GetProperty("company");
         var previous = link.Current;

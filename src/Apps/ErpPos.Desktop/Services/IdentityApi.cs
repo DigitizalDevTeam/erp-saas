@@ -46,6 +46,15 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config, ErpPo
             ?? new SetupResult(false, null, "setup.failed", null);
     }
 
+    /// <summary>First-run setup from ERP SaaS (connect, create, download everything); can take a few minutes.</summary>
+    public async Task<SetupResult> RunCloudSetupAsync(Platform.Contracts.CloudSetupRequest request, CancellationToken ct = default)
+    {
+        using var response = await _longRunning.PostAsJsonAsync(new Uri(Server, Platform.Contracts.CloudRoutes.Setup), request, ct)
+            .ConfigureAwait(false);
+        return await response.Content.ReadFromJsonAsync<SetupResult>(ct).ConfigureAwait(false)
+            ?? new SetupResult(false, null, "setup.failed", null);
+    }
+
     /// <summary>
     /// Makes sure this PC is paired. The server PC pairs itself; another PC returns false and must
     /// show the pairing screen.
