@@ -99,6 +99,7 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
         OnPropertyChanged(nameof(CanTableTools));
         OnPropertyChanged(nameof(CanCancelOrder));
         OnPropertyChanged(nameof(CanVoidLines));
+        OnPropertyChanged(nameof(CanCloseTable));
     }
 
     public bool HasNew => New.Count > 0;
@@ -1129,6 +1130,44 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
         {
             Show(LocalizationManager.Instance["Server_Unreachable"], error: true);
             return false;
+        }
+    }
+
+    // ---- close table (erp-saas: manager / emergency) --------------------------------------------
+
+    /// <summary>Close table: only for a dine-in check with nothing left to bill (Cashier / Manager).</summary>
+    public bool CanCloseTable => HasOrder && _order!.Summary.TableId is not null && api.Can(RestaurantPermissions.TableClose);
+
+    [RelayCommand]
+    private async Task CloseTableAsync()
+    {
+        if (_order is null)
+        {
+            return;
+        }
+
+        var t = LocalizationManager.Instance;
+        if (System.Windows.MessageBox.Show(t["Rest_CloseTableConfirm"], t["Rest_CloseTable"], System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        try
+        {
+            var (result, _) = await api.SendActionAsync<RestaurantResult>(HttpMethod.Post, RestaurantApi.Close(_order.Summary.Id), new { }, null).ConfigureAwait(true);
+            if (result is not { Success: true })
+            {
+                Show(ErrorText(result?.ErrorCode, result?.ErrorMessage), error: true);
+                return;
+            }
+
+            await BackToFloorAsync().ConfigureAwait(true);
+            Show(t["Rest_TableClosed"], error: false);
+        }
+        catch (HttpRequestException)
+        {
+            Show(t["Server_Unreachable"], error: true);
         }
     }
 

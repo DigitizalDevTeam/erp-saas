@@ -198,6 +198,8 @@
                             <ui:Button Content="{loc:Loc Rest_OpenDrawer}" Icon="{ui:SymbolIcon Money24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding OpenDrawerCommand}" />
                             <ui:Button Content="{loc:Loc Common_Cancel}" Icon="{ui:SymbolIcon Delete24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding StartVoidCommand}" IsEnabled="{Binding CanCancelOrder}"
                                        AutomationProperties.Name="{loc:Loc Rest_CancelOrder}" ToolTip="{loc:Loc Rest_CancelOrder}" />
+                            <ui:Button Content="{loc:Loc Rest_CloseTable}" Icon="{ui:SymbolIcon LockClosed24}" HorizontalAlignment="Stretch" Margin="2" Padding="4" Command="{Binding CloseTableCommand}" IsEnabled="{Binding CanCloseTable}"
+                                       ToolTip="{loc:Loc Rest_CloseTableHint}" />
                         </UniformGrid>
                         <!-- Status legend -->
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="2,0,0,6">

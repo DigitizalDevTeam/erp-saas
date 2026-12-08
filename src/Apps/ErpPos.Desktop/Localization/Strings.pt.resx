@@ -2485,4 +2485,9 @@
   <data name="Perm_pos_payment_credit" xml:space="preserve"><value>Venda a crédito (na conta do cliente)</value></data>
   <data name="Perm_pos_table_close" xml:space="preserve"><value>Fechar uma mesa com pedido (gerente / emergência)</value></data>
   <data name="Perm_pos_table_reassign" xml:space="preserve"><value>Passar mesas de um empregado para outro</value></data>
+  <data name="Rest_CloseTable" xml:space="preserve"><value>Fechar mesa</value></data>
+  <data name="Rest_CloseTableHint" xml:space="preserve"><value>Gerente / emergência: liberta uma mesa sem nada por pagar</value></data>
+  <data name="Rest_CloseTableConfirm" xml:space="preserve"><value>Fechar esta mesa? Só é possível quando não há nada por pagar.</value></data>
+  <data name="Rest_TableClosed" xml:space="preserve"><value>Mesa fechada.</value></data>
+  <data name="PosErr_rest_table_unpaid" xml:space="preserve"><value>Esta mesa ainda tem um pedido por pagar. Pague ou cancele o pedido antes de fechar a mesa.</value></data>
 </root>

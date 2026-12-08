@@ -136,6 +136,24 @@ public sealed class PosSaleTests : IDisposable
     private async Task<FloorTableDto> FloorTable(Guid table) => (await _rest.FloorAsync(null, NoNames))!.Tables.Single(t => t.Id == table);
 
     [Fact]
+    public async Task CloseTableOnlyFreesATableWithNothingToPay()
+    {
+        var burger = Dish("Hamburguer", 350);
+        await Receive(burger, 10, 120);
+        var table = await Table("Mesa 9");
+        var sent = await Send(table, (burger, 1));
+        Assert.True(sent.Success, sent.ErrorMessage);
+
+        // erp-saas: "Pay or cancel the order before closing the table."
+        Assert.Equal("rest.table_unpaid", (await _rest.CloseTableAsync(sent.OrderId!.Value)).ErrorCode);
+
+        var line = await _db.Set<TableOrderLine>().AsNoTracking().SingleAsync(l => l.OrderId == sent.OrderId);
+        Assert.True((await _rest.VoidLineAsync(line.Id, new VoidLineRequest("Guest left"), null)).Success);
+        Assert.True((await _rest.CloseTableAsync(sent.OrderId!.Value)).Success);
+        Assert.Empty((await FloorTable(table)).Orders);
+    }
+
+    [Fact]
     public async Task AnotherWaitersTableNeedsApprovalAndVoidsPrintATicket()
     {
         var burger = Dish("Hamburguer", 350);

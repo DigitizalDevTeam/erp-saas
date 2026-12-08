@@ -444,6 +444,28 @@ public sealed class RestaurantService(ErpPosDbContext db, SalesSetupService setu
         }, ct).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// erp-saas "Close table" (manager / emergency): frees a table whose check has nothing left to bill
+    /// (no lines, or every line voided). A check with items still to pay is refused: pay or cancel it.
+    /// </summary>
+    public async Task<RestaurantResult> CloseTableAsync(Guid orderId, CancellationToken ct = default) =>
+        await RunAsync(async () =>
+        {
+            var order = await db.Set<TableOrder>().FirstOrDefaultAsync(o => o.Id == orderId && o.Status == TableOrderStatus.Open, ct).ConfigureAwait(false);
+            if (order is null)
+            {
+                return RestaurantResult.Fail("rest.order", "The order is not open.");
+            }
+
+            if (await db.Set<TableOrderLine>().AnyAsync(l => l.OrderId == orderId && l.Status != OrderLineStatus.Cancelled, ct).ConfigureAwait(false))
+            {
+                return RestaurantResult.Fail("rest.table_unpaid", "This table still has an unpaid order. Pay or cancel the order before closing the table.");
+            }
+
+            (order.Status, order.ClosedAtUtc, order.CancelReason) = (TableOrderStatus.Cancelled, clock.UtcNow.UtcDateTime, "Table closed");
+            return RestaurantResult.Ok(order.Id);
+        }, ct).ConfigureAwait(false);
+
     // ---- table actions --------------------------------------------------------------------------
 
     public async Task<RestaurantResult> UpdateAsync(Guid orderId, UpdateOrderRequest r, CancellationToken ct = default)

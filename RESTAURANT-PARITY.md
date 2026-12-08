@@ -45,7 +45,7 @@ Legend: ✅ present · 🟡 partial · ❌ missing · ➖ deliberately not in th
 | Open table (panel) | ✅ | floor tap |
 | Select table button | ✅ | |
 | Check selector (guest checks) | ✅ | SwitchCheck |
-| Close table (manager / emergency) | ❌ | **add, with manager approval** |
+| Close table (manager / emergency) | ✅ | frees a table with nothing left to pay; refuses otherwise (as erp-saas) |
 | Guest name / email / phone (delivery, takeaway) | 🟡 | name + phone; **add email** |
 | Manage tables | ❌ | **add: search, status (available/occupied/reserved), set available, seats** |
 | Reassign tables between waiter shifts (from shift → to shift, tick tables) | ❌ | **add inside Manage tables** |
@@ -142,7 +142,7 @@ Legend: ✅ present · 🟡 partial · ❌ missing · ➖ deliberately not in th
 
 1. ~~Switch user (PIN) in the POS window.~~ ✅
 2. Guest email (order types already present).
-3. Close table (manager approval).
+3. ~~Close table.~~ ✅
 4. Manage tables + reassign tables between waiter shifts.
 5. Customer in the order header: select, change, add new, balance, pay balance.
 6. Floor zoom − / + / Fit.
@@ -176,7 +176,7 @@ out buttons the user can't use.
 | Remove unsent lines | any POS role | `pos.line.remove_unsent` | Yes | Yes | Yes | ✅ |
 | Cancel the whole order | manager | `pos.order.cancel` | Yes | Ask | Ask | ✅ |
 | Work on another waiter's table | waiter sees only assigned tables | `pos.table.others` | Yes | Yes | Ask | ✅ |
-| Close table (emergency) | Cashier, Manager, `manage pos` | `pos.table.close` | Yes | Yes | No | ✅ permission; dialog = item 3 |
+| Close table (emergency) | Cashier, Manager, `manage pos` | `pos.table.close` | Yes | Yes | No | ✅ |
 | Reassign tables between waiter shifts | not waiter | `pos.table.reassign` | Yes | Yes | No | ✅ permission; dialog = item 4 |
 | Change / close shift | Cashier, Manager, `manage pos` | `pos.shift.close` | Yes | Yes | No | ✅ |
 | Day close / EOD | Manager | `pos.day.close` | Yes | No | No | ✅ |

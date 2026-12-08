@@ -37,6 +37,9 @@ public static class RestaurantApi
 
     public static string Cancel(Guid orderId) => $"/api/v1/restaurant/orders/{orderId}/cancel";
 
+    /// <summary>Close table (manager / emergency): frees a table with nothing left to bill.</summary>
+    public static string Close(Guid orderId) => $"/api/v1/restaurant/orders/{orderId}/close";
+
     public static string Pay(Guid orderId) => $"/api/v1/restaurant/orders/{orderId}/pay";
 
     public static string LineStatus(Guid lineId) => $"/api/v1/restaurant/lines/{lineId}/status";

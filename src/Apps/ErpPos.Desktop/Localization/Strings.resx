@@ -2485,4 +2485,9 @@
   <data name="Perm_pos_payment_credit" xml:space="preserve"><value>Sell on credit (customer account)</value></data>
   <data name="Perm_pos_table_close" xml:space="preserve"><value>Close a table that still has an order (manager / emergency)</value></data>
   <data name="Perm_pos_table_reassign" xml:space="preserve"><value>Move tables from one waiter's shift to another</value></data>
+  <data name="Rest_CloseTable" xml:space="preserve"><value>Close table</value></data>
+  <data name="Rest_CloseTableHint" xml:space="preserve"><value>Manager / emergency: frees a table with nothing left to pay</value></data>
+  <data name="Rest_CloseTableConfirm" xml:space="preserve"><value>Close this table? Only possible when nothing is left to pay.</value></data>
+  <data name="Rest_TableClosed" xml:space="preserve"><value>Table closed.</value></data>
+  <data name="PosErr_rest_table_unpaid" xml:space="preserve"><value>This table still has an unpaid order. Pay or cancel the order before closing the table.</value></data>
 </root>

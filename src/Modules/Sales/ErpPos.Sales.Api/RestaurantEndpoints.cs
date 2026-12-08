@@ -48,6 +48,9 @@ public static class RestaurantEndpoints
         app.MapPost("/api/v1/restaurant/orders/{id:guid}/split", async (Guid id, SplitOrderRequest r, RestaurantService s, CancellationToken ct) =>
             Results.Ok(await s.SplitAsync(id, r, ct).ConfigureAwait(false))).RequirePermission(RestaurantPermissions.TableTransfer);
 
+        app.MapPost("/api/v1/restaurant/orders/{id:guid}/close", async (Guid id, RestaurantService s, CancellationToken ct) =>
+            Results.Ok(await s.CloseTableAsync(id, ct).ConfigureAwait(false))).RequirePermission(RestaurantPermissions.TableClose);
+
         // Voids: sensitive actions ("with approval" users send a manager approval).
         app.MapPost("/api/v1/restaurant/orders/{id:guid}/cancel", async (Guid id, CancelOrderRequest r, HttpContext http, RestaurantService s, CancellationToken ct) =>
             Results.Ok(await s.CancelAsync(id, r, SalesEndpoints.ApprovalOf(http), ct).ConfigureAwait(false))).RequireAction(SalesPermissions.Void);
