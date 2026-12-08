@@ -9,6 +9,12 @@ public static class CloudRoutes
 
     /// <summary>Pull catalog: download everything again (products, users, tables, stock…); records are updated in place.</summary>
     public const string PullCatalog = "/api/v1/cloud/pull";
+
+    /// <summary>POS refresh button (any signed-in user): download everything we sync again, wait until done. Nothing local is deleted.</summary>
+    public const string Refresh = "/api/v1/cloud/refresh";
+
+    /// <summary>Live topic sent after a sync brought changes from ERP SaaS: reload products, prices, tables.</summary>
+    public const string CatalogTopic = "cloud.catalog";
     public const string Unpair = "/api/v1/cloud/unpair";
 
     /// <summary>Login screen, first run: connect with the owner's ERP SaaS e-mail and password, then sign in.</summary>

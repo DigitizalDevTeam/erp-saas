@@ -30,8 +30,14 @@
             <!-- Products -->
             <DockPanel Grid.Column="0" Margin="0,0,14,0">
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                    <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon ArrowClockwise24}" Margin="8,0,0,0" Command="{Binding LoadCommand}"
-                               ToolTip="{loc:Loc Printers_Refresh}" AutomationProperties.Name="{loc:Loc Printers_Refresh}" />
+                    <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="14,6" MinHeight="36" Command="{Binding RefreshCloudCommand}"
+                               ToolTip="{loc:Loc Cloud_RefreshHint}" AutomationProperties.Name="{loc:Loc Cloud_Refresh}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="ArrowSync24" FontSize="20" Margin="0,0,6,0" Visibility="{Binding IsCloudRefreshing, Converter={StaticResource InverseBoolToVisibility}}" />
+                            <ui:ProgressRing IsIndeterminate="True" Width="18" Height="18" Margin="0,0,6,0" Visibility="{Binding IsCloudRefreshing, Converter={StaticResource BoolToVisibility}}" />
+                            <TextBlock Text="{loc:Loc Cloud_Refresh}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ui:Button>
                     <ui:TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Icon="{ui:SymbolIcon BarcodeScanner24}"
                                 PlaceholderText="{loc:Loc Pos_SearchHint}" AutomationProperties.Name="{loc:Loc Pos_SearchHint}" FontSize="15">
                         <ui:TextBox.InputBindings>

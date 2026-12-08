@@ -21,7 +21,7 @@ namespace ErpPos.Desktop.Pages;
 /// scanners type into the search box and press Enter; weighed items use EAN-13 "2" barcodes. The
 /// server prices and validates every sale; the cart shows the same prices beforehand.
 /// </summary>
-public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approvals, DocumentPrinter printer, RestaurantViewModel restaurant) : ObservableObject, IPageActivated
+public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approvals, DocumentPrinter printer, RestaurantViewModel restaurant, LiveConnection live) : ObservableObject, IPageActivated
 {
     /// <summary>The restaurant screen (tables, kitchen), shown in restaurant mode.</summary>
     public RestaurantViewModel Restaurant { get; } = restaurant;
@@ -189,6 +189,9 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     public void OnActivated()
     {
         OnPropertyChanged(nameof(UserName));
+        _ = live.EnsureStartedAsync();
+        live.Changed -= OnLiveChanged;
+        live.Changed += OnLiveChanged;
         OnPropertyChanged(nameof(UserInitials));
         if (_clock is null)
         {
@@ -1217,6 +1220,60 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         {
             Show(LocalizationManager.Instance["Server_Unreachable"], error: true);
         }
+    }
+
+    /// <summary>ERP SaaS sent something new (a price, a product, a table…): reload what this screen shows.</summary>
+    private async void OnLiveChanged(object? sender, string topic)
+    {
+        if (topic != ErpPos.Platform.Contracts.CloudRoutes.CatalogTopic || IsCloudRefreshing)
+        {
+            return;
+        }
+
+        if (Mode?.Value == 1)
+        {
+            await Restaurant.ReloadAsync().ConfigureAwait(true);
+        }
+        else if (!IsPaying && Cart.Count == 0)
+        {
+            await LoadAsync().ConfigureAwait(true); // not in the middle of a sale
+        }
+    }
+
+    [ObservableProperty]
+    public partial bool IsCloudRefreshing { get; set; }
+
+    /// <summary>
+    /// Refresh button: the server downloads everything from ERP SaaS again (users, products, prices, stock…) and
+    /// updates it in place — sales and other local records are never deleted — then the products reload.
+    /// </summary>
+    [RelayCommand]
+    private async Task RefreshCloudAsync()
+    {
+        if (IsCloudRefreshing)
+        {
+            return;
+        }
+
+        IsCloudRefreshing = true;
+        var t = LocalizationManager.Instance;
+        try
+        {
+            Show(t["Cloud_Refreshing"], error: false);
+            var result = await api.SendJsonLongAsync<ErpPos.Platform.Contracts.CloudResult>(HttpMethod.Post, ErpPos.Platform.Contracts.CloudRoutes.Refresh, new { })
+                .ConfigureAwait(true);
+            Show(result is { Success: true } ? t["Cloud_Refreshed"] : result?.ErrorMessage ?? t["Cloud_RefreshFailed"], error: result is not { Success: true });
+        }
+        catch (HttpRequestException)
+        {
+            Show(t["Server_Unreachable"], error: true);
+        }
+        finally
+        {
+            IsCloudRefreshing = false;
+        }
+
+        await LoadAsync().ConfigureAwait(true);
     }
 
     private void Show(string text, bool error)

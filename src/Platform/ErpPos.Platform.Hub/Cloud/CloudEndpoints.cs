@@ -104,6 +104,19 @@ public static class CloudEndpoints
             return Results.Ok(new CloudResult(true, null, null));
         }).RequirePermission(Manage);
 
+        // POS refresh button: any signed-in user, waits until the download is done. Updates in place; deletes nothing local.
+        app.MapPost(CloudRoutes.Refresh, async (CloudLinkStore link, CloudSyncService sync, CancellationToken ct) =>
+        {
+            if (link.Current is null)
+            {
+                return Results.Ok(new CloudResult(false, "cloud.not_connected", "This server is not connected to ERP SaaS."));
+            }
+
+            return await sync.RefreshAllAsync(ct).ConfigureAwait(false)
+                ? Results.Ok(new CloudResult(true, null, null))
+                : Results.Ok(new CloudResult(false, "cloud.offline", sync.LastError ?? "ERP SaaS can't be reached now; the POS keeps working with what it has."));
+        }).RequireAuthorization();
+
         // Pull catalog: everything from the start (cursors cleared, the cloud ↔ local map kept, so rows update in place).
         app.MapPost(CloudRoutes.PullCatalog, async (CloudLinkStore link, CloudSyncService sync, CancellationToken ct) =>
         {

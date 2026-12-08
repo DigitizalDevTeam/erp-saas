@@ -91,7 +91,13 @@
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <ui:Button Content="{loc:Loc Pos_Shift}" Icon="{ui:SymbolIcon Money24}" Margin="0,0,6,0"
                                    Command="{Binding DataContext.ShowShiftCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
-                        <ui:Button Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadFloorCommand}" ToolTip="{loc:Loc Printers_Refresh}" AutomationProperties.Name="{loc:Loc Printers_Refresh}" />
+                        <ui:Button Command="{Binding RefreshCloudCommand}" Padding="14,6" MinHeight="36" ToolTip="{loc:Loc Cloud_RefreshHint}" AutomationProperties.Name="{loc:Loc Cloud_Refresh}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="ArrowSync24" FontSize="20" Margin="0,0,6,0" Visibility="{Binding IsCloudRefreshing, Converter={StaticResource InverseBoolToVisibility}}" />
+                            <ui:ProgressRing IsIndeterminate="True" Width="18" Height="18" Margin="0,0,6,0" Visibility="{Binding IsCloudRefreshing, Converter={StaticResource BoolToVisibility}}" />
+                            <TextBlock Text="{loc:Loc Cloud_Refresh}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ui:Button>
                     </StackPanel>
                     <WrapPanel VerticalAlignment="Center">
                         <!-- Order type (erp-saas: Dine in / Takeaway / Delivery) -->
@@ -308,7 +314,13 @@
                     <ui:Button Content="{loc:Loc Rest_Type_3}" Icon="{ui:SymbolIcon PhoneDesktop24}" Margin="0,0,6,0" Command="{Binding NewTakeawayCommand}" CommandParameter="3" />
                     <ui:Button Content="{loc:Loc Pos_Shift}" Icon="{ui:SymbolIcon Money24}" Margin="0,0,6,0"
                                Command="{Binding DataContext.ShowShiftCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
-                    <ui:Button Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadFloorCommand}" ToolTip="{loc:Loc Printers_Refresh}" AutomationProperties.Name="{loc:Loc Printers_Refresh}" />
+                    <ui:Button Command="{Binding RefreshCloudCommand}" Padding="14,6" MinHeight="36" ToolTip="{loc:Loc Cloud_RefreshHint}" AutomationProperties.Name="{loc:Loc Cloud_Refresh}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="ArrowSync24" FontSize="20" Margin="0,0,6,0" Visibility="{Binding IsCloudRefreshing, Converter={StaticResource InverseBoolToVisibility}}" />
+                            <ui:ProgressRing IsIndeterminate="True" Width="18" Height="18" Margin="0,0,6,0" Visibility="{Binding IsCloudRefreshing, Converter={StaticResource BoolToVisibility}}" />
+                            <TextBlock Text="{loc:Loc Cloud_Refresh}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ui:Button>
                 </StackPanel>
                 <ListBox ItemsSource="{Binding Areas}" SelectedItem="{Binding Area}" DisplayMemberPath="Label" ItemContainerStyle="{StaticResource Chip}"
                          BorderThickness="0" Background="Transparent" AutomationProperties.Name="{loc:Loc Rest_Areas}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">

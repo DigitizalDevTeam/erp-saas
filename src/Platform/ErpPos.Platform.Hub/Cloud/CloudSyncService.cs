@@ -6,6 +6,7 @@ using ErpPos.Platform.Data;
 using ErpPos.Platform.Data.Platform;
 using ErpPos.Settings.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.SignalR;
 
 namespace ErpPos.Platform.Hub.Cloud;
 
@@ -22,8 +23,15 @@ public sealed partial class CloudSyncService(
     CloudClient client,
     ServerIdentity server,
     ServerInfoProvider info,
+    Microsoft.AspNetCore.SignalR.IHubContext<LiveUpdatesHub> live,
     ILogger<CloudSyncService> log) : BackgroundService
 {
+    /// <summary>Live topic sent after a sync brought changes (see <see cref="LiveHub.ChangedEvent"/>).</summary>
+    public const string CloudCatalogTopic = CloudRoutes.CatalogTopic;
+
+    /// <summary>Rows that came in during the current cycle.</summary>
+    private int _changed;
+
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan StockInterval = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan ReconcileInterval = TimeSpan.FromHours(6);
@@ -96,7 +104,39 @@ public sealed partial class CloudSyncService(
             return; // a cycle is already running
         }
 
+        await CycleAsync(state, token, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Refresh button on the POS: everything we sync (users, products, prices, tables, customers, stock…) is
+    /// downloaded again and updated in place. Nothing local is deleted — sales, payments, shifts and stock movements
+    /// made here are never touched. Waits for a running cycle to finish first.
+    /// </summary>
+    public async Task<bool> RefreshAllAsync(CancellationToken ct)
+    {
+        var state = link.Current;
+        var token = link.Token;
+        if (state is null || token is null || !await _running.WaitAsync(TimeSpan.FromMinutes(10), ct).ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        using (var scope = scopes.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ErpPosDbContext>();
+            await db.Set<CloudCursor>().ExecuteDeleteAsync(ct).ConfigureAwait(false); // positions only; the cloud ↔ local map stays
+        }
+
+        LastStockAtUtc = null;
+        await CycleAsync(state, token, ct).ConfigureAwait(false);
+        return LastError is null;
+    }
+
+    /// <summary>One sync cycle; the caller holds <see cref="_running"/>, released here.</summary>
+    private async Task CycleAsync(CloudLinkState state, string token, CancellationToken ct)
+    {
         Syncing = true;
+        _changed = 0;
         try
         {
             await HeartbeatAsync(state, token, ct).ConfigureAwait(false);
@@ -122,6 +162,13 @@ public sealed partial class CloudSyncService(
             }
 
             (Online, LastPullAtUtc, LastError) = (true, now, null);
+
+            // Something new from ERP SaaS (a price, a product, a table…): open POS screens reload what they show.
+            if (_changed > 0)
+            {
+                await live.Clients.All.SendAsync(LiveHub.ChangedEvent,
+                    new ChangeNotice(CloudCatalogTopic, null, DateTimeOffset.UtcNow), ct).ConfigureAwait(false);
+            }
         }
         catch (CloudException e)
         {
@@ -255,6 +302,7 @@ public sealed partial class CloudSyncService(
             }
 
             (cursor.LastPullAtUtc, cursor.Rows, cursor.LastError) = (DateTime.UtcNow, rowsSeen, null);
+            _changed += rowsSeen;
         }
         catch (CloudException)
         {
@@ -294,7 +342,7 @@ public sealed partial class CloudSyncService(
         var context = new CloudImportContext(db, await CompanyIdAsync(db, ct).ConfigureAwait(false));
         try
         {
-            await importer.ApplyAsync(answer.GetProperty("rows").EnumerateArray().ToList(), context, state.PairedAtUtc, ct).ConfigureAwait(false);
+            _changed += await importer.ApplyAsync(answer.GetProperty("rows").EnumerateArray().ToList(), context, state.PairedAtUtc, ct).ConfigureAwait(false);
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
         }
         catch (DbUpdateException e)

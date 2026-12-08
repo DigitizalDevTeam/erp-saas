@@ -2532,4 +2532,9 @@
   <data name="Setup_CloudConnect" xml:space="preserve"><value>Ligar e descarregar</value></data>
   <data name="Setup_CloudRequired" xml:space="preserve"><value>Escreva o endereço do ERP SaaS, o seu e-mail e a palavra-passe.</value></data>
   <data name="Setup_CloudSubtitle" xml:space="preserve"><value>Este PC passa a ser o servidor da loja. Trabalha com a sua empresa no ERP SaaS: é obrigatória uma conta ERP SaaS. Depois disto, as vendas continuam a funcionar sem internet.</value></data>
+  <data name="Cloud_Refresh" xml:space="preserve"><value>Atualizar</value></data>
+  <data name="Cloud_RefreshHint" xml:space="preserve"><value>Descarregar de novo tudo do ERP SaaS: utilizadores, produtos, preços, mesas, clientes, stock. As vendas e outros registos feitos aqui são mantidos.</value></data>
+  <data name="Cloud_Refreshing" xml:space="preserve"><value>A atualizar do ERP SaaS…</value></data>
+  <data name="Cloud_Refreshed" xml:space="preserve"><value>Atualizado com o ERP SaaS.</value></data>
+  <data name="Cloud_RefreshFailed" xml:space="preserve"><value>Não foi possível atualizar do ERP SaaS agora. O POS continua a funcionar com o que tem.</value></data>
 </root>

@@ -2532,4 +2532,9 @@
   <data name="Setup_CloudConnect" xml:space="preserve"><value>Connect and download</value></data>
   <data name="Setup_CloudRequired" xml:space="preserve"><value>Enter the ERP SaaS address, your e-mail and password.</value></data>
   <data name="Setup_CloudSubtitle" xml:space="preserve"><value>This PC becomes the shop's server. It works with your company in ERP SaaS: an ERP SaaS account is required. After this, sales keep working without internet.</value></data>
+  <data name="Cloud_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Cloud_RefreshHint" xml:space="preserve"><value>Download everything from ERP SaaS again: users, products, prices, tables, customers, stock. Sales and other records made here are kept.</value></data>
+  <data name="Cloud_Refreshing" xml:space="preserve"><value>Refreshing from ERP SaaS…</value></data>
+  <data name="Cloud_Refreshed" xml:space="preserve"><value>Up to date with ERP SaaS.</value></data>
+  <data name="Cloud_RefreshFailed" xml:space="preserve"><value>Could not refresh from ERP SaaS now. The POS keeps working with what it has.</value></data>
 </root>

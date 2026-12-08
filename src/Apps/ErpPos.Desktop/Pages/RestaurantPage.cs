@@ -142,6 +142,45 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
 
     public void Deactivate() => _timer?.Stop();
 
+    /// <summary>Menu, prices and floor again from the server (after ERP SaaS changes arrive).</summary>
+    public Task ReloadAsync() => StartAsync();
+
+    [ObservableProperty]
+    public partial bool IsCloudRefreshing { get; set; }
+
+    /// <summary>
+    /// Refresh button: the server downloads everything from ERP SaaS again (users, products, prices, tables, stock…)
+    /// and updates it in place — sales and other local records are never deleted — then this screen reloads.
+    /// </summary>
+    [RelayCommand]
+    private async Task RefreshCloudAsync()
+    {
+        if (IsCloudRefreshing)
+        {
+            return;
+        }
+
+        IsCloudRefreshing = true;
+        var t = LocalizationManager.Instance;
+        try
+        {
+            Show(t["Cloud_Refreshing"], error: false);
+            var result = await api.SendJsonLongAsync<ErpPos.Platform.Contracts.CloudResult>(HttpMethod.Post, ErpPos.Platform.Contracts.CloudRoutes.Refresh, new { })
+                .ConfigureAwait(true);
+            Show(result is { Success: true } ? t["Cloud_Refreshed"] : result?.ErrorMessage ?? t["Cloud_RefreshFailed"], error: result is not { Success: true });
+        }
+        catch (HttpRequestException)
+        {
+            Show(t["Server_Unreachable"], error: true);
+        }
+        finally
+        {
+            IsCloudRefreshing = false;
+        }
+
+        await StartAsync().ConfigureAwait(true);
+    }
+
     private async Task RefreshAsync()
     {
         if (IsBusy || IsPicking || IsPaying || IsChoosingTable || IsSplitting || IsEditing || IsVoiding)
