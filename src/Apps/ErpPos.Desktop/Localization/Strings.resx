@@ -2538,4 +2538,6 @@
   <data name="Cloud_Refreshed" xml:space="preserve"><value>Up to date with ERP SaaS.</value></data>
   <data name="Cloud_RefreshFailed" xml:space="preserve"><value>Could not refresh from ERP SaaS now. The POS keeps working with what it has.</value></data>
   <data name="Kds_WindowTitle" xml:space="preserve"><value>ERP SAAS CASHIER APP · Production screen</value></data>
+  <data name="Pos_AllSubcategories" xml:space="preserve"><value>All subcategories</value></data>
+  <data name="Pos_Subcategories" xml:space="preserve"><value>Subcategories</value></data>
 </root>

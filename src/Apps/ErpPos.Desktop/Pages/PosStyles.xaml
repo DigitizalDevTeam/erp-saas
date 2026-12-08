@@ -54,6 +54,30 @@
             </Setter>
         </Style>
 
+        <!-- Subcategory chip: smaller, outlined in the accent colour (ERP SaaS btn-sm btn-outline-primary); filled when chosen. -->
+        <Style x:Key="SubChip" TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bg" CornerRadius="12" Padding="12,3" BorderThickness="1" BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
+                                Background="Transparent">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Panel shown over the screen (payment, options, sales…). -->
         <Style x:Key="Overlay" TargetType="Grid">
             <Setter Property="Background" Value="#80000000" />

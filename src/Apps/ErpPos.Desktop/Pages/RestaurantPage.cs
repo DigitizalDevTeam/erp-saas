@@ -50,6 +50,14 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
     [ObservableProperty]
     public partial OptionItem? Category { get; set; }
 
+    /// <summary>Second bar (ERP SaaS): subcategories of the chosen category, shown only when it has some.</summary>
+    public ObservableCollection<OptionItem> Subcategories { get; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? Subcategory { get; set; }
+
+    public bool HasSubcategories => Subcategories.Count > 0;
+
     [ObservableProperty]
     public partial string? Search { get; set; }
 
@@ -129,8 +137,9 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
         {
             _catalog = await api.GetAsync<PosCatalogDto>(SalesApi.Catalog).ConfigureAwait(true) ?? new([], []);
             var keep = Category?.Id;
-            Categories.ReplaceAll([new OptionItem(null, "Pos_AllProducts"), .. _catalog.Categories.Select(c => new OptionItem(c.Id, c.Id == DailySpecialApi.CategoryId ? "Special_Category" : c.Name))]);
+            Categories.ReplaceAll(PosCategories.TopLevel(_catalog));
             Category = Categories.FirstOrDefault(c => c.Id == keep) ?? Categories[0];
+            OnCategoryChanged(Category); // same value after a reload: refresh its subcategories anyway
         }
         catch (HttpRequestException)
         {
@@ -235,7 +244,16 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
 
     public double LayoutHeight => Tables.Count == 0 ? 0 : Tables.Max(t => t.Top + t.PxHeight) + 20;
 
-    partial void OnCategoryChanged(OptionItem? value) => FilterTiles();
+    partial void OnCategoryChanged(OptionItem? value)
+    {
+        var keep = Subcategory?.Id;
+        Subcategories.ReplaceAll(PosCategories.Children(_catalog, value?.Id));
+        Subcategory = Subcategories.FirstOrDefault(c => c.Id == keep) ?? Subcategories.FirstOrDefault();
+        OnPropertyChanged(nameof(HasSubcategories));
+        FilterTiles();
+    }
+
+    partial void OnSubcategoryChanged(OptionItem? value) => FilterTiles();
 
     partial void OnSearchChanged(string? value) => FilterTiles();
 
@@ -243,9 +261,9 @@ public sealed partial class RestaurantViewModel(IdentityApi api, ApprovalPrompt 
     {
         var s = Search?.Trim();
         IEnumerable<PosProductDto> list = _catalog.Products;
-        if (Category?.Id is { } c && string.IsNullOrEmpty(s))
+        if (PosCategories.WithDescendants(_catalog, Subcategory?.Id ?? Category?.Id) is { } ids && string.IsNullOrEmpty(s))
         {
-            list = list.Where(p => p.CategoryId == c);
+            list = list.Where(p => p.CategoryId is { } pc && ids.Contains(pc));
         }
 
         if (!string.IsNullOrEmpty(s))

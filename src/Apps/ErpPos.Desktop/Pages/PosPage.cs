@@ -122,6 +122,14 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     [ObservableProperty]
     public partial OptionItem? SelectedCategory { get; set; }
 
+    /// <summary>Second bar (ERP SaaS): subcategories of the chosen category, shown only when it has some.</summary>
+    public ObservableCollection<OptionItem> Subcategories { get; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? Subcategory { get; set; }
+
+    public bool HasSubcategories => Subcategories.Count > 0;
+
     [ObservableProperty]
     public partial string? Search { get; set; }
 
@@ -234,8 +242,9 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
             }
 
             var keep = SelectedCategory?.Id;
-            Categories.ReplaceAll([new OptionItem(null, "Pos_AllProducts"), .. _catalog.Categories.Select(c => new OptionItem(c.Id, c.Id == DailySpecialApi.CategoryId ? "Special_Category" : c.Name))]);
+            Categories.ReplaceAll(PosCategories.TopLevel(_catalog));
             SelectedCategory = Categories.FirstOrDefault(c => c.Id == keep) ?? Categories[0];
+            OnSelectedCategoryChanged(SelectedCategory); // same value after a reload: refresh its subcategories anyway
             await LoadCustomersAsync().ConfigureAwait(true);
             FilterTiles();
         }
@@ -324,7 +333,16 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
         Customer = Customers.FirstOrDefault(c => c.Id == keep) ?? Customers.FirstOrDefault(c => c.IsWalkIn);
     }
 
-    partial void OnSelectedCategoryChanged(OptionItem? value) => FilterTiles();
+    partial void OnSelectedCategoryChanged(OptionItem? value)
+    {
+        var keep = Subcategory?.Id;
+        Subcategories.ReplaceAll(PosCategories.Children(_catalog, value?.Id));
+        Subcategory = Subcategories.FirstOrDefault(c => c.Id == keep) ?? Subcategories.FirstOrDefault();
+        OnPropertyChanged(nameof(HasSubcategories));
+        FilterTiles();
+    }
+
+    partial void OnSubcategoryChanged(OptionItem? value) => FilterTiles();
 
     partial void OnSearchChanged(string? value) => FilterTiles();
 
@@ -332,9 +350,9 @@ public sealed partial class PosViewModel(IdentityApi api, ApprovalPrompt approva
     {
         var s = Search?.Trim();
         IEnumerable<PosProductDto> list = _catalog.Products;
-        if (SelectedCategory?.Id is { } category && string.IsNullOrEmpty(s))
+        if (PosCategories.WithDescendants(_catalog, Subcategory?.Id ?? SelectedCategory?.Id) is { } ids && string.IsNullOrEmpty(s))
         {
-            list = list.Where(p => p.CategoryId == category);
+            list = list.Where(p => p.CategoryId is { } pc && ids.Contains(pc));
         }
 
         if (!string.IsNullOrEmpty(s))

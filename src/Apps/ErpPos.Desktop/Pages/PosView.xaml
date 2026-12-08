@@ -48,6 +48,10 @@
                 <!-- One row that slides sideways (ERP SaaS category bar): ‹ › arrows, wheel and swipe -->
                 <controls:ChipSlider DockPanel.Dock="Top" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Label"
                                      ChipStyle="{StaticResource Chip}" Margin="0,0,0,4" AutomationProperties.Name="{loc:Loc InvSetup_TabCategories}" />
+                <!-- Subcategories of the chosen category (ERP SaaS second bar); only when it has some -->
+                <controls:ChipSlider DockPanel.Dock="Top" ItemsSource="{Binding Subcategories}" SelectedItem="{Binding Subcategory}" DisplayMemberPath="Label"
+                                     ChipStyle="{StaticResource SubChip}" Margin="0,0,0,4" AutomationProperties.Name="{loc:Loc Pos_Subcategories}"
+                                     Visibility="{Binding HasSubcategories, Converter={StaticResource BoolToVisibility}}" />
                 <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,6,0,0">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
