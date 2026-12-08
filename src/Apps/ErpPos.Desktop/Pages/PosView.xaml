@@ -45,15 +45,9 @@
                         </ui:TextBox.InputBindings>
                     </ui:TextBox>
                 </DockPanel>
-                <ListBox DockPanel.Dock="Top" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Label"
-                         ItemContainerStyle="{StaticResource Chip}" BorderThickness="0" Background="Transparent" Margin="0,0,0,4"
-                         AutomationProperties.Name="{loc:Loc InvSetup_TabCategories}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                    <ListBox.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel />
-                        </ItemsPanelTemplate>
-                    </ListBox.ItemsPanel>
-                </ListBox>
+                <!-- One row that slides sideways (ERP SaaS category bar): ‹ › arrows, wheel and swipe -->
+                <controls:ChipSlider DockPanel.Dock="Top" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Label"
+                                     ChipStyle="{StaticResource Chip}" Margin="0,0,0,4" AutomationProperties.Name="{loc:Loc InvSetup_TabCategories}" />
                 <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,6,0,0">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
