@@ -1,0 +1,156 @@
+<UserControl x:Class="ErpPos.Desktop.FirstRun.FirstRunView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:ErpPos.Desktop.Localization"
+             xmlns:fr="clr-namespace:ErpPos.Desktop.FirstRun">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Content scrolls vertically only; cards wrap on narrow screens (no horizontal page scroll). -->
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="{StaticResource Page.Padding}" MaxWidth="1100">
+
+                <DockPanel LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Left">
+                        <TextBlock Text="{loc:Loc FirstRun_Title}" FontSize="{StaticResource Font.Title}"
+                                   FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{loc:Loc FirstRun_Subtitle}" FontSize="{StaticResource Font.Body}"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Role cards -->
+                <WrapPanel Margin="0,16,0,0">
+                    <ui:CardAction Command="{Binding ChooseRoleCommand}" CommandParameter="{x:Static fr:PcRole.Server}"
+                                   AutomationProperties.Name="{loc:Loc Role_Server}"
+                                   MinWidth="{StaticResource Card.MinWidth}" Width="{StaticResource Card.MaxWidth}" Margin="0,0,12,12">
+                        <ui:CardAction.Icon><ui:SymbolIcon Symbol="Server24" /></ui:CardAction.Icon>
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Role_Server}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{loc:Loc Role_Server_Desc}" TextWrapping="Wrap" FontSize="{StaticResource Font.Caption}"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </ui:CardAction>
+                    <ui:CardAction Command="{Binding ChooseRoleCommand}" CommandParameter="{x:Static fr:PcRole.Client}"
+                                   AutomationProperties.Name="{loc:Loc Role_Client}"
+                                   MinWidth="{StaticResource Card.MinWidth}" Width="{StaticResource Card.MaxWidth}" Margin="0,0,12,12">
+                        <ui:CardAction.Icon><ui:SymbolIcon Symbol="PlugConnected24" /></ui:CardAction.Icon>
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Role_Client}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{loc:Loc Role_Client_Desc}" TextWrapping="Wrap" FontSize="{StaticResource Font.Caption}"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </ui:CardAction>
+                    <ui:CardAction Command="{Binding ChooseRoleCommand}" CommandParameter="{x:Static fr:PcRole.Standalone}"
+                                   AutomationProperties.Name="{loc:Loc Role_Standalone}"
+                                   MinWidth="{StaticResource Card.MinWidth}" Width="{StaticResource Card.MaxWidth}" Margin="0,0,12,12">
+                        <ui:CardAction.Icon><ui:SymbolIcon Symbol="Desktop24" /></ui:CardAction.Icon>
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Role_Standalone}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{loc:Loc Role_Standalone_Desc}" TextWrapping="Wrap" FontSize="{StaticResource Font.Caption}"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </ui:CardAction>
+                </WrapPanel>
+
+                <!-- Chosen role -->
+                <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Text" Value="" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Role}" Value="{x:Static fr:PcRole.Server}">
+                                    <Setter Property="Text" Value="{loc:Loc Role_Server}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Role}" Value="{x:Static fr:PcRole.Client}">
+                                    <Setter Property="Text" Value="{loc:Loc Role_Client}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Role}" Value="{x:Static fr:PcRole.Standalone}">
+                                    <Setter Property="Text" Value="{loc:Loc Role_Standalone}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <!-- Server search (only for "Connect to a server") -->
+                <ui:Card Visibility="{Binding IsClient, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Servers_Search}" Command="{Binding SearchCommand}"
+                                       Icon="{ui:SymbolIcon ArrowClockwise24}" />
+                            <TextBlock Text="{loc:Loc Servers_Found}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </DockPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0"
+                                    Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}">
+                            <ui:ProgressRing IsIndeterminate="True" Width="18" Height="18" />
+                            <TextBlock Text="{loc:Loc Servers_Searching}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <TextBlock Text="{loc:Loc Servers_None}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   Visibility="{Binding NoServersFound, Converter={StaticResource BoolToVisibility}}" />
+
+                        <ListBox ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServer}" Margin="0,8,0,0"
+                                 MaxHeight="220">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <ui:SymbolIcon Symbol="Server24" Margin="0,0,8,0" />
+                                        <TextBlock Text="{Binding Info.ServerName}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding AnsweredFrom, StringFormat='  ·  {0}'}" />
+                                        <TextBlock Text="{Binding Info.Port, StringFormat=':{0}'}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <TextBlock Text="{loc:Loc Servers_Manual}" Margin="0,12,0,4" />
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Servers_Check}" Margin="8,0,0,0"
+                                       Command="{Binding CheckManualCommand}" />
+                            <ui:TextBox Text="{Binding ManualAddress, UpdateSourceTrigger=PropertyChanged}"
+                                        PlaceholderText="192.168.1.20:5080" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding ManualError}" Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                                   Margin="0,4,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ui:Card>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer actions -->
+        <Border Grid.Row="1" Padding="16,10" BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+            <DockPanel>
+                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Common_Next}" Appearance="Primary" MinWidth="120"
+                           Command="{Binding NextCommand}" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0">
+                        <ui:ProgressRing.Style>
+                            <Style TargetType="ui:ProgressRing">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SetupProgress}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:ProgressRing.Style>
+                    </ui:ProgressRing>
+                    <TextBlock Text="{Binding SetupProgress}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <TextBlock Text="{Binding NextError}" Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                               VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

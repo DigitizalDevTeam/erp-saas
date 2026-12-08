@@ -1,0 +1,52 @@
+﻿<ui:FluentWindow x:Class="ErpPos.Desktop.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:fr="clr-namespace:ErpPos.Desktop.FirstRun"
+                 xmlns:setup="clr-namespace:ErpPos.Desktop.Setup"
+                 xmlns:login="clr-namespace:ErpPos.Desktop.Login"
+                 xmlns:pairing="clr-namespace:ErpPos.Desktop.Pairing"
+                 xmlns:shell="clr-namespace:ErpPos.Desktop.Shell"
+                 xmlns:pages="clr-namespace:ErpPos.Desktop.Pages"
+                 Title="ERP SAAS CASHIER APP"
+                 Width="1100" Height="720" MinWidth="720" MinHeight="560"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica">
+    <ui:FluentWindow.Resources>
+        <!-- Page view model → view. New pages register here (later: modules register their own). -->
+        <DataTemplate DataType="{x:Type fr:FirstRunViewModel}"><fr:FirstRunView /></DataTemplate>
+        <DataTemplate DataType="{x:Type setup:SetupViewModel}"><setup:SetupView /></DataTemplate>
+        <DataTemplate DataType="{x:Type setup:RecoveryKeyViewModel}"><setup:RecoveryKeyView /></DataTemplate>
+        <DataTemplate DataType="{x:Type login:LoginViewModel}"><login:LoginView /></DataTemplate>
+        <DataTemplate DataType="{x:Type shell:AppShellViewModel}"><shell:AppShellView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:ServerSettingsViewModel}"><pages:ServerSettingsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:UsersViewModel}"><pages:UsersView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:RolesViewModel}"><pages:RolesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:SettingsViewModel}"><pages:SettingsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:AuditViewModel}"><pages:AuditView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:BackupsViewModel}"><pages:BackupsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:ProductsViewModel}"><pages:ProductsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:PosLauncherViewModel}"><pages:PosLauncherView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:PosHomeViewModel}"><pages:PosHomeView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:InventorySetupViewModel}"><pages:InventorySetupView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:PosSetupViewModel}"><pages:PosSetupView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:KitchenLauncherViewModel}"><pages:KitchenLauncherView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:PosShiftsViewModel}"><pages:PosShiftsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type login:ChangePinViewModel}"><login:ChangePinView /></DataTemplate>
+        <DataTemplate DataType="{x:Type login:RecoverPinViewModel}"><login:RecoverPinView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pairing:PairingViewModel}"><pairing:PairingView /></DataTemplate>
+    </ui:FluentWindow.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <ui:TitleBar Grid.Row="0" Title="ERP SAAS CASHIER APP" />
+        <!-- Language switch on every screen: in the title bar, left of the window buttons. -->
+        <shell:LanguageSwitcher Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,150,0"
+                                WindowChrome.IsHitTestVisibleInChrome="True" />
+        <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" Focusable="False" />
+    </Grid>
+</ui:FluentWindow>

@@ -1,0 +1,101 @@
+<UserControl x:Class="ErpPos.Desktop.Pages.RolesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:ErpPos.Desktop.Localization"
+             xmlns:shell="clr-namespace:ErpPos.Desktop.Shell">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <shell:LocKeyConverter x:Key="LocKey" />
+        <shell:RoleNameConverter x:Key="RoleName" />
+        <shell:InverseBoolConverter x:Key="InverseBool" />
+        <CollectionViewSource x:Key="RowsView" Source="{Binding Rows}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="ModuleKey" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+    </UserControl.Resources>
+
+    <Grid Margin="{StaticResource Page.Padding}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Roles -->
+        <ListBox Grid.Column="0" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource SoftListItem}">
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Code}" />
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Height="28" VerticalAlignment="Center" Padding="0,5,0,0" FontWeight="SemiBold">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource RoleName}"><Binding Path="Code" /><Binding Path="Name" /><Binding Path="Culture" Source="{x:Static loc:LocalizationManager.Instance}" /></MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Permission matrix -->
+        <DockPanel Grid.Column="1" Margin="16,0,0,0" Visibility="{Binding HasRole, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <ui:Button Content="{loc:Loc Roles_TestApproval}" Icon="{ui:SymbolIcon ShieldCheckmark24}" Margin="0,0,8,0"
+                               Command="{Binding TestApprovalCommand}"
+                               Visibility="{Binding ShowTestApproval, Converter={StaticResource BoolToVisibility}}" />
+                    <ui:Button Content="{loc:Loc Common_Save}" Appearance="Primary" MinWidth="110" Command="{Binding SaveCommand}"
+                               IsEnabled="{Binding IsAdminRole, Converter={StaticResource InverseBool}}" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc Roles_Help}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{loc:Loc Roles_AdminFixed}" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                               Visibility="{Binding IsAdminRole, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding Message}" Margin="0,4,0,0" Foreground="{DynamicResource SystemFillColorSuccessBrush}" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Column titles: the action, then what this role may do -->
+            <Border DockPanel.Dock="Top" Style="{StaticResource TableHeader}" Margin="0,0,12,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Col_Allowed}" Style="{StaticResource Th}" Width="190" Margin="0" />
+                    <TextBlock Text="{loc:Loc Col_Action}" Style="{StaticResource Th}" Margin="0" />
+                </DockPanel>
+            </Border>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Source={StaticResource RowsView}}" Margin="0,0,12,0">
+                <ItemsControl.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{loc:LocKey Name}" FontWeight="SemiBold"
+                                           Margin="0,12,0,4" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                    </GroupStyle>
+                </ItemsControl.GroupStyle>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel MinHeight="{StaticResource Row.Compact}" Margin="0,2">
+                            <ComboBox DockPanel.Dock="Right" Width="190" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}"
+                                      IsEnabled="{Binding IsEditable}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{loc:LocKey LabelKey}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock Text="{loc:LocKey LabelKey}" VerticalAlignment="Center"
+                                       TextWrapping="Wrap" Margin="0,0,12,0" />
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>

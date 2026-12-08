@@ -1,0 +1,80 @@
+<Window x:Class="ErpPos.ServerTray.ManagerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="560" SizeToContent="Height" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/app.ico" Background="#F7F8FA" FontFamily="Segoe UI" FontSize="13">
+    <Window.Resources>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#5F6B7A" />
+            <Setter Property="Margin" Value="0,5,16,5" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style x:Key="Value" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,5" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="16,7" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="MinWidth" Value="96" />
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="20">
+        <!-- Header: big status -->
+        <Border Background="White" CornerRadius="8" Padding="16" BorderBrush="#E3E6EA" BorderThickness="1">
+            <DockPanel>
+                <Ellipse x:Name="StateDot" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Fill="Gray" />
+                <StackPanel>
+                    <TextBlock x:Name="TitleText" FontSize="12" Foreground="#5F6B7A" />
+                    <TextBlock x:Name="StateText" FontSize="20" FontWeight="SemiBold" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Details -->
+        <Border Background="White" CornerRadius="8" Padding="16" Margin="0,12,0,0" BorderBrush="#E3E6EA" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="LServer" Grid.Row="0" Style="{StaticResource Label}" />
+                <TextBlock x:Name="VServer" Grid.Row="0" Grid.Column="1" Style="{StaticResource Value}" />
+                <TextBlock x:Name="LDatabase" Grid.Row="1" Style="{StaticResource Label}" />
+                <TextBlock x:Name="VDatabase" Grid.Row="1" Grid.Column="1" Style="{StaticResource Value}" />
+                <TextBlock x:Name="LApi" Grid.Row="2" Style="{StaticResource Label}" />
+                <TextBlock x:Name="VApi" Grid.Row="2" Grid.Column="1" Style="{StaticResource Value}" />
+                <TextBlock x:Name="LName" Grid.Row="3" Style="{StaticResource Label}" />
+                <TextBlock x:Name="VName" Grid.Row="3" Grid.Column="1" Style="{StaticResource Value}" />
+                <TextBlock x:Name="LVersion" Grid.Row="4" Style="{StaticResource Label}" />
+                <TextBlock x:Name="VVersion" Grid.Row="4" Grid.Column="1" Style="{StaticResource Value}" />
+                <TextBlock x:Name="LPort" Grid.Row="5" Style="{StaticResource Label}" />
+                <TextBlock x:Name="VPort" Grid.Row="5" Grid.Column="1" Style="{StaticResource Value}" FontFamily="Consolas" />
+                <TextBlock x:Name="LAddresses" Grid.Row="6" Style="{StaticResource Label}" />
+                <TextBlock x:Name="VAddresses" Grid.Row="6" Grid.Column="1" Style="{StaticResource Value}" FontFamily="Consolas" />
+                <TextBlock x:Name="LSince" Grid.Row="7" Style="{StaticResource Label}" />
+                <TextBlock x:Name="VSince" Grid.Row="7" Grid.Column="1" Style="{StaticResource Value}" />
+            </Grid>
+        </Border>
+
+        <TextBlock x:Name="HintText" Margin="2,12,0,0" TextWrapping="Wrap" Foreground="#5F6B7A" />
+
+        <!-- Actions -->
+        <WrapPanel Margin="0,12,0,0">
+            <Button x:Name="StartButton" Click="OnStart" />
+            <Button x:Name="StopButton" Click="OnStop" />
+            <Button x:Name="RestartButton" Click="OnRestart" />
+            <Button x:Name="RefreshButton" Click="OnRefresh" />
+        </WrapPanel>
+        <WrapPanel Margin="0,8,0,0">
+            <Button x:Name="LogsButton" Click="OnLogs" />
+            <Button x:Name="DataButton" Click="OnData" />
+        </WrapPanel>
+    </StackPanel>
+</Window>

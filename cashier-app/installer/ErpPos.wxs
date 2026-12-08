@@ -1,0 +1,93 @@
+<!--
+  ERPPOS-Setup.msi (WiX v5). Installs the program files on every PC: the app, the server (Hub),
+  the server setup helper and MariaDB. The database and the Windows services are only created on
+  the PC that becomes the server, by the app's first-run screen (setup\ErpPos.ServerSetup.exe).
+  Built by installer\build.ps1, which passes the folders below as -d variables.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="ERPPOS"
+           Manufacturer="ERPPOS"
+           Version="$(var.Version)"
+           UpgradeCode="6C1D4E0A-5B7F-4F2C-9E21-3A8D9B0C7E51"
+           Scope="perMachine"
+           Compressed="yes">
+
+    <!-- Newer versions replace older ones; never install an older one over a newer. -->
+    <MajorUpgrade DowngradeErrorMessage="A newer version of ERPPOS is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="$(var.AppDir)\ErpPos.Desktop.exe" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPHELPLINK" Value="https://erppos.local/help" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <ui:WixUI Id="WixUI_InstallDir" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.SourceDir)\license.rtf" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="ERPPOS">
+        <Directory Id="AppFolder" Name="app" />
+        <Directory Id="HubFolder" Name="hub" />
+        <Directory Id="SetupFolder" Name="setup" />
+        <Directory Id="MariaDbFolder" Name="mariadb" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="Main" Title="ERPPOS" Level="1" ConfigurableDirectory="INSTALLFOLDER" AllowAbsent="no">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentGroupRef Id="HubFiles" />
+      <ComponentGroupRef Id="SetupFiles" />
+      <ComponentGroupRef Id="MariaDbFiles" />
+      <ComponentRef Id="Shortcuts" />
+      <ComponentRef Id="ServiceStop" />
+    </Feature>
+
+    <ComponentGroup Id="AppFiles" Directory="AppFolder">
+      <Files Include="$(var.AppDir)\**" />
+    </ComponentGroup>
+    <ComponentGroup Id="HubFiles" Directory="HubFolder">
+      <Files Include="$(var.HubDir)\**" />
+    </ComponentGroup>
+    <ComponentGroup Id="SetupFiles" Directory="SetupFolder">
+      <Component Id="ServerSetupExe">
+        <File Id="ServerSetupExe" Source="$(var.SetupDir)\ErpPos.ServerSetup.exe" KeyPath="yes" />
+      </Component>
+      <Files Include="$(var.SetupDir)\**">
+        <Exclude Files="$(var.SetupDir)\ErpPos.ServerSetup.exe" />
+      </Files>
+    </ComponentGroup>
+    <ComponentGroup Id="MariaDbFiles" Directory="MariaDbFolder">
+      <Files Include="$(var.MariaDbDir)\**" />
+    </ComponentGroup>
+
+    <!-- Start menu + desktop shortcut to the app. -->
+    <Component Id="Shortcuts" Directory="INSTALLFOLDER" Guid="5E0B3C21-8F4A-4D6E-A1B7-2C9D0E3F4A56">
+      <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="ERPPOS" Target="[AppFolder]ErpPos.Desktop.exe"
+                WorkingDirectory="AppFolder" Icon="AppIcon" />
+      <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="ERPPOS" Target="[AppFolder]ErpPos.Desktop.exe"
+                WorkingDirectory="AppFolder" Icon="AppIcon" />
+      <RegistryValue Root="HKLM" Key="Software\ERPPOS" Name="InstallFolder" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+    </Component>
+
+    <!-- On a server PC the services run from these folders: stop them before files are replaced or removed. -->
+    <Component Id="ServiceStop" Directory="INSTALLFOLDER" Guid="9A7C2E14-3B5D-4F68-8E90-1D2C3B4A5F67">
+      <RegistryValue Root="HKLM" Key="Software\ERPPOS" Name="ServiceControl" Type="integer" Value="1" KeyPath="yes" />
+      <ServiceControl Id="StopHub" Name="ErpPosHub" Stop="both" Wait="yes" />
+      <ServiceControl Id="StopDatabase" Name="ErpPosMariaDB" Stop="both" Wait="yes" />
+    </Component>
+
+    <!-- After an install/upgrade: start the services again if this PC is a server. -->
+    <CustomAction Id="ErpPosStartServices" FileRef="ServerSetupExe" ExeCommand="start-services"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <!-- On uninstall (not upgrade): remove services and firewall rules; data and backups stay in ProgramData. -->
+    <CustomAction Id="ErpPosRemoveServer" FileRef="ServerSetupExe" ExeCommand="uninstall-server"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="ErpPosStartServices" After="InstallFiles" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="ErpPosRemoveServer" Before="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

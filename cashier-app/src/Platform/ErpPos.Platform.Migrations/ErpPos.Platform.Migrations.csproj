@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Schema/ is EF-generated; the POS baseline is one large migration with repeated index column arrays. -->
+    <NoWarn>$(NoWarn);CA1861</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ErpPos.Platform.Data\ErpPos.Platform.Data.csproj" />
+    <ProjectReference Include="..\..\Modules\Settings\ErpPos.Settings.Infrastructure\ErpPos.Settings.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Identity\ErpPos.Identity.Infrastructure\ErpPos.Identity.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Inventory\ErpPos.Inventory.Infrastructure\ErpPos.Inventory.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Sales\ErpPos.Sales.Infrastructure\ErpPos.Sales.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Treasury\ErpPos.Treasury.Infrastructure\ErpPos.Treasury.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

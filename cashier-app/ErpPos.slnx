@@ -1,0 +1,57 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Apps/">
+    <Project Path="src/Apps/ErpPos.Desktop/ErpPos.Desktop.csproj" />
+    <Project Path="src/Apps/ErpPos.ServerSetup/ErpPos.ServerSetup.csproj" />
+    <Project Path="src/Apps/ErpPos.ServerTray/ErpPos.ServerTray.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/ErpPos.Identity.Api/ErpPos.Identity.Api.csproj" />
+    <Project Path="src/Modules/Identity/ErpPos.Identity.Application/ErpPos.Identity.Application.csproj" />
+    <Project Path="src/Modules/Identity/ErpPos.Identity.Contracts/ErpPos.Identity.Contracts.csproj" />
+    <Project Path="src/Modules/Identity/ErpPos.Identity.Domain/ErpPos.Identity.Domain.csproj" />
+    <Project Path="src/Modules/Identity/ErpPos.Identity.Infrastructure/ErpPos.Identity.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Inventory/">
+    <Project Path="src/Modules/Inventory/ErpPos.Inventory.Api/ErpPos.Inventory.Api.csproj" />
+    <Project Path="src/Modules/Inventory/ErpPos.Inventory.Contracts/ErpPos.Inventory.Contracts.csproj" />
+    <Project Path="src/Modules/Inventory/ErpPos.Inventory.Domain/ErpPos.Inventory.Domain.csproj" />
+    <Project Path="src/Modules/Inventory/ErpPos.Inventory.Infrastructure/ErpPos.Inventory.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Sales/">
+    <Project Path="src/Modules/Sales/ErpPos.Sales.Api/ErpPos.Sales.Api.csproj" />
+    <Project Path="src/Modules/Sales/ErpPos.Sales.Contracts/ErpPos.Sales.Contracts.csproj" />
+    <Project Path="src/Modules/Sales/ErpPos.Sales.Domain/ErpPos.Sales.Domain.csproj" />
+    <Project Path="src/Modules/Sales/ErpPos.Sales.Infrastructure/ErpPos.Sales.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Treasury/">
+    <Project Path="src/Modules/Treasury/ErpPos.Treasury.Api/ErpPos.Treasury.Api.csproj" />
+    <Project Path="src/Modules/Treasury/ErpPos.Treasury.Contracts/ErpPos.Treasury.Contracts.csproj" />
+    <Project Path="src/Modules/Treasury/ErpPos.Treasury.Domain/ErpPos.Treasury.Domain.csproj" />
+    <Project Path="src/Modules/Treasury/ErpPos.Treasury.Infrastructure/ErpPos.Treasury.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Settings/">
+    <Project Path="src/Modules/Settings/ErpPos.Settings.Api/ErpPos.Settings.Api.csproj" />
+    <Project Path="src/Modules/Settings/ErpPos.Settings.Contracts/ErpPos.Settings.Contracts.csproj" />
+    <Project Path="src/Modules/Settings/ErpPos.Settings.Domain/ErpPos.Settings.Domain.csproj" />
+    <Project Path="src/Modules/Settings/ErpPos.Settings.Infrastructure/ErpPos.Settings.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Platform/">
+    <Project Path="src/Platform/ErpPos.Platform.Client/ErpPos.Platform.Client.csproj" />
+    <Project Path="src/Platform/ErpPos.Platform.Contracts/ErpPos.Platform.Contracts.csproj" />
+    <Project Path="src/Platform/ErpPos.Platform.Data/ErpPos.Platform.Data.csproj" />
+    <Project Path="src/Platform/ErpPos.Platform.Documents/ErpPos.Platform.Documents.csproj" />
+    <Project Path="src/Platform/ErpPos.Platform.Hub/ErpPos.Platform.Hub.csproj" />
+    <Project Path="src/Platform/ErpPos.Platform.Migrations/ErpPos.Platform.Migrations.csproj" />
+    <Project Path="src/Platform/ErpPos.SharedKernel/ErpPos.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ErpPos.Desktop.Tests/ErpPos.Desktop.Tests.csproj" />
+    <Project Path="tests/ErpPos.Identity.Tests/ErpPos.Identity.Tests.csproj" />
+    <Project Path="tests/ErpPos.Inventory.Tests/ErpPos.Inventory.Tests.csproj" />
+    <Project Path="tests/ErpPos.Sales.Tests/ErpPos.Sales.Tests.csproj" />
+    <Project Path="tests/ErpPos.Settings.Tests/ErpPos.Settings.Tests.csproj" />
+    <Project Path="tests/ErpPos.SharedKernel.Tests/ErpPos.SharedKernel.Tests.csproj" />
+  </Folder>
+</Solution>
