@@ -133,6 +133,7 @@
 ---
 
 ## P3: Restaurant POS + production screen parity
+n> Control-by-control checklist and work list: [RESTAURANT-PARITY.md](RESTAURANT-PARITY.md).
 
 **Goal:** the Restaurant POS and the production screen do everything erp-saas `pos-restaurant` and `pos-production` do (plan §4.3, §4.4), live across many PCs.
 
