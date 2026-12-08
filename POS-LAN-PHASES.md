@@ -34,6 +34,7 @@
 - [x] Desktop: remove ~20 back-office pages; new short menu
 - [x] New clean schema: one migration `PosBaseline` (89 tables), database `erppos_pos`
 - [x] **This PC opens** setting: Menu / Retail POS / Restaurant POS / Production screen. The PC opens that screen full screen after login.
+- [x] **POS Home** screen after login: two big buttons, **Retail POS** and **Restaurant POS**, each opening its full-screen window; below them Production screen (if allowed), Admin menu (admins) and Switch user
 - [x] App renamed **ERP SAAS CASHIER APP** (window titles, messages, texts EN/PT, product name)
 - [x] Dev overrides `ERPPOS_DESKTOP_DIR` and `ERPPOS_HUB_PORT`, so a dev build runs next to an installed copy
 - [x] **Server tray app** (`ErpPos.ServerTray`): icon in the notification area (hidden icons) whose colour shows the server state (green running, amber starting/stopping, red stopped, grey not installed); a balloon warns when the server stops; menu and **Server Manager** window with Start / Stop / Restart, service and database status, server answers (ms), name, version, port, addresses for other PCs, running since, logs and data folders, Open cashier app, Start with Windows

@@ -139,7 +139,7 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
                 }
                 else
                 {
-                    shell.Navigate<AppShellViewModel>();
+                    shell.Navigate<Pages.PosHomeViewModel>();
                     screens.OpenForThisPc(); // a till or production screen goes straight into its screen
                 }
                 return;

@@ -2477,4 +2477,8 @@
   <data name="DeviceScreen_restaurant" xml:space="preserve"><value>POS Restaurante</value></data>
   <data name="DeviceScreen_production" xml:space="preserve"><value>Ecrã de produção (cozinha / bar)</value></data>
   <data name="DeviceScreen_Saved" xml:space="preserve"><value>Guardado. Aplica-se a partir do próximo login.</value></data>
+  <data name="PosHome_Choose" xml:space="preserve"><value>Escolha o ecrã</value></data>
+  <data name="PosHome_RetailHint" xml:space="preserve"><value>Balcão: ler e vender</value></data>
+  <data name="PosHome_RestaurantHint" xml:space="preserve"><value>Mesas, pedidos e cozinha</value></data>
+  <data name="PosHome_AdminMenu" xml:space="preserve"><value>Menu de administração</value></data>
 </root>

@@ -2477,4 +2477,8 @@
   <data name="DeviceScreen_restaurant" xml:space="preserve"><value>Restaurant POS</value></data>
   <data name="DeviceScreen_production" xml:space="preserve"><value>Production screen (kitchen / bar)</value></data>
   <data name="DeviceScreen_Saved" xml:space="preserve"><value>Saved. It applies from the next login.</value></data>
+  <data name="PosHome_Choose" xml:space="preserve"><value>Choose the screen</value></data>
+  <data name="PosHome_RetailHint" xml:space="preserve"><value>Shop counter: scan and sell</value></data>
+  <data name="PosHome_RestaurantHint" xml:space="preserve"><value>Tables, orders and kitchen</value></data>
+  <data name="PosHome_AdminMenu" xml:space="preserve"><value>Admin menu</value></data>
 </root>

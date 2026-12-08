@@ -91,6 +91,7 @@ public partial class App : Application
                 services.AddSingleton<Pages.PosViewModel>(); // one per PC: the cart and parked carts survive leaving the page
                 services.AddSingleton<Pages.PosWindowService>();
                 services.AddTransient<Pages.PosLauncherViewModel>();
+                services.AddTransient<Pages.PosHomeViewModel>();
                 services.AddSingleton<Pages.KitchenViewModel>();
                 services.AddSingleton<Pages.KitchenWindowService>();
                 services.AddTransient<Pages.KitchenLauncherViewModel>();

@@ -28,6 +28,7 @@
         <DataTemplate DataType="{x:Type pages:BackupsViewModel}"><pages:BackupsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:ProductsViewModel}"><pages:ProductsView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:PosLauncherViewModel}"><pages:PosLauncherView /></DataTemplate>
+        <DataTemplate DataType="{x:Type pages:PosHomeViewModel}"><pages:PosHomeView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:InventorySetupViewModel}"><pages:InventorySetupView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:PosSetupViewModel}"><pages:PosSetupView /></DataTemplate>
         <DataTemplate DataType="{x:Type pages:KitchenLauncherViewModel}"><pages:KitchenLauncherView /></DataTemplate>
