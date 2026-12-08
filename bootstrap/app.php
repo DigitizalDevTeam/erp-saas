@@ -29,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'XSS' => \App\Http\Middleware\XSS::class,
             'revalidate' => \App\Http\Middleware\RevalidateBackHistory::class,
             'pusher' => \App\Http\Middleware\pusherConfig::class,
+            'pos.hub' => \App\Http\Middleware\PosHubAuthenticate::class,
         ]);
 
         // middlewareGroups / Group Middleware

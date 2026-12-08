@@ -1,0 +1,311 @@
+<?php
+
+namespace App\Http\Controllers\Api\PosSync;
+
+use App\Http\Controllers\Controller;
+use App\Models\PosHub;
+use App\Models\PosHubDevice;
+use App\Models\PosHubPairingCode;
+use App\Models\User;
+use App\Services\PosSync\PosSyncEntities;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * api/pos-sync/v1 — the ERP SAAS CASHIER APP Server PC ("hub").
+ *
+ * pair → token; heartbeat (with its PCs) → revocations; bootstrap / changes / ids → master data;
+ * stock → quantities; auth/verify → online password check for a first login.
+ */
+class PosSyncController extends Controller
+{
+    // ---- pairing --------------------------------------------------------------------------------
+
+    public function pair(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'code' => 'required|string|max:20',
+            'machine_name' => 'nullable|string|max:120',
+            'app_version' => 'nullable|string|max:50',
+        ]);
+
+        $result = DB::transaction(function () use ($data) {
+            $code = PosHubPairingCode::where('code_hash', PosHubPairingCode::hashCode($data['code']))->lockForUpdate()->first();
+            if (! $code || ! $code->isUsable()) {
+                return null;
+            }
+
+            $hub = $code->pos_hub_id ? PosHub::where('id', $code->pos_hub_id)->where('created_by', $code->created_by)->first() : null;
+            if ($hub) {
+                // Replace server: the old PC's token stops working, the new one takes over the same hub.
+                $hub->tokens()->delete();
+                $hub->fill(['revoked_at' => null]);
+            } else {
+                $hub = new PosHub(['created_by' => $code->created_by]);
+            }
+            $hub->fill([
+                'name' => $code->name,
+                'branch_ids' => $code->branch_ids,
+                'machine_name' => $data['machine_name'] ?? null,
+                'app_version' => $data['app_version'] ?? null,
+                'paired_at' => now(),
+                'last_heartbeat_at' => now(),
+                'paired_by' => $code->issued_by,
+            ])->save();
+
+            $code->update(['used_at' => now(), 'pos_hub_id' => $hub->id]);
+            $token = $hub->createToken('pos-hub '.$hub->name, [PosHub::ABILITY])->plainTextToken;
+
+            return [$hub, $token];
+        });
+
+        if ($result === null) {
+            return response()->json(['error' => 'pair.invalid_code', 'message' => 'The pairing code is wrong, already used or expired.'], 422);
+        }
+
+        [$hub, $token] = $result;
+
+        return response()->json([
+            'hub_id' => $hub->id,
+            'token' => $token,
+            'company' => $this->company($hub),
+            'branches' => DB::table('branches')->where('created_by', $hub->created_by)->whereIn('id', $hub->branchIds() ?: [0])->get(['id', 'name']),
+            'entities' => PosSyncEntities::names(),
+            'server_time' => now()->toIso8601String(),
+        ]);
+    }
+
+    public function heartbeat(Request $request): JsonResponse
+    {
+        $hub = $this->hub($request);
+        $data = $request->validate([
+            'app_version' => 'nullable|string|max:50',
+            'queue_size' => 'nullable|integer|min:0',
+            'last_error' => 'nullable|string|max:2000',
+            'devices' => 'nullable|array|max:500',
+            'devices.*.device_uid' => 'required|string|max:64',
+            'devices.*.app_id' => 'nullable|string|max:16',
+            'devices.*.name' => 'required|string|max:120',
+            'devices.*.type' => 'required|string|in:'.implode(',', PosHubDevice::TYPES),
+            'devices.*.branch_id' => 'nullable|integer',
+            'devices.*.zones' => 'nullable|array',
+            'devices.*.status' => 'nullable|string|in:online,offline',
+            'devices.*.app_version' => 'nullable|string|max:50',
+            'devices.*.last_seen_at' => 'nullable|date',
+        ]);
+
+        $hub->fill([
+            'app_version' => $data['app_version'] ?? $hub->app_version,
+            'queue_size' => $data['queue_size'] ?? 0,
+            'last_error' => $data['last_error'] ?? null,
+            'last_heartbeat_at' => now(),
+        ])->save();
+
+        foreach ($data['devices'] ?? [] as $d) {
+            $branchId = isset($d['branch_id']) && in_array((int) $d['branch_id'], $hub->branchIds(), true) ? (int) $d['branch_id'] : null;
+            PosHubDevice::updateOrCreate(
+                ['pos_hub_id' => $hub->id, 'device_uid' => $d['device_uid']],
+                [
+                    'created_by' => $hub->created_by,
+                    'app_id' => $d['app_id'] ?? null,
+                    'name' => $d['name'],
+                    'type' => $d['type'],
+                    'branch_id' => $branchId,
+                    'zones' => $d['zones'] ?? null,
+                    'status' => $d['status'] ?? 'online',
+                    'app_version' => $d['app_version'] ?? null,
+                    'last_seen_at' => isset($d['last_seen_at']) ? Carbon::parse($d['last_seen_at']) : now(),
+                ]
+            );
+        }
+
+        $devices = PosHubDevice::where('pos_hub_id', $hub->id)->get(['device_uid', 'name', 'revoked_at']);
+
+        return response()->json([
+            'server_time' => now()->toIso8601String(),
+            'branches' => $hub->branchIds(),
+            // Revoked in ERP SaaS → the hub logs that PC out at once. Renames come down too.
+            'revoked_devices' => $devices->whereNotNull('revoked_at')->pluck('device_uid')->values(),
+            'device_names' => $devices->whereNull('revoked_at')->mapWithKeys(fn ($d) => [$d->device_uid => $d->name]),
+        ]);
+    }
+
+    // ---- master data ----------------------------------------------------------------------------
+
+    public function bootstrap(Request $request): JsonResponse
+    {
+        $hub = $this->hub($request);
+        [$entity, $q] = $this->entityQuery($request, $hub);
+        if ($q === null) {
+            return $this->unknownEntity($entity);
+        }
+
+        $perPage = $this->perPage($request);
+        $afterId = (int) $request->query('after_id', 0);
+        $table = PosSyncEntities::table($entity);
+        if ($soft = PosSyncEntities::softDeleteColumn($entity)) {
+            $q->whereNull($table.'.'.$soft);
+        }
+
+        $rows = $q->where($table.'.id', '>', $afterId)->orderBy($table.'.id')->limit($perPage + 1)->get();
+        $more = $rows->count() > $perPage;
+        $rows = $rows->take($perPage)->values();
+
+        return response()->json([
+            'entity' => $entity,
+            'rows' => PosSyncEntities::enrich($entity, $rows),
+            'has_more' => $more,
+            'next_after_id' => $rows->last()->id ?? $afterId,
+            // Start /changes from here once the snapshot is complete.
+            'cursor' => $this->cursor(now()->subSeconds(PosSyncEntities::LAG_SECONDS), 0),
+        ]);
+    }
+
+    public function changes(Request $request): JsonResponse
+    {
+        $hub = $this->hub($request);
+        [$entity, $q] = $this->entityQuery($request, $hub);
+        if ($q === null) {
+            return $this->unknownEntity($entity);
+        }
+        if (! PosSyncEntities::hasTimestamps($entity)) {
+            return response()->json(['error' => 'sync.no_cursor', 'message' => "Entity {$entity} has no updated_at: use bootstrap."], 422);
+        }
+
+        [$since, $sinceId] = $this->parseCursor((string) $request->query('cursor', ''));
+        $table = PosSyncEntities::table($entity);
+        $perPage = $this->perPage($request);
+
+        $rows = $q->where(function ($w) use ($table, $since, $sinceId) {
+            $w->where($table.'.updated_at', '>', $since)
+                ->orWhere(fn ($e) => $e->where($table.'.updated_at', '=', $since)->where($table.'.id', '>', $sinceId));
+        })->orderBy($table.'.updated_at')->orderBy($table.'.id')->limit($perPage + 1)->get();
+
+        $more = $rows->count() > $perPage;
+        $rows = $rows->take($perPage)->values();
+        $last = $rows->last();
+
+        if ($more) {
+            $next = $this->cursor(Carbon::parse($last->updated_at), (int) $last->id);
+        } else {
+            // Caught up: never move past now − lag, so late commits are sent next time (the hub upserts by id).
+            $safe = now()->subSeconds(PosSyncEntities::LAG_SECONDS);
+            $lastAt = $last ? Carbon::parse($last->updated_at) : $since;
+            $next = $lastAt->lt($safe) ? $this->cursor($lastAt, (int) ($last->id ?? $sinceId)) : $this->cursor($safe->max($since), $safe->gt($since) ? 0 : $sinceId);
+        }
+
+        return response()->json([
+            'entity' => $entity,
+            'rows' => PosSyncEntities::enrich($entity, $rows),
+            'has_more' => $more,
+            'cursor' => $next,
+        ]);
+    }
+
+    public function ids(Request $request): JsonResponse
+    {
+        $hub = $this->hub($request);
+        [$entity, $q] = $this->entityQuery($request, $hub);
+        if ($q === null) {
+            return $this->unknownEntity($entity);
+        }
+        $table = PosSyncEntities::table($entity);
+        if ($soft = PosSyncEntities::softDeleteColumn($entity)) {
+            $q->whereNull($table.'.'.$soft);
+        }
+
+        return response()->json(['entity' => $entity, 'ids' => $q->orderBy($table.'.id')->pluck($table.'.id')]);
+    }
+
+    public function stock(Request $request): JsonResponse
+    {
+        $hub = $this->hub($request);
+        $branchId = $request->query('branch_id');
+        $branches = $branchId !== null ? array_values(array_intersect([(int) $branchId], $hub->branchIds())) : $hub->branchIds();
+        $warehouses = DB::table('warehouses')->where('created_by', $hub->created_by)->whereIn('branch_id', $branches ?: [0])->pluck('id');
+
+        $rows = DB::table('warehouse_products')->where('created_by', $hub->created_by)->whereIn('warehouse_id', $warehouses)
+            ->orderBy('id')->get(['warehouse_id', 'product_id', 'product_variant_id', 'quantity', 'updated_at']);
+
+        return response()->json(['server_time' => now()->toIso8601String(), 'rows' => $rows]);
+    }
+
+    public function verify(Request $request): JsonResponse
+    {
+        $hub = $this->hub($request);
+        $data = $request->validate(['email' => 'required|string|max:255', 'password' => 'required|string|max:255']);
+
+        $user = User::where('email', $data['email'])
+            ->where(fn ($w) => $w->where('created_by', $hub->created_by)->orWhere('id', $hub->created_by))
+            ->first();
+        $ok = $user && (int) ($user->is_active ?? 1) === 1 && (int) ($user->is_enable_login ?? 1) === 1
+            && ! empty($user->password) && Hash::check($data['password'], $user->password);
+
+        if (! $ok) {
+            return response()->json(['error' => 'auth.failed', 'message' => 'Wrong email or password.'], 422);
+        }
+
+        $row = DB::table('users')->where('id', $user->id)->get(['id', 'name', 'email', 'type', 'password', ...(Schema::hasColumn('users', 'pos_pin_hash') ? ['pos_pin_hash'] : [])]);
+
+        return response()->json(['user' => PosSyncEntities::enrich('users', $row)->first()]);
+    }
+
+    // ---- helpers --------------------------------------------------------------------------------
+
+    private function hub(Request $request): PosHub
+    {
+        return $request->attributes->get('posHub');
+    }
+
+    /** @return array{0: string, 1: ?\Illuminate\Database\Query\Builder} */
+    private function entityQuery(Request $request, PosHub $hub): array
+    {
+        $entity = (string) $request->query('entity', '');
+
+        return [$entity, PosSyncEntities::exists($entity) ? PosSyncEntities::query($entity, $hub) : null];
+    }
+
+    private function unknownEntity(string $entity): JsonResponse
+    {
+        return response()->json(['error' => 'sync.unknown_entity', 'message' => "Unknown entity [{$entity}].", 'entities' => PosSyncEntities::names()], 422);
+    }
+
+    private function perPage(Request $request): int
+    {
+        return max(1, min(PosSyncEntities::MAX_PAGE, (int) $request->query('per_page', 200)));
+    }
+
+    private function cursor(Carbon $at, int $id): string
+    {
+        // Same time zone as the stored updated_at values (config app.timezone).
+        return $at->copy()->setTimezone(config('app.timezone'))->format('Y-m-d H:i:s').'|'.$id;
+    }
+
+    /** @return array{0: Carbon, 1: int} */
+    private function parseCursor(string $cursor): array
+    {
+        if ($cursor === '' || ! str_contains($cursor, '|')) {
+            return [Carbon::createFromTimestampUTC(0), 0];
+        }
+        [$at, $id] = explode('|', $cursor, 2);
+        try {
+            return [Carbon::parse($at, config('app.timezone')), (int) $id];
+        } catch (\Throwable) {
+            return [Carbon::createFromTimestampUTC(0), 0];
+        }
+    }
+
+    private function company(PosHub $hub): array
+    {
+        $owner = DB::table('users')->where('id', $hub->created_by)->first(['id', 'name', 'email']);
+        $name = Schema::hasTable('settings')
+            ? DB::table('settings')->where('created_by', $hub->created_by)->where('name', 'company_name')->value('value')
+            : null;
+
+        return ['id' => (int) $hub->created_by, 'name' => $name ?: ($owner->name ?? ''), 'email' => $owner->email ?? null];
+    }
+}

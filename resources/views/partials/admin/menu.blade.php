@@ -1948,6 +1948,11 @@
                                         <a class="dash-link" href="{{ route('pos-restaurant-settings.index') }}">{{ __('Restaurant Settings') }}</a>
                                     </li>
                                     @endif
+                                    @if (\Auth::user()->can('manage pos') || \Auth::user()->type === 'company')
+                                    <li class="dash-item {{ Request::route()->getName() == 'pos-hubs.index' ? 'active' : '' }}">
+                                        <a class="dash-link" href="{{ route('pos-hubs.index') }}">{{ __('LAN servers') }}</a>
+                                    </li>
+                                    @endif
                                     @if (menu_can('menu.pos_system.restaurant.reports'))
                                     <li class="dash-item {{ Request::route()->getName() == 'report.restaurant.index' ? 'active' : '' }}">
                                         <a class="dash-link" href="{{ route('report.restaurant.index') }}">{{ __('Restaurant Reports') }}</a>

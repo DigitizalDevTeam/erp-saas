@@ -33,3 +33,17 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::post('stop-tracker', [ApiController::class, 'stopTracker']);
     Route::post('upload-photos', [ApiController::class, 'uploadImage']);
 });
+
+// ERP SAAS CASHIER APP — a shop's Server PC (hub) pairs with the company and downloads POS data.
+Route::prefix('pos-sync/v1')->group(function () {
+    Route::post('hubs/pair', [\App\Http\Controllers\Api\PosSync\PosSyncController::class, 'pair'])->middleware('throttle:10,1');
+
+    Route::middleware(['pos.hub', 'throttle:600,1'])->group(function () {
+        Route::post('hubs/heartbeat', [\App\Http\Controllers\Api\PosSync\PosSyncController::class, 'heartbeat']);
+        Route::get('bootstrap', [\App\Http\Controllers\Api\PosSync\PosSyncController::class, 'bootstrap']);
+        Route::get('changes', [\App\Http\Controllers\Api\PosSync\PosSyncController::class, 'changes']);
+        Route::get('ids', [\App\Http\Controllers\Api\PosSync\PosSyncController::class, 'ids']);
+        Route::get('stock', [\App\Http\Controllers\Api\PosSync\PosSyncController::class, 'stock']);
+        Route::post('auth/verify', [\App\Http\Controllers\Api\PosSync\PosSyncController::class, 'verify'])->middleware('throttle:30,1');
+    });
+});

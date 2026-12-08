@@ -2599,6 +2599,13 @@ Route::group(['middleware' => ['verified']], function () {
     Route::get('pos-audit-log', [PosAuditLogController::class, 'index'])->name('pos.audit-log.index')->middleware(['auth', 'XSS']);
     Route::get('pos-restaurant-settings', [\App\Http\Controllers\PosRestaurantSettingsController::class, 'index'])->name('pos-restaurant-settings.index')->middleware(['auth', 'XSS']);
     Route::post('pos-restaurant-settings', [\App\Http\Controllers\PosRestaurantSettingsController::class, 'store'])->name('pos-restaurant-settings.store')->middleware(['auth', 'XSS']);
+    // POS → LAN servers (ERP SAAS CASHIER APP Server PCs)
+    Route::get('pos-hubs', [\App\Http\Controllers\PosHubController::class, 'index'])->name('pos-hubs.index')->middleware(['auth', 'XSS']);
+    Route::post('pos-hubs', [\App\Http\Controllers\PosHubController::class, 'store'])->name('pos-hubs.store')->middleware(['auth', 'XSS']);
+    Route::post('pos-hubs/{hub}/replace', [\App\Http\Controllers\PosHubController::class, 'replace'])->name('pos-hubs.replace')->middleware(['auth', 'XSS']);
+    Route::post('pos-hubs/{hub}/revoke', [\App\Http\Controllers\PosHubController::class, 'revoke'])->name('pos-hubs.revoke')->middleware(['auth', 'XSS']);
+    Route::post('pos-hub-devices/{device}/revoke', [\App\Http\Controllers\PosHubController::class, 'revokeDevice'])->name('pos-hubs.devices.revoke')->middleware(['auth', 'XSS']);
+    Route::post('pos-hub-devices/{device}/rename', [\App\Http\Controllers\PosHubController::class, 'renameDevice'])->name('pos-hubs.devices.rename')->middleware(['auth', 'XSS']);
     Route::get('pos-production', [PosProductionController::class, 'index'])->name('pos.production.index')->middleware(['auth', 'XSS']);
     Route::patch('pos-production/line/{line}', [PosProductionController::class, 'updateLineStatus'])->name('pos.production.line.update')->middleware(['auth', 'XSS']);
     Route::post('pos-production/line/{line}/substitute', [PosProductionController::class, 'substituteLineIngredient'])->name('pos.production.line.substitute')->middleware(['auth', 'XSS']);
