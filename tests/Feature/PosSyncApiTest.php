@@ -335,7 +335,7 @@ class PosSyncApiTest extends TestCase
             ->assertStatus(403)->assertJson(['error' => 'pair.forbidden']);
 
         $r = $this->postJson('/api/pos-sync/v1/hubs/pair-login', ['email' => 'owner@sol.test', 'password' => 'secret', 'machine_name' => 'Caixa PC'])
-            ->assertOk()->assertJsonPath('company.id', self::COMPANY);
+            ->assertOk()->assertJsonPath('company.id', self::COMPANY)->assertJsonPath('user.id', self::COMPANY);
         $this->assertEqualsCanonicalizing([10, 11], collect($r->json('branches'))->pluck('id')->all()); // all of its own branches only
         $this->api($r->json('token'))->getJson('/api/pos-sync/v1/bootstrap?entity=branches')->assertOk();
         $this->assertSame('Caixa PC', PosHub::first()->name);

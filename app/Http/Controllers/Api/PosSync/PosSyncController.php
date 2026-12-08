@@ -109,8 +109,12 @@ class PosSyncController extends Controller
         $branchIds = DB::table('branches')->where('created_by', $companyId)->pluck('id')->all();
         [, $code] = PosHubPairingCode::issue($companyId, $data['machine_name'] ?? 'Server PC', $branchIds, $user->id);
         $request->merge(['code' => $code]);
+        $response = $this->pair($request);
 
-        return $this->pair($request);
+        // Who connected it: the server makes this person its first admin.
+        return $response->setData(array_merge((array) $response->getData(true), [
+            'user' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'lang' => $user->lang],
+        ]));
     }
 
     public function heartbeat(Request $request): JsonResponse
