@@ -1,0 +1,345 @@
+using System.Text.Json;
+using ErpPos.Identity.Application;
+using ErpPos.Identity.Domain;
+using ErpPos.Platform.Contracts;
+using ErpPos.Platform.Data;
+using ErpPos.Platform.Data.Platform;
+using ErpPos.Settings.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace ErpPos.Platform.Hub.Cloud;
+
+/// <summary>
+/// Keeps the Server PC in step with ERP SaaS (POS-LAN-PLAN §6, phase 1 = download):
+/// at start and every 60 s when paired — heartbeat (PCs up, revocations down), then each entity:
+/// first a full snapshot, afterwards only what changed. Stock every 5 minutes; every 6 hours the id
+/// lists, so rows hard-deleted in ERP SaaS are switched off here. With no internet nothing happens and
+/// the shop keeps selling from what it has; the next cycle catches up.
+/// </summary>
+public sealed partial class CloudSyncService(
+    IServiceScopeFactory scopes,
+    CloudLinkStore link,
+    CloudClient client,
+    ServerIdentity server,
+    ServerInfoProvider info,
+    ILogger<CloudSyncService> log) : BackgroundService
+{
+    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan StockInterval = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan ReconcileInterval = TimeSpan.FromHours(6);
+
+    private readonly SemaphoreSlim _wake = new(0);
+    private readonly SemaphoreSlim _running = new(1, 1);
+    private DateTime? _lastReconcileUtc;
+
+    public bool Online { get; private set; }
+
+    public bool Syncing { get; private set; }
+
+    public DateTime? LastPullAtUtc { get; private set; }
+
+    public DateTime? LastStockAtUtc { get; private set; }
+
+    public string? LastError { get; private set; }
+
+    /// <summary>Sync now (after pairing, or "Sync now" on the server page).</summary>
+    public void TriggerNow() => _wake.Release();
+
+    /// <summary>A new pairing: everything is downloaded again from the start.</summary>
+    public async Task ResetAsync(CancellationToken ct)
+    {
+        using var scope = scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ErpPosDbContext>();
+        await db.Set<CloudCursor>().ExecuteDeleteAsync(ct).ConfigureAwait(false);
+        (LastPullAtUtc, LastStockAtUtc, LastError, _lastReconcileUtc) = (null, null, null, null);
+    }
+
+    public override void Dispose()
+    {
+        _wake.Dispose();
+        _running.Dispose();
+        base.Dispose();
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            if (link.Current is not null)
+            {
+                await RunCycleAsync(stoppingToken).ConfigureAwait(false);
+            }
+
+            try
+            {
+                await _wake.WaitAsync(Interval, stoppingToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+        }
+    }
+
+    public async Task RunCycleAsync(CancellationToken ct)
+    {
+        var state = link.Current;
+        var token = link.Token;
+        if (state is null || token is null)
+        {
+            LastError = state is null ? null : "The ERP SaaS token can't be read on this PC: pair the server again.";
+            return;
+        }
+
+        if (!await _running.WaitAsync(0, ct).ConfigureAwait(false))
+        {
+            return; // a cycle is already running
+        }
+
+        Syncing = true;
+        try
+        {
+            await HeartbeatAsync(state, token, ct).ConfigureAwait(false);
+
+            var items = new Dictionary<string, object>(StringComparer.Ordinal);
+            foreach (var (entity, order) in Importers())
+            {
+                _ = order;
+                await PullEntityAsync(state, token, entity, items, ct).ConfigureAwait(false);
+            }
+
+            var now = DateTime.UtcNow;
+            if (LastStockAtUtc is null || now - LastStockAtUtc >= StockInterval)
+            {
+                await PullStockAsync(state, token, ct).ConfigureAwait(false);
+                LastStockAtUtc = now;
+            }
+
+            if (_lastReconcileUtc is null || now - _lastReconcileUtc >= ReconcileInterval)
+            {
+                await ReconcileAsync(state, token, ct).ConfigureAwait(false);
+                _lastReconcileUtc = now;
+            }
+
+            (Online, LastPullAtUtc, LastError) = (true, now, null);
+        }
+        catch (CloudException e)
+        {
+            Online = false;
+            LastError = e.Unauthorized ? "ERP SaaS refused this server (revoked or replaced): pair it again." : e.Message;
+            LogSkipped(log, e.Message);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            LastError = e.Message;
+            LogFailed(log, e);
+        }
+        finally
+        {
+            Syncing = false;
+            _running.Release();
+        }
+    }
+
+    public async Task<IReadOnlyList<CloudEntityStatusDto>> EntityStatusAsync(CancellationToken ct)
+    {
+        using var scope = scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ErpPosDbContext>();
+        var cursors = await db.Set<CloudCursor>().AsNoTracking().ToListAsync(ct).ConfigureAwait(false);
+        return Importers().Select(i => cursors.FirstOrDefault(c => c.Entity == i.Entity) is { } c
+                ? new CloudEntityStatusDto(c.Entity, c.BootstrappedAtUtc is not null, c.LastPullAtUtc, c.Rows, c.LastError)
+                : new CloudEntityStatusDto(i.Entity, false, null, 0, null))
+            .ToList();
+    }
+
+    private List<(string Entity, int Order)> Importers()
+    {
+        using var scope = scopes.CreateScope();
+        return scope.ServiceProvider.GetServices<ICloudImporter>().OrderBy(i => i.Order).Select(i => (i.Entity, i.Order)).ToList();
+    }
+
+    // ---- heartbeat ------------------------------------------------------------------------------
+
+    private async Task HeartbeatAsync(CloudLinkState state, string token, CancellationToken ct)
+    {
+        using var scope = scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ErpPosDbContext>();
+        var devices = await db.Set<Device>().AsNoTracking().Where(d => !d.IsDeleted).ToListAsync(ct).ConfigureAwait(false);
+        var now = DateTime.UtcNow;
+        var list = devices.Select(d => new
+        {
+            device_uid = d.Id.ToString("N"),
+            name = d.Name,
+            type = d.Kind switch { DeviceKind.Production => "production", DeviceKind.Pos => "pos", _ => "backoffice" },
+            status = !d.IsRevoked && d.LastSeenAtUtc is { } seen && now - seen < TimeSpan.FromMinutes(3) ? "online" : "offline",
+            last_seen_at = d.LastSeenAtUtc,
+        }).Prepend(new
+        {
+            device_uid = server.ServerId.ToString("N"),
+            name = server.ServerName,
+            type = "server",
+            status = "online",
+            last_seen_at = (DateTime?)now,
+        }).ToList();
+
+        var answer = await client.HeartbeatAsync(state.BaseUrl, token, new { app_version = info.Current().AppVersion, queue_size = 0, devices = list }, ct).ConfigureAwait(false);
+
+        // PCs revoked in ERP SaaS → logged out here at once.
+        if (answer.TryGetProperty("revoked_devices", out var revoked) && revoked.ValueKind == JsonValueKind.Array)
+        {
+            var deviceService = scope.ServiceProvider.GetRequiredService<DeviceService>();
+            foreach (var uid in revoked.EnumerateArray().Select(e => e.GetString()))
+            {
+                if (Guid.TryParseExact(uid, "N", out var id) && devices.FirstOrDefault(d => d.Id == id) is { IsRevoked: false })
+                {
+                    await deviceService.RevokeAsync(id, ct).ConfigureAwait(false);
+                    LogRevoked(log, id);
+                }
+            }
+        }
+    }
+
+    // ---- master data ----------------------------------------------------------------------------
+
+    private async Task PullEntityAsync(CloudLinkState state, string token, string entity, Dictionary<string, object> items, CancellationToken ct)
+    {
+        using var scope = scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ErpPosDbContext>();
+        var importer = scope.ServiceProvider.GetServices<ICloudImporter>().First(i => i.Entity == entity);
+        var context = new CloudImportContext(db, await CompanyIdAsync(db, ct).ConfigureAwait(false), items);
+        var cursor = await db.Set<CloudCursor>().FirstOrDefaultAsync(c => c.Entity == entity, ct).ConfigureAwait(false);
+        if (cursor is null)
+        {
+            cursor = new CloudCursor(entity);
+            db.Add(cursor);
+        }
+
+        var rowsSeen = 0;
+        try
+        {
+            if (cursor.Cursor is null)
+            {
+                // First time: the full snapshot, page by page. The changes cursor is taken from the first
+                // page (its time is before the snapshot), so nothing changed meanwhile is missed.
+                long afterId = 0;
+                string? startCursor = null;
+                while (true)
+                {
+                    var page = await client.BootstrapAsync(state.BaseUrl, token, entity, afterId, ct).ConfigureAwait(false);
+                    startCursor ??= page.GetProperty("cursor").GetString();
+                    rowsSeen += await ImportPageAsync(importer, context, page, ct).ConfigureAwait(false);
+                    if (!page.GetProperty("has_more").GetBoolean())
+                    {
+                        break;
+                    }
+
+                    afterId = page.GetProperty("next_after_id").GetInt64();
+                }
+
+                (cursor.Cursor, cursor.BootstrappedAtUtc) = (startCursor, DateTime.UtcNow);
+            }
+            else
+            {
+                while (true)
+                {
+                    var page = await client.ChangesAsync(state.BaseUrl, token, entity, cursor.Cursor ?? string.Empty, ct).ConfigureAwait(false);
+                    rowsSeen += await ImportPageAsync(importer, context, page, ct).ConfigureAwait(false);
+                    cursor.Cursor = page.GetProperty("cursor").GetString();
+                    if (!page.GetProperty("has_more").GetBoolean())
+                    {
+                        break;
+                    }
+
+                    await db.SaveChangesAsync(ct).ConfigureAwait(false);
+                }
+            }
+
+            (cursor.LastPullAtUtc, cursor.Rows, cursor.LastError) = (DateTime.UtcNow, rowsSeen, null);
+        }
+        catch (CloudException)
+        {
+            throw; // offline / refused: stop the whole cycle
+        }
+        catch (Exception e) when (e is DbUpdateException or InvalidOperationException or ArgumentException or KeyNotFoundException or JsonException or FormatException)
+        {
+            // One bad entity doesn't stop the others; it is retried next cycle from the same cursor.
+            LogImportFailed(log, e, entity);
+            db.ChangeTracker.Clear();
+            cursor = await db.Set<CloudCursor>().FirstOrDefaultAsync(c => c.Entity == entity, ct).ConfigureAwait(false) ?? db.Add(new CloudCursor(entity)).Entity;
+            cursor.LastError = (e.InnerException ?? e).Message is { Length: > 900 } long_ ? long_[..900] : (e.InnerException ?? e).Message;
+            cursor.LastPullAtUtc = DateTime.UtcNow;
+        }
+
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+    }
+
+    private static async Task<int> ImportPageAsync(ICloudImporter importer, CloudImportContext context, JsonElement page, CancellationToken ct)
+    {
+        var rows = page.GetProperty("rows").EnumerateArray().ToList();
+        if (rows.Count > 0)
+        {
+            await importer.ImportAsync(rows, context, ct).ConfigureAwait(false);
+            await context.Db.SaveChangesAsync(ct).ConfigureAwait(false);
+        }
+
+        return rows.Count;
+    }
+
+    private async Task PullStockAsync(CloudLinkState state, string token, CancellationToken ct)
+    {
+        var answer = await client.StockAsync(state.BaseUrl, token, ct).ConfigureAwait(false);
+        using var scope = scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ErpPosDbContext>();
+        var importer = scope.ServiceProvider.GetRequiredService<ICloudStockImporter>();
+        var context = new CloudImportContext(db, await CompanyIdAsync(db, ct).ConfigureAwait(false));
+        try
+        {
+            await importer.ApplyAsync(answer.GetProperty("rows").EnumerateArray().ToList(), context, state.PairedAtUtc, ct).ConfigureAwait(false);
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        }
+        catch (DbUpdateException e)
+        {
+            LogStockFailed(log, e);
+        }
+    }
+
+    /// <summary>Rows hard-deleted in ERP SaaS: still mapped here, missing from its id list → switched off.</summary>
+    private async Task ReconcileAsync(CloudLinkState state, string token, CancellationToken ct)
+    {
+        foreach (var (entity, _) in Importers())
+        {
+            var answer = await client.IdsAsync(state.BaseUrl, token, entity, ct).ConfigureAwait(false);
+            var live = answer.GetProperty("ids").EnumerateArray().Select(e => e.GetInt64()).ToHashSet();
+            using var scope = scopes.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ErpPosDbContext>();
+            var gone = await db.Set<CloudMapEntry>().AsNoTracking().Where(m => m.Entity == entity).ToListAsync(ct).ConfigureAwait(false);
+            var localIds = gone.Where(m => !live.Contains(m.CloudId)).Select(m => m.LocalId).ToList();
+            if (localIds.Count == 0)
+            {
+                continue;
+            }
+
+            var importer = scope.ServiceProvider.GetServices<ICloudImporter>().First(i => i.Entity == entity);
+            await importer.RemoveAsync(localIds, new CloudImportContext(db, await CompanyIdAsync(db, ct).ConfigureAwait(false)), ct).ConfigureAwait(false);
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "ERP SaaS sync skipped: {Reason}")]
+    private static partial void LogSkipped(ILogger logger, string reason);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "ERP SaaS sync failed")]
+    private static partial void LogFailed(ILogger logger, Exception error);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "PC {DeviceId} revoked from ERP SaaS")]
+    private static partial void LogRevoked(ILogger logger, Guid deviceId);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "ERP SaaS import of {Entity} failed")]
+    private static partial void LogImportFailed(ILogger logger, Exception error, string entity);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "ERP SaaS stock import failed")]
+    private static partial void LogStockFailed(ILogger logger, Exception error);
+
+    private static async Task<Guid> CompanyIdAsync(ErpPosDbContext db, CancellationToken ct) =>
+        await db.Set<Company>().Select(c => c.Id).FirstOrDefaultAsync(ct).ConfigureAwait(false);
+}

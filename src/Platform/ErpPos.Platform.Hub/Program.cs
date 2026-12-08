@@ -33,6 +33,12 @@ builder.Services.AddSingleton(hubOptions);
 builder.Services.AddSingleton(_ => ServerIdentity.LoadOrCreate(hubOptions.ResolvedDataDirectory));
 builder.Services.AddSingleton<ServerInfoProvider>();
 builder.Services.AddHostedService<DiscoveryResponder>();
+
+// ERP SaaS link (POS-LAN-PLAN §5A step 1, §6): pairing, then the pull every 60 s.
+builder.Services.AddSingleton<ErpPos.Platform.Hub.Cloud.CloudLinkStore>();
+builder.Services.AddHttpClient<ErpPos.Platform.Hub.Cloud.CloudClient>(c => c.Timeout = TimeSpan.FromSeconds(60));
+builder.Services.AddSingleton<ErpPos.Platform.Hub.Cloud.CloudSyncService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<ErpPos.Platform.Hub.Cloud.CloudSyncService>());
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<ErpPos.Platform.Data.Platform.ILivePush, SignalRLivePush>();
 
@@ -139,6 +145,7 @@ app.MapDeviceEndpoints();
 app.MapUserEndpoints();
 app.MapPermissionEndpoints();
 app.MapPlatformEndpoints();
+ErpPos.Platform.Hub.Cloud.CloudEndpoints.MapCloudEndpoints(app);
 ErpPos.Platform.Hub.Backups.BackupEndpoints.MapBackupEndpoints(app);
 ErpPos.Inventory.Api.InventoryEndpoints.MapInventoryEndpoints(app);
 ErpPos.Inventory.Api.StockEndpoints.MapStockEndpoints(app);

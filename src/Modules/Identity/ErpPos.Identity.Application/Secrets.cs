@@ -11,8 +11,31 @@ public sealed class SecretHasher
 
     public string Hash(string secret) => _hasher.HashPassword(null!, secret);
 
-    public bool Verify(string hash, string secret) =>
-        _hasher.VerifyHashedPassword(null!, hash, secret) != PasswordVerificationResult.Failed;
+    public bool Verify(string hash, string secret)
+    {
+        if (string.IsNullOrEmpty(hash))
+        {
+            return false;
+        }
+
+        // PINs and passwords synced from ERP SaaS are bcrypt ($2y$ from PHP); local ones are PBKDF2.
+        if (IsBcrypt(hash))
+        {
+            try
+            {
+                return BCrypt.Net.BCrypt.Verify(secret, hash);
+            }
+            catch (BCrypt.Net.SaltParseException)
+            {
+                return false;
+            }
+        }
+
+        return _hasher.VerifyHashedPassword(null!, hash, secret) != PasswordVerificationResult.Failed;
+    }
+
+    public static bool IsBcrypt(string hash) =>
+        hash.Length == 60 && hash[0] == '$' && hash[1] == '2' && hash[3] == '$';
 }
 
 /// <summary>Creates admin recovery keys: 24 characters in 6 groups, without look-alike letters.</summary>

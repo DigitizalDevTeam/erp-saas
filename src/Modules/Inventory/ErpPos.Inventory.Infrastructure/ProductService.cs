@@ -352,6 +352,15 @@ public static class InventoryModule
         services.AddScoped<InventorySetupService>();
         services.AddScoped<ProductService>();
         services.AddScoped<StockService>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudStockImporter, CloudStockImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, WarehouseCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, UnitCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, CategoryCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, ProductCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, VariantCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, OptionCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, KitCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, RecipeCloudImporter>();
         services.AddScoped<UnitConverter>();
         services.AddScoped<StockDocumentService>();
         services.AddScoped<TransferService>();

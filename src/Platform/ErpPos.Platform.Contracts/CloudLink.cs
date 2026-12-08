@@ -1,0 +1,35 @@
+namespace ErpPos.Platform.Contracts;
+
+/// <summary>The Server PC's link to ERP SaaS (POS-LAN-PLAN §5A step 1).</summary>
+public static class CloudRoutes
+{
+    public const string Status = "/api/v1/cloud/status";
+    public const string Pair = "/api/v1/cloud/pair";
+    public const string SyncNow = "/api/v1/cloud/sync";
+    public const string Unpair = "/api/v1/cloud/unpair";
+}
+
+/// <param name="BaseUrl">ERP SaaS address, e.g. https://erp.example.com</param>
+/// <param name="Code">Pairing code from ERP SaaS → POS → LAN servers (8 characters).</param>
+public sealed record CloudPairRequest(string BaseUrl, string Code);
+
+public sealed record CloudBranchDto(long Id, string Name);
+
+/// <param name="Online">The last call to ERP SaaS worked (internet up, not revoked).</param>
+/// <param name="Entities">Per entity: rows imported in the last pull and its last error.</param>
+public sealed record CloudStatusDto(
+    bool Paired,
+    string? BaseUrl,
+    string? CompanyName,
+    IReadOnlyList<CloudBranchDto> Branches,
+    DateTime? PairedAtUtc,
+    bool Online,
+    bool Syncing,
+    DateTime? LastPullAtUtc,
+    DateTime? LastStockAtUtc,
+    string? LastError,
+    IReadOnlyList<CloudEntityStatusDto> Entities);
+
+public sealed record CloudEntityStatusDto(string Entity, bool Bootstrapped, DateTime? LastPullAtUtc, int Rows, string? LastError);
+
+public sealed record CloudResult(bool Success, string? ErrorCode, string? ErrorMessage);

@@ -23,6 +23,24 @@ public sealed class PlatformModel : IModuleModel
             e.HasIndex(x => x.UserId);
         });
 
+        // ERP SaaS sync (POS-LAN-PLAN §6): cloud id → local id, and the pull cursor of each entity.
+        modelBuilder.Entity<CloudMapEntry>(e =>
+        {
+            e.ToTable("sys_cloud_map");
+            e.Property(x => x.Entity).HasMaxLength(40).IsRequired();
+            e.HasIndex(x => new { x.Entity, x.CloudId }).IsUnique();
+            e.HasIndex(x => new { x.Entity, x.LocalId });
+        });
+
+        modelBuilder.Entity<CloudCursor>(e =>
+        {
+            e.ToTable("sys_cloud_cursor");
+            e.Property(x => x.Entity).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Cursor).HasMaxLength(60);
+            e.Property(x => x.LastError).HasMaxLength(1000);
+            e.HasIndex(x => x.Entity).IsUnique();
+        });
+
         modelBuilder.Entity<Notification>(e =>
         {
             e.ToTable("sys_notification");

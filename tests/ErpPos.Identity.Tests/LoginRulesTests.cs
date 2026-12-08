@@ -91,3 +91,20 @@ public class SecretTests
             RecoveryKeyGenerator.Normalize(key.ToLowerInvariant().Replace('-', ' ')));
     }
 }
+
+public class CloudHashTests
+{
+    [Fact]
+    public void PinsSyncedFromErpSaasAreCheckedAgainstTheirBcryptHash()
+    {
+        var hasher = new SecretHasher();
+        const string phpHash = "$2y$10$GY1uPYQBJ.OflqZ4qzFeIuUthk5K6VKhpvLM95Sek0kf1TSOPFEYa"; // password_hash("4321")
+
+        Assert.True(hasher.Verify(phpHash, "4321"));
+        Assert.False(hasher.Verify(phpHash, "1234"));
+        Assert.False(hasher.Verify(string.Empty, "4321"));
+
+        // Local PINs keep working (PBKDF2).
+        Assert.True(hasher.Verify(hasher.Hash("2580"), "2580"));
+    }
+}

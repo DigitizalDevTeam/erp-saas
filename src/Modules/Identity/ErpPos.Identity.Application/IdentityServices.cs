@@ -162,6 +162,7 @@ public static class IdentityApplicationRegistration
         services.AddScoped<PermissionService>();
         services.AddScoped<IdentitySetupService>();
         services.AddScoped<LoginService>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, UserCloudImporter>();
         services.AddScoped<ErpPos.Platform.Data.Platform.INotificationAudience, NotificationAudience>();
         return services;
     }

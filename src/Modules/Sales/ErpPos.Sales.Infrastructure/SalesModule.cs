@@ -10,6 +10,9 @@ public static class SalesModule
         services.AddSingleton<IModuleModel, SalesModel>();
         services.AddScoped<SalesSetupService>();
         services.AddScoped<CustomerService>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, DiningAreaCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, DiningTableCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, CustomerCloudImporter>();
         services.AddScoped<PosSaleService>();
         services.AddScoped<PosPrints>();
         services.AddScoped<InvoiceService>();
