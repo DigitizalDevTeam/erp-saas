@@ -37,6 +37,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 // ERP SAAS CASHIER APP — a shop's Server PC (hub) pairs with the company and downloads POS data.
 Route::prefix('pos-sync/v1')->group(function () {
     Route::post('hubs/pair', [\App\Http\Controllers\Api\PosSync\PosSyncController::class, 'pair'])->middleware('throttle:10,1');
+    Route::post('hubs/pair-login', [\App\Http\Controllers\Api\PosSync\PosSyncController::class, 'pairLogin'])->middleware('throttle:5,1');
 
     Route::middleware(['pos.hub', 'throttle:600,1'])->group(function () {
         Route::post('hubs/heartbeat', [\App\Http\Controllers\Api\PosSync\PosSyncController::class, 'heartbeat']);

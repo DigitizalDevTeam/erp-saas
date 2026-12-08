@@ -317,4 +317,27 @@ class PosSyncApiTest extends TestCase
         $this->api($token)->postJson('/api/pos-sync/v1/auth/verify', ['email' => 'ana@sol.test', 'password' => 'wrong'])->assertStatus(422);
         $this->api($token)->postJson('/api/pos-sync/v1/auth/verify', ['email' => 'owner@other.test', 'password' => 'x'])->assertStatus(422);
     }
+
+    public function test_the_owner_connects_a_server_with_email_and_password_but_a_cashier_cannot(): void
+    {
+        // Spatie tables for $user->can() (the cashier case).
+        \Illuminate\Support\Facades\Schema::create('permissions', fn ($t) => [$t->id(), $t->string('name'), $t->string('guard_name'), $t->timestamps()]);
+        \Illuminate\Support\Facades\Schema::create('roles', fn ($t) => [$t->id(), $t->string('name'), $t->string('guard_name'), $t->integer('created_by')->default(0), $t->timestamps()]);
+        \Illuminate\Support\Facades\Schema::create('model_has_permissions', fn ($t) => [$t->unsignedBigInteger('permission_id'), $t->string('model_type'), $t->unsignedBigInteger('model_id')]);
+        \Illuminate\Support\Facades\Schema::create('model_has_roles', fn ($t) => [$t->unsignedBigInteger('role_id'), $t->string('model_type'), $t->unsignedBigInteger('model_id')]);
+        \Illuminate\Support\Facades\Schema::create('role_has_permissions', fn ($t) => [$t->unsignedBigInteger('permission_id'), $t->unsignedBigInteger('role_id')]);
+
+        $this->postJson('/api/pos-sync/v1/hubs/pair-login', ['email' => 'owner@sol.test', 'password' => 'wrong'])
+            ->assertStatus(422)->assertJson(['error' => 'auth.failed']);
+
+        User::create(['name' => 'Ana', 'email' => 'ana@sol.test', 'password' => Hash::make('pw-ana'), 'type' => 'cashier', 'created_by' => self::COMPANY]);
+        $this->postJson('/api/pos-sync/v1/hubs/pair-login', ['email' => 'ana@sol.test', 'password' => 'pw-ana'])
+            ->assertStatus(403)->assertJson(['error' => 'pair.forbidden']);
+
+        $r = $this->postJson('/api/pos-sync/v1/hubs/pair-login', ['email' => 'owner@sol.test', 'password' => 'secret', 'machine_name' => 'Caixa PC'])
+            ->assertOk()->assertJsonPath('company.id', self::COMPANY);
+        $this->assertEqualsCanonicalizing([10, 11], collect($r->json('branches'))->pluck('id')->all()); // all of its own branches only
+        $this->api($r->json('token'))->getJson('/api/pos-sync/v1/bootstrap?entity=branches')->assertOk();
+        $this->assertSame('Caixa PC', PosHub::first()->name);
+    }
 }

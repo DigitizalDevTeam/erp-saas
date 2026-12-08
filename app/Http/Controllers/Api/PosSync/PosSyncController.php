@@ -79,6 +79,40 @@ class PosSyncController extends Controller
         ]);
     }
 
+    /**
+     * First connection from the cashier app's login screen: the company owner (or a user who can manage the POS)
+     * signs in with their ERP SaaS e-mail and password instead of a pairing code. The server gets all the
+     * company's branches; a manager can narrow or revoke it later on POS → LAN servers.
+     */
+    public function pairLogin(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => 'required|string|max:255',
+            'password' => 'required|string|max:255',
+            'machine_name' => 'nullable|string|max:120',
+            'app_version' => 'nullable|string|max:50',
+        ]);
+
+        $user = User::where('email', $data['email'])->first();
+        $ok = $user && (int) ($user->is_active ?? 1) === 1 && (int) ($user->is_enable_login ?? 1) === 1
+            && (int) ($user->delete_status ?? 1) === 1
+            && ! empty($user->password) && Hash::check($data['password'], $user->password);
+        if (! $ok) {
+            return response()->json(['error' => 'auth.failed', 'message' => 'Wrong email or password.'], 422);
+        }
+
+        if ($user->type !== 'company' && ! $user->can('manage pos')) {
+            return response()->json(['error' => 'pair.forbidden', 'message' => 'Only the company owner or a user who can manage the POS can connect a server.'], 403);
+        }
+
+        $companyId = (int) $user->creatorId();
+        $branchIds = DB::table('branches')->where('created_by', $companyId)->pluck('id')->all();
+        [, $code] = PosHubPairingCode::issue($companyId, $data['machine_name'] ?? 'Server PC', $branchIds, $user->id);
+        $request->merge(['code' => $code]);
+
+        return $this->pair($request);
+    }
+
     public function heartbeat(Request $request): JsonResponse
     {
         $hub = $this->hub($request);
