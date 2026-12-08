@@ -37,6 +37,13 @@ public sealed class User : Entity
 
     public bool ShowOnLogin { get; set; }
 
+    /// <summary>Login e-mail from ERP SaaS (sign in with e-mail and password, offline too).</summary>
+    public string? Email { get; set; }
+
+    /// <summary>ERP SaaS password hash (bcrypt), checked here so the password works without internet.</summary>
+    [NotAudited]
+    public string? PasswordHash { get; set; }
+
     public bool IsActive { get; set; }
 
     /// <summary>UI language of this user ("en" / "pt").</summary>

@@ -29,6 +29,10 @@ public static class IdentityModule
                 Results.Ok(await login.LoginAsync(request, ct).ConfigureAwait(false)))
             .AllowAnonymous();
 
+        app.MapPost(IdentityRoutes.PasswordLogin, async (PasswordLoginRequest request, LoginService login, CancellationToken ct) =>
+                Results.Ok(await login.PasswordLoginAsync(request, ct).ConfigureAwait(false)))
+            .AllowAnonymous();
+
         return app;
     }
 }

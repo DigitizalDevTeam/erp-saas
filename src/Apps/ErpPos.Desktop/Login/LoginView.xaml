@@ -31,6 +31,7 @@
                 <TextBlock Text="{loc:Loc Login_Title}" FontSize="{StaticResource Font.Title}" FontWeight="SemiBold" />
             </DockPanel>
 
+            <ui:HyperlinkButton DockPanel.Dock="Bottom" Content="{loc:Loc Login_UsePassword}" Command="{Binding UsePasswordCommand}" Margin="0,8,0,0" />
             <ListBox ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Background="Transparent">
                 <ListBox.ItemsPanel>
@@ -86,7 +87,7 @@
 
         <!-- PIN pad -->
         <ui:Card Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top"
-                 Visibility="{Binding HasSelectedUser, Converter={StaticResource BoolToVisibility}}">
+                 Visibility="{Binding ShowPinPad, Converter={StaticResource BoolToVisibility}}">
             <StackPanel Width="248">
                 <TextBlock Text="{Binding SelectedUser.DisplayName}" FontSize="{StaticResource Font.Subtitle}"
                            FontWeight="SemiBold" HorizontalAlignment="Center" />
@@ -116,6 +117,24 @@
                 <ui:HyperlinkButton Content="{loc:Loc Login_ForgotPin}" HorizontalAlignment="Center" Margin="0,4,0,0"
                                     Command="{Binding ForgotPinCommand}"
                                     Visibility="{Binding CanRecover, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+        </ui:Card>
+
+        <!-- E-mail and password (ERP SaaS users without a PIN) -->
+        <ui:Card Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top"
+                 Visibility="{Binding ShowPasswordLogin, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel Width="280">
+                <TextBlock Text="{loc:Loc Login_PasswordTitle}" FontSize="{StaticResource Font.Subtitle}" FontWeight="SemiBold" />
+                <TextBlock Text="{loc:Loc Login_Email}" Margin="0,12,0,4" />
+                <ui:TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Login_Email}" />
+                <TextBlock Text="{loc:Loc Login_Password}" Margin="0,10,0,4" />
+                <ui:PasswordBox Password="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Login_Password}" />
+                <ui:Button Margin="0,12,0,0" HorizontalAlignment="Stretch" Appearance="Primary" Content="{loc:Loc Login_SignIn}"
+                           Icon="{ui:SymbolIcon Person24}" Command="{Binding PasswordSubmitCommand}" IsDefault="True" />
+                <TextBlock Text="{Binding Error}" Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                           TextWrapping="Wrap" Margin="0,8,0,0" />
+                <TextBlock Text="{loc:Loc Login_PasswordHint}" TextWrapping="Wrap" FontSize="11" Margin="0,8,0,0"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </StackPanel>
         </ui:Card>
     </Grid>

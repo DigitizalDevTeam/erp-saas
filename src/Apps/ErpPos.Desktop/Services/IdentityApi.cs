@@ -136,6 +136,24 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config, ErpPo
         return result;
     }
 
+    /// <summary>E-mail and password of an ERP SaaS user, checked on the Server PC (works offline).</summary>
+    public async Task<LoginResult> PasswordLoginAsync(string email, string password, CancellationToken ct = default)
+    {
+        using var response = await SendAsync(HttpMethod.Post, IdentityRoutes.PasswordLogin, JsonContent.Create(new PasswordLoginRequest(email, password)), ct)
+            .ConfigureAwait(false);
+        var result = await response.Content.ReadFromJsonAsync<LoginResult>(ct).ConfigureAwait(false)
+            ?? LoginResult.Failed("login.failed");
+        if (result.Success)
+        {
+            Token = result.Token;
+            Session = result;
+            IsAdmin = result.Roles?.Contains("admin") == true;
+            SessionChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        return result;
+    }
+
     public bool HasRole(string roleCode) => Session?.Roles?.Contains(roleCode) == true;
 
     /// <summary>The logged-in user's level for a permission (UI only; the server checks again).</summary>

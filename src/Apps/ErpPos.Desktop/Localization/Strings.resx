@@ -2509,4 +2509,11 @@
   <data name="Cloud_PairFailed" xml:space="preserve"><value>Could not reach ERP SaaS. Check the address and the internet connection.</value></data>
   <data name="Cloud_SyncStarted" xml:space="preserve"><value>Sync started.</value></data>
   <data name="Cloud_Banner" xml:space="preserve"><value>This server is not connected to ERP SaaS yet. Connect it to download products, tables and users and to send sales to your accounts.</value></data>
+  <data name="Login_UsePassword" xml:space="preserve"><value>Sign in with e-mail and password</value></data>
+  <data name="Login_PasswordTitle" xml:space="preserve"><value>Sign in with your ERP SaaS account</value></data>
+  <data name="Login_Email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="Login_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Login_SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Login_WrongPassword" xml:space="preserve"><value>E-mail or password is not right.</value></data>
+  <data name="Login_PasswordHint" xml:space="preserve"><value>Same e-mail and password as ERP SaaS. Works without internet once this server has downloaded your account.</value></data>
 </root>

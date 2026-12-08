@@ -100,6 +100,25 @@ public sealed class AuditAndNotificationTests : IDisposable
     }
 
     [Fact]
+    public async Task ErpSaasUsersSignInWithTheirPasswordOfflineAndTheHashIsNeverAudited()
+    {
+        var cashier = (await _users.CreateAsync(new SaveUserRequest("João Silva", SystemRoles.Cashier, [Branch], true, true, "pt", "4826"))).Id!.Value;
+        var user = _db.Set<User>().Single(u => u.Id == cashier);
+        user.Email = "joao@example.com";
+        user.PasswordHash = "$2y$10$GY1uPYQBJ.OflqZ4qzFeIuUthk5K6VKhpvLM95Sek0kf1TSOPFEYa"; // bcrypt of "4321", as Laravel stores it
+        await _db.SaveChangesAsync();
+        _actor.UserId = null;
+
+        Assert.Equal("password.wrong", (await Login().PasswordLoginAsync(new PasswordLoginRequest("joao@example.com", "1234"))).ErrorCode);
+        Assert.Equal("password.wrong", (await Login().PasswordLoginAsync(new PasswordLoginRequest("nobody@example.com", "4321"))).ErrorCode);
+        var ok = await Login().PasswordLoginAsync(new PasswordLoginRequest(" JOAO@example.com ", "4321"));
+        Assert.True(ok.Success);
+        Assert.Equal(cashier, ok.UserId);
+
+        Assert.DoesNotContain(Trail(), a => a.Details?.Contains("PasswordHash", StringComparison.Ordinal) == true);
+    }
+
+    [Fact]
     public async Task LockoutNotifiesTheUserManagers()
     {
         var cashier = (await _users.CreateAsync(new SaveUserRequest("João Silva", SystemRoles.Cashier, [Branch], true, true, "pt", "4826"))).Id!.Value;

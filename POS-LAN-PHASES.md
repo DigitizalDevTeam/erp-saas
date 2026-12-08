@@ -88,12 +88,12 @@
 - [x] Hub `CloudPullService`: bootstrap on first pair, then `/changes` every 60 s when online, and stock every 5 minutes
 - [x] Local tables keyed by the cloud ID for master data; a `cloud_id_map` table; tombstones become soft deletes
 - [x] Local stock = cloud stock − unsynced local sales
-- [~] Offline login from the cached hashes: PIN done (bcrypt from erp-saas); password still to do
+- [x] Offline login from the cached hashes: PIN tiles (bcrypt from erp-saas) and "Sign in with e-mail and password" on the login screen
 - [ ] LAN pairing extended: when a PC pairs, choose **device type, branch, warehouse, printer, zones** (production) and get an **app ID** (`T01`, `K01`…, never reused)
 - [x] Device heartbeat to the Hub; the Hub forwards the device list and status to erp-saas
 - [x] Revocations from erp-saas log out the PC at once
 - [x] Hub status page: last pull, connection state, errors (Settings → Server & devices → ERP SaaS card; admins see a banner until the server is connected)
-- [ ] Importers still to add for entities erp-saas already serves: custom roles, price levels, bank accounts, printers and branch print configs, daily specials, day-closed dates
+- [~] Importers: price levels (linked to customers) and daily specials done. Not imported, on purpose: printers and print configs (each PC sets up its own Windows printers), day-closed dates (checked by erp-saas when sales upload, P4), bank accounts (P4 payments), custom roles (users map onto the built-in roles)
 - [ ] Setup pages (products, categories, tables, users, roles) become **read-only** ("managed in erp-saas") and leave the menu
 
 **Exit test:**

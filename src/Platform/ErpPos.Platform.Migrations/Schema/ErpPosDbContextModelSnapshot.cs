@@ -377,6 +377,11 @@ namespace ErpPos.Platform.Migrations.Schema
                         .HasColumnType("varchar(100)")
                         .HasColumnName("display_name");
 
+                    b.Property<string>("Email")
+                        .HasMaxLength(191)
+                        .HasColumnType("varchar(191)")
+                        .HasColumnName("email");
+
                     b.Property<int>("FailedAttempts")
                         .HasColumnType("int")
                         .HasColumnName("failed_attempts");
@@ -415,6 +420,11 @@ namespace ErpPos.Platform.Migrations.Schema
                         .HasColumnType("tinyint(1)")
                         .HasColumnName("must_change_pin");
 
+                    b.Property<string>("PasswordHash")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("password_hash");
+
                     b.Property<DateTime>("PinChangedAtUtc")
                         .HasPrecision(6)
                         .HasColumnType("datetime(6)")
@@ -446,6 +456,9 @@ namespace ErpPos.Platform.Migrations.Schema
 
                     b.HasKey("Id")
                         .HasName("pk_iam_user");
+
+                    b.HasIndex("Email")
+                        .HasDatabaseName("ix_iam_user_email");
 
                     b.ToTable("iam_user", (string)null);
                 });

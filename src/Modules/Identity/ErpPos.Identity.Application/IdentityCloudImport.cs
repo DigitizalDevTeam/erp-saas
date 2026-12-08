@@ -56,6 +56,8 @@ internal sealed class UserCloudImporter(SecretHasher hasher) : ICloudImporter
                 }
             }
 
+            user.Email = Text(row, "email")?.ToLowerInvariant();
+            user.PasswordHash = Text(row, "password") is { } password && SecretHasher.IsBcrypt(password) ? password : null;
             user.Language = Text(row, "lang") is "pt" or "pt-BR" or "pt_PT" ? "pt" : "en";
             user.IsActive = enabled && roleCode is not null;
             user.ShowOnLogin = user.IsActive && pinHash is not null;

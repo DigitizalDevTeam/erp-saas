@@ -20,7 +20,7 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
     public ObservableCollection<LoginTile> Users { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelectedUser), nameof(CanRecover))]
+    [NotifyPropertyChangedFor(nameof(HasSelectedUser), nameof(CanRecover), nameof(ShowPinPad))]
     public partial LoginTile? SelectedUser { get; set; }
 
     /// <summary>"Forgot PIN?" is offered on admin tiles only; other users ask an admin.</summary>
@@ -58,6 +58,11 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
     partial void OnSelectedUserChanged(LoginTile? value)
     {
         Pin = string.Empty;
+        if (value is not null)
+        {
+            ShowPasswordLogin = false;
+        }
+
         Error = value is { IsLocked: true } ? LocalizationManager.Instance["Login_Locked"] : null;
     }
 
@@ -128,20 +133,7 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
             var result = await api.LoginAsync(SelectedUser.UserId, Pin).ConfigureAwait(true);
             if (result.Success)
             {
-                if (result.Language is { } lang)
-                {
-                    LocalizationManager.Instance.SetLanguage(lang);
-                }
-
-                if (result.MustChangePin)
-                {
-                    shell.Navigate<ChangePinViewModel>();
-                }
-                else
-                {
-                    shell.Navigate<Pages.PosHomeViewModel>();
-                    screens.OpenForThisPc(); // a till or production screen goes straight into its screen
-                }
+                Opened(result, result.MustChangePin);
                 return;
             }
 
@@ -160,6 +152,83 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    // ---- E-mail and password (ERP SaaS users without a PIN; checked on the Server PC, works offline) ----
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowPinPad))]
+    public partial bool ShowPasswordLogin { get; set; }
+
+    public bool ShowPinPad => HasSelectedUser && !ShowPasswordLogin;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(PasswordSubmitCommand))]
+    public partial string Email { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(PasswordSubmitCommand))]
+    public partial string Password { get; set; } = string.Empty;
+
+    [RelayCommand]
+    private void UsePassword()
+    {
+        SelectedUser = null;
+        Error = null;
+        ShowPasswordLogin = true;
+    }
+
+    private bool CanPasswordSubmit() => Email.Contains('@', StringComparison.Ordinal) && Password.Length > 0 && !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanPasswordSubmit))]
+    private async Task PasswordSubmitAsync()
+    {
+        IsBusy = true;
+        var t = LocalizationManager.Instance;
+        try
+        {
+            var result = await api.PasswordLoginAsync(Email.Trim(), Password).ConfigureAwait(true);
+            Password = string.Empty;
+            if (result.Success)
+            {
+                Opened(result, mustChangePin: false); // a PIN can be set later from the user menu
+                return;
+            }
+
+            Error = result.ErrorCode switch
+            {
+                "password.wrong" => t["Login_WrongPassword"],
+                "user.locked" => t["Login_Locked"],
+                "user.inactive" => t["Login_WrongPassword"],
+                _ => t["Common_Error"],
+            };
+        }
+        catch (HttpRequestException)
+        {
+            Error = t["Server_Unreachable"];
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private void Opened(LoginResult result, bool mustChangePin)
+    {
+        if (result.Language is { } lang)
+        {
+            LocalizationManager.Instance.SetLanguage(lang);
+        }
+
+        if (mustChangePin)
+        {
+            shell.Navigate<ChangePinViewModel>();
+        }
+        else
+        {
+            shell.Navigate<Pages.PosHomeViewModel>();
+            screens.OpenForThisPc(); // a till or production screen goes straight into its screen
         }
     }
 }
