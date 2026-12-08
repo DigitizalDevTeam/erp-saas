@@ -116,7 +116,10 @@ class PosSyncSaleApplier
         $request->attributes->set('pos_sync', [
             'hub_id' => $hub->id,
             'date' => $p['business_date'],
-            'sold_at' => $p['sold_at'] ?? null,
+            // Sent in UTC; stored like every other timestamp here (app timezone).
+            'sold_at' => ! empty($p['sold_at'])
+                ? \Carbon\Carbon::parse($p['sold_at'])->setTimezone(config('app.timezone'))->format('Y-m-d H:i:s')
+                : null,
             'customer_id' => $p['customer_id'] ?? null,
             'warehouse_id' => $warehouseId,
             'document_no' => $p['document_no'] ?? null,

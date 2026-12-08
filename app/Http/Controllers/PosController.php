@@ -1973,7 +1973,7 @@ class PosController extends Controller
             }
         }
 
-        $customer_id = $sync ? ((int) ($sync['customer_id'] ?? 0) ?: null) : Customer::customer_id($request->vc_name);
+        $customer_id = $sync ? (int) ($sync['customer_id'] ?? 0) : Customer::customer_id($request->vc_name); // 0 = walk-in, as on the web POS
         $documentType = $this->resolvePosDocumentTypeFromRequest($request);
         $pos_id = $this->invoicePosNumber($documentType);
 
@@ -2111,7 +2111,8 @@ class PosController extends Controller
         $warehouse = warehouse::find($warehouse_id);
         $branch_id = ($warehouse && $warehouse->branch_id) ? $warehouse->branch_id : Branch::where('created_by', $user_id)->value('id');
 
-        $shiftId = $this->resolvePosShiftId($request, $branch_id ? (int) $branch_id : null);
+        // LAN sales belong to the LAN till's shift (sent separately), never to an open web shift.
+        $shiftId = $sync ? null : $this->resolvePosShiftId($request, $branch_id ? (int) $branch_id : null);
 
         $pos = new Pos();
         $pos->pos_id = $pos_id;
