@@ -2516,5 +2516,14 @@
   <data name="Login_SignIn" xml:space="preserve"><value>Entrar</value></data>
   <data name="Login_WrongPassword" xml:space="preserve"><value>E-mail ou palavra-passe incorretos.</value></data>
   <data name="Login_PasswordHint" xml:space="preserve"><value>O mesmo e-mail e palavra-passe do ERP SaaS. Funciona sem internet depois de este servidor descarregar a sua conta.</value></data>
-  <data name="Login_PasswordNotSynced" xml:space="preserve"><value>Este servidor ainda não está ligado ao ERP SaaS, por isso as contas do ERP SaaS ainda não estão aqui. Entre com o seu PIN e ligue-o em Definições → Servidor e dispositivos.</value></data>
+  <data name="Login_PasswordNotSynced" xml:space="preserve"><value>Este servidor ainda não está ligado ao ERP SaaS. Escreva acima o endereço do ERP SaaS e entre como dono da empresa (ou gestor do POS) para o ligar e descarregar tudo.</value></data>
+  <data name="Cloud_PullCatalog" xml:space="preserve"><value>Descarregar catálogo</value></data>
+  <data name="Cloud_PullCatalogHint" xml:space="preserve"><value>Descarregar de novo do ERP SaaS tudo o que o POS precisa: utilizadores, produtos, preços, mesas, clientes, stock. Os registos já existentes são atualizados, nunca duplicados.</value></data>
+  <data name="Cloud_PullStarted" xml:space="preserve"><value>A descarregar o catálogo completo…</value></data>
+  <data name="Cloud_PullDone" xml:space="preserve"><value>Atualizado com o ERP SaaS. As alterações feitas lá chegam agora automaticamente a cada poucos segundos.</value></data>
+  <data name="Cloud_NotConnected" xml:space="preserve"><value>ERP SaaS: não ligado</value></data>
+  <data name="Cloud_SyncError" xml:space="preserve"><value>ERP SaaS: erro de sincronização</value></data>
+  <data name="Login_ConnectAndSignIn" xml:space="preserve"><value>Ligar e entrar</value></data>
+  <data name="Login_Connecting" xml:space="preserve"><value>A ligar ao ERP SaaS e a descarregar utilizadores, produtos e mesas… pode demorar alguns minutos.</value></data>
+  <data name="Login_CloudForbidden" xml:space="preserve"><value>Só o dono da empresa ou um utilizador que gere o POS pode ligar este servidor.</value></data>
 </root>

@@ -2516,5 +2516,14 @@
   <data name="Login_SignIn" xml:space="preserve"><value>Sign in</value></data>
   <data name="Login_WrongPassword" xml:space="preserve"><value>E-mail or password is not right.</value></data>
   <data name="Login_PasswordHint" xml:space="preserve"><value>Same e-mail and password as ERP SaaS. Works without internet once this server has downloaded your account.</value></data>
-  <data name="Login_PasswordNotSynced" xml:space="preserve"><value>This server is not connected to ERP SaaS yet, so ERP SaaS accounts are not here. Sign in with your PIN, then connect it in Settings → Server &amp; devices.</value></data>
+  <data name="Login_PasswordNotSynced" xml:space="preserve"><value>This server is not connected to ERP SaaS yet. Enter your ERP SaaS address above and sign in as the company owner (or a POS manager) to connect it and download everything.</value></data>
+  <data name="Cloud_PullCatalog" xml:space="preserve"><value>Pull catalog</value></data>
+  <data name="Cloud_PullCatalogHint" xml:space="preserve"><value>Download everything the POS needs from ERP SaaS again: users, products, prices, tables, customers, stock. Records already here are updated, never duplicated.</value></data>
+  <data name="Cloud_PullStarted" xml:space="preserve"><value>Downloading the full catalog…</value></data>
+  <data name="Cloud_PullDone" xml:space="preserve"><value>Up to date with ERP SaaS. Changes made there now arrive automatically every few seconds.</value></data>
+  <data name="Cloud_NotConnected" xml:space="preserve"><value>ERP SaaS: not connected</value></data>
+  <data name="Cloud_SyncError" xml:space="preserve"><value>ERP SaaS: sync error</value></data>
+  <data name="Login_ConnectAndSignIn" xml:space="preserve"><value>Connect and sign in</value></data>
+  <data name="Login_Connecting" xml:space="preserve"><value>Connecting to ERP SaaS and downloading users, products and tables… this can take a few minutes.</value></data>
+  <data name="Login_CloudForbidden" xml:space="preserve"><value>Only the company owner or a user who can manage the POS can connect this server.</value></data>
 </root>

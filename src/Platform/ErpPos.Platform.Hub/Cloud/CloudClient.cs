@@ -10,6 +10,9 @@ public sealed class CloudException(string message, bool unauthorized = false, Ex
 {
     /// <summary>The token was refused (revoked or replaced in ERP SaaS): pair again.</summary>
     public bool Unauthorized { get; } = unauthorized;
+
+    /// <summary>ERP SaaS error code, e.g. auth.failed or pair.forbidden.</summary>
+    public string? ErrorCode { get; init; }
 }
 
 /// <summary>HTTP calls to ERP SaaS api/pos-sync/v1.</summary>
@@ -30,6 +33,10 @@ public sealed class CloudClient(HttpClient http)
 
     public Task<JsonElement> PairAsync(string baseUrl, string code, string machineName, string appVersion, CancellationToken ct) =>
         SendAsync(HttpMethod.Post, baseUrl, null, "hubs/pair", new { code, machine_name = machineName, app_version = appVersion }, ct);
+
+    /// <summary>First connection with the owner's ERP SaaS e-mail and password instead of a pairing code.</summary>
+    public Task<JsonElement> PairLoginAsync(string baseUrl, string email, string password, string machineName, string appVersion, CancellationToken ct) =>
+        SendAsync(HttpMethod.Post, baseUrl, null, "hubs/pair-login", new { email, password, machine_name = machineName, app_version = appVersion }, ct);
 
     public Task<JsonElement> HeartbeatAsync(string baseUrl, string token, object body, CancellationToken ct) =>
         SendAsync(HttpMethod.Post, baseUrl, token, "hubs/heartbeat", body, ct);
@@ -95,7 +102,8 @@ public sealed class CloudClient(HttpClient http)
             var message = json.ValueKind == JsonValueKind.Object && json.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String
                 ? m.GetString()!
                 : $"ERP SaaS refused the request ({(int)response.StatusCode}).";
-            throw new CloudException(message, unauthorized: response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden);
+            var code = json.ValueKind == JsonValueKind.Object && json.TryGetProperty("error", out var c) && c.ValueKind == JsonValueKind.String ? c.GetString() : null;
+            throw new CloudException(message, unauthorized: response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) { ErrorCode = code };
         }
     }
 }

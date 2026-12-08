@@ -94,8 +94,20 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
         catch (HttpRequestException)
         {
             Error = LocalizationManager.Instance["Server_Unreachable"];
+
+            // The server may still be starting (it starts with Windows): try again by itself for a minute.
+            if (_retries++ < 12)
+            {
+                await Task.Delay(5000).ConfigureAwait(true);
+                await LoadUsersAsync().ConfigureAwait(true);
+                return;
+            }
         }
+
+        _retries = 0;
     }
+
+    private int _retries;
 
     [RelayCommand]
     private void Digit(string digit)
@@ -179,19 +191,44 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
         ShowPasswordLogin = true;
     }
 
+    /// <summary>
+    /// This server is not connected to ERP SaaS yet: the card also asks for the ERP SaaS address, and signing in
+    /// connects the server, downloads everything and opens the app.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PasswordButtonKey))]
+    public partial bool NeedsCloudConnect { get; set; }
+
+    [ObservableProperty]
+    public partial string CloudUrl { get; set; } = "https://";
+
+    public string PasswordButtonKey => NeedsCloudConnect ? "Login_ConnectAndSignIn" : "Login_SignIn";
+
     private bool CanPasswordSubmit() => Email.Contains('@', StringComparison.Ordinal) && Password.Length > 0 && !IsBusy;
 
     [RelayCommand(CanExecute = nameof(CanPasswordSubmit))]
     private async Task PasswordSubmitAsync()
     {
         IsBusy = true;
+        PasswordSubmitCommand.NotifyCanExecuteChanged();
         var t = LocalizationManager.Instance;
         try
         {
-            var result = await api.PasswordLoginAsync(Email.Trim(), Password).ConfigureAwait(true);
+            Error = NeedsCloudConnect ? t["Login_Connecting"] : null;
+            var result = NeedsCloudConnect
+                ? await api.ConnectAndLoginAsync(CloudUrl.Trim(), Email.Trim(), Password).ConfigureAwait(true)
+                : await api.PasswordLoginAsync(Email.Trim(), Password).ConfigureAwait(true);
+            if (result.ErrorCode == "password.not_synced")
+            {
+                NeedsCloudConnect = true; // keep what was typed; just add the address
+                Error = t["Login_PasswordNotSynced"];
+                return;
+            }
+
             Password = string.Empty;
             if (result.Success)
             {
+                NeedsCloudConnect = false;
                 Opened(result, mustChangePin: false); // a PIN can be set later from the user menu
                 return;
             }
@@ -199,11 +236,17 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
             Error = result.ErrorCode switch
             {
                 "password.wrong" => t["Login_WrongPassword"],
-                "password.not_synced" => t["Login_PasswordNotSynced"],
                 "user.locked" => t["Login_Locked"],
                 "user.inactive" => t["Login_WrongPassword"],
+                "cloud.forbidden" => t["Login_CloudForbidden"],
+                "cloud.connect" => t["Cloud_PairFailed"],
+                "cloud.already_connected" => t["Login_WrongPassword"],
                 _ => t["Common_Error"],
             };
+            if (result.ErrorCode == "cloud.already_connected")
+            {
+                NeedsCloudConnect = false;
+            }
         }
         catch (HttpRequestException)
         {
@@ -212,6 +255,7 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
         finally
         {
             IsBusy = false;
+            PasswordSubmitCommand.NotifyCanExecuteChanged();
         }
     }
 

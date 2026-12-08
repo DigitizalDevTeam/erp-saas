@@ -6,12 +6,20 @@ public static class CloudRoutes
     public const string Status = "/api/v1/cloud/status";
     public const string Pair = "/api/v1/cloud/pair";
     public const string SyncNow = "/api/v1/cloud/sync";
+
+    /// <summary>Pull catalog: download everything again (products, users, tables, stock…); records are updated in place.</summary>
+    public const string PullCatalog = "/api/v1/cloud/pull";
     public const string Unpair = "/api/v1/cloud/unpair";
+
+    /// <summary>Login screen, first run: connect with the owner's ERP SaaS e-mail and password, then sign in.</summary>
+    public const string ConnectLogin = "/api/v1/cloud/connect-login";
 }
 
 /// <param name="BaseUrl">ERP SaaS address, e.g. https://erp.example.com</param>
 /// <param name="Code">Pairing code from ERP SaaS → POS → LAN servers (8 characters).</param>
 public sealed record CloudPairRequest(string BaseUrl, string Code);
+
+public sealed record CloudConnectLoginRequest(string BaseUrl, string Email, string Password);
 
 public sealed record CloudBranchDto(long Id, string Name);
 

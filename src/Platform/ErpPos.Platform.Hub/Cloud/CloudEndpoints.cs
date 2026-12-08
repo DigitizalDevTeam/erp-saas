@@ -1,5 +1,7 @@
 using System.Text.Json;
 using ErpPos.Identity.Api;
+using ErpPos.Identity.Application;
+using ErpPos.Identity.Contracts;
 using ErpPos.Platform.Contracts;
 
 namespace ErpPos.Platform.Hub.Cloud;
@@ -46,29 +48,48 @@ public static class CloudEndpoints
                 return Results.Ok(new CloudResult(false, "cloud.pair", e.Message));
             }
 
-            var company = answer.GetProperty("company");
-            var previous = link.Current;
-            var state = new CloudLinkState
-            {
-                BaseUrl = CloudClient.NormalizeBaseUrl(r.BaseUrl).TrimEnd('/'),
-                HubId = answer.GetProperty("hub_id").GetInt64(),
-                CompanyId = company.GetProperty("id").GetInt64(),
-                CompanyName = company.GetProperty("name").GetString() ?? string.Empty,
-                Branches = answer.GetProperty("branches").EnumerateArray()
-                    .Select(b => new CloudBranchDto(b.GetProperty("id").GetInt64(), b.GetProperty("name").GetString() ?? string.Empty)).ToList(),
-                PairedAtUtc = previous is not null && previous.CompanyId == company.GetProperty("id").GetInt64() ? previous.PairedAtUtc : DateTime.UtcNow,
-            };
-            link.Save(state, answer.GetProperty("token").GetString()!);
-
-            // A different company (or the first pairing): download everything from the start.
-            if (previous is null || previous.CompanyId != state.CompanyId || previous.HubId != state.HubId)
-            {
-                await sync.ResetAsync(ct).ConfigureAwait(false);
-            }
-
+            await SaveLinkAsync(answer, r.BaseUrl, link, sync, ct).ConfigureAwait(false);
             sync.TriggerNow();
             return Results.Ok(new CloudResult(true, null, null));
         }).RequirePermission(Manage);
+
+        // First run from the login screen: the owner's ERP SaaS e-mail and password connect this server and sign in.
+        // Only while the server is not connected yet (afterwards it is Settings → Server & devices, admins only);
+        // DeviceGate already limits it to PCs paired with this server.
+        app.MapPost(CloudRoutes.ConnectLogin, async (CloudConnectLoginRequest r, CloudLinkStore link, CloudClient client, CloudSyncService sync,
+            ServerIdentity server, ServerInfoProvider info, LoginService login, CancellationToken ct) =>
+        {
+            if (link.Current is not null)
+            {
+                return Results.Ok(LoginResult.Failed("cloud.already_connected"));
+            }
+
+            if (string.IsNullOrWhiteSpace(r.BaseUrl) || string.IsNullOrWhiteSpace(r.Email) || string.IsNullOrEmpty(r.Password))
+            {
+                return Results.Ok(LoginResult.Failed("password.wrong"));
+            }
+
+            JsonElement answer;
+            try
+            {
+                answer = await client.PairLoginAsync(r.BaseUrl, r.Email.Trim(), r.Password, server.ServerName, info.Current().AppVersion, ct).ConfigureAwait(false);
+            }
+            catch (CloudException e)
+            {
+                return Results.Ok(LoginResult.Failed(e.ErrorCode switch
+                {
+                    "auth.failed" => "password.wrong",
+                    "pair.forbidden" => "cloud.forbidden",
+                    _ => "cloud.connect",
+                }));
+            }
+
+            await SaveLinkAsync(answer, r.BaseUrl, link, sync, ct).ConfigureAwait(false);
+
+            // Download now (users first), so the password is checked here like every later sign-in.
+            await sync.RunCycleAsync(ct).ConfigureAwait(false);
+            return Results.Ok(await login.PasswordLoginAsync(new PasswordLoginRequest(r.Email, r.Password), ct).ConfigureAwait(false));
+        }).AllowAnonymous();
 
         app.MapPost(CloudRoutes.SyncNow, (CloudSyncService sync) =>
         {
@@ -82,6 +103,42 @@ public static class CloudEndpoints
             return Results.Ok(new CloudResult(true, null, null));
         }).RequirePermission(Manage);
 
+        // Pull catalog: everything from the start (cursors cleared, the cloud ↔ local map kept, so rows update in place).
+        app.MapPost(CloudRoutes.PullCatalog, async (CloudLinkStore link, CloudSyncService sync, CancellationToken ct) =>
+        {
+            if (link.Current is null)
+            {
+                return Results.Ok(new CloudResult(false, "cloud.not_connected", "Connect this server to ERP SaaS first."));
+            }
+
+            await sync.ResetAsync(ct).ConfigureAwait(false);
+            sync.TriggerNow();
+            return Results.Ok(new CloudResult(true, null, null));
+        }).RequirePermission(Manage);
+
         return app;
+    }
+
+    private static async Task SaveLinkAsync(JsonElement answer, string baseUrl, CloudLinkStore link, CloudSyncService sync, CancellationToken ct)
+    {
+        var company = answer.GetProperty("company");
+        var previous = link.Current;
+        var state = new CloudLinkState
+        {
+            BaseUrl = CloudClient.NormalizeBaseUrl(baseUrl).TrimEnd('/'),
+            HubId = answer.GetProperty("hub_id").GetInt64(),
+            CompanyId = company.GetProperty("id").GetInt64(),
+            CompanyName = company.GetProperty("name").GetString() ?? string.Empty,
+            Branches = answer.GetProperty("branches").EnumerateArray()
+                .Select(b => new CloudBranchDto(b.GetProperty("id").GetInt64(), b.GetProperty("name").GetString() ?? string.Empty)).ToList(),
+            PairedAtUtc = previous is not null && previous.CompanyId == company.GetProperty("id").GetInt64() ? previous.PairedAtUtc : DateTime.UtcNow,
+        };
+        link.Save(state, answer.GetProperty("token").GetString()!);
+
+        // A different company (or the first pairing): download everything from the start.
+        if (previous is null || previous.CompanyId != state.CompanyId || previous.HubId != state.HubId)
+        {
+            await sync.ResetAsync(ct).ConfigureAwait(false);
+        }
     }
 }

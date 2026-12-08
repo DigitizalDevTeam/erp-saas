@@ -189,6 +189,16 @@
             <Border Grid.Row="0" Padding="16,6" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <!-- ERP SaaS sync: state at a glance; click → Server & devices (Pull catalog, Sync now) -->
+                        <ui:Button Appearance="Transparent" Padding="6,4" Margin="0,0,12,0" VerticalAlignment="Center"
+                                   Command="{Binding OpenCloudSettingsCommand}" ToolTip="{loc:LocKey CloudIconKey}"
+                                   AutomationProperties.Name="{loc:Loc Cloud_Title}"
+                                   Visibility="{Binding HasCloudIcon, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="{Binding CloudIconSymbol}" Margin="0,0,6,0" />
+                                <TextBlock Text="{loc:LocKey CloudIconKey}" FontSize="{StaticResource Font.Caption}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ui:Button>
                         <!-- Server status -->
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0"
                                     ToolTip="{loc:Loc Shell_ServerOnline}">

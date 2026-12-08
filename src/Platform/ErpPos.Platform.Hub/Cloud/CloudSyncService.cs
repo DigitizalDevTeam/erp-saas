@@ -24,8 +24,8 @@ public sealed partial class CloudSyncService(
     ServerInfoProvider info,
     ILogger<CloudSyncService> log) : BackgroundService
 {
-    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(60);
-    private static readonly TimeSpan StockInterval = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan StockInterval = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan ReconcileInterval = TimeSpan.FromHours(6);
 
     private readonly SemaphoreSlim _wake = new(0);

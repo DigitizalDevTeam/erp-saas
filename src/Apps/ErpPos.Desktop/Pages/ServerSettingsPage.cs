@@ -165,6 +165,7 @@ public sealed partial class ServerSettingsViewModel(IdentityApi api, HubApiClien
             {
                 CloudCode = string.Empty;
                 CloudMessage = Localization.LocalizationManager.Instance["Cloud_Paired"];
+                _ = FollowSyncAsync();
             }
             else
             {
@@ -188,8 +189,33 @@ public sealed partial class ServerSettingsViewModel(IdentityApi api, HubApiClien
     {
         await api.SendJsonAsync<CloudResult>(HttpMethod.Post, CloudRoutes.SyncNow, new { }).ConfigureAwait(true);
         CloudMessage = Localization.LocalizationManager.Instance["Cloud_SyncStarted"];
+        await FollowSyncAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>Pull catalog: download all products, users, tables, customers, stock… again into this server.</summary>
+    [RelayCommand]
+    private async Task CloudPullCatalogAsync()
+    {
+        var result = await api.SendJsonAsync<CloudResult>(HttpMethod.Post, CloudRoutes.PullCatalog, new { }).ConfigureAwait(true);
+        CloudMessage = result is { Success: true } ? Localization.LocalizationManager.Instance["Cloud_PullStarted"] : result?.ErrorMessage;
+        await FollowSyncAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>Refreshes the card every 2 s while the server downloads (up to 10 minutes).</summary>
+    private async Task FollowSyncAsync()
+    {
         await Task.Delay(1500).ConfigureAwait(true);
         await RefreshCloudAsync().ConfigureAwait(true);
+        for (var i = 0; i < 300 && Cloud is { Syncing: true }; i++)
+        {
+            await Task.Delay(2000).ConfigureAwait(true);
+            await RefreshCloudAsync().ConfigureAwait(true);
+        }
+
+        if (Cloud is { Syncing: false, LastError: null } && CloudMessage is not null)
+        {
+            CloudMessage = Localization.LocalizationManager.Instance["Cloud_PullDone"];
+        }
     }
 
     [RelayCommand]

@@ -60,7 +60,9 @@
                         <TextBlock Text="{Binding Cloud.LastError}" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
                         <TextBlock Text="{Binding CloudErrors}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
                         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                            <ui:Button Content="{loc:Loc Cloud_SyncNow}" Icon="{ui:SymbolIcon ArrowSync24}" Command="{Binding CloudSyncNowCommand}" />
+                            <ui:Button Appearance="Primary" Content="{loc:Loc Cloud_PullCatalog}" Icon="{ui:SymbolIcon CloudArrowDown24}" Command="{Binding CloudPullCatalogCommand}"
+                                       ToolTip="{loc:Loc Cloud_PullCatalogHint}" />
+                            <ui:Button Margin="8,0,0,0" Content="{loc:Loc Cloud_SyncNow}" Icon="{ui:SymbolIcon ArrowSync24}" Command="{Binding CloudSyncNowCommand}" />
                             <ui:Button Margin="8,0,0,0" Content="{loc:Loc Cloud_Unpair}" Icon="{ui:SymbolIcon PlugDisconnected24}" Command="{Binding CloudUnpairCommand}" />
                         </StackPanel>
                     </StackPanel>

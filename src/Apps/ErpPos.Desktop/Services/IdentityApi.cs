@@ -154,6 +154,27 @@ public sealed class IdentityApi(HttpClient http, DeviceConfigStore config, ErpPo
         return result;
     }
 
+    /// <summary>
+    /// First run: connect this server to ERP SaaS with the owner's e-mail and password, download everything,
+    /// then sign in (can take a few minutes on a big catalogue).
+    /// </summary>
+    public async Task<LoginResult> ConnectAndLoginAsync(string baseUrl, string email, string password, CancellationToken ct = default)
+    {
+        using var response = await SendAsync(HttpMethod.Post, Platform.Contracts.CloudRoutes.ConnectLogin,
+            JsonContent.Create(new Platform.Contracts.CloudConnectLoginRequest(baseUrl, email, password)), ct, longRunning: true).ConfigureAwait(false);
+        var result = await response.Content.ReadFromJsonAsync<LoginResult>(ct).ConfigureAwait(false)
+            ?? LoginResult.Failed("login.failed");
+        if (result.Success)
+        {
+            Token = result.Token;
+            Session = result;
+            IsAdmin = result.Roles?.Contains("admin") == true;
+            SessionChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        return result;
+    }
+
     public bool HasRole(string roleCode) => Session?.Roles?.Contains(roleCode) == true;
 
     /// <summary>The logged-in user's level for a permission (UI only; the server checks again).</summary>

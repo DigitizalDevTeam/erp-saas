@@ -267,22 +267,60 @@ public sealed partial class AppShellViewModel : ObservableObject, IPageActivated
     [ObservableProperty]
     public partial bool ShowCloudBanner { get; set; }
 
+    /// <summary>Top bar ERP SaaS icon (admins): not connected / connected / downloading / offline.</summary>
+    [ObservableProperty]
+    public partial bool HasCloudIcon { get; set; }
+
+    [ObservableProperty]
+    public partial Wpf.Ui.Controls.SymbolRegular CloudIconSymbol { get; set; } = Wpf.Ui.Controls.SymbolRegular.Cloud24;
+
+    [ObservableProperty]
+    public partial string CloudIconKey { get; set; } = "Cloud_Title";
+
+    private System.Windows.Threading.DispatcherTimer? _cloudTimer;
+
     private async Task CheckCloudAsync()
+    {
+        if (_cloudTimer is null)
+        {
+            _cloudTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
+            _cloudTimer.Tick += async (_, _) => await RefreshCloudIconAsync().ConfigureAwait(true);
+            _cloudTimer.Start();
+        }
+
+        await RefreshCloudIconAsync().ConfigureAwait(true);
+    }
+
+    private async Task RefreshCloudIconAsync()
     {
         try
         {
-            ShowCloudBanner = _api.Can("settings.manage")
-                && await _api.GetAsync<CloudStatusDto>(CloudRoutes.Status).ConfigureAwait(true) is { Paired: false };
+            var status = _api.Session is not null && _api.Can("settings.manage")
+                ? await _api.GetAsync<CloudStatusDto>(CloudRoutes.Status).ConfigureAwait(true)
+                : null;
+            HasCloudIcon = status is not null;
+            ShowCloudBanner = status is { Paired: false } && !_bannerDismissed;
+            (CloudIconSymbol, CloudIconKey) = status switch
+            {
+                null or { Paired: false } => (Wpf.Ui.Controls.SymbolRegular.CloudOff24, "Cloud_NotConnected"),
+                { Syncing: true } => (Wpf.Ui.Controls.SymbolRegular.CloudArrowDown24, "Cloud_Syncing"),
+                { Online: true, LastError: null } => (Wpf.Ui.Controls.SymbolRegular.CloudCheckmark24, "Cloud_Online"),
+                { Online: true } => (Wpf.Ui.Controls.SymbolRegular.CloudDismiss24, "Cloud_SyncError"),
+                _ => (Wpf.Ui.Controls.SymbolRegular.CloudOff24, "Cloud_Offline"),
+            };
         }
         catch (HttpRequestException)
         {
-            ShowCloudBanner = false;
+            HasCloudIcon = false;
         }
     }
+
+    private bool _bannerDismissed;
 
     [RelayCommand]
     private void OpenCloudSettings()
     {
+        _bannerDismissed = true;
         ShowCloudBanner = false;
         OpenPage(typeof(Pages.ServerSettingsViewModel));
     }
