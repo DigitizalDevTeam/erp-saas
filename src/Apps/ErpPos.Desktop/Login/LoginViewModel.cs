@@ -199,6 +199,7 @@ public sealed partial class LoginViewModel(IdentityApi api, ShellViewModel shell
             Error = result.ErrorCode switch
             {
                 "password.wrong" => t["Login_WrongPassword"],
+                "password.not_synced" => t["Login_PasswordNotSynced"],
                 "user.locked" => t["Login_Locked"],
                 "user.inactive" => t["Login_WrongPassword"],
                 _ => t["Common_Error"],

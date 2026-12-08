@@ -2516,4 +2516,5 @@
   <data name="Login_SignIn" xml:space="preserve"><value>Sign in</value></data>
   <data name="Login_WrongPassword" xml:space="preserve"><value>E-mail or password is not right.</value></data>
   <data name="Login_PasswordHint" xml:space="preserve"><value>Same e-mail and password as ERP SaaS. Works without internet once this server has downloaded your account.</value></data>
+  <data name="Login_PasswordNotSynced" xml:space="preserve"><value>This server is not connected to ERP SaaS yet, so ERP SaaS accounts are not here. Sign in with your PIN, then connect it in Settings → Server &amp; devices.</value></data>
 </root>

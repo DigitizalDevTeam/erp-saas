@@ -2516,4 +2516,5 @@
   <data name="Login_SignIn" xml:space="preserve"><value>Entrar</value></data>
   <data name="Login_WrongPassword" xml:space="preserve"><value>E-mail ou palavra-passe incorretos.</value></data>
   <data name="Login_PasswordHint" xml:space="preserve"><value>O mesmo e-mail e palavra-passe do ERP SaaS. Funciona sem internet depois de este servidor descarregar a sua conta.</value></data>
+  <data name="Login_PasswordNotSynced" xml:space="preserve"><value>Este servidor ainda não está ligado ao ERP SaaS, por isso as contas do ERP SaaS ainda não estão aqui. Entre com o seu PIN e ligue-o em Definições → Servidor e dispositivos.</value></data>
 </root>

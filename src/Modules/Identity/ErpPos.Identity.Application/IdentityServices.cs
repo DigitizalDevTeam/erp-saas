@@ -123,7 +123,10 @@ public sealed class LoginService(
             .ConfigureAwait(false);
         if (user is null)
         {
-            return LoginResult.Failed("password.wrong"); // never tell which e-mails exist
+            // No ERP SaaS account on this server at all: it isn't connected (or hasn't downloaded yet).
+            // Says nothing about which e-mails exist.
+            var anyAccounts = await db.Set<User>().AnyAsync(u => u.PasswordHash != null, cancellationToken).ConfigureAwait(false);
+            return LoginResult.Failed(anyAccounts ? "password.wrong" : "password.not_synced");
         }
 
         return await LoginAsync(user, u => hasher.Verify(u.PasswordHash!, request.Password ?? string.Empty), "password.wrong", cancellationToken)
