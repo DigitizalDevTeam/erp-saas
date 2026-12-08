@@ -582,3 +582,65 @@ internal sealed class CloudStockImporter(StockService stock) : ICloudStockImport
         return posted;
     }
 }
+
+/// <summary>
+/// ERP SaaS kitchen_daily_specials → plate of the day. The special's own product comes with the products
+/// (hidden from the menu); the POS shows it on its date only.
+/// </summary>
+internal sealed class DailySpecialCloudImporter : ICloudImporter
+{
+    public string Entity => "daily_specials";
+
+    public int Order => 35;
+
+    public async Task ImportAsync(IReadOnlyList<JsonElement> rows, CloudImportContext context, CancellationToken ct)
+    {
+        foreach (var row in rows)
+        {
+            var cloudId = Number(row, "id")!.Value;
+            if (await context.LocalIdAsync("products", Number(row, "product_id"), ct).ConfigureAwait(false) is not { } productId
+                || Text(row, "special_date") is not { Length: >= 10 } day
+                || !DateOnly.TryParseExact(day[..10], "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var date))
+            {
+                continue; // the product comes first; the next pull links it
+            }
+
+            var source = await context.LocalIdAsync("products", Number(row, "source_product_id"), ct).ConfigureAwait(false);
+            var special = await context.LocalIdAsync(Entity, cloudId, ct).ConfigureAwait(false) is { } id
+                ? await context.Db.Set<DailySpecial>().FirstOrDefaultAsync(s => s.Id == id, ct).ConfigureAwait(false)
+                : null;
+            if (special is not null && (special.ProductId != productId || special.Date != date))
+            {
+                context.Db.Remove(special); // moved to another dish or day in ERP SaaS
+                special = null;
+            }
+
+            if (special is null)
+            {
+                special = new DailySpecial(date, productId, source,
+                    Flag(row, "is_on_the_spot") || source is null ? DailySpecialKind.OnTheSpot : DailySpecialKind.FromDish, 0, 0);
+                context.Db.Add(special);
+                await context.MapAsync(Entity, cloudId, special.Id, ct).ConfigureAwait(false);
+            }
+
+            special.Price = Amount(row, "selling_price");
+            special.PlannedQty = Amount(row, "quantity_planned");
+            special.Note = Text(row, "notes");
+            special.Status = Text(row, "status") == "cancelled" ? DailySpecialStatus.Cancelled : DailySpecialStatus.Active;
+
+            // Sold through the special only, never from the menu.
+            if (await context.Db.Set<Product>().FirstOrDefaultAsync(p => p.Id == productId, ct).ConfigureAwait(false) is { } product)
+            {
+                product.ShowOnPos = false;
+            }
+        }
+    }
+
+    public async Task RemoveAsync(IReadOnlyList<Guid> localIds, CloudImportContext context, CancellationToken ct)
+    {
+        foreach (var s in await context.Db.Set<DailySpecial>().Where(s => localIds.Contains(s.Id)).ToListAsync(ct).ConfigureAwait(false))
+        {
+            s.Status = DailySpecialStatus.Cancelled;
+        }
+    }
+}

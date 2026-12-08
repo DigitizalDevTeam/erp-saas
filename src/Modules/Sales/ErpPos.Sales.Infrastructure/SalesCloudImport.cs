@@ -210,6 +210,10 @@ internal sealed class CustomerCloudImporter : ICloudImporter
             customer.Address = Text(row, "billing_address");
             customer.CreditLimit = Amount(row, "credit_limit");
             customer.CreditDays = Days(Text(row, "credit_terms")) ?? customer.CreditDays;
+            var level = Text(row, "price_level_id")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+            customer.PriceLevelId = long.TryParse(level, System.Globalization.CultureInfo.InvariantCulture, out var levelId)
+                ? await context.LocalIdAsync("price_levels", levelId, ct).ConfigureAwait(false)
+                : null;
             customer.IsWalkIn = customer.IsWalkIn || walkIn;
             customer.IsActive = Flag(row, "is_active", true);
             customer.IsDeleted = false;
@@ -229,5 +233,42 @@ internal sealed class CustomerCloudImporter : ICloudImporter
     {
         var digits = new string((terms ?? string.Empty).TakeWhile(char.IsDigit).ToArray());
         return int.TryParse(digits, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : null;
+    }
+}
+
+/// <summary>ERP SaaS price levels (fixed amount or percentage off) → customer price levels.</summary>
+internal sealed class PriceLevelCloudImporter : ICloudImporter
+{
+    public string Entity => "price_levels";
+
+    public int Order => 43;
+
+    public async Task ImportAsync(IReadOnlyList<JsonElement> rows, CloudImportContext context, CancellationToken ct)
+    {
+        foreach (var row in rows)
+        {
+            var cloudId = Number(row, "id")!.Value;
+            var name = Text(row, "name") ?? $"Level {cloudId}";
+            var kind = Text(row, "type") == "percentage" ? PriceLevelKind.Percent : PriceLevelKind.Amount;
+            var level = await context.LocalIdAsync(Entity, cloudId, ct).ConfigureAwait(false) is { } id
+                ? await context.Db.Set<PriceLevel>().FirstOrDefaultAsync(l => l.Id == id, ct).ConfigureAwait(false)
+                : null;
+            if (level is null)
+            {
+                level = new PriceLevel(name, kind, 0);
+                context.Db.Add(level);
+                await context.MapAsync(Entity, cloudId, level.Id, ct).ConfigureAwait(false);
+            }
+
+            (level.Name, level.Kind, level.Value, level.IsActive) = (name, kind, Amount(row, "value"), true);
+        }
+    }
+
+    public async Task RemoveAsync(IReadOnlyList<Guid> localIds, CloudImportContext context, CancellationToken ct)
+    {
+        foreach (var l in await context.Db.Set<PriceLevel>().Where(l => localIds.Contains(l.Id)).ToListAsync(ct).ConfigureAwait(false))
+        {
+            l.IsActive = false;
+        }
     }
 }

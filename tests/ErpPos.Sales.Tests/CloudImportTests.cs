@@ -128,6 +128,28 @@ public sealed class CloudImportTests : IDisposable
     }
 
     [Fact]
+    public async Task PriceLevelsReachTheirCustomersAndSpecialsShowOnTheirDayOnly()
+    {
+        await ImportCatalogue();
+        await Import("price_levels", """[{"id":2,"name":"PVP1","type":"percentage","value":"10"},{"id":3,"name":"Staff","type":"fixed","value":"5"}]""");
+        await Import("customers", """[{"id":40,"customer_id":7,"name":"Sol","price_level_id":"3,2","is_active":1}]""");
+        Assert.Equal((await Local<PriceLevel>("price_levels", 3)).Id, (await Local<Customer>("customers", 40)).PriceLevelId); // first of the list
+        Assert.Equal((PriceLevelKind.Percent, 10m), ((await Local<PriceLevel>("price_levels", 2)).Kind, (await Local<PriceLevel>("price_levels", 2)).Value));
+
+        await Import("daily_specials", """
+            [{"id":50,"special_date":"2026-12-08","product_id":103,"source_product_id":102,"quantity_planned":"20","selling_price":"300","status":"active","is_on_the_spot":0},
+             {"id":51,"special_date":"2026-12-09","product_id":999,"selling_price":"1","status":"active"}]
+            """);
+        var special = await Local<DailySpecial>("daily_specials", 50);
+        Assert.Equal((new DateOnly(2026, 12, 8), 300m, 20m, DailySpecialKind.FromDish), (special.Date, special.Price, special.PlannedQty, special.Kind));
+        Assert.False((await Local<Product>("products", 103)).ShowOnPos); // sold through the special only
+        Assert.False(await _db.Set<CloudMapEntry>().AnyAsync(m => m.Entity == "daily_specials" && m.CloudId == 51)); // product not here yet
+
+        await Import("daily_specials", """[{"id":50,"special_date":"2026-12-08","product_id":103,"source_product_id":102,"selling_price":"300","status":"cancelled"}]""");
+        Assert.Equal(DailySpecialStatus.Cancelled, (await Local<DailySpecial>("daily_specials", 50)).Status);
+    }
+
+    [Fact]
     public async Task LocalStockIsCloudStockPlusWhatWasSoldHereAndNotYetUploaded()
     {
         await ImportCatalogue();

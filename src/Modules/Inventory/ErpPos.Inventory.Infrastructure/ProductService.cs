@@ -361,6 +361,7 @@ public static class InventoryModule
         services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, OptionCloudImporter>();
         services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, KitCloudImporter>();
         services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, RecipeCloudImporter>();
+        services.AddScoped<ErpPos.Platform.Data.Platform.ICloudImporter, DailySpecialCloudImporter>();
         services.AddScoped<UnitConverter>();
         services.AddScoped<StockDocumentService>();
         services.AddScoped<TransferService>();
