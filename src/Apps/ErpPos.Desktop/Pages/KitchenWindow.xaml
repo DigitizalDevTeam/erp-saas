@@ -4,6 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:loc="clr-namespace:ErpPos.Desktop.Localization"
                  xmlns:controls="clr-namespace:ErpPos.Desktop.Controls"
+                 xmlns:shell="clr-namespace:ErpPos.Desktop.Shell"
                  Title="ERP SAAS CASHIER APP · Production screen" Width="1280" Height="800" MinWidth="800" MinHeight="500"
                  WindowState="Maximized" WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica">
@@ -32,10 +33,11 @@
     </ui:FluentWindow.Resources>
     <!-- Kitchen / bar production screen: big, touch-friendly, refreshes by itself. -->
     <DockPanel>
-        <ui:TitleBar DockPanel.Dock="Top" Title="ERP SAAS CASHIER APP · Production screen" />
+        <ui:TitleBar DockPanel.Dock="Top" Title="{loc:Loc Kds_WindowTitle}" />
         <Border DockPanel.Dock="Top" Padding="16,8" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <shell:LanguageSwitcher VerticalAlignment="Center" Margin="0,0,12,0" />
                     <CheckBox Content="{loc:Loc Kds_Sound}" IsChecked="{Binding Sound}" Margin="0,0,16,0" />
                     <TextBlock Text="{Binding Clock}" FontFamily="Consolas" FontSize="20" VerticalAlignment="Center" Margin="0,0,16,0" />
                     <ui:Button Icon="{ui:SymbolIcon ArrowClockwise24}" Command="{Binding LoadCommand}" AutomationProperties.Name="{loc:Loc Printers_Refresh}" />

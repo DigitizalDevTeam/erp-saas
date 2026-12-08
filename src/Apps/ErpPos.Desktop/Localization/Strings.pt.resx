@@ -2537,4 +2537,5 @@
   <data name="Cloud_Refreshing" xml:space="preserve"><value>A atualizar do ERP SaaS…</value></data>
   <data name="Cloud_Refreshed" xml:space="preserve"><value>Atualizado com o ERP SaaS.</value></data>
   <data name="Cloud_RefreshFailed" xml:space="preserve"><value>Não foi possível atualizar do ERP SaaS agora. O POS continua a funcionar com o que tem.</value></data>
+  <data name="Kds_WindowTitle" xml:space="preserve"><value>ERP SAAS CASHIER APP · Ecrã de produção</value></data>
 </root>

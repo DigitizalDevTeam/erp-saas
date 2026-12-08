@@ -4,6 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:loc="clr-namespace:ErpPos.Desktop.Localization"
                  xmlns:pages="clr-namespace:ErpPos.Desktop.Pages"
+                 xmlns:shell="clr-namespace:ErpPos.Desktop.Shell"
                  Title="ERP SAAS CASHIER APP" Width="1280" Height="800" MinWidth="900" MinHeight="600"
                  WindowState="Maximized" WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica">
@@ -21,6 +22,7 @@
                         <TextBlock Text="{Binding UserInitials}" Foreground="White" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <TextBlock Text="{Binding UserName}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0" />
+                    <shell:LanguageSwitcher VerticalAlignment="Center" Margin="0,0,8,0" />
                     <ui:Button Content="{loc:Loc Pos_BackOffice}" Icon="{ui:SymbolIcon Apps24}" Margin="0,0,8,0" Click="OnBackOffice" />
                     <ui:Button Content="{loc:Loc Home_SwitchUser}" Icon="{ui:SymbolIcon PersonSwap24}" Margin="0,0,8,0" Click="OnSwitchUser" />
                     <ui:Button Content="{loc:Loc Pos_Exit}" Icon="{ui:SymbolIcon SignOut24}" Click="OnExit" />
