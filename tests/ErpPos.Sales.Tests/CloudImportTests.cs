@@ -109,6 +109,20 @@ public sealed class CloudImportTests : IDisposable
     }
 
     [Fact]
+    public async Task TheWarehouseMadeAtSetupBecomesTheFirstCloudWarehouseOfItsBranch()
+    {
+        var setup = new Warehouse("LOJA", "Loja", _branch, WarehouseKind.Store) { AllowSales = true };
+        _db.Add(setup);
+        await _db.SaveChangesAsync();
+
+        await Import("warehouses", """[{"id":5,"branch_id":10,"name":"Store Baixa"},{"id":6,"branch_id":10,"name":"Back store"}]""");
+
+        Assert.Equal(setup.Id, (await Local<Warehouse>("warehouses", 5)).Id); // the till keeps selling from it
+        Assert.Equal("Store Baixa", setup.Name);
+        Assert.NotEqual(setup.Id, (await Local<Warehouse>("warehouses", 6)).Id);
+    }
+
+    [Fact]
     public async Task FloorTablesAndCustomersArriveAndRemovalsSwitchThemOff()
     {
         await Import("pos_areas", """[{"id":20,"branch_id":10,"name":"Terrace","sort_order":1,"layout":"{\"version\":1,\"elements\":[{\"type\":\"table-round-4\",\"table_id\":30,\"x\":120,\"y\":80,\"w\":80,\"h\":80}]}"}]""");

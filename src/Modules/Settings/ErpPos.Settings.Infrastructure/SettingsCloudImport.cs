@@ -28,6 +28,12 @@ internal sealed class BranchCloudImporter : ICloudImporter
 
             var localId = await context.LocalIdAsync(Entity, cloudId, ct).ConfigureAwait(false);
             var branch = localId is { } id ? await context.Db.Set<Branch>().FirstOrDefaultAsync(b => b.Id == id, ct).ConfigureAwait(false) : null;
+            branch ??= await context.UnclaimedAsync(Entity, context.Db.Set<Branch>(), b => b.Name, name, ct).ConfigureAwait(false);
+            if (branch is not null && localId is null)
+            {
+                await context.MapAsync(Entity, cloudId, branch.Id, ct).ConfigureAwait(false); // the setup branch becomes this one
+            }
+
             if (branch is null)
             {
                 var code = await FreeCodeAsync(context, $"B{cloudId}", ct).ConfigureAwait(false);

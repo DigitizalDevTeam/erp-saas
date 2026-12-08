@@ -107,6 +107,21 @@ public sealed class CloudImportContext(ErpPosDbContext db, Guid companyId, Dicti
         return local;
     }
 
+    /// <summary>
+    /// A record made here before pairing (first-run setup's branch, warehouse…) that no cloud record has taken yet:
+    /// the first cloud record takes it over, so tills and settings pointing at it keep working. Same name first.
+    /// </summary>
+    public async Task<T?> UnclaimedAsync<T>(string entity, IQueryable<T> candidates, Func<T, string> name, string wantedName, CancellationToken ct)
+        where T : SharedKernel.Entity
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var claimed = (await db.Set<CloudMapEntry>().Where(m => m.Entity == entity).Select(m => m.LocalId).ToListAsync(ct).ConfigureAwait(false))
+            .Concat(db.ChangeTracker.Entries<CloudMapEntry>().Where(e => e.Entity.Entity == entity).Select(e => e.Entity.LocalId))
+            .ToHashSet();
+        var free = (await candidates.OrderBy(x => x.CreatedAtUtc).ToListAsync(ct).ConfigureAwait(false)).Where(x => !claimed.Contains(x.Id)).ToList();
+        return free.FirstOrDefault(x => string.Equals(name(x), wantedName, StringComparison.OrdinalIgnoreCase)) ?? free.FirstOrDefault();
+    }
+
     /// <summary>Records that <paramref name="cloudId"/> is <paramref name="localId"/> here (added to the pending save).</summary>
     public async Task MapAsync(string entity, long cloudId, Guid localId, CancellationToken ct)
     {

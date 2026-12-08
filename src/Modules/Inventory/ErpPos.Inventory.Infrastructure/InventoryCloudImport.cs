@@ -59,6 +59,13 @@ internal sealed class WarehouseCloudImporter : ICloudImporter
             var warehouse = await context.LocalIdAsync(Entity, cloudId, ct).ConfigureAwait(false) is { } id
                 ? await context.Db.Set<Warehouse>().FirstOrDefaultAsync(w => w.Id == id, ct).ConfigureAwait(false)
                 : null;
+            if (warehouse is null
+                && await context.UnclaimedAsync(Entity, context.Db.Set<Warehouse>().Where(w => w.BranchId == branchId || w.BranchId == null), w => w.Name, name, ct).ConfigureAwait(false) is { } setup)
+            {
+                warehouse = setup; // the warehouse made at setup becomes this one, so the till keeps selling from it
+                await context.MapAsync(Entity, cloudId, warehouse.Id, ct).ConfigureAwait(false);
+            }
+
             if (warehouse is null)
             {
                 var code = $"W{cloudId}";
