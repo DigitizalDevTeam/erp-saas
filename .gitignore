@@ -38,3 +38,6 @@ printer-agent.zip
 # Stray logs
 /debug.log
 /error_log
+/printer-agent/installer/out/
+/printer-agent/installer/*.msi
+/printer-agent/installer/*.wixpdb

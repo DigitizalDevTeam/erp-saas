@@ -1,0 +1,56 @@
+<!--
+  PosPrinterAgent-Setup.msi (WiX v5): installs the POS Printer Agent (one self-contained exe, no .NET needed)
+  in Program Files, with Start menu and desktop shortcuts. Built by installer\build.ps1.
+  "Start with Windows" stays the app's own checkbox (current user), so the agent never starts twice.
+  Settings in %LocalAppData%\PosPrinterAgent are kept on upgrade and on uninstall.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="POS Printer Agent"
+           Manufacturer="ERP SaaS"
+           Version="$(var.Version)"
+           UpgradeCode="3F6B2A91-7C4D-4E58-A1B9-5D0E8C2F6A47"
+           Scope="perMachine"
+           Compressed="yes">
+
+    <!-- Newer versions replace older ones; never install an older one over a newer. -->
+    <MajorUpgrade DowngradeErrorMessage="A newer version of POS Printer Agent is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AgentIcon.ico" SourceFile="$(var.IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="AgentIcon.ico" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <ui:WixUI Id="WixUI_InstallDir" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.SourceDir)\license.rtf" />
+
+    <!-- Last page: "Start POS Printer Agent" (ticked). -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Start POS Printer Agent" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <CustomAction Id="LaunchAgent" FileRef="AgentExe" ExeCommand="" Return="asyncNoWait" Impersonate="yes" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchAgent"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="POS Printer Agent" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="Main" Title="POS Printer Agent" Level="1" ConfigurableDirectory="INSTALLFOLDER" AllowAbsent="no">
+      <Component Id="AgentExeComponent" Directory="INSTALLFOLDER" Guid="*">
+        <File Id="AgentExe" Source="$(var.PublishDir)\PosPrinterAgent.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder" Guid="*">
+        <Shortcut Id="AgentStartMenu" Name="POS Printer Agent" Description="Prints the ERP SaaS POS kitchen, bar and receipt slips"
+                  Target="[INSTALLFOLDER]PosPrinterAgent.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\ERP SaaS\POS Printer Agent" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="*">
+        <Shortcut Id="AgentDesktop" Name="POS Printer Agent" Target="[INSTALLFOLDER]PosPrinterAgent.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\ERP SaaS\POS Printer Agent" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </Feature>
+  </Package>
+</Wix>
