@@ -809,6 +809,22 @@ class PosPrinterAgentService
         $total = max(0, $subtotalGross - $discount);
         $change = $changeFromPayments > 0 ? $changeFromPayments : max(0, $paid - $total);
 
+        // A cart discount lowers what was charged, so it lowers the VAT too: shared by line amount, as on the
+        // invoice (before, the receipt printed the VAT of the undiscounted lines).
+        if ($discount > 0 && $subtotalGross > 0) {
+            $factor = $total / $subtotalGross;
+            $vatTotal *= $factor;
+            foreach ($vatBreakdown as $rateKey => $row) {
+                $vatBreakdown[$rateKey]['net'] = (float) $row['net'] * $factor;
+                $vatBreakdown[$rateKey]['tax'] = (float) $row['tax'] * $factor;
+            }
+        }
+
+        // Paid = money received: on account (credit) and internal consumption are not payments.
+        $paid = (float) $pos->posPayments->filter(static function ($p) {
+            return ! in_array(strtolower((string) ($p->payment_method ?? '')), ['credit', 'internal'], true);
+        })->sum('amount');
+
         $paymentMethods = [];
         $paymentRefs = [];
         $paymentNotes = '';

@@ -190,7 +190,8 @@ class Invoice extends Model
             }
 
             $discount = isset($product->discount) ? $product->discount : 0;
-            $totalTax += ($taxes / 100) * (($product->price - $discount) * $product->quantity);
+            // The discount is for the whole line (as getTotalDiscount() and the ledger count it), not per unit.
+            $totalTax += ($taxes / 100) * (($product->price * $product->quantity) - $discount);
         }
 
         return $totalTax;

@@ -193,6 +193,14 @@ if ($isCreditDocument) {
     $trocoPendenteValue = $fmtMoney($dueAmount);
     $paidFmt = $fmtMoney($displayPaidTotal);
     $hasCreditPayment = true;
+} elseif (($pos->document_type ?? null) === \App\Models\Pos::DOCUMENT_TYPE_INTERNAL_CONSUMPTION) {
+    // Internal consumption: valued at cost, nothing is paid.
+    $displayPaidTotal = 0.0;
+    $showPaidRow = false;
+    $showPendente = false;
+    $trocoPendenteLabel = __('Troco');
+    $trocoPendenteValue = $fmtMoney(0);
+    $paidFmt = $fmtMoney(0);
 } else {
     $displayPaidTotal = $paidTotal;
     $showPaidRow = true;

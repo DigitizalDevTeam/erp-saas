@@ -35,6 +35,49 @@ class PosToInvoiceService
      *
      * @return Invoice|null The created invoice, or null on failure
      */
+    /**
+     * Net discount per POS line for a cart discount given as a VAT-included amount: shared by each line's
+     * VAT-included amount (the last line takes the rounding rest), then each share without its VAT.
+     *
+     * @return array<int|string, float> keyed like $items
+     */
+    protected function spreadCartDiscount($items, float $cartDiscount): array
+    {
+        $out = [];
+        if ($cartDiscount <= 0) {
+            return $out;
+        }
+
+        $lines = [];
+        $grossTotal = 0.0;
+        foreach ($items as $index => $item) {
+            $rate = 0.0;
+            if (! empty($item->tax)) {
+                foreach (Utility::tax($item->tax) as $tax) {
+                    $rate += (float) ($tax->rate ?? 0);
+                }
+            }
+            $gross = (float) $item->price * (float) $item->quantity * (1 + $rate / 100);
+            $lines[$index] = [$gross, $rate];
+            $grossTotal += $gross;
+        }
+        if ($grossTotal <= 0) {
+            return $out;
+        }
+
+        $discount = min($cartDiscount, $grossTotal);
+        $left = round($discount, 2);
+        $keys = array_keys($lines);
+        $last = end($keys);
+        foreach ($lines as $index => [$gross, $rate]) {
+            $share = $index === $last ? $left : round($discount * $gross / $grossTotal, 2);
+            $left = round($left - $share, 2);
+            $out[$index] = round($share / (1 + $rate / 100), 6); // the column is a double: no rounding cent
+        }
+
+        return $out;
+    }
+
     public function createInvoiceFromPos(Pos $pos): ?Invoice
     {
         $creatorId = (int) $pos->created_by;
@@ -66,15 +109,21 @@ class PosToInvoiceService
                     $creditTermsRaw = $creditPayment ? $creditPayment->credit_terms : null;
                 }
                 $creditDays = $this->parseCreditDays($creditTermsRaw);
+                // What was kept for the sale: money handed over minus the change given back and the tip
+                // (the tip is not part of the invoice). Before, the change was counted as paid, so every
+                // cash sale with change was overpaid and the walk-in customer got a credit balance.
+                $kept = function ($p): float {
+                    return max(0.0, (float) ($p->amount ?? 0) - (float) ($p->change_amount ?? 0) - (float) ($p->tip ?? 0));
+                };
                 $totalAmount = $payments->isNotEmpty()
-                    ? (float) $payments->sum('amount')
+                    ? (float) $payments->sum($kept)
                     : (float) $pos->getTotal();
                 if ($totalAmount <= 0) {
                     $totalAmount = (float) $pos->getTotal();
                 }
                 $paidNow = (float) $payments->filter(function ($p) {
                     return strtolower((string) ($p->payment_method ?? '')) !== 'credit';
-                })->sum('amount');
+                })->sum($kept);
                 $isCreditSale = $hasCredit && ($paidNow < $totalAmount);
 
                 $invoice = new Invoice();
@@ -99,15 +148,19 @@ class PosToInvoiceService
 
                 $posPayment = $payments->isNotEmpty() ? $payments->first() : $pos->posPayment;
                 $cartDiscount = $posPayment ? (float) ($posPayment->discount ?? 0) : 0;
-                $first = true;
                 $ledger = app(DocumentLedgerService::class);
 
-                foreach ($pos->items as $posItem) {
+                // The POS cart discount is an amount off the total the customer pays (VAT included). Spread
+                // it over the lines by their VAT-included amount and give each line its net share, so the
+                // VAT is worked out on what was really charged and the invoice total equals the receipt
+                // (before: the whole discount was taken off the first line's net and taxed again).
+                $lineDiscounts = $this->spreadCartDiscount($pos->items, $cartDiscount);
+
+                foreach ($pos->items as $index => $posItem) {
                     $product = $posItem->product;
                     $price = (float) $posItem->price;
-                    $qty = (int) $posItem->quantity;
-                    $lineDiscount = $first ? $cartDiscount : 0;
-                    $first = false;
+                    $qty = (float) $posItem->quantity; // weighed / fractional quantities stay as they are
+                    $lineDiscount = $lineDiscounts[$index] ?? 0.0;
 
                     $invoiceProduct = new InvoiceProduct();
                     $invoiceProduct->invoice_id = $invoice->id;
@@ -181,7 +234,8 @@ class PosToInvoiceService
                 );
 
                 $accountId = $this->getDefaultBankAccountId($creatorId);
-                $amountToRecord = $isCreditSale ? $paidNow : $totalAmount;
+                $invoiceTotal = round((float) $invoice->getTotal(), 2);
+                $amountToRecord = $isCreditSale ? min($paidNow, $invoiceTotal) : $invoiceTotal;
                 $paymentDate = $posPayment ? ($posPayment->date ?? date('Y-m-d')) : date('Y-m-d');
 
                 if ($accountId && $amountToRecord > 0) {

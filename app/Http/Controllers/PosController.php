@@ -5678,6 +5678,15 @@ class PosController extends Controller
                     $vatBreakdown[$key]['vat'] += $vatAmount;
                     $vatBreakdown[$key]['amount'] += $amounts['line_total'];
                 }
+                // A cart discount lowers what was charged, so it lowers net and VAT by the same share (as on the invoice).
+                if ($discount > 0 && $mainsubtotal > 0) {
+                    $factor = max(0, $mainsubtotal - $discount) / $mainsubtotal;
+                    foreach ($vatBreakdown as $key => $row) {
+                        foreach (['net', 'vat', 'amount'] as $field) {
+                            $vatBreakdown[$key][$field] = round((float) $row[$field] * $factor, 2);
+                        }
+                    }
+                }
                 $vatBreakdown = array_values($vatBreakdown);
                 $bankAccounts = BankAccount::where('created_by', $user->creatorId())
                     ->select('id', 'holder_name', 'bank_name', 'account_number')->get();
