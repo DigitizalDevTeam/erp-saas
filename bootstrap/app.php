@@ -5,6 +5,12 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Session\TokenMismatchException; // Import this
 
+// Keep .env values in this request only ($_SERVER / $_ENV), never in the shared process environment.
+// With PHP as a thread-safe Apache module (Laragon on Windows) several Laravel sites share one process: putenv()
+// let another site's values replace these mid-request (APP_ENV "production", DB "laravel", no APP_KEY), which
+// showed the maintenance page at random. env() keeps working everywhere.
+Illuminate\Support\Env::disablePutenv();
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',

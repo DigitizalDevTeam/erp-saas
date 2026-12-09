@@ -22,6 +22,9 @@
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_STORE" value="array"/>
+        <!-- config/cache.php reads CACHE_DRIVER: without this, tests shared the app's file cache (a test once cached
+             an almost empty permission list there, and the real site lost its permissions). -->
+        <env name="CACHE_DRIVER" value="array"/>
         <!-- NEVER run tests against your Laragon/MySQL dev database. Keep sqlite enabled. -->
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
