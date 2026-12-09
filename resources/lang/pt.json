@@ -10151,5 +10151,11 @@
     "For invoice": "Referente à factura",
     "Invoice total": "Total da factura",
     "Balance due after this receipt": "Saldo em dívida após este recibo",
-    "Received by": "Recebido por"
+    "Received by": "Recebido por",
+    "Customer statement": "Extracto de cliente",
+    "Show statement": "Ver extracto",
+    "Received \/ credited": "Recebido \/ creditado",
+    "No movements in this period.": "Sem movimentos neste período.",
+    "Invoices and receipts": "Facturas e recibos",
+    "No invoices in this period.": "Sem facturas neste período."
 }

@@ -1176,6 +1176,8 @@ Route::group(['middleware' => ['verified']], function () {
             // Receipts issued: every payment received on an invoice (invoice payment, POS, Treasury, online).
             Route::get('invoice-receipts', [\App\Http\Controllers\InvoiceReceiptController::class, 'index'])->name('invoice-receipts.index');
             Route::get('invoice-receipts/{id}', [\App\Http\Controllers\InvoiceReceiptController::class, 'show'])->name('invoice-receipts.show');
+            // Customer statement: invoices against receipts, running balance.
+            Route::get('customer-statement', [\App\Http\Controllers\CustomerStatementController::class, 'index'])->name('customer-statement.index');
             Route::resource('invoice', InvoiceController::class);
             Route::get('invoice/create/{cid}', [InvoiceController::class, 'create'])->name('invoice.create');
 

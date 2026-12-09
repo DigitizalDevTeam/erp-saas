@@ -1383,6 +1383,9 @@
                                                 <li class="dash-item {{ str_starts_with(optional(Request::route())->getName() ?? '', 'invoice-receipts') ? ' active' : '' }}">
                                                     <a class="dash-link" href="{{ route('invoice-receipts.index') }}">{{ __('Receipts') }}</a>
                                                 </li>
+                                                <li class="dash-item {{ str_starts_with(optional(Request::route())->getName() ?? '', 'customer-statement') ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('customer-statement.index') }}">{{ __('Customer statement') }}</a>
+                                                </li>
                                             @endif
                                             @if (menu_can('menu.accounting_system.sales.billing_contracts'))
                                                 <li

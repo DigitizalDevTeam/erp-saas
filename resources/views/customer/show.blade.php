@@ -38,6 +38,9 @@
 
 @section('action-btn')
     <div class="float-end d-flex">
+        <a href="{{ route('customer-statement.index', ['customer' => $customer->id]) }}" class="btn btn-sm btn-info text-white me-2">
+            <i class="ti ti-file-invoice"></i> {{ __('Statement') }}
+        </a>
         @can('create invoice')
             <a href="{{ route('invoice.create',$customer->id) }}" class="btn btn-sm bg-light-green-subtitle text-white me-2">
                 {{__('Create Invoice')}}
