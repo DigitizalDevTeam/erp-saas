@@ -41,3 +41,6 @@ printer-agent.zip
 /printer-agent/installer/out/
 /printer-agent/installer/*.msi
 /printer-agent/installer/*.wixpdb
+
+# The cashier app (.NET) is kept out of this repo (local folder only).
+/cashier-app/
