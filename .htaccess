@@ -7,7 +7,7 @@
     # --- Security: block sensitive files (added 2026-12-05) ---
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
     RewriteRule ^(composer\.(json|lock)|package(-lock)?\.json|artisan|phpunit\.xml|vite\.config\.js|vite-module-loader\.js|modules_statuses\.json|README\.md|server\.php)$ - [F,L]
-    RewriteRule ^(app|bootstrap|config|database|routes|tests|vendor|lang|printer-agent)/ - [F,L]
+    RewriteRule ^(app|bootstrap|config|database|routes|tests|vendor|lang|printer-agent|cashier-app)/ - [F,L]
     RewriteRule ^storage/(logs|framework|debugbar)/ - [F,L]
     RewriteRule ^(storage|public/assets|Modules/[^/]+/Resources/assets)/.*\.(php|phtml|phar)$ - [F,L]
     RewriteRule ^(resources|Modules)/.*\.php$ - [F,L]
