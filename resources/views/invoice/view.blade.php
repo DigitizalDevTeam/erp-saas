@@ -440,6 +440,10 @@
                         <a href="{{ route('invoice.pdf', Crypt::encrypt($invoice->id)) }}"  target="_blank"
                             class="btn btn-sm btn-primary">{{ __('Download') }}</a>
                     </div>
+                    <div class="all-button-box">
+                        <a href="{{ route('invoice.pdf', [Crypt::encrypt($invoice->id), 'print' => 1]) }}" target="_blank"
+                            class="btn btn-sm btn-success"><i class="ti ti-printer"></i> {{ __('Print') }}</a>
+                    </div>
                 </div>
             </div>
         @endif
