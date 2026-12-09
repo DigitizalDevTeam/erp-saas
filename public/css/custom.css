@@ -2296,3 +2296,45 @@ font-size: 20px;
     body:not(.minimenu) .dash-sidebar .dash-submenu .dash-item::before { display: none !important; content: none !important; }
     body:not(.minimenu) .dash-sidebar .dash-navbar > .dash-item { margin: 0; }
 }
+
+/* ---- Compact collapsed (icon) sidebar ----------------------------------------------------------------
+   60px wide, icons centred in small rounded tiles, and denser hover flyouts at every level. */
+@media (min-width: 1025px) {
+    body.minimenu .dash-sidebar { width: 60px; }
+    body.minimenu .dash-sidebar .main-logo,
+    body.minimenu .dash-sidebar .m-header { min-width: 60px; max-width: 60px; width: 60px; min-height: 56px; max-height: 56px; padding: 8px 6px; }
+    body.minimenu .dash-sidebar .main-logo a img.logo-sm { width: 32px !important; height: 32px !important; max-width: 32px !important; max-height: 32px !important; }
+    body.minimenu .dash-header { left: 60px; }
+    body.minimenu .dash-container { margin-left: 60px; }
+    body.minimenu .dash-footer { margin-left: 60px; width: calc(100% - 60px); }
+
+    /* Top-level icons: centred tiles, highlight on hover and for the active section. */
+    body.minimenu .dash-sidebar .dash-navbar > .dash-item > .dash-link { padding: 6px 0; display: flex; justify-content: center; }
+    body.minimenu .dash-sidebar .dash-navbar > .dash-item > .dash-link .dash-micon {
+        width: 36px; height: 36px; margin: 0 !important; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center; transition: background-color .15s ease;
+    }
+    body.minimenu .dash-sidebar .dash-navbar > .dash-item > .dash-link .dash-micon i { font-size: 17px; }
+    body.minimenu .dash-sidebar .dash-navbar > .dash-item:hover > .dash-link { background: transparent; }
+    body.minimenu .dash-sidebar .dash-navbar > .dash-item:hover > .dash-link .dash-micon { background: rgba(255, 255, 255, 0.12); }
+    body.minimenu .dash-sidebar .dash-navbar > .dash-item.active > .dash-link .dash-micon { box-shadow: inset 0 0 0 2px var(--theme-color, #6fd943); }
+
+    /* Flyouts: next to the 60px bar, with a small gap; compact title and rows. */
+    body.minimenu .dash-sidebar .dash-navbar > .dash-item:not(.dash-hasmenu):hover > .dash-link .dash-mtext {
+        left: 64px; top: 6px; min-width: 0; padding: 6px 12px; font-size: 12.5px; border-radius: 6px;
+    }
+    body.minimenu .dash-sidebar .dash-navbar > .dash-item.dash-hasmenu:hover > .dash-link .dash-mtext {
+        left: 64px; top: 0; width: 220px; padding: 8px 12px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .03em;
+        color: #6c757d; border-bottom: 1px solid #eef0f3; border-radius: 6px 6px 0 0;
+    }
+    body.minimenu .dash-sidebar .dash-navbar > .dash-item.dash-hasmenu:hover > .dash-submenu {
+        left: 64px; top: 31px; width: 220px; padding: 4px 0 6px; border-radius: 0 0 6px 6px;
+    }
+    body.minimenu .dash-sidebar .dash-submenu .dash-link { padding: 5px 12px; font-size: 12.5px; line-height: 1.25; }
+    body.minimenu .dash-sidebar .dash-submenu .dash-submenu .dash-link { padding: 3px 10px; font-size: 12px; line-height: 1.2; }
+    body.minimenu .dash-sidebar .dash-submenu .dash-submenu .dash-submenu .dash-link { padding: 2px 8px; font-size: 11.5px; }
+    body.minimenu .dash-sidebar .dash-submenu .dash-hasmenu:hover > .dash-submenu { width: 210px; padding: 4px 0; border-radius: 6px; margin-left: 2px; }
+    body.minimenu .dash-sidebar .dash-submenu .dash-item:before,
+    body.minimenu .dash-sidebar .dash-submenu .dash-item::before { display: none !important; content: none !important; }
+    body.minimenu .dash-sidebar .dash-submenu .dash-item { margin: 0; }
+}
