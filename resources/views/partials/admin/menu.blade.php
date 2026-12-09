@@ -1380,7 +1380,7 @@
                                                 </li>
                                             @endif
                                             @if (menu_can('menu.accounting_system.sales.invoice'))
-                                                <li class="dash-item {{ str_starts_with(Request::route()->getName() ?? '', 'invoice-receipts') ? ' active' : '' }}">
+                                                <li class="dash-item {{ str_starts_with(optional(Request::route())->getName() ?? '', 'invoice-receipts') ? ' active' : '' }}">
                                                     <a class="dash-link" href="{{ route('invoice-receipts.index') }}">{{ __('Receipts') }}</a>
                                                 </li>
                                             @endif

@@ -3119,8 +3119,13 @@ class PosController extends Controller
 
             $pos = Pos::with(['invoice', 'branch', 'table', 'shift'])->find($id);
 
-            if ($pos->created_by == \Auth::user()->creatorId()) {
-                $posPayment = PosPayment::where('pos_id', $pos->id)->first();
+            if ($pos && $pos->created_by == \Auth::user()->creatorId()) {
+                // Totals of the sale itself (VAT included), not of its first payment: a sale may have several
+                // payments (mixed), one with change (amount = money handed over), or none (unpaid / old order),
+                // which made this page fail.
+                $gross = round((float) $pos->getSubTotal() + (float) $pos->getTotalTax(), 2);
+                $saleDiscount = round((float) $pos->getTotalDiscount(), 2);
+                $posPayment = ['amount' => $gross, 'discount' => $saleDiscount, 'discount_amount' => max(0, $gross - $saleDiscount)];
                 $customer = $pos->customer;
                 $iteams = $pos->items;
 

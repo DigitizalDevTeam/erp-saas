@@ -147,7 +147,7 @@
                                         @endif
                                         <tr>
                                             <td>{{$key+1}}</td>
-                                            <td>{{!empty($iteam->product())?$iteam->product()->name:''}}</td>
+                                            <td>{{ $iteam->product->name ?? '' }}</td>
                                             <td>{{$iteam->quantity}}</td>
                                             <td>{{\Auth::user()->priceFormat($iteam->price)}}</td>
                                             <td>
