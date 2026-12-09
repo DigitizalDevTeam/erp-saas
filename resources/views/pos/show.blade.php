@@ -299,7 +299,15 @@
         $('#mixed_remaining').text(formatNum(remaining));
     }
 
-    $('#payment_method').on('change', togglePaymentFields);
+    $('#payment_method').on('change', function () {
+        // Paying with "Internal" is internal consumption: switch the document too (otherwise it was saved as a
+        // cash sale paid "internal"). The server applies the same rule.
+        if ($(this).val() === 'internal' && $('#document_type').val() !== 'internal_consumption') {
+            $('#document_type').val('internal_consumption').trigger('change');
+            return;
+        }
+        togglePaymentFields();
+    });
     $('#document_type').on('change', applyDocumentTypePricing);
     $('#payment_amount').on('input change', updateChange);
     $('#mixed_add_row').on('click', addMixedRow);

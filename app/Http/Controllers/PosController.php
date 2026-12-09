@@ -715,6 +715,12 @@ class PosController extends Controller
 
     protected function resolvePosDocumentTypeFromRequest(Request $request): string
     {
+        // Paid "internal" (the only method of internal consumption) is internal consumption, whatever the
+        // document field says: a table order paid "Internal" with the field left on Cash Sale became a cash sale.
+        if (strtolower((string) $request->input('payment_method')) === PosPayment::METHOD_INTERNAL) {
+            return Pos::DOCUMENT_TYPE_INTERNAL_CONSUMPTION;
+        }
+
         return Pos::normalizeDocumentType(
             $request->input('document_type') ?? $request->input('documentType'),
             $request->input('payment_method')
