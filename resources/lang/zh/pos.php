@@ -139,7 +139,7 @@ return [
     'delete_selected' => '删除所选',
     'delete_sent_admin_only' => '商品发送到出品后，只有管理员可以删除。',
     'download_print_agent' => '下载打印代理',
-    'download_print_agent_help' => '下载此电脑的 Windows 打印代理（.zip）。解压后运行 PosPrinterAgent.exe 以连接打印机。',
+    'download_print_agent_help' => '为此电脑下载 Windows 打印代理安装程序 (.msi)。运行后打开 POS Printer Agent，输入此 ERP 的地址并选择分店。',
     'end_shift' => '结束班次',
     'eod_close_all_shifts_warning' => '公司所有未结束的班次将自动关闭。是否继续？',
     'from_and_to_must_differ' => '来源和目标不能相同。',

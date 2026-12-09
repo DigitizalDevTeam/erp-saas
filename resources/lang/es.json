@@ -10000,5 +10000,16 @@
     "Leave empty for no upper limit": "Leave empty for no upper limit",
     "Leave empty for no withholding": "Leave empty for no withholding",
     "e.g. 0.20": "e.g. 0.20",
-    "Login as User": "Login as User"
+    "Login as User": "Login as User",
+    "Checking…": "Comprobando…",
+    "s ago": "s",
+    "min ago": "min",
+    "h ago": "h",
+    "days ago": "días",
+    "last seen": "visto hace",
+    "The agent is running for another branch:": "El agente está funcionando para otra sucursal:",
+    "Pick this branch in the agent window.": "Elija esta sucursal en la ventana del agente.",
+    "Not running on any PC. Last seen": "No está funcionando en ningún PC. Visto por última vez hace",
+    "No agent has connected to this branch yet.": "Ningún agente se ha conectado todavía a esta sucursal.",
+    "Update available": "Actualización disponible"
 }

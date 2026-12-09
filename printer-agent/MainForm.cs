@@ -9,6 +9,12 @@ public partial class MainForm : Form
     private bool _busy;
     private bool _forceExit;
     private DateTime _lastPrinterSync = DateTime.MinValue;
+    private DateTime _lastHeartbeat = DateTime.MinValue;
+    private ApiClient? _client;
+
+    /// <summary>Jobs are polled every 2 s (that poll also keeps the agent Online in the ERP);
+    /// the heartbeat, which carries the invoice template and logo hash, only this often.</summary>
+    private static readonly TimeSpan HeartbeatEvery = TimeSpan.FromSeconds(15);
 
     private readonly TextBox _txtBaseUrl = new();
     private readonly ComboBox _cboBranch = new();
@@ -33,7 +39,7 @@ public partial class MainForm : Form
     public MainForm(bool startInTray = false)
     {
         _startInTray = startInTray;
-        Text = "POS Printer Agent";
+        Text = "POS Printer Agent v" + ApiClient.AgentVersion;
         Width = 640;
         Height = 560;
         StartPosition = FormStartPosition.CenterScreen;
@@ -191,7 +197,7 @@ public partial class MainForm : Form
 
     private void SetupTray()
     {
-        _tray.Text = "POS Printer Agent";
+        _tray.Text = "POS Printer Agent v" + ApiClient.AgentVersion;
         _tray.Icon = SystemIcons.Application;
         _tray.Visible = true;
         _tray.DoubleClick += (_, _) => ShowMainWindow();
@@ -279,6 +285,7 @@ public partial class MainForm : Form
     private async Task ApplyHeartbeatAsync(ApiClient client, CancellationToken ct)
     {
         var info = await client.HeartbeatAsync(ct);
+        _lastHeartbeat = DateTime.UtcNow;
         var template = (info.InvoiceTemplate ?? "elegant").Trim().ToLowerInvariant();
         if (template is not ("classic" or "compact"))
         {
@@ -488,11 +495,11 @@ public partial class MainForm : Form
         _loopCts = new CancellationTokenSource();
         try
         {
-            using var client = new ApiClient(_config);
-            await ApplyHeartbeatAsync(client, _loopCts.Token);
-            await SyncPrintersAsync(client, _loopCts.Token);
+            _client = new ApiClient(_config);
+            await ApplyHeartbeatAsync(_client, _loopCts.Token);
+            await SyncPrintersAsync(_client, _loopCts.Token);
             SetStatus("Online");
-            Log($"Connected to branch #{_config.BranchId}. Polling every 2s.");
+            Log($"Agent v{ApiClient.AgentVersion} connected to branch #{_config.BranchId}. Polling every 2s.");
         }
         catch (Exception ex)
         {
@@ -519,6 +526,7 @@ public partial class MainForm : Form
         _loopCts?.Cancel();
         _loopCts?.Dispose();
         _loopCts = null;
+        _client = null;
 
         _btnStop.Enabled = false;
         _txtBaseUrl.Enabled = true;
@@ -557,10 +565,18 @@ public partial class MainForm : Form
         _busy = true;
         try
         {
-            using var client = new ApiClient(_config);
+            var client = _client;
+            if (client == null)
+            {
+                return;
+            }
+
             var ct = _loopCts?.Token ?? CancellationToken.None;
 
-            await ApplyHeartbeatAsync(client, ct);
+            if (DateTime.UtcNow - _lastHeartbeat >= HeartbeatEvery)
+            {
+                await ApplyHeartbeatAsync(client, ct);
+            }
 
             if ((DateTime.UtcNow - _lastPrinterSync).TotalMinutes >= 5)
             {
@@ -603,6 +619,10 @@ public partial class MainForm : Form
             }
 
             SetStatus("Online");
+        }
+        catch (OperationCanceledException) when (!_running)
+        {
+            // Stopped while a request was in flight.
         }
         catch (Exception ex)
         {

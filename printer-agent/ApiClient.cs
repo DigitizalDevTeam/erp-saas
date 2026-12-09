@@ -5,23 +5,37 @@ using System.Text.Json.Serialization;
 
 namespace PosPrinterAgent;
 
-public sealed class ApiClient : IDisposable
+public sealed class ApiClient
 {
-    private readonly HttpClient _http;
-    private readonly JsonSerializerOptions _json;
+    /// <summary>The agent version (from &lt;Version&gt; in the csproj), e.g. "1.3.0".</summary>
+    public static readonly string AgentVersion =
+        typeof(ApiClient).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "0.0.0";
+
+    // One HttpClient for the whole process: a new one per 2-second poll leaks sockets
+    // (TIME_WAIT) and repeats the TLS handshake on every poll.
+    private static readonly HttpClient Http = CreateHttp();
+
+    private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
+
+    private static HttpClient CreateHttp()
+    {
+        var handler = new SocketsHttpHandler
+        {
+            PooledConnectionLifetime = TimeSpan.FromMinutes(5), // pick up DNS changes
+            AutomaticDecompression = System.Net.DecompressionMethods.All,
+        };
+        var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(20) };
+        http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("PosPrinterAgent/" + AgentVersion);
+        http.DefaultRequestHeaders.Add("X-Agent-Version", AgentVersion);
+        return http;
+    }
+
+    private readonly HttpClient _http = Http;
+    private readonly JsonSerializerOptions _json = Json;
 
     public ApiClient(AgentConfig config)
     {
-        _http = new HttpClient
-        {
-            Timeout = TimeSpan.FromSeconds(30),
-        };
-        _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-
-        _json = new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true,
-        };
         BaseApi = config.ApiRoot();
         BranchId = config.BranchId;
     }
@@ -32,13 +46,10 @@ public sealed class ApiClient : IDisposable
     public static async Task<List<BranchDto>> FetchBranchesAsync(string baseUrl, CancellationToken ct)
     {
         var cfg = new AgentConfig { BaseUrl = baseUrl };
-        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-        http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         var url = cfg.ApiRoot() + "/printer-agent/branches";
-        using var res = await http.GetAsync(url, ct);
+        using var res = await Http.GetAsync(url, ct);
         await EnsureSuccess(res);
-        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        var body = await res.Content.ReadFromJsonAsync<ApiEnvelope<BranchesData>>(options, ct);
+        var body = await res.Content.ReadFromJsonAsync<ApiEnvelope<BranchesData>>(Json, ct);
         return body?.Data?.Branches ?? new List<BranchDto>();
     }
 
@@ -128,10 +139,13 @@ public sealed class ApiClient : IDisposable
         }
 
         var text = await res.Content.ReadAsStringAsync();
+        if (text.Length > 300)
+        {
+            text = text[..300] + "…";
+        }
+
         throw new HttpRequestException($"HTTP {(int)res.StatusCode}: {text}");
     }
-
-    public void Dispose() => _http.Dispose();
 }
 
 public sealed class ApiEnvelope<T>

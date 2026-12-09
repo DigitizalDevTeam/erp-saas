@@ -9144,5 +9144,16 @@
     "Leave empty for no upper limit": "Deixe vazio para sem limite superior",
     "Leave empty for no withholding": "Deixe vazio para sem retenção",
     "e.g. 0.20": "ex. 0,20",
-    "Login as User": "Login como utilizador"
+    "Login as User": "Login como utilizador",
+    "Checking…": "Verificando…",
+    "s ago": "s",
+    "min ago": "min",
+    "h ago": "h",
+    "days ago": "dias",
+    "last seen": "visto há",
+    "The agent is running for another branch:": "O agente está rodando para outra filial:",
+    "Pick this branch in the agent window.": "Escolha esta filial na janela do agente.",
+    "Not running on any PC. Last seen": "Não está rodando em nenhum PC. Visto pela última vez há",
+    "No agent has connected to this branch yet.": "Nenhum agente se conectou a esta filial ainda.",
+    "Update available": "Atualização disponível"
 }

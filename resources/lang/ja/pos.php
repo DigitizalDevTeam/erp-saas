@@ -53,7 +53,7 @@ return [
     'discount_colon' => '割引：',
     'document_processed_by_computer' => 'コンピュータで処理される文書',
     'download_print_agent' => '印刷エージェントのダウンロード',
-    'download_print_agent_help' => 'このコンピュータ用の Windows プリント エージェント (.zip) をダウンロードします。ダウンロード後に PosPrinterAgent.exe を解凍して実行し、プリンターに接続します。',
+    'download_print_agent_help' => 'このコンピューター用の Windows 印刷エージェントのインストーラー (.msi) をダウンロードしてください。実行後、POS Printer Agent を開き、この ERP のアドレスを入力して支店を選択します。',
     'edit_layout' => 'レイアウトの編集',
     'empty_cart' => '空のカート',
     'end_shift' => 'エンドシフト',

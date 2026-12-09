@@ -53,7 +53,7 @@ return [
     'discount_colon' => 'Sconto:',
     'document_processed_by_computer' => 'Documento elaborato dal computer',
     'download_print_agent' => 'Scarica Agente di stampa',
-    'download_print_agent_help' => 'Scarica Windows Print Agent (.zip) per questo computer. Estrai ed esegui PosPrinterAgent.exe dopo il download per connettere le stampanti.',
+    'download_print_agent_help' => 'Scarica il programma di installazione dell\'agente di stampa Windows (.msi) per questo computer. Eseguilo, apri POS Printer Agent, inserisci l\'indirizzo di questo ERP e scegli la filiale.',
     'edit_layout' => 'Modifica disposizione',
     'empty_cart' => 'Carrello vuoto',
     'end_shift' => 'Fine turno',

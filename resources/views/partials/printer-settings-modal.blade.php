@@ -28,16 +28,23 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
             </div>
             <div class="modal-body">
-                <div class="d-flex align-items-center justify-content-between mb-3 p-2 border rounded bg-light gap-2 flex-wrap">
-                    <span class="fw-semibold">{{ __('Printer Agent Status') }}</span>
-                    <div class="d-flex align-items-center gap-2">
-                        <span id="printer-settings-agent-status-badge" class="badge bg-secondary">{{ __('Offline') }}</span>
-                        <a href="{{ asset('downloads/print-agent/PosPrinterAgent.zip') }}"
-                           class="btn btn-sm btn-outline-success"
-                           download="PosPrinterAgent.zip">
-                            <i class="ti ti-download me-1"></i>{{ __('pos.download_print_agent') }}
-                        </a>
+                @php($printerAgentDownload = \App\Services\PosPrinterAgentService::agentDownload())
+                <div class="mb-3 p-2 border rounded bg-light">
+                    <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                        <span class="fw-semibold">{{ __('Printer Agent Status') }}</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span id="printer-settings-agent-status-badge" class="badge bg-secondary">{{ __('Checking…') }}</span>
+                            <a href="{{ $printerAgentDownload['url'] }}"
+                               class="btn btn-sm btn-outline-success"
+                               download="PosPrinterAgent-Setup-{{ $printerAgentDownload['version'] }}.msi">
+                                <i class="ti ti-download me-1"></i>{{ __('pos.download_print_agent') }}
+                                @if ($printerAgentDownload['version'])
+                                    <span class="ms-1 small">v{{ $printerAgentDownload['version'] }}</span>
+                                @endif
+                            </a>
+                        </div>
                     </div>
+                    <div id="printer-settings-agent-detail" class="small text-muted mt-1"></div>
                 </div>
                 <p class="text-muted small mb-3">
                     {{ __('pos.download_print_agent_help') }}
@@ -128,13 +135,64 @@
             });
         }
 
+        function agentAgo(seconds) {
+            if (seconds === null || seconds === undefined) {
+                return '';
+            }
+            if (seconds < 60) {
+                return seconds + ' {{ __("s ago") }}';
+            }
+            if (seconds < 3600) {
+                return Math.floor(seconds / 60) + ' {{ __("min ago") }}';
+            }
+            if (seconds < 86400) {
+                return Math.floor(seconds / 3600) + ' {{ __("h ago") }}';
+            }
+            return Math.floor(seconds / 86400) + ' {{ __("days ago") }}';
+        }
+
+        function agentText(value) {
+            return $('<span></span>').text(value || '').html();
+        }
+
+        // agent: null = still checking; otherwise the "agent" object of agent-status / agent-printers.
         function setAgentBadge(agent) {
             var $badge = $('#printer-settings-agent-status-badge');
-            if (agent && agent.online) {
-                $badge.removeClass('bg-secondary bg-danger').addClass('bg-success').text('{{ __("Online") }}');
-            } else {
-                $badge.removeClass('bg-success bg-danger').addClass('bg-secondary').text('{{ __("Offline") }}');
+            var $detail = $('#printer-settings-agent-detail');
+            $badge.removeClass('bg-secondary bg-success bg-danger bg-warning text-dark');
+            if (agent === null) {
+                $badge.addClass('bg-secondary').text('{{ __("Checking…") }}');
+                return;
             }
+            agent = agent || {};
+            var parts = [];
+            if (agent.online) {
+                $badge.addClass('bg-success').text('{{ __("Online") }}');
+                if (agent.machine_name) {
+                    parts.push('<i class="ti ti-device-desktop"></i> ' + agentText(agent.machine_name));
+                }
+                if (agent.agent_version) {
+                    parts.push('v' + agentText(agent.agent_version));
+                }
+                parts.push('{{ __("last seen") }} ' + agentAgo(agent.seconds_ago));
+            } else {
+                $badge.addClass('bg-danger').text('{{ __("Offline") }}');
+                if (agent.online_elsewhere) {
+                    parts.push('<span class="text-danger">' + '{{ __("The agent is running for another branch:") }}' + ' <b>'
+                        + agentText(agent.online_elsewhere.branch_name || ('#' + agent.online_elsewhere.branch_id)) + '</b>'
+                        + (agent.online_elsewhere.machine_name ? ' (' + agentText(agent.online_elsewhere.machine_name) + ')' : '')
+                        + '. ' + '{{ __("Pick this branch in the agent window.") }}' + '</span>');
+                } else if (agent.seconds_ago !== null && agent.seconds_ago !== undefined) {
+                    parts.push('{{ __("Not running on any PC. Last seen") }} ' + agentAgo(agent.seconds_ago)
+                        + (agent.machine_name ? ' (' + agentText(agent.machine_name) + ')' : '') + '.');
+                } else {
+                    parts.push('{{ __("No agent has connected to this branch yet.") }}');
+                }
+            }
+            if (agent.update_available && agent.latest_version) {
+                parts.push('<span class="badge bg-warning text-dark">' + '{{ __("Update available") }}' + ': v' + agentText(agent.latest_version) + '</span>');
+            }
+            $detail.html(parts.join(' · '));
         }
 
         function currentBranchId() {
@@ -201,7 +259,7 @@
                 $('#printer-settings-empty').removeClass('d-none');
                 return;
             }
-            setAgentBadge({ online: false });
+            setAgentBadge(null);
             $.ajax({
                 url: '{{ route("pos.restaurant.agent-printers") }}',
                 type: 'GET',

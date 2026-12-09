@@ -53,7 +53,7 @@ return [
     'discount_colon' => 'Korting:',
     'document_processed_by_computer' => 'Document verwerkt door computer',
     'download_print_agent' => 'Printagent downloaden',
-    'download_print_agent_help' => 'Download de Windows Print Agent (.zip) voor deze computer. Pak PosPrinterAgent.exe uit en voer het uit na het downloaden om printers te verbinden.',
+    'download_print_agent_help' => 'Download het installatieprogramma van de Windows-printagent (.msi) voor deze computer. Voer het uit, open POS Printer Agent, vul het adres van dit ERP in en kies het filiaal.',
     'edit_layout' => 'Lay-out bewerken',
     'empty_cart' => 'Lege winkelwagen',
     'end_shift' => 'Einde dienst',

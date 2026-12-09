@@ -1593,21 +1593,39 @@ class PosPrinterAgentService
             ->all();
     }
 
-    public static function recordHeartbeat(int $branchId, int $creatorId, ?string $machineName = null): PosPrinterAgentHeartbeat
+    public static function recordHeartbeat(int $branchId, int $creatorId, ?string $machineName = null, ?string $agentVersion = null): PosPrinterAgentHeartbeat
     {
-        return PosPrinterAgentHeartbeat::updateOrCreate(
-            ['branch_id' => $branchId],
-            [
-                'created_by' => $creatorId,
-                // Always store UTC so status reads are timezone-safe across API vs web (XSS) paths.
-                'last_heartbeat_at' => \Carbon\Carbon::now('UTC'),
-                'machine_name' => $machineName ? substr($machineName, 0, 255) : null,
-            ]
-        );
+        $values = [
+            'created_by' => $creatorId,
+            // Always store UTC so status reads are timezone-safe across API vs web (XSS) paths.
+            'last_heartbeat_at' => \Carbon\Carbon::now('UTC'),
+        ];
+        if ($machineName) {
+            $values['machine_name'] = substr($machineName, 0, 255);
+        }
+
+        // Agents from 1.3.0 send their version in the X-Agent-Version header; older ones send nothing.
+        $agentVersion = $agentVersion ?? request()->header('X-Agent-Version');
+        if ($agentVersion && preg_match('/^\d+(\.\d+){1,3}$/', $agentVersion)) {
+            $values['agent_version'] = $agentVersion;
+        }
+
+        return PosPrinterAgentHeartbeat::updateOrCreate(['branch_id' => $branchId], $values);
+    }
+
+    /** Latest agent version offered for download, and its URL. */
+    public static function agentDownload(): array
+    {
+        $version = (string) config('printer_agent.version', '');
+
+        return [
+            'version' => $version,
+            'url' => asset(config('printer_agent.file', 'downloads/print-agent/PosPrinterAgent-Setup.msi')).($version ? '?v='.$version : ''),
+        ];
     }
 
     /**
-     * @return array{online: bool, status: string, last_heartbeat_at: string|null, machine_name: string|null}
+     * @return array{online: bool, status: string, last_heartbeat_at: string|null, seconds_ago: int|null, machine_name: string|null, agent_version: string|null, latest_version: string, update_available: bool, online_elsewhere: array|null}
      */
     public static function agentStatusForBranch(int $branchId, int $creatorId): array
     {
@@ -1621,14 +1639,41 @@ class PosPrinterAgentService
         }
 
         $online = $row ? $row->isOnline() : false;
+        $latest = (string) config('printer_agent.version', '');
+        $version = $row ? $row->agent_version : null;
+
+        // Offline here, but an agent of this company is polling another branch: the agent's
+        // branch dropdown is most likely set to the wrong branch.
+        $elsewhere = null;
+        if (! $online) {
+            $other = PosPrinterAgentHeartbeat::where('created_by', $creatorId)
+                ->where('branch_id', '!=', $branchId)
+                ->where('last_heartbeat_at', '>=', \Carbon\Carbon::now('UTC')->subSeconds(PosPrinterAgentHeartbeat::ONLINE_THRESHOLD_SECONDS))
+                ->with('branch:id,name')
+                ->orderByDesc('last_heartbeat_at')
+                ->first();
+            if ($other) {
+                $elsewhere = [
+                    'branch_id' => (int) $other->branch_id,
+                    'branch_name' => optional($other->branch)->name,
+                    'machine_name' => $other->machine_name,
+                ];
+            }
+        }
 
         return [
             'online' => $online,
             'status' => $online ? 'online' : 'offline',
-            'last_heartbeat_at' => $row && $row->last_heartbeat_at
-                ? $row->last_heartbeat_at->toDateTimeString()
+            'last_heartbeat_at' => $row && $row->lastHeartbeatUtc()
+                ? $row->lastHeartbeatUtc()->toIso8601String()
                 : null,
+            'seconds_ago' => $row ? $row->secondsSinceHeartbeat() : null,
             'machine_name' => $row ? $row->machine_name : null,
+            'agent_version' => $version,
+            'latest_version' => $latest,
+            // An agent older than 1.3.0 reports no version: it needs the update too.
+            'update_available' => $row && $latest !== '' && (! $version || version_compare($version, $latest, '<')),
+            'online_elsewhere' => $elsewhere,
         ];
     }
 }

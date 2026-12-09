@@ -53,7 +53,7 @@ return [
     'discount_colon' => 'تخفيض:',
     'document_processed_by_computer' => 'تتم معالجة المستند بواسطة الكمبيوتر',
     'download_print_agent' => 'تنزيل وكيل الطباعة',
-    'download_print_agent_help' => 'قم بتنزيل Windows Print Agent (.zip) لهذا الكمبيوتر. قم باستخراج وتشغيل PosPrinterAgent.exe بعد التنزيل لتوصيل الطابعات.',
+    'download_print_agent_help' => 'قم بتنزيل مُثبّت وكيل الطباعة لنظام Windows (.msi) لهذا الكمبيوتر. شغّله، ثم افتح POS Printer Agent وأدخل عنوان نظام ERP هذا واختر الفرع.',
     'edit_layout' => 'تحرير التخطيط',
     'empty_cart' => 'عربة فارغة',
     'end_shift' => 'نهاية التحول',

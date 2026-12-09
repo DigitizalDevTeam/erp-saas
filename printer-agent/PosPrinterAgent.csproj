@@ -9,12 +9,14 @@
     <ApplicationIcon></ApplicationIcon>
     <AssemblyName>PosPrinterAgent</AssemblyName>
     <RootNamespace>PosPrinterAgent</RootNamespace>
-    <Version>1.2.8</Version>
+    <Version>1.3.0</Version>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- English only: drops the WinForms satellite resource DLLs (~6 MB). -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
 </Project>

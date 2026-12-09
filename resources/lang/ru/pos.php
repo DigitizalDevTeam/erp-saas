@@ -53,7 +53,7 @@ return [
     'discount_colon' => 'Скидка:',
     'document_processed_by_computer' => 'Документ, обработанный компьютером',
     'download_print_agent' => 'Скачать агент печати',
-    'download_print_agent_help' => 'Загрузите агент печати Windows (.zip) для этого компьютера. Извлеките и запустите PosPrinterAgent.exe после загрузки, чтобы подключить принтеры.',
+    'download_print_agent_help' => 'Скачайте установщик агента печати для Windows (.msi) на этот компьютер. Запустите его, откройте POS Printer Agent, введите адрес этой ERP и выберите филиал.',
     'edit_layout' => 'Изменить макет',
     'empty_cart' => 'Пустая корзина',
     'end_shift' => 'Конец смены',

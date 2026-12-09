@@ -53,7 +53,7 @@ return [
     'discount_colon' => 'Rabatt:',
     'document_processed_by_computer' => 'Vom Computer verarbeitetes Dokument',
     'download_print_agent' => 'Laden Sie den Druckagenten herunter',
-    'download_print_agent_help' => 'Laden Sie den Windows-Druckagenten (.zip) für diesen Computer herunter. Extrahieren Sie PosPrinterAgent.exe und führen Sie es nach dem Download aus, um Drucker zu verbinden.',
+    'download_print_agent_help' => 'Laden Sie das Installationsprogramm des Windows-Druckagenten (.msi) für diesen Computer herunter. Führen Sie es aus, öffnen Sie POS Printer Agent, geben Sie die Adresse dieses ERP ein und wählen Sie die Filiale.',
     'edit_layout' => 'Layout bearbeiten',
     'empty_cart' => 'Leerer Warenkorb',
     'end_shift' => 'Schicht beenden',

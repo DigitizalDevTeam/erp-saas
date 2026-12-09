@@ -10157,5 +10157,16 @@
     "Received \/ credited": "Recebido \/ creditado",
     "No movements in this period.": "Sem movimentos neste período.",
     "Invoices and receipts": "Facturas e recibos",
-    "No invoices in this period.": "Sem facturas neste período."
+    "No invoices in this period.": "Sem facturas neste período.",
+    "Checking…": "A verificar…",
+    "s ago": "s",
+    "min ago": "min",
+    "h ago": "h",
+    "days ago": "dias",
+    "last seen": "visto há",
+    "The agent is running for another branch:": "O agente está a funcionar para outra filial:",
+    "Pick this branch in the agent window.": "Escolha esta filial na janela do agente.",
+    "Not running on any PC. Last seen": "Não está a funcionar em nenhum PC. Visto pela última vez há",
+    "No agent has connected to this branch yet.": "Nenhum agente se ligou ainda a esta filial.",
+    "Update available": "Atualização disponível"
 }

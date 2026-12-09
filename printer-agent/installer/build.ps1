@@ -32,7 +32,10 @@ Step "Publishing ($Configuration, version $Version)"
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 dotnet publish (Join-Path $root "PosPrinterAgent.csproj") -c $Configuration -r win-x64 --self-contained true `
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=$Version -p:DebugType=none `
+    -p:EnableCompressionInSingleFile=false `
     -o $publish --nologo -v quiet
+# The exe is left uncompressed on purpose: the MSI cabinet (LZX) compresses it far better (MSI ~49 MB
+# instead of ~65 MB) and the installed agent starts faster, as it no longer unpacks itself on every launch.
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 
 # ---- 2. sign (optional) -----------------------------------------------------------------------
@@ -74,3 +77,13 @@ finally { Pop-Location }
 Sign $msi
 $size = "{0:N1} MB" -f ((Get-Item $msi).Length / 1MB)
 Write-Host "`nDone: $msi ($size)" -ForegroundColor Green
+
+# The ERP's Printer Settings modal links to public/downloads/print-agent/PosPrinterAgent-Setup.msi
+# (config/printer_agent.php). Copy it there; upload that file to the server and set the same version
+# in config/printer_agent.php.
+$download = Join-Path (Split-Path -Parent $root) "public\downloads\print-agent"
+New-Item -ItemType Directory -Force $download | Out-Null
+Copy-Item $msi (Join-Path $download "PosPrinterAgent-Setup.msi") -Force
+Write-Host "Copied to $download\PosPrinterAgent-Setup.msi" -ForegroundColor Green
+$cfgVersion = (Select-String -Path (Join-Path (Split-Path -Parent $root) "config\printer_agent.php") -Pattern "'version'\s*=>\s*'([^']+)'").Matches.Groups[1].Value
+if ($cfgVersion -ne $Version) { Write-Host "config/printer_agent.php says version $cfgVersion; set it to $Version." -ForegroundColor Yellow }

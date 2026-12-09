@@ -139,7 +139,7 @@ return [
     'delete_selected' => 'Eliminar seleccionados',
     'delete_sent_admin_only' => 'Solo el administrador puede eliminar artículos después de enviarlos a producción.',
     'download_print_agent' => 'Descargar agente de impresión',
-    'download_print_agent_help' => 'Descargue el agente de impresión de Windows (.zip) para este equipo. Extraiga y ejecute PosPrinterAgent.exe para conectar las impresoras.',
+    'download_print_agent_help' => 'Descargue el instalador del agente de impresión de Windows (.msi) para este equipo. Ejecútelo, abra POS Printer Agent, introduzca la dirección de este ERP y elija la sucursal.',
     'end_shift' => 'Cerrar turno',
     'eod_close_all_shifts_warning' => 'Todos los turnos abiertos de la empresa se cerrarán automáticamente. ¿Desea continuar?',
     'from_and_to_must_differ' => 'Origen y destino deben ser diferentes.',

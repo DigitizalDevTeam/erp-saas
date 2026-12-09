@@ -53,7 +53,7 @@ return [
     'discount_colon' => 'Rabat:',
     'document_processed_by_computer' => 'Dokument przetwarzany komputerowo',
     'download_print_agent' => 'Pobierz Agenta drukowania',
-    'download_print_agent_help' => 'Pobierz agenta drukowania systemu Windows (.zip) dla tego komputera. Wyodrębnij i uruchom plik PosPrinterAgent.exe po pobraniu, aby podłączyć drukarki.',
+    'download_print_agent_help' => 'Pobierz instalator agenta drukowania Windows (.msi) na ten komputer. Uruchom go, otwórz POS Printer Agent, wpisz adres tego ERP i wybierz oddział.',
     'edit_layout' => 'Edytuj układ',
     'empty_cart' => 'Pusty wózek',
     'end_shift' => 'Koniec zmiany',

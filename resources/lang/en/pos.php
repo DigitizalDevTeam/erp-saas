@@ -269,7 +269,7 @@ return [
     'agent_template_compact' => 'Compact',
     'print_agent_invoice_disabled' => 'Print Agent invoice printing is disabled. Enable it in Printer Settings, or use browser print.',
     'download_print_agent' => 'Download Print Agent',
-    'download_print_agent_help' => 'Download the Windows Print Agent (.zip) for this computer. Extract and run PosPrinterAgent.exe after download to connect printers.',
+    'download_print_agent_help' => 'Download the Windows Print Agent installer (.msi) for this computer. Run it, then open POS Printer Agent, enter this ERP\'s web address and choose the branch.',
     'manage_tables' => 'Manage Tables',
     'amount_per_person' => 'Amount per person',
     'apply' => 'Apply',

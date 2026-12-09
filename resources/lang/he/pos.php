@@ -53,7 +53,7 @@ return [
     'discount_colon' => 'דִיסקוֹנט:',
     'document_processed_by_computer' => 'מסמך מעובד על ידי מחשב',
     'download_print_agent' => 'הורד את סוכן ההדפסה',
-    'download_print_agent_help' => 'הורד את Windows Print Agent (.zip) עבור מחשב זה. חלץ והפעל את PosPrinterAgent.exe לאחר ההורדה כדי לחבר מדפסות.',
+    'download_print_agent_help' => 'הורד את תוכנית ההתקנה של סוכן ההדפסה ל-Windows (.msi) למחשב זה. הפעל אותה, פתח את POS Printer Agent, הזן את כתובת ה-ERP הזה ובחר את הסניף.',
     'edit_layout' => 'ערוך פריסה',
     'empty_cart' => 'עגלה ריקה',
     'end_shift' => 'סיים משמרת',

@@ -53,7 +53,7 @@ return [
     'discount_colon' => 'Rabat:',
     'document_processed_by_computer' => 'Dokument behandlet af computer',
     'download_print_agent' => 'Download Print Agent',
-    'download_print_agent_help' => 'Download Windows Print Agent (.zip) til denne computer. Udpak og kør PosPrinterAgent.exe efter download for at tilslutte printere.',
+    'download_print_agent_help' => 'Download installationsprogrammet til Windows-printagenten (.msi) til denne computer. Kør det, åbn POS Printer Agent, indtast adressen på dette ERP og vælg filialen.',
     'edit_layout' => 'Rediger layout',
     'empty_cart' => 'Tom vogn',
     'end_shift' => 'Afslut Skift',

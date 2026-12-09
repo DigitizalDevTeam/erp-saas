@@ -53,7 +53,7 @@ return [
     'discount_colon' => 'Discount:',
     'document_processed_by_computer' => 'Document Processed by Computer',
     'download_print_agent' => 'Download Print Agent',
-    'download_print_agent_help' => 'Download the Windows Print Agent (.zip) for this computer. Extract and run PosPrinterAgent.exe after download to connect printers.',
+    'download_print_agent_help' => 'Baixe o instalador do agente de impressão do Windows (.msi) para este computador. Execute-o, abra o POS Printer Agent, informe o endereço deste ERP e escolha a filial.',
     'edit_layout' => 'Editar layout',
     'empty_cart' => 'Empty Cart',
     'end_shift' => 'End Shift',

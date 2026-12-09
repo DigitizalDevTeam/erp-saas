@@ -53,7 +53,7 @@ return [
     'discount_colon' => 'İndirim:',
     'document_processed_by_computer' => 'Bilgisayar Tarafından İşlenen Belge',
     'download_print_agent' => 'Yazdırma Aracısını İndirin',
-    'download_print_agent_help' => 'Bu bilgisayar için Windows Yazdırma Aracısını (.zip) indirin. Yazıcıları bağlamak için indirdikten sonra PosPrinterAgent.exe dosyasını çıkartın ve çalıştırın.',
+    'download_print_agent_help' => 'Bu bilgisayar için Windows Yazdırma Aracısı yükleyicisini (.msi) indirin. Çalıştırın, POS Printer Agent\'ı açın, bu ERP\'nin adresini girin ve şubeyi seçin.',
     'edit_layout' => 'Düzeni düzenle',
     'empty_cart' => 'Boş Sepet',
     'end_shift' => 'Vardiyayı Sonlandır',
