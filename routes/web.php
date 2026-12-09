@@ -1173,6 +1173,9 @@ Route::group(['middleware' => ['verified']], function () {
             Route::post('invoice/{id}/payment/{pid}/destroy', [InvoiceController::class, 'paymentDestroy'])->name('invoice.payment.destroy');
             Route::get('invoice/items', [InvoiceController::class, 'items'])->name('invoice.items');
             Route::post('invoice/{id}/delivery-note', [DeliveryNoteController::class, 'createFromInvoice'])->name('invoice.delivery-note.create');
+            // Receipts issued: every payment received on an invoice (invoice payment, POS, Treasury, online).
+            Route::get('invoice-receipts', [\App\Http\Controllers\InvoiceReceiptController::class, 'index'])->name('invoice-receipts.index');
+            Route::get('invoice-receipts/{id}', [\App\Http\Controllers\InvoiceReceiptController::class, 'show'])->name('invoice-receipts.show');
             Route::resource('invoice', InvoiceController::class);
             Route::get('invoice/create/{cid}', [InvoiceController::class, 'create'])->name('invoice.create');
 

@@ -10140,5 +10140,16 @@
     "Leave empty for no upper limit": "Deixe vazio para sem limite superior",
     "Leave empty for no withholding": "Deixe vazio para sem retenção",
     "e.g. 0.20": "ex. 0,20",
-    "Login as User": "Login como utilizador"
+    "Login as User": "Login como utilizador",
+    "Receipts issued": "Recibos emitidos",
+    "Total received": "Total recebido",
+    "By account": "Por conta",
+    "Treasury receipt": "Recibo de tesouraria",
+    "Receipt \/ Invoice \/ Ref": "Recibo \/ Factura \/ Ref",
+    "Print receipt": "Imprimir recibo",
+    "Received from": "Recebido de",
+    "For invoice": "Referente à factura",
+    "Invoice total": "Total da factura",
+    "Balance due after this receipt": "Saldo em dívida após este recibo",
+    "Received by": "Recebido por"
 }
