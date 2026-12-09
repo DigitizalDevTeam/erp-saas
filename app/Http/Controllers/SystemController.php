@@ -2287,28 +2287,37 @@ class SystemController extends Controller
 
     public function seoSettings(Request $request)
     {
+        // Site-wide SEO settings: system settings managers only (any signed-in user could post here before).
+        if (! \Auth::user()->can('manage system settings')) {
+            return redirect()->back()->with('error', __('Permission denied.'));
+        }
+
+        // An image only (was: any file, kept under its own name in a web folder — e.g. cx.php).
         $validator = \Validator::make(
             $request->all(),
             [
                 'meta_title' => 'required|string',
                 'meta_desc' => 'required|string',
-                'meta_image' => 'required|file',
+                'meta_image' => 'nullable|image|mimes:jpeg,jpg,png,gif,webp|max:2048',
             ]
         );
         if ($validator->fails()) {
             $messages = $validator->getMessageBag();
             return redirect()->back()->with('error', $messages->first());
         }
-        $dir = storage_path() . '/uploads' . '/meta';
-        if (!is_dir($dir)) {
-            File::makeDirectory($dir, $mode = 0777, true, true);
-        }
-        $file_path = $request->meta_image->getClientOriginalName();
-        $file = $request->file('meta_image');
-        $file->move($dir, $file_path);
         $post['meta_title'] = $request->meta_title;
         $post['meta_desc'] = $request->meta_desc;
-        $post['meta_image'] = $file_path;
+        if ($request->hasFile('meta_image')) {
+            $dir = storage_path() . '/uploads' . '/meta';
+            if (!is_dir($dir)) {
+                File::makeDirectory($dir, $mode = 0755, true, true);
+            }
+            // Our own name and the extension of the real image type, never the uploaded file name.
+            $file = $request->file('meta_image');
+            $file_path = 'meta_' . \Illuminate\Support\Str::random(16) . '.' . $file->guessExtension();
+            $file->move($dir, $file_path);
+            $post['meta_image'] = $file_path;
+        }
 
         foreach ($post as $key => $data) {
             \DB::insert(
