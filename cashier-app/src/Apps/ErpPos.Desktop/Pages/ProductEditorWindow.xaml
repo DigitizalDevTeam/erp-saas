@@ -1,0 +1,602 @@
+<ui:FluentWindow x:Class="ErpPos.Desktop.Pages.ProductEditorWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:loc="clr-namespace:ErpPos.Desktop.Localization"
+             xmlns:shell="clr-namespace:ErpPos.Desktop.Shell"
+                 Title="{loc:Loc Products_EditorTitle}" Width="1180" Height="820" MinWidth="900" MinHeight="600"
+                 WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+                 ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica">
+    <ui:FluentWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style x:Key="Field" TargetType="StackPanel">
+            <Setter Property="Width" Value="250" />
+            <Setter Property="Margin" Value="0,0,12,10" />
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,8,0,0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="FontSize" Value="{StaticResource Font.Caption}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <!-- Shown on the composition tabs until the product has been saved. -->
+        <Style x:Key="SaveFirst" TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+            <Setter Property="Margin" Value="0" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsLoaded}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="GroupCard" TargetType="Border">
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="CornerRadius" Value="{StaticResource Radius.Card}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+        </Style>
+        <!-- Column titles for PartFields rows. -->
+        <DataTemplate x:Key="PartHeader">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{loc:Loc Comp_Product}" Style="{StaticResource Th}" Width="168" Margin="2,0,8,0" />
+                <TextBlock Text="{loc:Loc Comp_Qty}" Style="{StaticResource Th}" Width="68" Margin="2,0,8,0" />
+                <TextBlock Text="{loc:Loc Comp_Unit}" Style="{StaticResource Th}" Width="108" Margin="2,0,8,0" />
+            </StackPanel>
+        </DataTemplate>
+        <!-- Product (type to search) + quantity + unit: kit components, option choices, ingredients. -->
+        <DataTemplate x:Key="PartFields">
+            <StackPanel Orientation="Horizontal">
+                <ComboBox ItemsSource="{Binding DataContext.Composition.Parts, RelativeSource={RelativeSource AncestorType=Window}}"
+                          SelectedItem="{Binding Product}" DisplayMemberPath="Name" IsEditable="True" IsTextSearchEnabled="True" TextSearch.TextPath="Name"
+                          Width="170" Margin="0,0,8,0" AutomationProperties.Name="{loc:Loc Comp_Product}" />
+                <ui:NumberBox Value="{Binding Qty, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="6" Width="70" MinWidth="0" Margin="0,0,8,0"
+                              AutomationProperties.Name="{loc:Loc Comp_Qty}" />
+                <ComboBox ItemsSource="{Binding Units}" SelectedItem="{Binding Unit}" DisplayMemberPath="Label" Width="110" Margin="0,0,8,0"
+                          AutomationProperties.Name="{loc:Loc Comp_Unit}" />
+            </StackPanel>
+        </DataTemplate>
+        <!-- erp-saas form look: a section title, then fields in two columns. -->
+        <Style x:Key="Section" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+            <Setter Property="Margin" Value="0,18,0,10" />
+        </Style>
+        <Style x:Key="Cell" TargetType="StackPanel">
+            <Setter Property="Margin" Value="0,0,16,12" />
+        </Style>
+        <Style x:Key="CheckCell" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="Margin" Value="0,0,16,10" />
+        </Style>
+    </ui:FluentWindow.Resources>
+
+    <!-- Add / edit a product in its own window, laid out like the erp-saas create / edit form: one page, two columns, Cancel / Save at the bottom. -->
+    <DockPanel>
+        <ui:TitleBar DockPanel.Dock="Top" Title="{loc:Loc Products_EditorTitle}" ShowMaximize="True" ShowMinimize="False" />
+        <Border DockPanel.Dock="Bottom" Padding="20,10" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+            <DockPanel>
+                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Common_Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Margin="8,0,0,0"
+                           Command="{Binding SaveCommand}" IsEnabled="{Binding CanManage}" />
+                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Common_Cancel}" Click="OnClose" />
+                <TextBlock Text="{Binding Message}" VerticalAlignment="Center" TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </DockPanel>
+        </Border>
+
+        <DockPanel Margin="20,8,8,0">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,12,4">
+                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Print_Labels}" Icon="{ui:SymbolIcon Tag24}"
+                           Command="{Binding PrintLabelsCommand}" IsEnabled="{Binding Composition.IsLoaded}" />
+                <ui:NumberBox DockPanel.Dock="Right" Value="{Binding LabelCopies, UpdateSourceTrigger=PropertyChanged}" Minimum="1" Maximum="500" MaxDecimalPlaces="0"
+                              Width="70" MinWidth="70" Margin="0,0,6,0" ToolTip="{loc:Loc Print_LabelCopies}" AutomationProperties.Name="{loc:Loc Print_LabelCopies}" />
+                <TextBlock Text="{Binding Name}" FontSize="{StaticResource Font.Title}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+
+            <ScrollViewer x:Name="Body" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PreviewMouseWheel="OnBodyWheel">
+                <StackPanel IsEnabled="{Binding CanManage}" Margin="0,0,12,16" MaxWidth="1100" HorizontalAlignment="Stretch">
+                    <!-- Product: name / SKU, prices, tax, category, units (erp-saas order) -->
+                    <TextBlock Text="{loc:Loc ProdForm_Product}" Style="{StaticResource Section}" Margin="0,4,0,10" />
+                    <UniformGrid Columns="2">
+                        <StackPanel Style="{StaticResource Cell}">
+                            <shell:Field Label="{loc:Loc Products_Name}">
+                                <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="150" />
+                            </shell:Field>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Cell}">
+                            <shell:Field Label="{loc:Loc Products_Code}">
+                                <ui:TextBox Text="{Binding Code}" MaxLength="30" PlaceholderText="{loc:Loc Hrm_CodeAuto}" />
+                            </shell:Field>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Cell}">
+                            <shell:Field Label="{loc:Loc Products_SalePrice}">
+                                <ui:NumberBox Value="{Binding SalePrice, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" />
+                            </shell:Field>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Cell}">
+                            <shell:Field Label="{loc:Loc Products_PurchasePrice}">
+                                <ui:NumberBox Value="{Binding CostPrice, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" />
+                            </shell:Field>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Cell}">
+                            <shell:Field Label="{loc:Loc ProdForm_PriceIncludesVat}">
+                                <CheckBox Content="{loc:Loc Products_PriceIncludesTax}" IsChecked="{Binding PriceIncludesTax}" />
+                            </shell:Field>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Cell}">
+                            <shell:Field Label="{loc:Loc Products_Tax}">
+                                <ItemsControl ItemsSource="{Binding Taxes}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,0,16,4" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </shell:Field>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Cell}">
+                            <shell:Field Label="{loc:Loc Products_Category}">
+                                <ComboBox ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding Category}" DisplayMemberPath="Label" />
+                            </shell:Field>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Cell}">
+                            <shell:Field Label="{loc:Loc Products_Brand}">
+                                <ui:TextBox Text="{Binding Brand}" MaxLength="60" />
+                            </shell:Field>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Cell}">
+                            <shell:Field Label="{loc:Loc Products_BaseUnit}">
+                                <ComboBox ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding BaseUnit}" DisplayMemberPath="Label" />
+                            </shell:Field>
+                        </StackPanel>
+                        <UniformGrid Columns="2">
+                            <StackPanel Style="{StaticResource Cell}">
+                                <shell:Field Label="{loc:Loc Products_SaleUnit}">
+                                    <ComboBox ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding SaleUnit}" DisplayMemberPath="Label" />
+                                </shell:Field>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Cell}">
+                                <shell:Field Label="{loc:Loc Products_PurchaseUnit}">
+                                    <ComboBox ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding PurchaseUnit}" DisplayMemberPath="Label" />
+                                </shell:Field>
+                            </StackPanel>
+                        </UniformGrid>
+                    </UniformGrid>
+
+                    <!-- Type (radio buttons, like erp-saas) -->
+                    <shell:Field Label="{loc:Loc Products_Type}">
+                        <ListBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" BorderThickness="0" Background="Transparent" Margin="0,0,0,8"
+                                 AutomationProperties.Name="{loc:Loc Products_Type}">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <RadioButton Content="{Binding Label}" GroupName="ProductKind" Margin="0,0,20,4"
+                                                             IsChecked="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>
+                    </shell:Field>
+
+                    <!-- POS & restaurant -->
+                    <TextBlock Text="{loc:Loc ProdForm_Pos}" Style="{StaticResource Section}" />
+                    <UniformGrid Columns="2">
+                        <CheckBox Content="{loc:Loc Products_ShowOnPos}" IsChecked="{Binding ShowOnPos}" Style="{StaticResource CheckCell}" />
+                        <CheckBox Content="{loc:Loc Common_Active}" IsChecked="{Binding IsActive}" Style="{StaticResource CheckCell}" />
+                        <StackPanel Style="{StaticResource Cell}">
+                            <shell:Field Label="{loc:Loc Products_Zone}">
+                                <ComboBox ItemsSource="{Binding Zones}" SelectedItem="{Binding Zone}" DisplayMemberPath="Label" />
+                            </shell:Field>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Cell}">
+                            <shell:Field Label="{loc:Loc Products_PosColor}">
+                                <ui:TextBox Text="{Binding PosColor}" MaxLength="7" PlaceholderText="#1F4E79" />
+                            </shell:Field>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Cell}">
+                            <shell:Field Label="{loc:Loc Products_PrepMinutes}">
+                                <ui:NumberBox Value="{Binding PrepMinutes, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="600" MaxDecimalPlaces="0" />
+                            </shell:Field>
+                        </StackPanel>
+                    </UniformGrid>
+
+                    <!-- Stock -->
+                    <TextBlock Text="{loc:Loc Products_TabStock}" Style="{StaticResource Section}" />
+                        <TextBlock Text="{loc:Loc Products_NoOwnStock}" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasOwnStock}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    <StackPanel IsEnabled="{Binding HasOwnStock}">
+                        <CheckBox Content="{loc:Loc Products_TrackStock}" IsChecked="{Binding TrackStock}" Style="{StaticResource CheckCell}" />
+                        <CheckBox Content="{loc:Loc Products_AllowNegative}" IsChecked="{Binding AllowNegative}" Style="{StaticResource CheckCell}" />
+                        <UniformGrid Columns="2">
+                            <StackPanel Style="{StaticResource Cell}">
+                                <shell:Field Label="{loc:Loc Products_Tracking}">
+                                    <ComboBox ItemsSource="{Binding Trackings}" SelectedItem="{Binding Tracking}" DisplayMemberPath="Label" />
+                                </shell:Field>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Cell}" Visibility="{Binding IsLot, Converter={StaticResource BoolToVisibility}}">
+                                <shell:Field Label="{loc:Loc Products_LotPolicy}">
+                                    <ComboBox ItemsSource="{Binding LotPolicies}" SelectedItem="{Binding LotPolicy}" DisplayMemberPath="Label" />
+                                </shell:Field>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Cell}" Visibility="{Binding IsLot, Converter={StaticResource BoolToVisibility}}">
+                                <shell:Field Label="{loc:Loc Products_ExpiryAlert}">
+                                    <ui:NumberBox Value="{Binding ExpiryAlertDays, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="3650" MaxDecimalPlaces="0" />
+                                </shell:Field>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Cell}" Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}">
+                                <shell:Field Label="{loc:Loc Products_SerialKind}">
+                                    <ComboBox ItemsSource="{Binding SerialKinds}" SelectedItem="{Binding SerialKind}" DisplayMemberPath="Label" />
+                                </shell:Field>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Cell}" Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}">
+                                <shell:Field Label="{loc:Loc Products_Warranty}">
+                                    <ui:NumberBox Value="{Binding WarrantyDays, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="0" />
+                                </shell:Field>
+                            </StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+                        <!-- Stock rules: min / max / reorder per warehouse and variant -->
+                        <StackPanel DataContext="{Binding Composition}" Margin="0,14,0,0">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsLoaded}" Value="True" />
+                                                <Condition Binding="{Binding HasOwnStock}" Value="True" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <DockPanel Margin="0,0,0,4">
+                                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Rules_Save}" Icon="{ui:SymbolIcon Save24}" Command="{Binding SaveRulesCommand}" Margin="8,0,0,0" />
+                                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Rules_Add}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddRuleCommand}" />
+                                <StackPanel>
+                                    <TextBlock Text="{loc:Loc Rules_Title}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{loc:Loc Rules_Hint}" Style="{StaticResource Hint}" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                            <Border Style="{StaticResource TableHeader}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{loc:Loc Entity_Warehouse}" Style="{StaticResource Th}" Width="198" Margin="2,0,8,0" />
+                                    <TextBlock Text="{loc:Loc Comp_Variant}" Style="{StaticResource Th}" Width="148" Margin="2,0,8,0" Visibility="{Binding RuleHasVariants, Converter={StaticResource BoolToVisibility}}" />
+                                    <TextBlock Text="{loc:Loc Rules_Min}" Style="{StaticResource Th}" Width="78" Margin="2,0,8,0" />
+                                    <TextBlock Text="{loc:Loc Rules_Max}" Style="{StaticResource Th}" Width="78" Margin="2,0,8,0" />
+                                    <TextBlock Text="{loc:Loc Rules_Reorder}" Style="{StaticResource Th}" Width="78" Margin="2,0,8,0" />
+                                </StackPanel>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Rules}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <WrapPanel Margin="0,2">
+                                            <ComboBox ItemsSource="{Binding Warehouses}" SelectedItem="{Binding Warehouse}" DisplayMemberPath="Label" Width="200" Margin="0,0,8,0"
+                                                      AutomationProperties.Name="{loc:Loc Entity_Warehouse}" ToolTip="{loc:Loc Entity_Warehouse}" />
+                                            <ComboBox ItemsSource="{Binding Variants}" SelectedItem="{Binding Variant}" DisplayMemberPath="Label" Width="150" Margin="0,0,8,0"
+                                                      AutomationProperties.Name="{loc:Loc Comp_Variant}" ToolTip="{loc:Loc Comp_Variant}"
+                                                      Visibility="{Binding DataContext.Composition.RuleHasVariants, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}" />
+                                            <ui:NumberBox Value="{Binding Min, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="3" Width="80" Margin="0,0,8,0"
+                                                          AutomationProperties.Name="{loc:Loc Rules_Min}" />
+                                            <ui:NumberBox Value="{Binding Max, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="3" Width="80" Margin="0,0,8,0"
+                                                          AutomationProperties.Name="{loc:Loc Rules_Max}" />
+                                            <ui:NumberBox Value="{Binding Reorder, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="3" Width="80" Margin="0,0,8,0"
+                                                          AutomationProperties.Name="{loc:Loc Rules_Reorder}" />
+                                            <ui:Button Icon="{ui:SymbolIcon Delete24}" AutomationProperties.Name="{loc:Loc Hrm_Remove}" ToolTip="{loc:Loc Hrm_Remove}"
+                                                       Command="{Binding DataContext.Composition.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       CommandParameter="{Binding}" />
+                                        </WrapPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <DockPanel Margin="0,18,0,8">
+                            <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Products_AddBarcode}" Icon="{ui:SymbolIcon BarcodeScanner24}" Command="{Binding AddBarcodeCommand}" />
+                            <TextBlock Text="{loc:Loc Products_Barcodes}" Style="{StaticResource Section}" Margin="0" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <Border Style="{StaticResource TableHeader}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{loc:Loc Products_Barcode}" Style="{StaticResource Th}" Width="218" Margin="2,0,8,0" />
+                                <TextBlock Text="{loc:Loc Products_BaseUnit}" Style="{StaticResource Th}" Width="178" Margin="2,0,8,0" />
+                                <TextBlock Text="{loc:Loc Products_QtyPerScan}" Style="{StaticResource Th}" Width="128" Margin="2,0,8,0" />
+                            </StackPanel>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Barcodes}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <WrapPanel Margin="0,2">
+                                        <ui:TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Width="220" MaxLength="50" Margin="0,0,8,0"
+                                                    FontFamily="Consolas" PlaceholderText="{loc:Loc Products_Barcode}" />
+                                        <ComboBox ItemsSource="{Binding Units}" SelectedItem="{Binding Unit}" DisplayMemberPath="Label" Width="180" Margin="0,0,8,0"
+                                                  AutomationProperties.Name="{loc:Loc Products_BaseUnit}" />
+                                        <ui:NumberBox Value="{Binding Qty, UpdateSourceTrigger=PropertyChanged}" Minimum="0.000001" MaxDecimalPlaces="6" Width="130" Margin="0,0,8,0"
+                                                      ToolTip="{loc:Loc Products_QtyPerScan}" AutomationProperties.Name="{loc:Loc Products_QtyPerScan}" />
+                                        <ui:Button Icon="{ui:SymbolIcon Delete24}" AutomationProperties.Name="{loc:Loc Hrm_Remove}" ToolTip="{loc:Loc Hrm_Remove}"
+                                                   Command="{Binding DataContext.RemoveBarcodeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   CommandParameter="{Binding}" />
+                                    </WrapPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+            <!-- Variants (stock items) -->
+            <StackPanel DataContext="{Binding Composition}"
+                     Visibility="{Binding CanHaveVariants, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{loc:Loc Products_TabVariants}" Style="{StaticResource Section}" />
+                <Grid Margin="0">
+                    <TextBlock Text="{loc:Loc Comp_SaveFirst}" Style="{StaticResource SaveFirst}" />
+                    <ContentControl Focusable="False"
+                                  Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,6">
+                                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Comp_SaveVariants}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary"
+                                           Command="{Binding SaveVariantsCommand}" Margin="8,0,0,0" />
+                                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Comp_AddAttribute}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddAttributeCommand}" />
+                                <TextBlock Text="{loc:Loc Comp_Attributes}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding Attributes}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,2">
+                                            <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Delete24}" AutomationProperties.Name="{loc:Loc Hrm_Remove}" ToolTip="{loc:Loc Hrm_Remove}"
+                                                       Command="{Binding DataContext.Composition.RemoveAttributeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       CommandParameter="{Binding}" />
+                                            <ui:TextBox DockPanel.Dock="Left" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="200" MaxLength="40" Margin="0,0,8,0"
+                                                        PlaceholderText="{loc:Loc Comp_AttributeName}" AutomationProperties.Name="{loc:Loc Comp_AttributeName}" />
+                                            <ui:TextBox Text="{Binding Values, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"
+                                                        PlaceholderText="{loc:Loc Comp_AttributeValues}" AutomationProperties.Name="{loc:Loc Comp_AttributeValues}" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{loc:Loc Comp_VariantsHint}" Style="{StaticResource Hint}" />
+                            <DataGrid ItemsSource="{Binding Variants}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                                      HeadersVisibility="Column" AutomationProperties.Name="{loc:Loc Comp_Variants}" Margin="0,4,0,0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{loc:Loc Comp_Variant}" Binding="{Binding Label}" IsReadOnly="True" Width="*" />
+                                    <DataGridTextColumn Header="{loc:Loc Comp_Code}" Binding="{Binding Code, UpdateSourceTrigger=PropertyChanged}" Width="150" />
+                                    <DataGridTextColumn Header="{loc:Loc Comp_SalePrice}" Binding="{Binding SalePrice, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" Width="120" />
+                                    <DataGridTextColumn Header="{loc:Loc Comp_CostPrice}" Binding="{Binding CostPrice, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" Width="120" />
+                                    <DataGridCheckBoxColumn Header="{loc:Loc Comp_Active}" Binding="{Binding IsActive, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </ContentControl>
+                </Grid>
+            </StackPanel>
+
+            <!-- Options (extras, sizes, sauces…) -->
+            <StackPanel DataContext="{Binding Composition}"
+                     Visibility="{Binding CanHaveOptions, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{loc:Loc Products_TabOptions}" Style="{StaticResource Section}" />
+                <Grid Margin="0">
+                    <TextBlock Text="{loc:Loc Comp_SaveFirst}" Style="{StaticResource SaveFirst}" />
+                    <ContentControl Focusable="False"
+                                  Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,6">
+                                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Comp_SaveOptions}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary"
+                                           Command="{Binding SaveOptionsCommand}" Margin="8,0,0,0" />
+                                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Comp_AddGroup}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddGroupCommand}" />
+                                <TextBlock Text="{loc:Loc Comp_OptionsHint}" Style="{StaticResource Hint}" Margin="0" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding Groups}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource GroupCard}">
+                                            <StackPanel>
+                                                <WrapPanel>
+                                                    <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="220" MaxLength="60" Margin="0,0,8,4"
+                                                                PlaceholderText="{loc:Loc Comp_GroupName}" AutomationProperties.Name="{loc:Loc Comp_GroupName}" />
+                                                    <CheckBox Content="{loc:Loc Comp_Required}" IsChecked="{Binding Required}" Margin="0,0,12,4" />
+                                                    <TextBlock Text="{loc:Loc Comp_Min}" VerticalAlignment="Center" Margin="0,0,4,4" />
+                                                    <ui:NumberBox Value="{Binding MinChoices, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="20" MaxDecimalPlaces="0"
+                                                                  Width="70" Margin="0,0,12,4" AutomationProperties.Name="{loc:Loc Comp_Min}" />
+                                                    <TextBlock Text="{loc:Loc Comp_Max}" VerticalAlignment="Center" Margin="0,0,4,4" />
+                                                    <ui:NumberBox Value="{Binding MaxChoices, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="20" MaxDecimalPlaces="0"
+                                                                  Width="70" Margin="0,0,12,4" AutomationProperties.Name="{loc:Loc Comp_Max}" />
+                                                    <ui:Button Content="{loc:Loc Comp_AddChoice}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,8,4"
+                                                               Command="{Binding DataContext.Composition.AddChoiceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                               CommandParameter="{Binding}" />
+                                                    <ui:Button Icon="{ui:SymbolIcon Delete24}" Margin="0,0,0,4" AutomationProperties.Name="{loc:Loc Hrm_Remove}" ToolTip="{loc:Loc Hrm_Remove}"
+                                                               Command="{Binding DataContext.Composition.RemoveGroupCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                               CommandParameter="{Binding}" />
+                                                </WrapPanel>
+                                                <Border Style="{StaticResource TableHeader}" Margin="0,4,0,0">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <ContentPresenter ContentTemplate="{StaticResource PartHeader}" />
+                                                        <TextBlock Text="{loc:Loc Comp_ExtraPrice}" Style="{StaticResource Th}" Width="78" Margin="2,0,8,0" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <ItemsControl ItemsSource="{Binding Choices}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <WrapPanel Margin="0,2,0,0">
+                                                                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PartFields}" />
+                                                                <ui:NumberBox Value="{Binding Price, UpdateSourceTrigger=PropertyChanged}" Minimum="0" MaxDecimalPlaces="2" Width="80" MinWidth="0" Margin="0,0,8,0"
+                                                                              AutomationProperties.Name="{loc:Loc Comp_ExtraPrice}" />
+                                                                <ui:Button Icon="{ui:SymbolIcon Delete24}" AutomationProperties.Name="{loc:Loc Hrm_Remove}" ToolTip="{loc:Loc Hrm_Remove}"
+                                                                           Command="{Binding DataContext.Composition.RemoveChoiceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                           CommandParameter="{Binding}" />
+                                                            </WrapPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ContentControl>
+                </Grid>
+            </StackPanel>
+
+            <!-- Kit components -->
+            <StackPanel DataContext="{Binding Composition}"
+                     Visibility="{Binding IsKit, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{loc:Loc Products_TabKit}" Style="{StaticResource Section}" />
+                <Grid Margin="0">
+                    <TextBlock Text="{loc:Loc Comp_SaveFirst}" Style="{StaticResource SaveFirst}" />
+                    <ContentControl Focusable="False"
+                                  Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,6">
+                                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Comp_SaveKit}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary"
+                                           Command="{Binding SaveKitCommand}" Margin="8,0,0,0" />
+                                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Comp_AddComponent}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddComponentCommand}" />
+                                <TextBlock Text="{loc:Loc Comp_KitHint}" Style="{StaticResource Hint}" Margin="0" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <Border Style="{StaticResource TableHeader}">
+                                <ContentPresenter ContentTemplate="{StaticResource PartHeader}" />
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding KitComponents}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <WrapPanel Margin="0,2">
+                                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PartFields}" />
+                                            <ui:Button Icon="{ui:SymbolIcon Delete24}" AutomationProperties.Name="{loc:Loc Hrm_Remove}" ToolTip="{loc:Loc Hrm_Remove}"
+                                                       Command="{Binding DataContext.Composition.RemoveComponentCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       CommandParameter="{Binding}" />
+                                        </WrapPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ContentControl>
+                </Grid>
+            </StackPanel>
+
+            <!-- Recipe (dishes) -->
+            <StackPanel DataContext="{Binding Composition}"
+                     Visibility="{Binding IsComposite, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{loc:Loc Products_TabRecipe}" Style="{StaticResource Section}" />
+                <Grid Margin="0">
+                    <TextBlock Text="{loc:Loc Comp_SaveFirst}" Style="{StaticResource SaveFirst}" />
+                    <ContentControl Focusable="False"
+                                  Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,6">
+                                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Comp_Approve}" Icon="{ui:SymbolIcon CheckmarkCircle24}" Appearance="Primary"
+                                           Command="{Binding ApproveRecipeCommand}" IsEnabled="{Binding CanApprove}" Margin="8,0,0,0" />
+                                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Comp_SaveRecipe}" Icon="{ui:SymbolIcon Save24}" Command="{Binding SaveRecipeCommand}" Margin="8,0,0,0" />
+                                <TextBlock DockPanel.Dock="Left" Text="{Binding RecipeStatus}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <TextBlock Text="{loc:Loc Comp_RecipeHint}" Style="{StaticResource Hint}" Margin="0" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <WrapPanel Margin="0,0,0,6">
+                                <TextBlock Text="{loc:Loc Comp_Yield}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <ui:NumberBox Value="{Binding RecipeYield, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" MaxDecimalPlaces="3" Width="100" Margin="0,0,8,0"
+                                              AutomationProperties.Name="{loc:Loc Comp_Yield}" />
+                                <ComboBox ItemsSource="{Binding Units}" SelectedItem="{Binding RecipeYieldUnit}" DisplayMemberPath="Label" Width="160" Margin="0,0,12,0"
+                                          AutomationProperties.Name="{loc:Loc Comp_Unit}" />
+                                <ui:TextBox Text="{Binding RecipeNote, UpdateSourceTrigger=PropertyChanged}" Width="320" MaxLength="500"
+                                            PlaceholderText="{loc:Loc Comp_Note}" AutomationProperties.Name="{loc:Loc Comp_Note}" />
+                            </WrapPanel>
+                            <DockPanel Margin="0,4,0,4">
+                                <ui:Button DockPanel.Dock="Right" Content="{loc:Loc Comp_AddIngredient}" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddIngredientCommand}" />
+                                <TextBlock Text="{loc:Loc Comp_Ingredients}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <Border Style="{StaticResource TableHeader}" Margin="0,0,0,4">
+                                <ContentPresenter ContentTemplate="{StaticResource PartHeader}" Margin="9,0,0,0" />
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding RecipeLines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource GroupCard}" Padding="8,6" Margin="0,0,0,6">
+                                            <StackPanel>
+                                                <WrapPanel>
+                                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PartFields}" />
+                                                    <ui:Button Icon="{ui:SymbolIcon Delete24}" AutomationProperties.Name="{loc:Loc Hrm_Remove}" ToolTip="{loc:Loc Hrm_Remove}"
+                                                               Command="{Binding DataContext.Composition.RemoveIngredientCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                               CommandParameter="{Binding}" />
+                                                </WrapPanel>
+                                                <WrapPanel Margin="0,4,0,0">
+                                                    <TextBlock Text="{loc:Loc Comp_LossPct}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                    <ui:NumberBox Value="{Binding LossPct, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="99" MaxDecimalPlaces="2" Width="80" Margin="0,0,12,0"
+                                                                  AutomationProperties.Name="{loc:Loc Comp_LossPct}" />
+                                                    <ui:Button Content="{loc:Loc Comp_AddAlternative}" Icon="{ui:SymbolIcon ArrowSwap24}"
+                                                               Command="{Binding DataContext.Composition.AddAlternativeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                               CommandParameter="{Binding}" />
+                                                </WrapPanel>
+                                                <ItemsControl ItemsSource="{Binding Alternatives}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <WrapPanel Margin="24,2,0,0">
+                                                                <TextBlock Text="{loc:Loc Comp_Or}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PartFields}" />
+                                                                <ui:Button Icon="{ui:SymbolIcon Delete24}" AutomationProperties.Name="{loc:Loc Hrm_Remove}" ToolTip="{loc:Loc Hrm_Remove}"
+                                                                           Command="{Binding DataContext.Composition.RemoveIngredientCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                           CommandParameter="{Binding}" />
+                                                            </WrapPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                        </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{loc:Loc Comp_History}" FontWeight="SemiBold" Margin="0,12,0,4">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding RecipeHistory.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <ItemsControl ItemsSource="{Binding RecipeHistory}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ContentControl>
+                </Grid>
+            </StackPanel>
+
+                    <!-- Description (last, like erp-saas) -->
+                    <TextBlock Text="{loc:Loc Products_Description}" Style="{StaticResource Section}" />
+                    <ui:TextBox Text="{Binding Description}" MaxLength="1000" AcceptsReturn="True" MinLines="3" TextWrapping="Wrap" Margin="0,0,16,0"
+                                AutomationProperties.Name="{loc:Loc Products_Description}" />
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </DockPanel>
+</ui:FluentWindow>

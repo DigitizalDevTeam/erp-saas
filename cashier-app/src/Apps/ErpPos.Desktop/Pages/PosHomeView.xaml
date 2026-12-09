@@ -1,0 +1,88 @@
+<UserControl x:Class="ErpPos.Desktop.Pages.PosHomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:ErpPos.Desktop.Localization">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <!-- A big square tile: icon on top, title, one-line description. -->
+        <Style x:Key="HomeTile" TargetType="Button">
+            <Setter Property="Width" Value="300" />
+            <Setter Property="Height" Value="240" />
+            <Setter Property="Margin" Value="16" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="16" Background="{TemplateBinding Background}" Padding="24">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.9" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.8" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Top: product name and who is logged in -->
+        <DockPanel Grid.Row="0" Margin="32,24,32,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <ui:SymbolIcon Symbol="Person24" Margin="0,0,8,0" />
+                <TextBlock Text="{Binding UserName}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="ERP SAAS CASHIER APP" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <!-- Middle: the two big buttons -->
+        <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock Text="{loc:Loc PosHome_Choose}" FontSize="18" HorizontalAlignment="Center" Margin="0,0,0,8"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <WrapPanel HorizontalAlignment="Center">
+                <Button Style="{StaticResource HomeTile}" Background="#2563EB" Command="{Binding OpenRetailCommand}" IsEnabled="{Binding CanSell}"
+                        AutomationProperties.Name="{loc:Loc DeviceScreen_retail}">
+                    <StackPanel>
+                        <ui:SymbolIcon Symbol="Cart24" FontSize="72" HorizontalAlignment="Center" Foreground="White" />
+                        <TextBlock Text="{loc:Loc DeviceScreen_retail}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,4" />
+                        <TextBlock Text="{loc:Loc PosHome_RetailHint}" FontSize="14" HorizontalAlignment="Center" Opacity="0.85" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource HomeTile}" Background="#EA580C" Command="{Binding OpenRestaurantCommand}" IsEnabled="{Binding CanSell}"
+                        AutomationProperties.Name="{loc:Loc DeviceScreen_restaurant}">
+                    <StackPanel>
+                        <ui:SymbolIcon Symbol="Food24" FontSize="72" HorizontalAlignment="Center" Foreground="White" />
+                        <TextBlock Text="{loc:Loc DeviceScreen_restaurant}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,4" />
+                        <TextBlock Text="{loc:Loc PosHome_RestaurantHint}" FontSize="14" HorizontalAlignment="Center" Opacity="0.85" />
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
+        </StackPanel>
+
+        <!-- Bottom: production screen, admin menu, switch user -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,28">
+            <ui:Button Content="{loc:Loc DeviceScreen_production}" Icon="{ui:SymbolIcon FoodChickenLeg24}" Margin="6,0" MinHeight="40"
+                       Command="{Binding OpenProductionCommand}" Visibility="{Binding CanProduction, Converter={StaticResource BoolToVisibility}}" />
+            <ui:Button Content="{loc:Loc PosHome_AdminMenu}" Icon="{ui:SymbolIcon Settings24}" Margin="6,0" MinHeight="40"
+                       Command="{Binding OpenMenuCommand}" Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVisibility}}" />
+            <ui:Button Content="{loc:Loc Home_SwitchUser}" Icon="{ui:SymbolIcon PersonSwap24}" Margin="6,0" MinHeight="40"
+                       Command="{Binding SwitchUserCommand}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

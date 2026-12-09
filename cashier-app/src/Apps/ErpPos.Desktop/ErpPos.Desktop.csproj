@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Platform\ErpPos.Platform.Client\ErpPos.Platform.Client.csproj" />
+    <ProjectReference Include="..\..\Modules\Identity\ErpPos.Identity.Contracts\ErpPos.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\Modules\Settings\ErpPos.Settings.Contracts\ErpPos.Settings.Contracts.csproj" />
+    <ProjectReference Include="..\..\Platform\ErpPos.Platform.Contracts\ErpPos.Platform.Contracts.csproj" />
+    <ProjectReference Include="..\..\Modules\Inventory\ErpPos.Inventory.Contracts\ErpPos.Inventory.Contracts.csproj" />
+    <ProjectReference Include="..\..\Modules\Sales\ErpPos.Sales.Contracts\ErpPos.Sales.Contracts.csproj" />
+    <ProjectReference Include="..\..\Modules\Treasury\ErpPos.Treasury.Contracts\ErpPos.Treasury.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="WPF-UI" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- Placeholder "EP" icon (taskbar, shortcuts, installer); replace Assets\erppos.ico with the real logo. -->
+    <ApplicationIcon>Assets\erppos.ico</ApplicationIcon>
+  </PropertyGroup>
+
+</Project>
