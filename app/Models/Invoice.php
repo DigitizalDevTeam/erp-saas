@@ -229,7 +229,11 @@ class Invoice extends Model
             $due += $payment->amount;
         }
 
-        return ($this->getTotal() - $due) - $this->invoiceTotalCreditNote() + $this->invoiceTotalDebitNote();
+        // Rounded to cents: line VAT is computed unrounded (e.g. 16% of
+        // 50.862,07 = 8.137,9312), so a full payment of the printed
+        // 59.000,00 left a due of 0.0012 and every "$due <= 0" check
+        // kept the invoice as Partially Paid.
+        return round(($this->getTotal() - $due) - $this->invoiceTotalCreditNote() + $this->invoiceTotalDebitNote(), 2);
     }
 
     public static function change_status($invoice_id, $status)

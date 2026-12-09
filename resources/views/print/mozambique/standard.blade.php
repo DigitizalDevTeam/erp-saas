@@ -194,7 +194,12 @@
         <div class="totals">
             <div class="line"><span>{{ __('Sub Total') }}</span><span>{{ $subTotal }}</span></div>
             <div class="line"><span>{{ __('Discount') }}</span><span>{{ $discountTotal }}</span></div>
-            <div class="line"><span>{{ __('VAT') }} / IVA</span><span>{{ $taxTotal }}</span></div>
+            @php
+                $vatRates = collect($vatBreakdown)->filter(fn ($r) => (float) ($r['rate'] ?? 0) > 0 && (float) ($r['vat'] ?? 0) != 0)
+                    ->map(fn ($r) => rtrim(rtrim(number_format((float) ($r['rate'] ?? 0), 2, '.', ''), '0'), '.') . '%')
+                    ->unique()->values()->all();
+            @endphp
+            <div class="line"><span>IVA{{ count($vatRates) ? ' ' . implode(' + ', $vatRates) : '' }}</span><span>{{ $taxTotal }}</span></div>
             <div class="line grand"><span>{{ __('TOTAL') }}</span><span>{{ $grandTotal }}</span></div>
             <div class="line"><span>{{ __('Paid') }}</span><span>{{ $paidTotal }}</span></div>
             <div class="line"><span>{{ __('Pending') }}</span><span>{{ $pendingTotal }}</span></div>

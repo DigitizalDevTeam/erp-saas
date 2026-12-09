@@ -95,8 +95,8 @@ class InvoicePaymentModalTest extends TestCase
     {
         $invoice = $this->makeTaxedInvoice(172.41, 16);
 
-        // Tax dust: 172.41 + 16% = 199.9956, shown to the user as 200.00.
-        $this->assertEqualsWithDelta(199.9956, (float) $invoice->fresh()->getDue(), 0.0001);
+        // Tax dust: 172.41 + 16% = 199.9956; getDue() rounds it to cents.
+        $this->assertEqualsWithDelta(200.00, (float) $invoice->fresh()->getDue(), 0.0001);
 
         $response = $this->get(route('invoice.payments', $invoice->id));
         $response->assertOk();
@@ -119,6 +119,22 @@ class InvoicePaymentModalTest extends TestCase
         $response->assertSessionMissing('error');
         $this->assertDatabaseHas('invoice_payments', ['invoice_id' => $invoice->id, 'amount' => 200.00]);
         $this->assertEquals(Invoice::STATUS_PAID, (int) $invoice->fresh()->status);
+    }
+
+    public function test_full_payment_with_tax_dust_above_total_marks_invoice_paid(): void
+    {
+        // Client case #IFAT00002: 50.862,07 + 16% = 59.000,0012, printed
+        // and paid as 59.000,00. The 0.0012 left must not keep the
+        // invoice Partially Paid.
+        $invoice = $this->makeTaxedInvoice(50862.07, 16);
+
+        $this->post(route('invoice.payment', $invoice->id), [
+            'date' => now()->toDateString(), 'amount' => 59000.00, 'account_id' => $this->bankAccountId,
+        ])->assertSessionMissing('error');
+
+        $invoice = $invoice->fresh();
+        $this->assertEquals(0.0, (float) $invoice->getDue());
+        $this->assertEquals(Invoice::STATUS_PAID, (int) $invoice->status);
     }
 
     public function test_credit_note_at_rounded_max_is_accepted(): void

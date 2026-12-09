@@ -58,6 +58,62 @@ class UtharaPrintRenderer
     /**
      * @param  Invoice|Bill|Quotation|Purchase  $document
      */
+    /**
+     * One-line client address for a printed document: the billing
+     * address chosen on the invoice, else the customer's first saved
+     * billing address (customer_billing_addresses), else the legacy
+     * address columns on the customer itself.
+     */
+    protected static function partyAddress(string $documentType, $document, $party): string
+    {
+        $join = function ($a): string {
+            if (! is_object($a)) {
+                return '';
+            }
+
+            return implode(', ', array_filter(array_map(
+                fn ($v) => trim((string) $v),
+                [$a->address ?? null, $a->city ?? null, $a->state ?? null, $a->zip ?? null, $a->country ?? null]
+            ), fn ($v) => $v !== ''));
+        };
+
+        try {
+            if ($documentType === 'invoice' && $document instanceof Invoice && ! empty($document->billing_address_id)) {
+                $line = $join($document->billing_address);
+                if ($line !== '') {
+                    return $line;
+                }
+            }
+            if (is_object($party) && method_exists($party, 'billingAddresses')) {
+                foreach ($party->billingAddresses()->orderBy('id')->get() as $addr) {
+                    $line = $join($addr);
+                    if ($line !== '') {
+                        return $line;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // fall through to the legacy columns
+        }
+
+        if (! is_object($party)) {
+            return '';
+        }
+
+        $legacy = implode(', ', array_filter(array_map(
+            fn ($v) => trim((string) $v),
+            [
+                $party->billing_address ?? $party->address ?? null,
+                $party->billing_city ?? null,
+                $party->billing_state ?? null,
+                $party->billing_zip ?? null,
+                $party->billing_country ?? null,
+            ]
+        ), fn ($v) => $v !== ''));
+
+        return $legacy;
+    }
+
     public static function buildFacturaPayload(string $documentType, $document, array $extra = []): array
     {
         $settings = $extra['settings'] ?? Utility::settingsById((int) $document->created_by);
@@ -116,7 +172,12 @@ class UtharaPrintRenderer
                 $discountTotal = method_exists($document, 'getTotalDiscount') ? (float) $document->getTotalDiscount() : 0;
                 $taxTotal = method_exists($document, 'getTotalTax') ? (float) $document->getTotalTax() : 0;
                 $grandTotal = $subTotal - $discountTotal + $taxTotal;
-                $paidTotal = method_exists($document, 'getTotalPayment') ? (float) $document->getTotalPayment() : 0;
+                // Paid = payments received + credit notes; Pending = the
+                // invoice's own due amount (getDue), so the print matches
+                // the invoice screen and the customer statement.
+                $paidTotal = (float) $document->payments->sum('amount')
+                    + (float) $document->invoiceTotalCreditNote();
+                $pendingOverride = max(0, (float) $document->getDue());
                 $notes = $document->description ?? '';
                 $refNumber = $document->ref_number ?? '';
                 $orderNumber = $document->client_po_number ?? '';
@@ -187,26 +248,29 @@ class UtharaPrintRenderer
             $price = (float) (is_object($row) ? ($row->price ?? 0) : ($row['price'] ?? 0));
             $discount = (float) (is_object($row) ? ($row->discount ?? 0) : ($row['discount'] ?? 0));
             $lineNet = ($price * $qty) - $discount;
+            // The VAT of a line is the tax saved on the document line
+            // (its `tax` column holds tax IDs, e.g. "5" or "3,5"), the
+            // same source getTotalTax() uses for the totals. The
+            // product's current tax_id is only a fallback for rows that
+            // carry no tax field at all, and a tax ID is never read as a
+            // percentage (tax #5 is not "5%").
             $taxRate = 0.0;
             $product = is_object($row) ? ($row->product ?? null) : null;
             $taxField = is_object($row) ? ($row->tax ?? null) : ($row['tax'] ?? null);
-            if ($product && ! empty($product->tax_id)) {
-                $taxIds = array_filter(array_map('trim', explode(',', (string) $product->tax_id)));
-                if ($taxIds !== []) {
-                    foreach (\App\Models\Tax::whereIn('id', $taxIds)->get() as $t) {
-                        $taxRate += (float) ($t->rate ?? 0);
-                    }
+            if (is_object($row) && ! empty($row->itemTax) && is_array($row->itemTax)) {
+                foreach ($row->itemTax as $t) {
+                    $taxRate += (float) ($t['rate'] ?? 0);
                 }
-            } elseif (is_numeric($taxField) && (float) $taxField <= 100) {
-                $taxRate = (float) $taxField;
-            } elseif (is_string($taxField) && str_contains($taxField, ',')) {
-                $taxIds = array_filter(array_map('trim', explode(',', $taxField)));
-                foreach (\App\Models\Tax::whereIn('id', $taxIds)->get() as $t) {
-                    $taxRate += (float) ($t->rate ?? 0);
+            } elseif ($taxField !== null && trim((string) $taxField) !== '') {
+                $taxData = Utility::getTaxData();
+                foreach (array_filter(array_map('trim', explode(',', (string) $taxField))) as $taxId) {
+                    $taxRate += (float) ($taxData[$taxId]['rate'] ?? 0);
                 }
-            } elseif (is_numeric($taxField)) {
-                $maybe = \App\Models\Tax::find((int) $taxField);
-                $taxRate = $maybe ? (float) ($maybe->rate ?? 0) : 0.0;
+            } elseif ($taxField === null && $product && ! empty($product->tax_id)) {
+                $taxData = Utility::getTaxData();
+                foreach (array_filter(array_map('trim', explode(',', (string) $product->tax_id))) as $taxId) {
+                    $taxRate += (float) ($taxData[$taxId]['rate'] ?? 0);
+                }
             }
             if (is_object($row) && isset($row->taxRate)) {
                 $taxRate = (float) $row->taxRate;
@@ -249,22 +313,27 @@ class UtharaPrintRenderer
 
         $partyName = is_object($party) ? ($party->name ?? '—') : '—';
         $partyNuit = is_object($party) ? ($party->tax_number ?? '') : '';
-        $partyAddress = is_object($party)
-            ? ($party->billing_address ?? $party->address ?? '')
-            : '';
+        $partyAddress = self::partyAddress($documentType, $document, $party);
         $partyContact = is_object($party)
             ? ($party->contact ?? $party->billing_phone ?? $party->phone ?? '')
             : '';
         $partyEmail = is_object($party) ? ($party->email ?? '') : '';
 
         $banks = BankAccount::where('created_by', $document->created_by)->orderBy('id')->limit(5)->get();
-        $pending = max(0, $grandTotal - $paidTotal);
+        $pending = isset($pendingOverride) ? $pendingOverride : max(0, $grandTotal - $paidTotal);
 
         $statusLabel = '';
         if ($documentType === 'invoice') {
-            $statusLabel = $paidTotal >= $grandTotal && $grandTotal > 0
-                ? __('Paid')
-                : ($paidTotal > 0 ? __('Partial') : __('Unpaid'));
+            if ($document instanceof Invoice && $document->isInternal()) {
+                $statusLabel = __('Internal Consumption');
+            } elseif ($grandTotal > 0 && ($pending < 0.005 || ((int) ($document->status ?? 0) === 4 && $pending < 0.5))) {
+                // Status 4 = Paid: a cent of rounding left by the POS
+                // must not print a paid invoice as "Partial".
+                $statusLabel = __('Paid');
+                $pending = 0.0;
+            } else {
+                $statusLabel = $paidTotal > 0 ? __('Partial') : __('Unpaid');
+            }
         }
 
         return [
