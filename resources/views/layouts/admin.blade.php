@@ -101,7 +101,7 @@
     @endif
 
     <link rel="stylesheet" href="{{ asset('assets/css/customizer.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/custom.css') }}?v=20261002b">
+    <link rel="stylesheet" href="{{ asset('css/custom.css') }}?v=20261209c">
 
     @if ($setting['cust_darklayout'] == 'on')
         <link rel="stylesheet" href="{{ asset('css/custom-dark.css') }}">

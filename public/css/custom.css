@@ -2271,3 +2271,23 @@ font-size: 20px;
         z-index: 1062;
     }
 }
+
+/* ---- Compact sidebar (desktop, not the collapsed icon menu) ------------------------------------------
+   Narrower (255 → 220px) and denser rows, so more of the menu fits without scrolling. */
+@media (min-width: 1025px) {
+    body:not(.minimenu) .dash-sidebar { width: 220px; }
+    body:not(.minimenu) .dash-sidebar .main-logo { min-width: 220px; min-height: 64px; max-height: 64px; }
+    body:not(.minimenu) .dash-header { left: 220px; }
+    body:not(.minimenu) .dash-container { margin-left: 220px; }
+    body:not(.minimenu) .dash-footer { margin-left: 220px; width: calc(100% - 220px); }
+    body:not(.minimenu) .dash-sidebar .navbar-content { height: calc(100vh - 64px); }
+
+    body:not(.minimenu) .dash-sidebar .dash-caption { padding: 12px 14px 4px; font-size: 10.5px; }
+    body:not(.minimenu) .dash-sidebar .dash-link { padding: 8px 14px; font-size: 13px; line-height: 1.3; }
+    body:not(.minimenu) .dash-sidebar .dash-micon { width: 28px; height: 28px; margin-right: 10px; }
+    body:not(.minimenu) .dash-sidebar .dash-micon i { font-size: 16px; }
+    body:not(.minimenu) .dash-sidebar .dash-submenu .dash-link { padding: 6px 14px 6px 52px; font-size: 12.5px; }
+    body:not(.minimenu) .dash-sidebar .dash-submenu .dash-submenu .dash-link { padding-left: 66px; }
+    body:not(.minimenu) .dash-sidebar .dash-submenu .dash-submenu .dash-submenu .dash-link { padding-left: 80px; }
+    body:not(.minimenu) .dash-sidebar .dash-navbar > .dash-item { margin: 0; }
+}
