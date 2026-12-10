@@ -97,7 +97,16 @@ class CustomerStatementController extends Controller
             ];
         }
 
+        // Notes of a voided invoice are left out, like the invoice and its
+        // voided receipts: voiding a paid invoice issues a credit note as
+        // its reversal, and counting only that note put the customer
+        // in credit by the whole invoice (e.g. -50.610 instead of 40.000).
+        $voidedInvoiceIds = Invoice::where('created_by', $creatorId)->where('customer_id', $customerId)
+            ->whereNotNull('voided_at')->pluck('id')->map(fn ($id) => (int) $id)->all();
         foreach (CreditNote::where('created_by', $creatorId)->where('customer', $customerId)->where('status', CreditNote::STATUS_APPROVED)->get() as $note) {
+            if (in_array((int) $note->invoice, $voidedInvoiceIds, true)) {
+                continue;
+            }
             $isDebit = (bool) $note->is_debit;
             $entries[] = [
                 'date' => (string) $note->date, 'sort' => 3, 'type' => $isDebit ? 'debit_note' : 'credit_note',

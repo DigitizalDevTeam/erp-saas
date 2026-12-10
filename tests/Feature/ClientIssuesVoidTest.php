@@ -187,6 +187,32 @@ class ClientIssuesVoidTest extends TestCase
         $this->assertSame(['#NC00001', '#NC00002'], $numbers);
     }
 
+    /**
+     * Client case (customer statement): invoice 1 partly paid, invoice 3
+     * paid then voided (credit note issued by the void), invoice 4
+     * voided unpaid, invoice 5 issued and paid instead. The statement
+     * must end at what invoice 1 still owes, not in credit by the
+     * voided invoice's credit note.
+     */
+    public function test_statement_ignores_credit_note_of_voided_invoice(): void
+    {
+        $this->makeInvoice(1, 2, 500, 400);            // 1000, 600 still owed
+        $paidThenVoided = $this->makeInvoice(3, 2, 500, 1000);
+        $unpaidVoided = $this->makeInvoice(4, 2, 500, 0);
+        DocumentVoidService::voidInvoice($paidThenVoided, ['reason' => 'wrong VAT']);
+        DocumentVoidService::voidInvoice($unpaidVoided, ['reason' => 'wrong VAT']);
+        $this->makeInvoice(5, 2, 500, 1000);           // the corrected invoice, paid
+
+        $this->assertSame(1, CreditNote::count());      // only the paid void issues a note
+
+        $controller = app(\App\Http\Controllers\CustomerStatementController::class);
+        $entries = (new \ReflectionMethod($controller, 'entries'))->invoke($controller, 1, (int) $this->customer->id);
+
+        $balance = round(array_sum(array_column($entries, 'debit')) - array_sum(array_column($entries, 'credit')), 2);
+        $this->assertSame(600.0, $balance);
+        $this->assertSame([], array_values(array_filter($entries, fn ($e) => $e['type'] === 'credit_note')));
+    }
+
     public function test_voiding_an_already_voided_invoice_throws(): void
     {
         $invoice = $this->makeInvoice(1, 1, 500, 0);
@@ -650,6 +676,7 @@ class ClientIssuesVoidTest extends TestCase
             $table->text('description')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->boolean('is_debit')->default(0);
+            $table->integer('status')->default(1);
             $table->timestamps();
         });
         Schema::create('document_void_logs', function (Blueprint $table) {
