@@ -15,11 +15,67 @@
     $templateSizes = $templateCatalog['template_sizes'] ?? [];
 @endphp
 @push('script-page')
+    <style>
+        /* Template preview: the whole page, scaled to the panel width, centred on grey. */
+        .print-preview { display: flex; }
+        .print-preview .print-preview-frame {
+            display: block; width: 100%; min-height: 520px; height: 75vh;
+            background: #e9eceb; border: 1px solid #dfe3e1; border-radius: 8px;
+        }
+        @media (max-width: 767.98px) {
+            .print-preview { margin-top: 1rem; }
+            .print-preview .print-preview-frame { height: 70vh; }
+        }
+    </style>
     <script>
         var scrollSpy = new bootstrap.ScrollSpy(document.body, {
             target: '#useradd-sidenav',
             offset: 300
         })
+
+        // Scale the previewed page to the frame width so the whole document is
+        // visible (it showed only the top of an A4 page, cut on the right).
+        function fitPrintPreview(frame) {
+            try {
+                var doc = frame.contentDocument;
+                if (!doc || !doc.body || frame.clientWidth === 0) {
+                    return;
+                }
+                var root = doc.documentElement;
+                root.style.zoom = '';
+                doc.body.style.zoom = '';
+                doc.body.style.margin = '0';
+                doc.body.style.background = 'transparent';
+                root.style.background = 'transparent';
+                var page = doc.getElementById('boxes') || doc.querySelector('.page, .invoice, .container') || doc.body;
+                page.style.marginLeft = 'auto';
+                page.style.marginRight = 'auto';
+                var pageWidth = Math.max(page.scrollWidth, page.offsetWidth, 1);
+                var available = frame.clientWidth - 32;
+                var scale = Math.min(1, available / pageWidth);
+                doc.body.style.padding = '16px 0';
+                doc.body.style.zoom = scale;
+            } catch (e) {
+                // Cross-origin or not loaded yet: leave the preview as it is.
+            }
+        }
+
+        function fitAllPrintPreviews() {
+            document.querySelectorAll('.print-preview-frame').forEach(fitPrintPreview);
+        }
+
+        document.querySelectorAll('.print-preview-frame').forEach(function (frame) {
+            frame.addEventListener('load', function () { fitPrintPreview(frame); });
+        });
+        // Hidden tabs have no width until shown: fit when a tab opens, and on resize.
+        document.querySelectorAll('#pills-tab a[data-bs-toggle="pill"]').forEach(function (tab) {
+            tab.addEventListener('shown.bs.tab', fitAllPrintPreviews);
+        });
+        var printPreviewResizeTimer = null;
+        window.addEventListener('resize', function () {
+            clearTimeout(printPreviewResizeTimer);
+            printPreviewResizeTimer = setTimeout(fitAllPrintPreviews, 150);
+        });
 
         function filterPrintTemplates(prefix, previewUrl) {
             var size = ($("select[name='" + prefix + "_layout_size']").val() || 'a4').toLowerCase();
@@ -225,12 +281,12 @@
                                         </form>
                                     </div>
                                 </div>
-                                <div class="col-md-9">
+                                <div class="col-md-9 print-preview">
                                     @if (isset($settings['proposal_template']) && isset($settings['proposal_color']))
-                                        <iframe id="proposal_frame" class="w-100 h-100" frameborder="0"
+                                        <iframe id="proposal_frame" class="print-preview-frame" frameborder="0"
                                             src="{{ route('proposal.preview', [$settings['proposal_template'], $settings['proposal_color']]) }}"></iframe>
                                     @else
-                                        <iframe id="proposal_frame" class="w-100 h-100" frameborder="0"
+                                        <iframe id="proposal_frame" class="print-preview-frame" frameborder="0"
                                             src="{{ route('proposal.preview', ['template1', 'fffff']) }}"></iframe>
                                     @endif
                                 </div>
@@ -332,12 +388,12 @@
                                         </form>
                                     </div>
                                 </div>
-                                <div class="col-md-9">
+                                <div class="col-md-9 print-preview">
                                     @if (isset($settings['invoice_template']) && isset($settings['invoice_color']))
-                                        <iframe id="invoice_frame" class="w-100 h-100" frameborder="0"
+                                        <iframe id="invoice_frame" class="print-preview-frame" frameborder="0"
                                             src="{{ route('invoice.preview', [$settings['invoice_template'], $settings['invoice_color']]) }}"></iframe>
                                     @else
-                                        <iframe id="invoice_frame" class="w-100 h-100" frameborder="0"
+                                        <iframe id="invoice_frame" class="print-preview-frame" frameborder="0"
                                             src="{{ route('invoice.preview', ['template1', 'fffff']) }}"></iframe>
                                     @endif
                                 </div>
@@ -439,12 +495,12 @@
                                         </form>
                                     </div>
                                 </div>
-                                <div class="col-md-9">
+                                <div class="col-md-9 print-preview">
                                     @if (isset($settings['bill_template']) && isset($settings['bill_color']))
-                                        <iframe id="bill_frame" class="w-100 h-100" frameborder="0"
+                                        <iframe id="bill_frame" class="print-preview-frame" frameborder="0"
                                             src="{{ route('bill.preview', [$settings['bill_template'], $settings['bill_color']]) }}"></iframe>
                                     @else
-                                        <iframe id="bill_frame" class="w-100 h-100" frameborder="0"
+                                        <iframe id="bill_frame" class="print-preview-frame" frameborder="0"
                                             src="{{ route('bill.preview', ['template1', 'fffff']) }}"></iframe>
                                     @endif
                                 </div>

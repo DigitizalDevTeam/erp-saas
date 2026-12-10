@@ -1080,7 +1080,9 @@ class TreasuryReceiptService
     protected function refreshInvoiceStatus(Invoice $invoice): void
     {
         $due = $this->invoiceDue($invoice);
-        $total = number_format((float) $invoice->getTotal(), 4, '.', '');
+        // Cents, like getDue(): an unpaid 59.000,0012 invoice has a due of
+        // 59.000,00 and must read Unpaid, not Partially Paid.
+        $total = number_format(round((float) $invoice->getTotal(), 2), 4, '.', '');
 
         if (bccomp($due, '0', 4) <= 0) {
             $invoice->status = Invoice::STATUS_PAID;

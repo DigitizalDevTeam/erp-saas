@@ -1103,9 +1103,17 @@ class InvoiceController extends Controller
 
             $invoice = Invoice::where('id', $invoice_id)->first();
             $due = $invoice->getDue();
-            $total = $invoice->getTotal();
+            // Cents, like getDue(): otherwise 59.000,00 due vs a
+            // 59.000,0012 total reads as "partially paid" with no payment.
+            $total = round((float) $invoice->getTotal(), 2);
 
-            if ($due > 0 && $total != $due) {
+            if ((int) $invoice->status === 5 || $invoice->isInternal()) {
+                // Voided / internal consumption: getDue() is 0 by
+                // definition; the status is not a payment status.
+            } elseif ($due <= 0) {
+                // Still settled (e.g. by a credit note) after removing this payment.
+                $invoice->status = 4;
+            } elseif ($due < $total) {
                 $invoice->status = 3;
 
             } else {

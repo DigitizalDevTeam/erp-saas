@@ -53,7 +53,7 @@ class InvoicePaymentModalTest extends TestCase
         $this->seedPermissions();
         $this->seedBaseRows();
         $this->user = $this->makeCompanyUser();
-        $this->user->givePermissionTo(['create credit note', 'edit credit note', 'delete credit note', 'manage credit note', 'approve credit note', 'manage credit note refund', 'create payment invoice']);
+        $this->user->givePermissionTo(['create credit note', 'edit credit note', 'delete credit note', 'manage credit note', 'approve credit note', 'manage credit note refund', 'create payment invoice', 'delete payment invoice']);
         $this->actingAs($this->user);
 
         $this->productId = DB::table('product_services')->insertGetId([
@@ -80,7 +80,7 @@ class InvoicePaymentModalTest extends TestCase
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        foreach (['customer_credit_ledger', 'transactions', 'webhook_settings', 'credit_note_refunds', 'treasury_cash_sessions', 'treasury_petty_cash_funds', 'treasury_entries', 'treasury_operations', 'treasury_opening_balances', 'treasury_financial_accounts', 'bank_accounts', 'chart_of_accounts', 'transaction_lines', 'journal_items', 'journal_entries', 'credit_notes', 'invoice_payments', 'invoice_products', 'invoices', 'product_services', 'product_service_categories', 'taxes', 'customers', 'users', 'roles', 'permissions', 'model_has_permissions', 'model_has_roles', 'role_has_permissions', 'settings', 'languages', 'email_templates', 'ch_messages', 'plans', 'branches', 'branch_user'] as $table) {
+        foreach (['invoice_bank_transfers', 'customer_credit_ledger', 'transactions', 'webhook_settings', 'credit_note_refunds', 'treasury_cash_sessions', 'treasury_petty_cash_funds', 'treasury_entries', 'treasury_operations', 'treasury_opening_balances', 'treasury_financial_accounts', 'bank_accounts', 'chart_of_accounts', 'transaction_lines', 'journal_items', 'journal_entries', 'credit_notes', 'invoice_payments', 'invoice_products', 'invoices', 'product_services', 'product_service_categories', 'taxes', 'customers', 'users', 'roles', 'permissions', 'model_has_permissions', 'model_has_roles', 'role_has_permissions', 'settings', 'languages', 'email_templates', 'ch_messages', 'plans', 'branches', 'branch_user'] as $table) {
             Schema::dropIfExists($table);
         }
 
@@ -119,6 +119,24 @@ class InvoicePaymentModalTest extends TestCase
         $response->assertSessionMissing('error');
         $this->assertDatabaseHas('invoice_payments', ['invoice_id' => $invoice->id, 'amount' => 200.00]);
         $this->assertEquals(Invoice::STATUS_PAID, (int) $invoice->fresh()->status);
+    }
+
+    public function test_deleting_the_only_payment_of_a_dust_invoice_makes_it_unpaid(): void
+    {
+        // 59.000,0012 total: once its full payment is deleted it owes
+        // 59.000,00 again — that is Unpaid, not Partially Paid.
+        $invoice = $this->makeTaxedInvoice(50862.07, 16);
+        $this->post(route('invoice.payment', $invoice->id), [
+            'date' => now()->toDateString(), 'amount' => 59000.00, 'account_id' => $this->bankAccountId,
+        ])->assertSessionMissing('error');
+        $this->assertEquals(Invoice::STATUS_PAID, (int) $invoice->fresh()->status);
+
+        $paymentId = (int) DB::table('invoice_payments')->where('invoice_id', $invoice->id)->value('id');
+        $this->post(route('invoice.payment.destroy', [$invoice->id, $paymentId]))->assertSessionMissing('error');
+
+        $invoice = $invoice->fresh();
+        $this->assertEquals(59000.00, (float) $invoice->getDue());
+        $this->assertEquals(Invoice::STATUS_UNPAID, (int) $invoice->status, "status=".$invoice->status);
     }
 
     public function test_full_payment_with_tax_dust_above_total_marks_invoice_paid(): void
@@ -309,7 +327,7 @@ class InvoicePaymentModalTest extends TestCase
 
     private function seedPermissions(): void
     {
-        foreach (['create credit note', 'edit credit note', 'delete credit note', 'manage credit note', 'approve credit note', 'manage credit note refund', 'create payment invoice'] as $name) {
+        foreach (['create credit note', 'edit credit note', 'delete credit note', 'manage credit note', 'approve credit note', 'manage credit note refund', 'create payment invoice', 'delete payment invoice'] as $name) {
             Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
         }
     }
@@ -785,6 +803,13 @@ class InvoicePaymentModalTest extends TestCase
             $table->string('url')->nullable();
             $table->string('method')->nullable();
             $table->integer('created_by')->default(0);
+            $table->timestamps();
+        });
+        // Deleting an invoice payment also clears its bank-transfer row.
+        Schema::create('invoice_bank_transfers', function (Blueprint $table) {
+            $table->id();
+            $table->integer('invoice_id')->default(0);
+            $table->decimal('amount', 15, 2)->default(0);
             $table->timestamps();
         });
 
