@@ -2,10 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\NumbersPerCompany;
 use Illuminate\Database\Eloquent\Model;
 
 class CreditNote extends Model
 {
+    use NumbersPerCompany;
+
+    /** Credit notes and sales debit notes each keep their own sequence. */
+    protected static function sequenceFlagColumn(): string
+    {
+        return 'is_debit';
+    }
+
     /**
      * Credit Notes Phase 2 — approval status, mirroring JournalEntry
      * (0 pending / 1 approved / 2 rejected). Notes issued while the

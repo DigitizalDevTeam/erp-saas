@@ -21,7 +21,7 @@
 @endif
 <div class="navbar-wrapper">
     <div class="m-header main-logo">
-        <a href="#" class="b-brand">
+        <a href="{{ route('dashboard') }}" class="b-brand">
 
             @if ($setting['cust_darklayout'] && $setting['cust_darklayout'] == 'on')
                 <img src="{{ $logo . '/' . (!empty($company_logos) ? $company_logos : 'logo-light.png') . '?' . time() }}"

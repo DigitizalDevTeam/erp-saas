@@ -2,10 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\NumbersPerCompany;
 use Illuminate\Database\Eloquent\Model;
 
 class DebitNote extends Model
 {
+    use NumbersPerCompany;
+
+    /** Supplier debit notes and supplier credit notes each keep their own sequence. */
+    protected static function sequenceFlagColumn(): string
+    {
+        return 'is_credit';
+    }
+
     protected $fillable = [
         'bill',
         'vendor',
