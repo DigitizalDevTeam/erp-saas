@@ -163,20 +163,12 @@ class CustomerStatementController extends Controller
         }
 
         return DB::table('invoice_payments')->whereIn('invoice_id', $invoiceIds)->whereNull('voided_at')
-            ->orderBy('date')->orderBy('id')->get(['id', 'invoice_id', 'date', 'amount', 'description'])->all();
+            ->orderBy('date')->orderBy('id')->get(['id', 'invoice_id', 'receipt_number', 'date', 'amount', 'description'])->all();
     }
 
-    /** Same numbering as the Receipts list: Treasury receipts keep their number, others RC + payment id. */
+    /** Same numbering as the Receipts list. */
     private function receiptNumber(object $payment): string
     {
-        $description = (string) ($payment->description ?? '');
-        if (str_starts_with($description, 'Treasury receipt')) {
-            $number = trim(substr($description, strlen('Treasury receipt')));
-            if ($number !== '') {
-                return $number;
-            }
-        }
-
-        return 'RC'.str_pad((string) $payment->id, 6, '0', STR_PAD_LEFT);
+        return \App\Models\InvoicePayment::displayNumber($payment);
     }
 }

@@ -118,7 +118,9 @@ class UtharaPrintRenderer
     {
         $settings = $extra['settings'] ?? Utility::settingsById((int) $document->created_by);
         $paperSize = self::facturaPaper($settings);
-        $user = Auth::user();
+        // A customer opening the emailed link is not logged in: format with
+        // the document owner (company) so the page renders instead of a 500.
+        $user = Auth::user() ?? \App\Models\User::find((int) ($document->created_by ?? 0));
         $fmt = function ($amount) use ($user) {
             if ($user && method_exists($user, 'priceFormat')) {
                 return $user->priceFormat($amount);

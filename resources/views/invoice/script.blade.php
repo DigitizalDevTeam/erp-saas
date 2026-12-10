@@ -61,15 +61,46 @@
     $(window).on('load', function () {
         var element = document.getElementById('boxes');
         var paperFormat = @json($paperFormat);
+
+        // Download = one page, like the print. The layout's forced
+        // full-page height and outer margin pushed the footer onto a
+        // second page, and long values (e.g. an email address) drew over
+        // themselves because the PDF renderer does not support
+        // overflow-wrap:anywhere.
+        var fix = document.createElement('style');
+        fix.textContent = '#boxes{min-height:0!important;margin:0 auto!important;box-shadow:none!important}'
+            + '#boxes .line span:last-child,#boxes .detail{overflow-wrap:break-word!important;word-wrap:break-word!important;word-break:normal!important}';
+        document.head.appendChild(fix);
+
         var opt = {
             margin: [0, 0, 0, 0],
             filename: '{{$invoice->displayNumber()}}',
-            image: {type: 'jpeg', quality: 1},
-            html2canvas: {scale: 4, dpi: 72, letterRendering: true},
-            jsPDF: {unit: 'in', format: paperFormat, orientation: 'portrait'},
-            pagebreak: {mode: ['avoid-all', 'css']}
+            image: {type: 'jpeg', quality: 0.98},
+            html2canvas: {scale: 3, dpi: 96, letterRendering: true, useCORS: true},
+            jsPDF: {unit: 'mm', format: paperFormat, orientation: 'portrait'},
+            pagebreak: {mode: []}
         };
-        html2pdf().set(opt).from(element).save().then(closeScript);
+
+        var canvas = null;
+        var worker = html2pdf().set(opt).from(element);
+        worker.toCanvas().get('canvas').then(function (c) { canvas = c; })
+            .toPdf().get('pdf').then(function (pdf) {
+                // Replace the split pages with the whole document scaled
+                // onto a single page, centred horizontally.
+                // The bundled jsPDF is 1.x: page count and size live on pdf.internal.
+                var pages = pdf.getNumberOfPages ? pdf.getNumberOfPages() : pdf.internal.getNumberOfPages();
+                pdf.addPage(paperFormat.toLowerCase(), 'portrait');
+                var size = pdf.internal.pageSize;
+                var pw = size.getWidth ? size.getWidth() : size.width;
+                var ph = size.getHeight ? size.getHeight() : size.height;
+                var ratio = Math.min(pw / canvas.width, ph / canvas.height);
+                var w = canvas.width * ratio, h = canvas.height * ratio;
+                pdf.addImage(canvas.toDataURL('image/jpeg', 0.98), 'JPEG', (pw - w) / 2, 0, w, h);
+                for (var i = pages; i >= 1; i--) {
+                    pdf.deletePage(i);
+                }
+            })
+            .save().then(closeScript);
     });
 
 </script>

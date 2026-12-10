@@ -476,7 +476,7 @@
 </div>
 @include('partials.print.processed_by_computer')
 @if(!isset($preview))
-    @include('invoice.script');
+    @include('invoice.script')
 @endif
 </body>
 </html>

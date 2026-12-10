@@ -70,7 +70,9 @@ class MozambiqueStandardRenderer
         $settings = $extra['settings'] ?? Utility::settings();
         $paperSize = strtolower((string) ($extra['paperSize'] ?? 'a4'));
         $paperSize = in_array($paperSize, ['a4', 'a5'], true) ? $paperSize : 'a4';
-        $user = Auth::user();
+        // A customer opening the emailed link is not logged in: format with
+        // the document owner (company) so the page renders instead of a 500.
+        $user = Auth::user() ?? \App\Models\User::find((int) ($document->created_by ?? 0));
         $fmt = function ($amount) use ($user) {
             if ($user && method_exists($user, 'priceFormat')) {
                 return $user->priceFormat($amount);

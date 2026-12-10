@@ -49,7 +49,7 @@ class InvoiceReceiptController extends Controller
                 $q->where(function ($w) use ($s, $number) {
                     $w->where('p.reference', 'like', "%{$s}%")->orWhere('p.description', 'like', "%{$s}%")->orWhere('c.name', 'like', "%{$s}%");
                     if ($number > 0) {
-                        $w->orWhere('p.id', $number)->orWhere('i.invoice_id', $number);
+                        $w->orWhere('p.receipt_number', $number)->orWhere('i.invoice_id', $number);
                     }
                 });
             })
@@ -115,7 +115,7 @@ class InvoiceReceiptController extends Controller
             ->leftJoin('bank_accounts as b', 'b.id', '=', 'p.account_id')
             ->where('i.created_by', $creatorId)
             ->select([
-                'p.id', 'p.date', 'p.amount', 'p.reference', 'p.description', 'p.voided_at', 'p.created_at', 'p.payment_type',
+                'p.id', 'p.receipt_number', 'p.date', 'p.amount', 'p.reference', 'p.description', 'p.voided_at', 'p.created_at', 'p.payment_type',
                 'i.id as invoice_row_id', 'i.invoice_id as invoice_number', 'i.pos_id', 'i.document_type',
                 'c.id as customer_id', 'c.name as customer_name',
                 'b.bank_name', 'b.holder_name',
@@ -126,12 +126,11 @@ class InvoiceReceiptController extends Controller
     {
         $isTreasury = $row->pos_id === null && str_starts_with((string) $row->description, 'Treasury receipt');
         $source = $row->pos_id !== null ? self::SOURCE_POS : ($isTreasury ? self::SOURCE_TREASURY : self::SOURCE_INVOICE);
-        $treasuryNumber = $isTreasury ? trim(substr((string) $row->description, strlen('Treasury receipt'))) : '';
 
         return [
             'id' => (int) $row->id,
-            // Treasury receipts keep their own number; every other payment is numbered by its payment id.
-            'number' => $treasuryNumber !== '' ? $treasuryNumber : 'RC'.str_pad((string) $row->id, 6, '0', STR_PAD_LEFT),
+            // Treasury receipts keep their own number; every other payment uses the company's receipt sequence.
+            'number' => InvoicePayment::displayNumber($row),
             'date' => $row->date,
             'amount' => (float) $row->amount,
             'invoice_row_id' => (int) $row->invoice_row_id,
