@@ -105,7 +105,11 @@ class EmployeeController extends Controller
             }
             else
             {
-                $employees = Employee::where('created_by', \Auth::user()->creatorId())->with(['designation','branch','department'])->get();
+                \App\Models\Termination::applyDue((int) \Auth::user()->creatorId());
+                // Dismissed (inactive) employees are hidden unless asked for.
+                $employees = Employee::where('created_by', \Auth::user()->creatorId())
+                    ->where('is_active', request('show') === 'inactive' ? 0 : 1)
+                    ->with(['designation','branch','department'])->get();
             }
 
             return view('employee.index', compact('employees'));
@@ -136,6 +140,34 @@ class EmployeeController extends Controller
         }
     }
 
+    /**
+     * An active employee of this company who looks like the same person:
+     * same name (ignoring accents, case and spacing, so "Sónia" = "Sonia"),
+     * same phone (last 9 digits) or same tax payer id.
+     */
+    protected function findPossibleDuplicateEmployee(Request $request): ?Employee
+    {
+        $normName = function ($name) {
+            $name = \Illuminate\Support\Str::ascii(mb_strtolower(trim((string) $name)));
+
+            return preg_replace('/\s+/', ' ', $name);
+        };
+        $digits = fn ($phone) => substr(preg_replace('/\D/', '', (string) $phone), -9);
+
+        $name = $normName($request->input('name'));
+        $phone = $digits($request->input('phone'));
+        $taxId = trim((string) $request->input('tax_payer_id'));
+
+        return Employee::where('created_by', \Auth::user()->creatorId())
+            ->where('is_active', 1)
+            ->get(['id', 'name', 'phone', 'tax_payer_id', 'employee_id'])
+            ->first(function ($e) use ($normName, $digits, $name, $phone, $taxId) {
+                return ($name !== '' && $normName($e->name) === $name)
+                    || (strlen($phone) >= 9 && $digits($e->phone) === $phone)
+                    || ($taxId !== '' && trim((string) $e->tax_payer_id) === $taxId);
+            });
+    }
+
     public function store(Request $request)
     {
         if(\Auth::user()->can('create employee'))
@@ -159,6 +191,18 @@ class EmployeeController extends Controller
                 $messages = $validator->getMessageBag();
 
                 return redirect()->back()->withInput()->with('error', $messages->first());
+            }
+
+            // Stop an accidental second record for someone already on file
+            // (same name, phone or tax id): HR should edit the existing one.
+            if (! $request->boolean('allow_duplicate')) {
+                $existing = $this->findPossibleDuplicateEmployee($request);
+                if ($existing) {
+                    return redirect()->back()->withInput()->with('duplicate_employee', true)->with('error', __(
+                        ':name already exists as employee :number. Edit that employee instead, or tick "This is a different person" to create a new one.',
+                        ['name' => $existing->name, 'number' => \Auth::user()->employeeIdFormat($existing->employee_id)]
+                    ));
+                }
             }
 
             $objUser        = User::find(\Auth::user()->creatorId());

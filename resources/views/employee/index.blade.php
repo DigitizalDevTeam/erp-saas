@@ -10,6 +10,11 @@
 
 @section('action-btn')
     <div class="float-end d-flex">
+        @if(request('show') === 'inactive')
+            <a href="{{ route('employee.index') }}" class="btn btn-sm btn-light me-2">{{ __('Show active employees') }}</a>
+        @else
+            <a href="{{ route('employee.index', ['show' => 'inactive']) }}" class="btn btn-sm btn-light me-2">{{ __('Show inactive / dismissed') }}</a>
+        @endif
         <a href="#" data-size="md"  data-bs-toggle="tooltip" title="{{__('Import')}}" data-url="{{ route('employee.file.import') }}" data-ajax-popup="true" data-title="{{__('Import employee CSV file')}}" class="btn btn-sm bg-brown-subtitle me-2">
             <i class="ti ti-file-import"></i>
         </a>

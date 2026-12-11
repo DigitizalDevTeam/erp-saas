@@ -230,6 +230,15 @@
 
         </div>
 
+        @if(session('duplicate_employee'))
+            {{-- Shown after a create was stopped because this person may already exist. --}}
+            <div class="alert alert-warning">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="allow_duplicate" value="1" id="allow_duplicate">
+                    <label class="form-check-label" for="allow_duplicate">{{ __('This is a different person: create the employee anyway') }}</label>
+                </div>
+            </div>
+        @endif
         <div class="float-end">
             <input type="button" value="{{__('Cancel')}}" onclick="location.href = '{{route("employee.index")}}';" class="btn btn-secondary me-2">
             <button type="submit" class="btn  btn-primary">{{ 'Create' }}</button>

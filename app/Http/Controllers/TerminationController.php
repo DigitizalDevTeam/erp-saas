@@ -78,6 +78,7 @@ class TerminationController extends Controller
             $termination->description      = $request->description;
             $termination->created_by       = \Auth::user()->creatorId();
             $termination->save();
+            Termination::applyDue((int) \Auth::user()->creatorId());
 
             $setings = Utility::settings();
             if($setings['termination_sent'] == 1)
@@ -165,6 +166,9 @@ class TerminationController extends Controller
                 $termination->termination_date = $request->termination_date;
                 $termination->description      = $request->description;
                 $termination->save();
+                // A date moved into the past deactivates now; moved into the future re-activates.
+                Termination::applyDue((int) \Auth::user()->creatorId());
+                Termination::reactivateIfNoneDue((int) $termination->employee_id, (int) \Auth::user()->creatorId());
 
                 return redirect()->route('termination.index')->with('success', __('Termination successfully updated.'));
             }
@@ -185,7 +189,9 @@ class TerminationController extends Controller
         {
             if($termination->created_by == \Auth::user()->creatorId())
             {
+                $employeeId = (int) $termination->employee_id;
                 $termination->delete();
+                Termination::reactivateIfNoneDue($employeeId, (int) \Auth::user()->creatorId());
 
                 return redirect()->route('termination.index')->with('success', __('Termination successfully deleted.'));
             }
