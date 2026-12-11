@@ -25,6 +25,17 @@ class DocumentLedgerService
     }
 
     /**
+     * Cash (11) — where money goes when the payment account has no chart
+     * link. Every company's default "cash" bank account was created
+     * unlinked, so receipts into it posted only their customer side and the
+     * trial balance went out of balance.
+     */
+    public function cashAccountId(int $createdBy): ?int
+    {
+        return $this->resolver->resolveByCodeOrPrefix($createdBy, '11');
+    }
+
+    /**
      * Equity counterpart for opening balances (retained earnings, else share capital).
      */
     public function openingBalanceEquityId(int $createdBy): ?int
@@ -126,6 +137,7 @@ class DocumentLedgerService
             ->whereIn('reference', ['Bill Payment', 'Bill Payment Bank'])
             ->delete();
 
+        $bankChartAccountId = $bankChartAccountId ?: $this->cashAccountId($createdBy);
         $apId = $this->accountsPayableId($createdBy);
         if ($apId && $amount > 0) {
             $this->writeLine($createdBy, $apId, 'Debit', $amount, 'Bill Payment', $billId, $paymentId, $date);
@@ -144,6 +156,8 @@ class DocumentLedgerService
             ->where('reference_sub_id', $paymentId)
             ->whereIn('reference', ['Invoice Payment', 'Invoice Payment AR'])
             ->delete();
+
+        $bankChartAccountId = $bankChartAccountId ?: $this->cashAccountId($createdBy);
 
         if ($bankChartAccountId && $amount > 0) {
             $this->writeLine($createdBy, $bankChartAccountId, 'Debit', $amount, 'Invoice Payment', $invoiceId, $paymentId, $date);

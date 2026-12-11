@@ -126,8 +126,8 @@
     <tfoot>
         @php
             $grandBalance = $totalDebit - $totalCredit;
-            $grandDevedor = $grandBalance > 0 ? $grandBalance : 0;
-            $grandCredor = $grandBalance < 0 ? abs($grandBalance) : 0;
+            $grandDevedor = $grandBalanceDebit ?? ($grandBalance > 0 ? $grandBalance : 0);
+            $grandCredor = $grandBalanceCredit ?? ($grandBalance < 0 ? abs($grandBalance) : 0);
         @endphp
         <tr>
             <td colspan="6"></td>

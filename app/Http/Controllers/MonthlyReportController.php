@@ -32,6 +32,8 @@ class MonthlyReportController extends Controller
         $totalAccounts = $report['totalAccounts'];
         $grandTotalDebit = $report['grandTotalDebit'];
         $grandTotalCredit = $report['grandTotalCredit'];
+        $grandBalanceDebit = $report['grandBalanceDebit'];
+        $grandBalanceCredit = $report['grandBalanceCredit'];
 
         $blade = $view === 'classic' ? 'report.trial_balance' : 'reports.monthly.trial_balance';
 
@@ -45,12 +47,12 @@ class MonthlyReportController extends Controller
             if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
                 return \Barryvdh\DomPDF\Facade\Pdf::loadView(
                     'reports.monthly.trial_balance_pdf',
-                    compact('filter', 'totalAccounts', 'view', 'grandTotalDebit', 'grandTotalCredit')
+                    compact('filter', 'totalAccounts', 'view', 'grandTotalDebit', 'grandTotalCredit', 'grandBalanceDebit', 'grandBalanceCredit')
                 )->setPaper('a4')->download($fileName);
             }
 
             try {
-                $html = view('reports.monthly.trial_balance_pdf', compact('filter', 'totalAccounts', 'view', 'grandTotalDebit', 'grandTotalCredit'))->render();
+                $html = view('reports.monthly.trial_balance_pdf', compact('filter', 'totalAccounts', 'view', 'grandTotalDebit', 'grandTotalCredit', 'grandBalanceDebit', 'grandBalanceCredit'))->render();
                 $pdfBinary = Browsershot::html($html)
                     ->showBackground()
                     ->format('A4')
@@ -81,10 +83,12 @@ class MonthlyReportController extends Controller
                 'totalAccounts' => $totalAccounts,
                 'grandTotalDebit' => $grandTotalDebit,
                 'grandTotalCredit' => $grandTotalCredit,
+                'grandBalanceDebit' => $grandBalanceDebit,
+                'grandBalanceCredit' => $grandBalanceCredit,
                 'view' => 'expand',
             ]);
         }
 
-        return view($blade, compact('filter', 'totalAccounts', 'view', 'grandTotalDebit', 'grandTotalCredit'));
+        return view($blade, compact('filter', 'totalAccounts', 'view', 'grandTotalDebit', 'grandTotalCredit', 'grandBalanceDebit', 'grandBalanceCredit'));
     }
 }

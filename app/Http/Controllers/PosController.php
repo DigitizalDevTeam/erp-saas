@@ -6685,9 +6685,12 @@ class PosController extends Controller
             Utility::bankAccountBalance($accountId, $payThis, 'credit');
 
             $acc = BankAccount::find($accountId);
-            if ($acc && $acc->chart_account_id) {
+            // Unlinked account (e.g. the default "cash"): post to Cash (11).
+            $chartId = ($acc && $acc->chart_account_id) ? (int) $acc->chart_account_id
+                : app(\App\Services\Accounting\DocumentLedgerService::class)->cashAccountId((int) $invoice->created_by);
+            if ($chartId) {
                 $data = [
-                    'account_id' => $acc->chart_account_id,
+                    'account_id' => $chartId,
                     'transaction_type' => 'Debit',
                     'transaction_amount' => $payThis,
                     'reference' => 'Invoice Payment',

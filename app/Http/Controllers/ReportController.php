@@ -1368,6 +1368,8 @@ class ReportController extends Controller
                 'totalAccounts' => $report['totalAccounts'],
                 'grandTotalDebit' => $report['grandTotalDebit'],
                 'grandTotalCredit' => $report['grandTotalCredit'],
+                'grandBalanceDebit' => $report['grandBalanceDebit'],
+                'grandBalanceCredit' => $report['grandBalanceCredit'],
                 'view' => $view,
             ]);
         } else {

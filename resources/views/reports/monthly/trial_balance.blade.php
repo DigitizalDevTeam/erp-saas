@@ -78,8 +78,8 @@
         $totalDebit = $grandTotalDebit ?? 0;
         $totalCredit = $grandTotalCredit ?? 0;
         $grandBalance = $totalDebit - $totalCredit;
-        $grandDevedor = $grandBalance > 0 ? $grandBalance : 0;
-        $grandCredor = $grandBalance < 0 ? abs($grandBalance) : 0;
+        $grandDevedor = $grandBalanceDebit ?? ($grandBalance > 0 ? $grandBalance : 0);
+        $grandCredor = $grandBalanceCredit ?? ($grandBalance < 0 ? abs($grandBalance) : 0);
     @endphp
 
     <div class="row justify-content-center" id="printableArea">

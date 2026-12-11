@@ -281,8 +281,24 @@ class TrialBalanceReportService
 
         $sections = $rows !== [] ? ['' => $rows] : [];
 
+        // TOTAL of the balance columns: each account's own debit or credit
+        // balance, added up. (Before, the row showed only the net of the
+        // debit/credit totals, which is 0 / 0 for a balanced ledger.)
+        $grandBalanceDebit = 0.0;
+        $grandBalanceCredit = 0.0;
+        foreach ($balances as $amounts) {
+            $net = (float) $amounts['totalDebit'] - (float) $amounts['totalCredit'];
+            if ($net > 0) {
+                $grandBalanceDebit += $net;
+            } else {
+                $grandBalanceCredit += -$net;
+            }
+        }
+
         return [
             'totalAccounts' => $sections,
+            'grandBalanceDebit' => round($grandBalanceDebit, 2),
+            'grandBalanceCredit' => round($grandBalanceCredit, 2),
             'grandTotalDebit' => $grandTotals['totalDebit'],
             'grandTotalCredit' => $grandTotals['totalCredit'],
             'filter' => [

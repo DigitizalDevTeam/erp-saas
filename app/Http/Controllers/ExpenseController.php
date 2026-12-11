@@ -365,8 +365,9 @@ class ExpenseController extends Controller
                 $accountId = BankAccount::find($billPayment->account_id);
 
                 $data = [
-                    'account_id' => $accountId->chart_account_id,
-                    'transaction_type' => 'Debit',
+                    'account_id' => ($accountId && $accountId->chart_account_id) ? $accountId->chart_account_id : app(\App\Services\Accounting\DocumentLedgerService::class)->cashAccountId((int) $expense->created_by),
+                    // Money leaves the bank/cash: credit (was posted as a debit, unbalancing the ledger).
+                    'transaction_type' => 'Credit',
                     'transaction_amount' => $billPayment->amount,
                     'reference' => 'Expense Payment',
                     'reference_id' => $expense->id,
@@ -750,8 +751,9 @@ class ExpenseController extends Controller
                     $accountId = BankAccount::find($billPayment->account_id);
 
                     $data = [
-                        'account_id' => $accountId->chart_account_id,
-                        'transaction_type' => 'Debit',
+                        'account_id' => ($accountId && $accountId->chart_account_id) ? $accountId->chart_account_id : app(\App\Services\Accounting\DocumentLedgerService::class)->cashAccountId((int) $expense->created_by),
+                        // Money leaves the bank/cash: credit (was posted as a debit, unbalancing the ledger).
+                        'transaction_type' => 'Credit',
                         'transaction_amount' => $billPayment->amount,
                         'reference' => 'Expense Payment',
                         'reference_id' => $expense->id,

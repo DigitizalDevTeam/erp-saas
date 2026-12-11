@@ -86,8 +86,11 @@ class DocumentVoidService
             // Credit notes post no ledger entries of their own, so the
             // invoice's lines must still be removed to keep the ledger
             // correct after the void.
-            TransactionLines::where('reference_id', $invoice->id)->where('reference', 'Invoice')->delete();
-            TransactionLines::where('reference_id', $invoice->id)->where('reference', 'Invoice Payment')->delete();
+            // Both sides of every line go: leaving the customer (receivable)
+            // lines behind made the trial balance one-sided after a void.
+            TransactionLines::where('created_by', $invoice->created_by)->where('reference_id', $invoice->id)
+                ->whereIn('reference', ['Invoice', 'Invoice Receivable', 'Invoice Payment', 'Invoice Payment AR'])
+                ->delete();
 
             // Credit note: in auto mode only for money actually
             // received — an unpaid invoice gets no credit note, a
