@@ -73,6 +73,36 @@
         .powered strong{display:block;color:var(--green);font-size:{{ $isA4 ? '9pt' : '7pt' }}}
         .notes{font-size:8pt;color:var(--muted);margin-top:4mm}
         .processed{margin-top:6mm;text-align:center;font-size:8pt;color:var(--muted);border-top:1px dashed var(--line);padding-top:3mm}
+        @if($isA4)
+        {{-- Print/download only: tighter A4 spacing when the invoice would not fit one page at full width (set by invoice.script). --}}
+        body.fit-compact .page{padding:9mm 11mm 8mm;font-size:9pt}
+        body.fit-compact .identity,body.fit-compact .doc{padding:4.5mm 5mm}
+        body.fit-compact .doc{min-height:0}
+        body.fit-compact .logo{max-height:15mm;margin-bottom:2mm}
+        body.fit-compact .company{font-size:8.5pt;line-height:1.35}
+        body.fit-compact .company strong{font-size:9.5pt}
+        body.fit-compact .doc h1{font-size:19pt}
+        body.fit-compact .doc-number{font-size:10.5pt;margin:2mm 0}
+        body.fit-compact .meta-cell{padding:2mm 4mm}
+        body.fit-compact .info-grid{margin:4.5mm 0;gap:6mm}
+        body.fit-compact .card{padding:3.5mm 4mm;min-height:0}
+        body.fit-compact .card-title{margin-bottom:1.8mm}
+        body.fit-compact .line{margin:.8mm 0}
+        body.fit-compact .items th{padding:2mm}
+        body.fit-compact .items td{padding:2mm;font-size:9pt}
+        body.fit-compact .detail{font-size:7.8pt;line-height:1.3;margin-top:1mm}
+        body.fit-compact .summary{margin-top:4.5mm}
+        body.fit-compact .tax-box h2{padding:2mm 3mm}
+        body.fit-compact .tax-box th,body.fit-compact .tax-box td{padding:1.5mm 3mm}
+        body.fit-compact .totals .line{padding:.9mm 0}
+        body.fit-compact .grand{padding:2.5mm 3.5mm!important;font-size:13pt}
+        body.fit-compact .payment{margin-top:4.5mm;padding:2.5mm 4mm}
+        body.fit-compact .banks{margin-top:3.5mm;padding:2mm 4mm}
+        body.fit-compact .banks h3{margin-bottom:1mm}
+        body.fit-compact .bottom{margin-top:4.5mm;padding-top:3mm}
+        body.fit-compact .qr-box{width:22mm;height:22mm}
+        body.fit-compact .processed{margin-top:3mm;padding-top:2mm}
+        @endif
         @page{size:{{ $isA4 ? 'A4' : 'A5' }} portrait;margin:0}
         @media print{
             html,body{background:#fff}

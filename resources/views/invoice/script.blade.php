@@ -34,15 +34,30 @@
             document.head.appendChild(st);
 
             if (box) {
-                var oldMin = box.style.minHeight;
-                box.style.minHeight = '0';
-                var contentH = box.scrollHeight, contentW = box.scrollWidth;
-                box.style.minHeight = oldMin;
                 var availH = (paperH - 2 * pageMargin) * mmToPx - 2;
                 var availW = (paperW - 2 * pageMargin) * mmToPx;
-                var scale = Math.min(1, availH / contentH, availW / contentW);
-                if (scale < 1) {
+                var measure = function () {
+                    var oldMin = box.style.minHeight;
+                    box.style.minHeight = '0';
+                    var size = {h: box.scrollHeight, w: box.scrollWidth};
+                    box.style.minHeight = oldMin;
+                    return size;
+                };
+                var content = measure();
+                // Too tall for one page: use the layout's tighter spacing
+                // (fit-compact) so the page stays full width instead of
+                // shrinking into a small block with wide white borders.
+                if (content.h > availH) {
+                    document.body.classList.add('fit-compact');
+                    content = measure();
+                }
+                var scale = Math.min(1, availH / content.h, availW / content.w);
+                // A small overflow is scaled onto one page; a long document
+                // prints across pages at full size rather than tiny.
+                if (scale < 1 && scale >= 0.85) {
                     box.style.zoom = scale;
+                    box.style.minHeight = '0';
+                } else if (scale < 0.85) {
                     box.style.minHeight = '0';
                 }
             }
@@ -71,6 +86,28 @@
         fix.textContent = '#boxes{min-height:0!important;margin:0 auto!important;box-shadow:none!important}'
             + '#boxes .line span:last-child,#boxes .detail{overflow-wrap:break-word!important;word-wrap:break-word!important;word-break:normal!important}';
         document.head.appendChild(fix);
+
+        // Same page fitting as the print: tighter spacing when the document
+        // is taller than the paper, so it fills the page width.
+        var mmToPx = 96 / 25.4;
+        var paperH = (paperFormat === 'A5' ? 210 : 297) * mmToPx;
+        var paperW = (paperFormat === 'A5' ? 148 : 210) * mmToPx;
+        if (element.scrollHeight > paperH) {
+            document.body.classList.add('fit-compact');
+        }
+        var fitScale = Math.min(paperH / element.scrollHeight, paperW / element.scrollWidth);
+        if (fitScale < 0.85) {
+            // Long document: normal pages at full size, rows kept whole.
+            html2pdf().set({
+                margin: [6, 0, 6, 0],
+                filename: '{{$invoice->displayNumber()}}',
+                image: {type: 'jpeg', quality: 0.98},
+                html2canvas: {scale: 3, dpi: 96, letterRendering: true, useCORS: true},
+                jsPDF: {unit: 'mm', format: paperFormat, orientation: 'portrait'},
+                pagebreak: {mode: ['css', 'legacy'], avoid: ['tr', '.top', '.info-grid', '.summary', '.payment', '.banks', '.bottom']}
+            }).from(element).save().then(closeScript);
+            return;
+        }
 
         var opt = {
             margin: [0, 0, 0, 0],
