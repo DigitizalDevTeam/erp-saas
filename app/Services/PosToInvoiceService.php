@@ -206,16 +206,16 @@ class PosToInvoiceService
                         }
 
                         if ($saleAccountId > 0 && $itemAmount > 0) {
-                            $data = [
-                                'account_id' => $saleAccountId,
-                                'transaction_type' => 'Credit',
-                                'transaction_amount' => $itemAmount,
-                                'reference' => 'Invoice',
-                                'reference_id' => $invoice->id,
-                                'reference_sub_id' => $posItem->product_id,
-                                'date' => $invoice->issue_date,
-                            ];
-                            Utility::addTransactionLines($data, 'create');
+                            // Net to sales, VAT to IVA liquidado.
+                            $ledger->postSaleLine(
+                                $creatorId,
+                                $saleAccountId,
+                                (float) $itemAmount,
+                                (float) $totalTaxPrice,
+                                (int) $invoice->id,
+                                (int) $posItem->product_id,
+                                (string) $invoice->issue_date
+                            );
                         }
                     }
                 }

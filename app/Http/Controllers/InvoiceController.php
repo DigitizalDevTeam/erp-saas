@@ -539,16 +539,16 @@ class InvoiceController extends Controller
 
                     $itemAmount = $taxableBase + $totalTaxPrice;
 
-                    $data = [
-                        'account_id' => $product->sale_chartaccount_id,
-                        'transaction_type' => 'Credit',
-                        'transaction_amount' => $itemAmount,
-                        'reference' => 'Invoice',
-                        'reference_id' => $invoice->id,
-                        'reference_sub_id' => $product->id,
-                        'date' => $invoice->issue_date,
-                    ];
-                    Utility::addTransactionLines($data , 'edit');
+                    // Net to sales, VAT to IVA liquidado (old lines were deleted above).
+                    app(DocumentLedgerService::class)->postSaleLine(
+                        (int) \Auth::user()->creatorId(),
+                        (int) $product->sale_chartaccount_id,
+                        (float) $itemAmount,
+                        (float) $totalTaxPrice,
+                        (int) $invoice->id,
+                        (int) $product->id,
+                        (string) $invoice->issue_date
+                    );
                 }
 
                 app(DocumentLedgerService::class)->balanceDocumentLines(

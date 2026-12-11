@@ -35,6 +35,48 @@ class DocumentLedgerService
         return $this->resolver->resolveByCodeOrPrefix($createdBy, '11');
     }
 
+    /** VAT collected on sales: 44331 IVA liquidado – operações gerais (else 4433). */
+    public function vatOutputAccountId(int $createdBy): ?int
+    {
+        return $this->resolver->resolveByCodeOrPrefix($createdBy, '44331')
+            ?? $this->resolver->resolveByCodeOrPrefix($createdBy, '4433');
+    }
+
+    /**
+     * One invoice line: the net amount to the sales account and the VAT to
+     * IVA liquidado. Before, sales were credited VAT included and no VAT
+     * liability was booked. The receivable (sum of the lines) is unchanged.
+     * Without a VAT account the whole amount stays on sales, as before.
+     */
+    public function postSaleLine(int $createdBy, int $saleAccountId, float $amountWithVat, float $vat, int $invoiceId, int $subId, string $date): void
+    {
+        $vat = round(max(0.0, $vat), 2);
+        $vatAccountId = $vat > 0 ? $this->vatOutputAccountId($createdBy) : null;
+        $net = $vatAccountId ? $amountWithVat - $vat : $amountWithVat;
+
+        // Always new rows (not writeLine's upsert): the VAT line shares the
+        // sale line's reference/sub id, and one product can be on several lines.
+        $write = function (int $accountId, float $amount) use ($createdBy, $invoiceId, $subId, $date) {
+            if ($accountId <= 0 || abs($amount) < 0.0001) {
+                return;
+            }
+            \App\Models\Utility::addTransactionLines([
+                'account_id' => $accountId,
+                'transaction_type' => 'Credit',
+                'transaction_amount' => $amount,
+                'reference' => 'Invoice',
+                'reference_id' => $invoiceId,
+                'reference_sub_id' => $subId,
+                'date' => $date,
+                'created_by' => $createdBy,
+            ], 'create');
+        };
+        $write($saleAccountId, $net);
+        if ($vatAccountId) {
+            $write($vatAccountId, $vat);
+        }
+    }
+
     /**
      * Equity counterpart for opening balances (retained earnings, else share capital).
      */

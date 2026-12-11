@@ -413,17 +413,16 @@ class InvoiceCreationService
 
             $itemAmount = $taxableBase + $totalTaxPrice;
 
-            Utility::addTransactionLines([
-                'account_id' => $accountOverrides[(int) $invoiceProduct->id]
-                    ?? $product->sale_chartaccount_id,
-                'transaction_type' => 'Credit',
-                'transaction_amount' => $itemAmount,
-                'reference' => 'Invoice',
-                'reference_id' => $invoice->id,
-                'reference_sub_id' => $product->id,
-                'date' => $invoice->issue_date,
-                'created_by' => $creatorId,
-            ], 'create');
+            // Net to sales, VAT to IVA liquidado.
+            app(DocumentLedgerService::class)->postSaleLine(
+                $creatorId,
+                (int) ($accountOverrides[(int) $invoiceProduct->id] ?? $product->sale_chartaccount_id),
+                (float) $itemAmount,
+                (float) $totalTaxPrice,
+                (int) $invoice->id,
+                (int) $product->id,
+                (string) $invoice->issue_date
+            );
         }
 
         app(DocumentLedgerService::class)->balanceDocumentLines(
