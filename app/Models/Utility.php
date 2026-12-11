@@ -74,7 +74,28 @@ namespace App\Models;
             return self::$getsettingsid[$id];
         }
         
+        /**
+         * Standard (PGC Mozambique) chart of accounts for a new company.
+         * chart_new_data.csv is in the PGC layout now, which the old row
+         * reader (legacyInsertChartAccountData) could not parse: it stopped
+         * silently and new companies got no chart at all, so products (which
+         * need an income account) could not be created. The CSV import
+         * service reads that layout.
+         */
         public static function insertChartAccountData($id)
+        {
+            try {
+                return app(\App\Services\Accounting\ChartOfAccountCsvImportService::class)
+                    ->importForCompany((int) $id, true);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('Chart of accounts setup failed', ['company_id' => $id, 'error' => $e->getMessage()]);
+
+                return ['status' => 'error', 'error' => $e->getMessage()];
+            }
+        }
+
+        /** Old reader for the previous 22-column CSV layout; no longer used. */
+        protected static function legacyInsertChartAccountData($id)
         {
             $filePath = public_path('chart_new_data.csv');
             if (!File::exists($filePath)) {
