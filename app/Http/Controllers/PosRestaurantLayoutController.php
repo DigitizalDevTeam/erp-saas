@@ -101,7 +101,8 @@ class PosRestaurantLayoutController extends Controller
         $data = $request->validate([
             'layout' => ['required', 'array'],
             'layout.version' => ['nullable', 'integer'],
-            'layout.elements' => ['required', 'array'],
+            // present, not required: "Clear all" saves an empty floor plan.
+            'layout.elements' => ['present', 'array'],
             'layout.elements.*.type' => ['required', 'string', 'max:50'],
             'layout.elements.*.table_id' => ['nullable', 'integer'],
             'layout.elements.*.x' => ['required', 'numeric'],
@@ -297,7 +298,11 @@ class PosRestaurantLayoutController extends Controller
                     continue;
                 }
                 if ($areaTableIds !== null && ! in_array($tableId, $areaTableIds, true)) {
-                    if ($strict) {
+                    // Another company's table is refused outright. One of the
+                    // company's own tables that is no longer in this area
+                    // (moved or deleted elsewhere) is just left off the plan,
+                    // otherwise the area could never be saved again.
+                    if ($strict && ! PosTable::where('id', $tableId)->where('created_by', Auth::user()->creatorId())->exists()) {
                         return null;
                     }
                     continue;

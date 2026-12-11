@@ -180,6 +180,17 @@ class UtharaPrintRenderer
                 $paidTotal = (float) $document->payments->sum('amount')
                     + (float) $document->invoiceTotalCreditNote();
                 $pendingOverride = max(0, (float) $document->getDue());
+                // Payment method / reference from the payments received:
+                // the account it was paid into (e.g. "Absa", "cash"),
+                // else how it was recorded.
+                $received = $document->payments->filter(fn ($p) => empty($p->voided_at));
+                $paymentMethod = $received->map(function ($p) {
+                    $account = $p->bankAccount;
+                    $label = $account ? trim(($account->bank_name ?? '').' '.($account->holder_name ?? '')) : '';
+
+                    return $label !== '' ? $label : __((string) ($p->payment_type ?? ''));
+                })->filter()->unique()->implode(', ');
+                $paymentReference = $received->pluck('reference')->filter()->unique()->implode(', ');
                 $notes = $document->description ?? '';
                 $refNumber = $document->ref_number ?? '';
                 $orderNumber = $document->client_po_number ?? '';
@@ -376,8 +387,8 @@ class UtharaPrintRenderer
             'pendingTotal' => $fmt($pending),
             'notes' => $notes,
             'exemptionReason' => '',
-            'paymentMethod' => '—',
-            'paymentRef' => $refNumber ?: '—',
+            'paymentMethod' => ($paymentMethod ?? '') !== '' ? $paymentMethod : '—',
+            'paymentRef' => ($paymentReference ?? '') !== '' ? $paymentReference : ($refNumber ?: '—'),
             'operatorName' => $user->name ?? '—',
             'cashierLabel' => '—',
             'banks' => $banks,

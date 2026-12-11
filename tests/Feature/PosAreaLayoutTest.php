@@ -272,16 +272,35 @@ class PosAreaLayoutTest extends TestCase
         $load->assertJsonPath('tables.1.name', 'T2');
     }
 
-    public function test_save_rejects_table_from_another_area(): void
+    public function test_save_leaves_out_table_from_another_area(): void
     {
-        // T3 belongs to the Bar area, not Restaurant.
+        // T3 belongs to the Bar area, not Restaurant: the save goes through
+        // (the area must stay saveable) but T3 is not placed on this plan.
         $response = $this->actingAs(User::findOrFail(1))
             ->postJson(route('pos.restaurant.layout.designer.area', ['area' => 1]), $this->layoutPayload([
                 ['type' => 'table-square-4', 'table_id' => 3, 'x' => 10, 'y' => 10, 'w' => 120, 'h' => 120, 'rotation' => 0],
+                ['type' => 'table-round-4', 'table_id' => 1, 'x' => 200, 'y' => 10, 'w' => 100, 'h' => 100, 'rotation' => 0],
             ]));
 
-        $response->assertStatus(422);
-        $this->assertNull(PosArea::findOrFail(1)->layout);
+        $response->assertOk();
+        $elements = PosArea::findOrFail(1)->layout['elements'];
+        $this->assertCount(1, $elements);
+        $this->assertSame(1, $elements[0]['table_id']);
+    }
+
+    public function test_save_accepts_cleared_layout(): void
+    {
+        // "Clear all" sends no elements; that must save, not fail.
+        $this->actingAs(User::findOrFail(1))
+            ->postJson(route('pos.restaurant.layout.designer.area', ['area' => 1]), $this->layoutPayload([
+                ['type' => 'door', 'x' => 10, 'y' => 10, 'w' => 90, 'h' => 14, 'rotation' => 0],
+            ]))->assertOk();
+
+        $this->actingAs(User::findOrFail(1))
+            ->postJson(route('pos.restaurant.layout.designer.area', ['area' => 1]), $this->layoutPayload([]))
+            ->assertOk();
+
+        $this->assertSame([], PosArea::findOrFail(1)->layout['elements']);
     }
 
     public function test_save_rejects_table_from_another_company(): void
