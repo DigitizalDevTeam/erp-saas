@@ -1888,9 +1888,36 @@
                 }
                 return html;
             }
+            // Table view: 'normal' = cards with guest / waiter / amount
+            // (default, how they always sold), 'design' = the floor plan.
+            // Remembered per device.
+            function posTableView() {
+                try { return window.localStorage.getItem('erp-pos-table-view') === 'design' ? 'design' : 'normal'; } catch (e) { return 'normal'; }
+            }
+            function posTableViewButtons() {
+                var v = posTableView();
+                $('[data-pos-table-view]').each(function () {
+                    var on = $(this).data('pos-table-view') === v;
+                    $(this).toggleClass('btn-primary active', on).toggleClass('btn-light', !on);
+                });
+                $('#pos-floor-modal-zoom').toggleClass('d-none', v !== 'design');
+            }
+            var posLastLayoutRes = null;
+            $(document).on('click', '[data-pos-table-view]', function () {
+                try { window.localStorage.setItem('erp-pos-table-view', $(this).data('pos-table-view')); } catch (e) {}
+                posTableViewButtons();
+                if (posLastLayoutRes) { posRenderRestaurantTables(posLastLayoutRes); }
+            });
             function loadRestaurantTables(branchId) {
                 var shiftId = $('#pos_shift_id_hidden').val() || '';
                 $.get(posRestaurantLayoutUrl, { branch_id: branchId, shift_id: shiftId }, function (res) {
+                    posLastLayoutRes = res;
+                    posRenderRestaurantTables(res);
+                });
+            }
+            function posRenderRestaurantTables(res) {
+                    posTableViewButtons();
+                    var useDesign = posTableView() === 'design';
                     var html = '';
                     (res.areas || []).forEach(function (area) {
                         // The area wrapper is a flex item of #pos-table-grid
@@ -1899,7 +1926,7 @@
                         // No area-name label here: the popup header's Area
                         // dropdown already shows which area this is.
                         html += '<div class="mb-2 w-100" data-pos-floor-area-wrap="' + area.id + '">';
-                        var floor = renderRestaurantFloor(area);
+                        var floor = useDesign ? renderRestaurantFloor(area) : '';
                         if (floor) {
                             html += floor;
                         } else {
@@ -1916,7 +1943,6 @@
                     posFloorModalBuildAreaSelect();
                     posFloorModalApplyArea();
                     posFloorInit();
-                });
             }
             // ---- POS floor canvas state + controls (like the designer
             // canvas): one transform per area, kept while the page is open,

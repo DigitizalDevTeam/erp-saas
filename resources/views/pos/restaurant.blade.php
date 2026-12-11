@@ -347,6 +347,11 @@
                         <span class="pos-floor-legend__item"><span class="pos-table-legend-dot pos-table-legend-dot--occupied"></span>{{ $tp('pos.occupied', 'Occupied') }}</span>
                         <span class="pos-floor-legend__item"><span class="pos-table-legend-dot pos-table-legend-dot--reserved"></span>{{ $tp('pos.reserved', 'Reserved') }}</span>
                     </span>
+                    {{-- Normal = table cards with guest / waiter / amount (how they always sold); Design = the floor plan. --}}
+                    <span class="btn-group ms-1 flex-shrink-0" role="group" aria-label="{{ __('View') }}" id="pos-table-view-toggle">
+                        <button type="button" class="btn btn-sm btn-light" data-pos-table-view="normal">{{ __('Normal') }}</button>
+                        <button type="button" class="btn btn-sm btn-light" data-pos-table-view="design">{{ __('Design') }}</button>
+                    </span>
                     <span class="btn-group ms-1 flex-shrink-0" role="group" aria-label="{{ __('Zoom') }}" id="pos-floor-modal-zoom">
                         <button type="button" class="btn btn-sm btn-light" data-pos-floor-zoom="out" title="{{ __('Zoom Out') }}">&minus;</button>
                         <button type="button" class="btn btn-sm btn-light pos-floor-zoom-label" id="pos-floor-modal-zoom-label" disabled>100%</button>
