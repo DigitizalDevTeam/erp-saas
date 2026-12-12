@@ -116,9 +116,11 @@
                 @endif
                 @if(\Auth::user()->type == 'company' )
                 @impersonating($guard = null)
-                <li class="dropdown dash-h-item drp-company">
-                    <a class="btn btn-danger btn-sm" href="{{ route('exit.company') }}"><i class="ti ti-ban"></i>
-                        {{ __('Exit Company Login') }}
+                <li class="dash-h-item">
+                    <a class="dash-head-link arrow-none me-0" href="{{ route('exit.company') }}"
+                       data-bs-toggle="tooltip" data-bs-placement="bottom"
+                       title="{{ __('Exit Company Login') }}" aria-label="{{ __('Exit Company Login') }}">
+                        <i class="ti ti-logout" style="color:#dc3545;"></i>
                     </a>
                 </li>
                 @endImpersonating
@@ -126,8 +128,10 @@
 
                 @if(\Auth::check() && \Auth::user()->canManagePrinters())
                     <li class="dash-h-item">
-                        <a href="javascript:void(0)" class="dash-head-link" id="global-printer-settings-btn" title="{{ __('Printer Settings') }}" style="background-color:#dc3545;">
-                            <i class="ti ti-printer" style="color:#fff;"></i>
+                        <a href="javascript:void(0)" class="dash-head-link arrow-none me-0" id="global-printer-settings-btn"
+                           data-bs-toggle="tooltip" data-bs-placement="bottom"
+                           title="{{ __('Printer Settings') }}" aria-label="{{ __('Printer Settings') }}">
+                            <i class="ti ti-printer"></i>
                         </a>
                     </li>
                 @endif
