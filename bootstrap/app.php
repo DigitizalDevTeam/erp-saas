@@ -76,7 +76,22 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         // Show friendly maintenance page instead of technical errors when debug is off
+        // Only for real server errors: Laravel's own handling must still
+        // run for "not logged in" (redirect to login), validation
+        // (back with errors), not found / forbidden / expired page
+        // (404 / 403 / 419) and the like. Catching those too turned a
+        // logged-out visit to /pos-restaurant or /pos-shift, a wrong POS
+        // login and even a missing favicon into the maintenance page.
         $exceptions->renderable(function (\Throwable $e) {
+            if ($e instanceof \Illuminate\Auth\AuthenticationException
+                || $e instanceof \Illuminate\Validation\ValidationException
+                || $e instanceof \Illuminate\Auth\Access\AuthorizationException
+                || $e instanceof \Illuminate\Session\TokenMismatchException
+                || $e instanceof \Illuminate\Database\Eloquent\ModelNotFoundException
+                || $e instanceof \Illuminate\Http\Exceptions\HttpResponseException
+                || $e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
+                return null;
+            }
             if (! config('app.debug') && ! request()->expectsJson()) {
                 return response()->view('errors.maintenance', [], 500);
             }
