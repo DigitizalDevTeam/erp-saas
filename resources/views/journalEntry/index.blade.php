@@ -42,10 +42,19 @@
                 <h6 class="mb-2">{{ __('Import results') }}</h6>
                 <ul class="mb-0">
                     <li>{{ __('Imported') }}: {{ $importResult['created'] }}</li>
+                    @if (! empty($importResult['updated']))
+                        <li class="text-info">{{ __('Updated') }}: {{ $importResult['updated'] }}</li>
+                    @endif
                     <li class="text-danger">{{ __('Duplicates') }}: {{ $importResult['already_imported'] }}</li>
                     <li>{{ __('Errors') }}: {{ $importResult['errors_count'] }}</li>
                     <li>{{ __('Skipped rows') }}: {{ $importResult['skipped'] }}</li>
                 </ul>
+                @if (! empty($importResult['accounts_created']))
+                    <p class="text-info mt-3 mb-0"><strong>{{ __('Sub-accounts created') }}:</strong> {{ implode(', ', $importResult['accounts_created']) }}</p>
+                @endif
+                @if (! empty($importResult['missing_accounts']))
+                    <p class="text-danger mt-3 mb-0"><strong>{{ __('Account codes not found') }}:</strong> {{ implode(', ', $importResult['missing_accounts']) }}</p>
+                @endif
                 @if (! empty($importResult['already_imported_entries']))
                     <p class="text-danger mt-3 mb-1"><strong>{{ __('Below data is not inserted') }}</strong></p>
                     <div class="table-responsive">

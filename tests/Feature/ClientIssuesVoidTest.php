@@ -30,8 +30,8 @@ use Tests\TestCase;
  * deleting them, the payment's Transaction row is kept, the bank
  * balance returns to its pre-payment value, the customer balance
  * ends at the credit-note amount (refund owed), due is 0 on a
- * voided invoice, no credit note for an unpaid void, a credit note
- * for exactly the paid amount on a partial payment, sequential
+ * voided invoice, a full credit note for every void of an issued
+ * invoice (refund owed only for the paid part — 2026-12-12), sequential
  * unique credit-note numbers across voids, manual-mode checkbox
  * behaviour, and the Deleted status label.
  *
@@ -76,7 +76,7 @@ class ClientIssuesVoidTest extends TestCase
     // Unpaid void: no credit note, stock + balances restored
     // ------------------------------------------------------------------
 
-    public function test_void_unpaid_invoice_creates_no_credit_note(): void
+    public function test_void_unpaid_invoice_creates_full_credit_note_without_refund(): void
     {
         $invoice = $this->makeInvoice(1, 2, 500, 0);
 
@@ -86,9 +86,13 @@ class ClientIssuesVoidTest extends TestCase
         $this->assertSame(5, (int) $invoice->status);
         $this->assertSame('Deleted', Invoice::$statues[5]);
         $this->assertSame(0, $invoice->getDue());
-        $this->assertSame(0, CreditNote::count());
-        $this->assertFalse((bool) $log->accounting_note_created);
-        $this->assertNull($log->accounting_note_id);
+        // Every cancelled issued invoice gets its credit note (2026-12-12).
+        $note = CreditNote::first();
+        $this->assertNotNull($note);
+        $this->assertSame(1000.0, (float) $note->amount);
+        $this->assertSame('test void unpaid', $note->description);
+        $this->assertTrue((bool) $log->accounting_note_created);
+        $this->assertSame((int) $note->id, (int) $log->accounting_note_id);
         $this->assertTrue((bool) $log->stock_restored);
         // Stock: 100 - 2 deducted at "creation", restored by the void.
         $this->assertSame(100.0, (float) $this->burger->fresh()->quantity);
@@ -145,7 +149,7 @@ class ClientIssuesVoidTest extends TestCase
     // Partial payment: credit note for exactly the paid amount
     // ------------------------------------------------------------------
 
-    public function test_void_partially_paid_invoice_creates_credit_note_for_paid_amount(): void
+    public function test_void_partially_paid_invoice_creates_full_credit_note_refunding_paid_part(): void
     {
         $invoice = $this->makeInvoice(1, 2, 500, 400);
 
@@ -153,7 +157,7 @@ class ClientIssuesVoidTest extends TestCase
 
         $note = CreditNote::first();
         $this->assertNotNull($note);
-        $this->assertSame(400.0, (float) $note->amount);
+        $this->assertSame(1000.0, (float) $note->amount);
 
         // Bank: 10000 + 400 - 400 = 10000.
         $this->assertSame(10000.0, (float) $this->bank->fresh()->opening_balance);
@@ -203,7 +207,7 @@ class ClientIssuesVoidTest extends TestCase
         DocumentVoidService::voidInvoice($unpaidVoided, ['reason' => 'wrong VAT']);
         $this->makeInvoice(5, 2, 500, 1000);           // the corrected invoice, paid
 
-        $this->assertSame(1, CreditNote::count());      // only the paid void issues a note
+        $this->assertSame(2, CreditNote::count());      // each cancelled invoice gets its note
 
         $controller = app(\App\Http\Controllers\CustomerStatementController::class);
         $entries = (new \ReflectionMethod($controller, 'entries'))->invoke($controller, 1, (int) $this->customer->id);

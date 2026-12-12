@@ -2,12 +2,17 @@
 
 namespace App\Imports;
 
+use App\Models\BankAccount;
 use App\Models\ChartOfAccount;
 use App\Models\JournalEntry;
 use App\Models\JournalItem;
+use App\Models\TransactionLines;
+use App\Models\Utility;
+use App\Support\ChartOfAccountHierarchy;
 use App\Support\AccountingPeriodDate;
 use App\Support\MoneyAmount;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\ToCollection;
@@ -50,10 +55,21 @@ class JournalEntryImport implements ToCollection, WithHeadingRow
     use Importable;
 
     /** @var array{created: int, already_imported: int, already_imported_entries: array<int, array{journal_number: int, date: string, reference: string, amount: float}>, skipped: int, errors: array<int, string>} */
-    public array $result = ['created' => 0, 'already_imported' => 0, 'already_imported_entries' => [], 'skipped' => 0, 'errors' => []];
+    public array $result = ['created' => 0, 'updated' => 0, 'already_imported' => 0, 'already_imported_entries' => [], 'skipped' => 0, 'errors' => [], 'missing_accounts' => [], 'accounts_created' => [], 'entries' => []];
 
+    /** @var array<string, ChartOfAccount>|null This company's accounts by code, loaded once per import. */
+    protected ?array $accountsByCode = null;
+
+    /**
+     * @param bool $updateExisting         Correct entries already imported (same journal number, or same
+     *                                     reference + date + period) from the file instead of skipping them.
+     * @param bool $createMissingAccounts  Create an unknown account code as a sub-account of the closest
+     *                                     existing account whose code it starts with (2122002 under 2122).
+     */
     public function __construct(
         protected int $creatorId,
+        protected bool $updateExisting = false,
+        protected bool $createMissingAccounts = false,
     ) {
     }
 
@@ -88,8 +104,70 @@ class JournalEntryImport implements ToCollection, WithHeadingRow
         }
 
         foreach ($order as $reference) {
+            $before = [
+                'created' => $this->result['created'],
+                'updated' => $this->result['updated'],
+                'already_imported' => $this->result['already_imported'],
+                'errors' => count($this->result['errors']),
+            ];
+
             $this->importGroup($reference, $groups[$reference]);
+
+            $this->recordEntry($reference, $groups[$reference], $before);
         }
+    }
+
+    /**
+     * One line of the per-entry report (the preview table): what
+     * happened to this group — new, updated, duplicate or error —
+     * with its date, description, line count, total and messages.
+     */
+    protected function recordEntry(string $reference, array $lines, array $before): void
+    {
+        $status = match (true) {
+            $this->result['created'] > $before['created'] => 'new',
+            $this->result['updated'] > $before['updated'] => 'update',
+            $this->result['already_imported'] > $before['already_imported'] => 'duplicate',
+            default => 'error',
+        };
+
+        $total = 0.0;
+        $date = '';
+        foreach ($lines as $line) {
+            $total += MoneyAmount::parse($line['values']['debit'] ?? 0);
+            if ($date === '') {
+                $date = $this->resolveDate($line['values'])['date'] ?? '';
+            }
+        }
+
+        $this->result['entries'][] = [
+            'reference' => $reference,
+            'date' => $date,
+            'description' => $this->headerDescription($lines),
+            'lines' => count($lines),
+            'rows' => $lines[0]['row'].(count($lines) > 1 ? '–'.$lines[count($lines) - 1]['row'] : ''),
+            'total' => round($total, 2),
+            'status' => $status,
+            'messages' => array_slice($this->result['errors'], $before['errors']),
+        ];
+    }
+
+    /**
+     * Run the whole import without keeping anything: every check,
+     * duplicate match and update runs exactly as on the real
+     * import, inside a transaction that is rolled back. The result
+     * (counts plus `entries`) is what the real import would do.
+     */
+    public function preview(string $path, ?string $disk = null): array
+    {
+        DB::beginTransaction();
+        try {
+            \Maatwebsite\Excel\Facades\Excel::import($this, $path, $disk);
+        } finally {
+            DB::rollBack();
+        }
+
+        return $this->result;
     }
 
     /** @param array<int, array{row: int, values: array}> $lines */
@@ -123,14 +201,19 @@ class JournalEntryImport implements ToCollection, WithHeadingRow
                 }
             }
 
-            $accountCode = trim((string) ($values['account_code'] ?? ''));
-            $account = $accountCode !== ''
-                ? ChartOfAccount::where('code', $accountCode)
-                    ->where('created_by', $this->creatorId)
-                    ->first()
-                : null;
-            if ($account === null) {
-                $this->addError($rowNumber, __('Account code :code was not found.', ['code' => $accountCode]));
+            $accountCode = $this->normaliseCode($values['account_code'] ?? '');
+            $account = $accountCode !== '' ? $this->findAccount($accountCode) : null;
+            $parentAccount = null;
+            if ($account === null && $accountCode !== '' && $this->createMissingAccounts) {
+                $parentAccount = $this->findParentAccount($accountCode);
+            }
+            if ($account === null && $parentAccount === null) {
+                if ($accountCode === '') {
+                    $this->addError($rowNumber, __('Account code is required.'));
+                } else {
+                    $this->result['missing_accounts'][$accountCode] = $accountCode;
+                    $this->addError($rowNumber, __('Account code :code was not found.', ['code' => $accountCode]));
+                }
                 $failed = true;
 
                 continue;
@@ -151,6 +234,9 @@ class JournalEntryImport implements ToCollection, WithHeadingRow
                 'period' => $resolved['period'],
                 'journal_number' => $journalNumber,
                 'account' => $account,
+                'account_code' => $accountCode,
+                'parent_account' => $parentAccount,
+                'account_name' => trim((string) ($values['account_name'] ?? '')),
                 'description' => trim((string) ($values['line_description'] ?? '')),
                 'debit' => $debit,
                 'credit' => $credit,
@@ -217,6 +303,45 @@ class JournalEntryImport implements ToCollection, WithHeadingRow
         // already went in. Groups import one by one, so a number
         // used by an earlier group in the same file is caught too.
         $journalNumber = $journalNumbers[0] ?? null;
+
+        // Description fallback: the entry takes the first header
+        // description, or else the first line description; a line
+        // without its own description takes the entry's. One
+        // filled column is enough for both.
+        $description = $this->headerDescription($lines);
+        foreach ($parsed as $i => $line) {
+            if ($line['description'] === '') {
+                $parsed[$i]['description'] = $description;
+            }
+        }
+
+        // Update mode: an entry already in the books (same journal
+        // number, or same reference, date and period) is corrected
+        // from the file — its lines, accounts, amounts and
+        // descriptions are replaced — instead of being skipped or
+        // imported a second time.
+        if ($this->updateExisting) {
+            $existing = $journalNumber !== null
+                ? JournalEntry::where('created_by', $this->creatorId)->where('journal_id', $journalNumber)->first()
+                : $this->findEntryToUpdate($reference, $date, $period, $parsed, $lines[0]['row']);
+            if ($existing === false) {
+                $this->result['skipped'] += count($lines);
+
+                return;
+            }
+            if ($existing !== null) {
+                if ($this->sameAsStored($existing, $description, $date, $period, $parsed)) {
+                    $this->result['already_imported']++;
+                    $this->recordDuplicate((int) $existing->journal_id, $date, $reference, (float) $totalCredit);
+                } else {
+                    $this->replaceEntry($existing, $reference, $description, $date, $period, $parsed);
+                    $this->result['updated']++;
+                }
+
+                return;
+            }
+        }
+
         if ($journalNumber !== null && JournalEntry::where('created_by', $this->creatorId)->where('journal_id', $journalNumber)->exists()) {
             $this->result['already_imported']++;
             $this->recordDuplicate($journalNumber, $date, $reference, (float) $totalCredit);
@@ -239,13 +364,7 @@ class JournalEntryImport implements ToCollection, WithHeadingRow
             return;
         }
 
-        $description = '';
-        foreach ($lines as $line) {
-            $description = trim((string) ($line['values']['description'] ?? ''));
-            if ($description !== '') {
-                break;
-            }
-        }
+        $this->ensureAccounts($parsed);
 
         $journal = new JournalEntry();
         $journal->journal_id = $journalNumber ?? $this->nextJournalNumber();
@@ -254,7 +373,7 @@ class JournalEntryImport implements ToCollection, WithHeadingRow
         $journal->description = $description;
         // Same guard as JournalEntryController::store: some workflow
         // tests build a minimal journal_entries schema without it.
-        if (Schema::hasColumn('journal_entries', 'source')) {
+        if ($this->hasColumn('journal_entries', 'source')) {
             $journal->source = JournalEntry::SOURCE_MANUAL;
         }
         $journal->status = JournalEntry::STATUS_PENDING;
@@ -273,6 +392,264 @@ class JournalEntryImport implements ToCollection, WithHeadingRow
         }
 
         $this->result['created']++;
+    }
+
+    /** First header description of the group, else the first line description. */
+    protected function headerDescription(array $lines): string
+    {
+        foreach (['description', 'line_description'] as $column) {
+            foreach ($lines as $line) {
+                $text = trim((string) ($line['values'][$column] ?? ''));
+                if ($text !== '') {
+                    return $text;
+                }
+            }
+        }
+
+        return '';
+    }
+
+    /** @var array<string, bool> Schema checks, cached: each one queries information_schema on MySQL. */
+    protected array $schemaCache = [];
+
+    protected function hasColumn(string $table, string $column): bool
+    {
+        return $this->schemaCache[$table.'.'.$column] ??= Schema::hasColumn($table, $column);
+    }
+
+    protected function hasTable(string $table): bool
+    {
+        return $this->schemaCache[$table] ??= Schema::hasTable($table);
+    }
+
+    /** Account code as text: Excel gives whole numbers as int/float (2122002.0). */
+    protected function normaliseCode(mixed $value): string
+    {
+        if (is_float($value) && floor($value) === $value) {
+            return (string) (int) $value;
+        }
+
+        return trim((string) $value);
+    }
+
+    /** @return array<string, ChartOfAccount> */
+    protected function accounts(): array
+    {
+        if ($this->accountsByCode === null) {
+            $this->accountsByCode = [];
+            foreach (ChartOfAccount::where('created_by', $this->creatorId)->get() as $account) {
+                $this->accountsByCode[(string) $account->code] ??= $account;
+            }
+        }
+
+        return $this->accountsByCode;
+    }
+
+    protected function findAccount(string $code): ?ChartOfAccount
+    {
+        return $this->accounts()[$code] ?? null;
+    }
+
+    /** Closest existing account whose code the given code starts with, e.g. 2122 for 2122002. */
+    protected function findParentAccount(string $code): ?ChartOfAccount
+    {
+        if (! preg_match('/^\d+$/', $code)) {
+            return null;
+        }
+        for ($length = strlen($code) - 1; $length >= 2; $length--) {
+            $parent = $this->findAccount(substr($code, 0, $length));
+            if ($parent !== null) {
+                return $parent;
+            }
+        }
+
+        return null;
+    }
+
+    /** Create the sub-accounts this group needs (validated groups only) and fill in each line's account. */
+    protected function ensureAccounts(array &$parsed): void
+    {
+        foreach ($parsed as $i => $line) {
+            if ($line['account'] !== null) {
+                continue;
+            }
+            $account = $this->findAccount($line['account_code'])
+                ?? $this->createSubAccount($line['account_code'], $line['parent_account'], $line['account_name']);
+            $parsed[$i]['account'] = $account;
+        }
+    }
+
+    protected function createSubAccount(string $code, ChartOfAccount $parent, string $name): ChartOfAccount
+    {
+        $parentName = trim((string) ($parent->name_pt_br ?? '')) ?: trim((string) $parent->name);
+        $name = $name !== '' ? $name : trim($parentName.' '.$code);
+
+        $account = new ChartOfAccount();
+        $account->name = $name;
+        $account->code = $code;
+        $account->type = $parent->type;
+        $account->sub_type = $parent->sub_type;
+        $account->is_enabled = 1;
+        $account->created_by = $this->creatorId;
+        if ($this->hasColumn('chart_of_accounts', 'name_pt_br')) {
+            $account->name_pt_br = $name;
+        }
+        if ($this->hasColumn('chart_of_accounts', 'is_default')) {
+            $account->is_default = 0;
+        }
+        if ($this->hasColumn('chart_of_accounts', 'parent_account_id')) {
+            $account->parent_account_id = $parent->id;
+            $account->parent = $this->hasTable('chart_of_account_parents')
+                ? ChartOfAccountHierarchy::legacyParentRowId((int) $parent->id)
+                : 0;
+        }
+        $account->save();
+
+        $this->accountsByCode[$code] = $account;
+        $this->result['accounts_created'][$code] = $code.' '.$name;
+
+        return $account;
+    }
+
+    /**
+     * The stored entry the file corrects in update mode: same
+     * reference, date and accounting period. Several candidates
+     * are narrowed to the one with the same total; when that still
+     * leaves more than one, the group is reported (false) — the
+     * file then needs a journal_number to say which one.
+     *
+     * @return JournalEntry|null|false
+     */
+    protected function findEntryToUpdate(string $reference, string $date, int $period, array $parsed, int $rowNumber): JournalEntry|null|false
+    {
+        $candidates = JournalEntry::where('created_by', $this->creatorId)
+            ->where('reference', $reference)
+            ->where('date', $date)
+            ->where('accounting_period', $period)
+            ->get();
+        if ($candidates->count() <= 1) {
+            return $candidates->first();
+        }
+
+        $total = (float) array_sum(array_column($parsed, 'credit'));
+        $sameTotal = $candidates->filter(
+            fn ($c) => MoneyAmount::equals((float) JournalItem::where('journal', $c->id)->sum('credit'), $total)
+        );
+        if ($sameTotal->count() === 1) {
+            return $sameTotal->first();
+        }
+
+        $this->addError($rowNumber, __('More than one entry has reference :reference on :date. Add the journal_number to say which one to update.', ['reference' => $reference, 'date' => $date]));
+
+        return false;
+    }
+
+    /** Whether the stored entry already matches the file exactly (nothing to update). */
+    protected function sameAsStored(JournalEntry $entry, string $description, string $date, int $period, array $parsed): bool
+    {
+        if ((string) $entry->description !== $description || (string) $entry->date !== $date || (int) $entry->accounting_period !== $period) {
+            return false;
+        }
+
+        $key = fn ($account, $debit, $credit, $text) => implode('|', [$account, number_format((float) $debit, 2, '.', ''), number_format((float) $credit, 2, '.', ''), trim((string) $text)]);
+
+        $stored = JournalItem::where('journal', $entry->id)->get()
+            ->map(fn ($item) => $key($item->account, $item->debit, $item->credit, $item->description))
+            ->sort()->values()->all();
+
+        $file = [];
+        foreach ($parsed as $line) {
+            if ($line['account'] === null) {
+                return false;
+            }
+            $file[] = $key($line['account']->id, $line['debit'], $line['credit'], $line['description']);
+        }
+        sort($file);
+
+        return $stored === $file;
+    }
+
+    /**
+     * Replace an entry's header and lines with the file's. An
+     * approved entry is re-posted: its old ledger lines (and the
+     * bank balance changes approval made) are taken back and the
+     * new lines posted, so the books show only the corrected one.
+     */
+    protected function replaceEntry(JournalEntry $entry, string $reference, string $description, string $date, int $period, array $parsed): void
+    {
+        DB::transaction(function () use ($entry, $reference, $description, $date, $period, $parsed) {
+            $this->ensureAccounts($parsed);
+            $approved = (int) $entry->status === JournalEntry::STATUS_APPROVED;
+
+            $oldItems = JournalItem::where('journal', $entry->id)->get();
+            if ($approved) {
+                $this->applyBankBalances($oldItems->all(), -1);
+                if ($this->hasTable('transaction_lines')) {
+                    TransactionLines::where('reference', 'Journal')->where('reference_id', $entry->id)->delete();
+                }
+            }
+            JournalItem::where('journal', $entry->id)->delete();
+
+            $entry->reference = $reference;
+            $entry->description = $description;
+            $entry->date = $date;
+            $entry->accounting_period = $period;
+            $entry->save();
+
+            $newItems = [];
+            foreach ($parsed as $line) {
+                $item = new JournalItem();
+                $item->journal = $entry->id;
+                $item->account = $line['account']->id;
+                $item->description = $line['description'];
+                $item->debit = $line['debit'];
+                $item->credit = $line['credit'];
+                $item->save();
+                $newItems[] = $item;
+            }
+
+            if ($approved) {
+                $this->applyBankBalances($newItems, 1);
+                if ($this->hasTable('transaction_lines')) {
+                    foreach ($newItems as $item) {
+                        $debit = (float) $item->debit;
+                        Utility::addTransactionLines([
+                            'account_id' => $item->account,
+                            'transaction_type' => $debit > 0 ? 'Debit' : 'Credit',
+                            'transaction_amount' => $debit > 0 ? $debit : (float) $item->credit,
+                            'reference' => 'Journal',
+                            'reference_id' => $entry->id,
+                            'reference_sub_id' => $item->id,
+                            'date' => $entry->date,
+                            'created_by' => $this->creatorId,
+                        ], 'create');
+                    }
+                }
+            }
+        });
+    }
+
+    /**
+     * The bank balance change JournalEntryController::approve makes
+     * for these lines ($direction 1), or its reverse (-1).
+     *
+     * @param array<int, JournalItem> $items
+     */
+    protected function applyBankBalances(array $items, int $direction): void
+    {
+        if (! $this->hasTable('bank_accounts')) {
+            return;
+        }
+        foreach ($items as $item) {
+            $change = (float) $item->credit - (float) $item->debit;
+            if (MoneyAmount::equals($change, 0)) {
+                continue;
+            }
+            foreach (BankAccount::where('chart_account_id', $item->account)->get() as $bankAccount) {
+                $bankAccount->opening_balance = (float) $bankAccount->opening_balance + $direction * $change;
+                $bankAccount->save();
+            }
+        }
     }
 
     protected function nextJournalNumber(): int

@@ -1533,6 +1533,9 @@ Route::group(['middleware' => ['verified']], function () {
             Route::get('journal-entry/import', [JournalEntryImportController::class, 'form'])->name('journal-entry.import.form');
             Route::get('journal-entry/import-template', [JournalEntryImportController::class, 'template'])->name('journal-entry.import.template');
             Route::post('journal-entry/import', [JournalEntryImportController::class, 'store'])->name('journal-entry.import');
+            Route::post('journal-entry/import-preview', [JournalEntryImportController::class, 'preview'])->name('journal-entry.import.preview');
+            Route::post('journal-entry/import-confirm', [JournalEntryImportController::class, 'confirm'])->name('journal-entry.import.confirm');
+            Route::post('journal-entry/import-cancel', [JournalEntryImportController::class, 'cancel'])->name('journal-entry.import.cancel');
             Route::get('fiscal-year-closing', [FiscalYearClosingController::class, 'index'])->name('fiscal-year-closing.index');
             Route::post('fiscal-year-closing', [FiscalYearClosingController::class, 'runClosing'])->name('fiscal-year-closing.run');
             Route::post('fiscal-year-closing/opening', [FiscalYearClosingController::class, 'postOpeningBalances'])->name('fiscal-year-closing.opening');

@@ -51,7 +51,7 @@ class JournalEntryImportTest extends TestCase
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        foreach (['journal_items', 'journal_entries', 'chart_of_accounts', 'users', 'roles', 'permissions', 'model_has_permissions', 'model_has_roles', 'role_has_permissions', 'settings', 'languages', 'email_templates', 'ch_messages', 'plans', 'branches', 'branch_user'] as $table) {
+        foreach (['transaction_lines', 'journal_items', 'journal_entries', 'chart_of_accounts', 'users', 'roles', 'permissions', 'model_has_permissions', 'model_has_roles', 'role_has_permissions', 'settings', 'languages', 'email_templates', 'ch_messages', 'plans', 'branches', 'branch_user'] as $table) {
             Schema::dropIfExists($table);
         }
 
@@ -322,6 +322,9 @@ class JournalEntryImportTest extends TestCase
             ],
             'skipped' => 0,
             'errors_count' => 0,
+            'updated' => 0,
+            'missing_accounts' => [],
+            'accounts_created' => [],
         ]);
         $this->assertSame(2, JournalEntry::count());
 
@@ -355,6 +358,9 @@ class JournalEntryImportTest extends TestCase
             'already_imported_entries' => [],
             'skipped' => 0,
             'errors_count' => 0,
+            'updated' => 0,
+            'missing_accounts' => [],
+            'accounts_created' => [],
         ]);
         $this->assertSame(2, JournalEntry::count());
     }
@@ -602,6 +608,178 @@ class JournalEntryImportTest extends TestCase
     }
 
     // ------------------------------------------------------------------
+    // Update mode, missing accounts, description fallback, preview (2026-12-12)
+    // ------------------------------------------------------------------
+
+    public function test_update_mode_corrects_account_without_duplicating(): void
+    {
+        $this->post(route('journal-entry.import'), ['file' => $this->makeXlsx([
+            ['2026-11-18', 'JE-FIX', 'Stock purchase', '411', 500, '', ''],
+            ['2026-11-18', 'JE-FIX', 'Stock purchase', '111', '', 500, ''],
+        ])]);
+        $entry = JournalEntry::where('reference', 'JE-FIX')->firstOrFail();
+
+        $response = $this->post(route('journal-entry.import'), ['update_existing' => 1, 'file' => $this->makeXlsx([
+            ['2026-11-18', 'JE-FIX', 'Stock purchase corrected', '611', 500, '', ''],
+            ['2026-11-18', 'JE-FIX', 'Stock purchase corrected', '111', '', 500, ''],
+        ])]);
+
+        $response->assertSessionHas('journal_import_result', fn ($r) => $r['updated'] === 1 && $r['created'] === 0 && $r['already_imported'] === 0);
+        $this->assertSame(1, JournalEntry::count());
+        $entry->refresh();
+        $this->assertSame('Stock purchase corrected', $entry->description);
+        $codes = DB::table('journal_items')->join('chart_of_accounts', 'chart_of_accounts.id', '=', 'journal_items.account')
+            ->where('journal', $entry->id)->orderBy('code')->pluck('code')->map(fn ($c) => (string) $c)->all();
+        $this->assertSame(['111', '611'], $codes);
+    }
+
+    public function test_update_mode_with_unchanged_file_counts_duplicate(): void
+    {
+        $rows = [
+            ['2026-11-18', 'JE-SAME', 'Same', '611', 500, '', 'a'],
+            ['2026-11-18', 'JE-SAME', 'Same', '111', '', 500, 'b'],
+        ];
+        $this->post(route('journal-entry.import'), ['file' => $this->makeXlsx($rows)]);
+        $response = $this->post(route('journal-entry.import'), ['update_existing' => 1, 'file' => $this->makeXlsx($rows)]);
+
+        $response->assertSessionHas('journal_import_result', fn ($r) => $r['updated'] === 0 && $r['already_imported'] === 1);
+        $this->assertSame(1, JournalEntry::count());
+    }
+
+    public function test_update_mode_reposts_approved_entry_ledger_lines(): void
+    {
+        $this->post(route('journal-entry.import'), ['file' => $this->makeXlsx([
+            ['2026-11-18', 'JE-APP', 'Approved', '411', 300, '', ''],
+            ['2026-11-18', 'JE-APP', 'Approved', '111', '', 300, ''],
+        ])]);
+        $entry = JournalEntry::where('reference', 'JE-APP')->firstOrFail();
+        $entry->status = JournalEntry::STATUS_APPROVED;
+        $entry->save();
+        foreach (DB::table('journal_items')->where('journal', $entry->id)->get() as $item) {
+            DB::table('transaction_lines')->insert([
+                'account_id' => $item->account, 'reference' => 'Journal', 'reference_id' => $entry->id,
+                'reference_sub_id' => $item->id, 'date' => '2026-11-18', 'debit' => $item->debit,
+                'credit' => $item->credit, 'created_by' => $this->user->id,
+            ]);
+        }
+
+        $this->post(route('journal-entry.import'), ['update_existing' => 1, 'file' => $this->makeXlsx([
+            ['2026-11-18', 'JE-APP', 'Approved', '611', 300, '', ''],
+            ['2026-11-18', 'JE-APP', 'Approved', '111', '', 300, ''],
+        ])]);
+
+        $account611 = DB::table('chart_of_accounts')->where('code', 611)->value('id');
+        $account411 = DB::table('chart_of_accounts')->where('code', 411)->value('id');
+        $lines = DB::table('transaction_lines')->where('reference', 'Journal')->where('reference_id', $entry->id)->get();
+        $this->assertCount(2, $lines);
+        $this->assertSame(0, $lines->where('account_id', $account411)->count());
+        $this->assertEquals(300, $lines->where('account_id', $account611)->sum('debit'));
+        $this->assertEquals($lines->sum('debit'), $lines->sum('credit'));
+    }
+
+    public function test_update_mode_with_two_matching_entries_asks_for_journal_number(): void
+    {
+        foreach ([100, 200] as $amount) {
+            $this->post(route('journal-entry.import'), ['file' => $this->makeXlsx([
+                ['2026-11-18', 'JE-TWO', 'Two', '611', $amount, '', ''],
+                ['2026-11-18', 'JE-TWO', 'Two', '111', '', $amount, ''],
+            ])]);
+        }
+        $response = $this->post(route('journal-entry.import'), ['update_existing' => 1, 'file' => $this->makeXlsx([
+            ['2026-11-18', 'JE-TWO', 'Two', '611', 150, '', ''],
+            ['2026-11-18', 'JE-TWO', 'Two', '111', '', 150, ''],
+        ])]);
+
+        $this->assertSame(2, JournalEntry::count());
+        $this->assertStringContainsString('journal_number', $response->getSession()->get('import_errors')[0]);
+    }
+
+    public function test_missing_account_is_created_under_parent_when_asked(): void
+    {
+        $response = $this->post(route('journal-entry.import'), ['create_missing_accounts' => 1, 'file' => $this->makeXlsx([
+            ['2026-11-18', 'JE-NEWACC', 'New account', '611001', 100, '', ''],
+            ['2026-11-18', 'JE-NEWACC', 'New account', '111', '', 100, ''],
+            ['2026-11-18', 'JE-NEWACC2', 'Same new account', '611001', 50, '', ''],
+            ['2026-11-18', 'JE-NEWACC2', 'Same new account', '111', '', 50, ''],
+        ])]);
+
+        $this->assertSame(2, JournalEntry::count());
+        $this->assertSame(1, DB::table('chart_of_accounts')->where('code', 611001)->count());
+        $response->assertSessionHas('journal_import_result', fn ($r) => count($r['accounts_created']) === 1);
+    }
+
+    public function test_missing_account_without_option_is_listed(): void
+    {
+        $response = $this->post(route('journal-entry.import'), ['file' => $this->makeXlsx([
+            ['2026-11-18', 'JE-MISS', 'Missing', '611001', 100, '', ''],
+            ['2026-11-18', 'JE-MISS', 'Missing', '111', '', 100, ''],
+        ])]);
+
+        $this->assertSame(0, JournalEntry::count());
+        $this->assertSame(0, DB::table('chart_of_accounts')->where('code', 611001)->count());
+        $response->assertSessionHas('journal_import_result', fn ($r) => $r['missing_accounts'] === ['611001']);
+    }
+
+    public function test_line_description_fills_empty_header_and_back(): void
+    {
+        $this->post(route('journal-entry.import'), ['file' => $this->makeXlsx([
+            ['2026-11-18', 'JE-DESC', '', '611', 100, '', 'Only line text'],
+            ['2026-11-18', 'JE-DESC', '', '111', '', 100, ''],
+        ])]);
+
+        $entry = JournalEntry::where('reference', 'JE-DESC')->firstOrFail();
+        $this->assertSame('Only line text', $entry->description);
+        $this->assertSame(['Only line text', 'Only line text'], DB::table('journal_items')->where('journal', $entry->id)->orderBy('id')->pluck('description')->all());
+    }
+
+    public function test_preview_saves_nothing_and_confirm_imports(): void
+    {
+        $this->post(route('journal-entry.import'), ['file' => $this->makeXlsx([
+            ['2026-11-18', 'JE-DUP', 'Dup', '611', 100, '', ''],
+            ['2026-11-18', 'JE-DUP', 'Dup', '111', '', 100, ''],
+        ])]);
+
+        $response = $this->post(route('journal-entry.import.preview'), ['file' => $this->makeXlsx([
+            ['2026-11-18', 'JE-DUP', 'Dup', '611', 100, '', ''],
+            ['2026-11-18', 'JE-DUP', 'Dup', '111', '', 100, ''],
+            ['2026-11-19', 'JE-NEW', 'New one', '611', 70, '', ''],
+            ['2026-11-19', 'JE-NEW', 'New one', '111', '', 70, ''],
+            ['2026-11-19', 'JE-BAD', 'Bad', '999', 70, '', ''],
+            ['2026-11-19', 'JE-BAD', 'Bad', '111', '', 70, ''],
+        ])]);
+
+        $response->assertOk();
+        $response->assertViewIs('journalEntry.import-preview');
+        $statuses = collect($response->viewData('result')['entries'])->pluck('status', 'reference')->all();
+        $this->assertSame(['JE-DUP' => 'duplicate', 'JE-NEW' => 'new', 'JE-BAD' => 'error'], $statuses);
+        $response->assertSee('JE-NEW', false);
+        $this->assertSame(1, JournalEntry::count());
+
+        $token = $response->viewData('token');
+        $confirm = $this->post(route('journal-entry.import.confirm'), ['token' => $token]);
+        $confirm->assertRedirect(route('journal-entry.index'));
+        $this->assertSame(2, JournalEntry::count());
+        $this->assertNotNull(JournalEntry::where('reference', 'JE-NEW')->first());
+
+        // The token is single use.
+        $this->post(route('journal-entry.import.confirm'), ['token' => $token])->assertSessionHas('error');
+        $this->assertSame(2, JournalEntry::count());
+    }
+
+    public function test_preview_cancel_saves_nothing(): void
+    {
+        $response = $this->post(route('journal-entry.import.preview'), ['file' => $this->makeXlsx([
+            ['2026-11-19', 'JE-NEW', 'New one', '611', 70, '', ''],
+            ['2026-11-19', 'JE-NEW', 'New one', '111', '', 70, ''],
+        ])]);
+        $token = $response->viewData('token');
+
+        $this->post(route('journal-entry.import.cancel'), ['token' => $token])->assertRedirect(route('journal-entry.index'));
+        $this->post(route('journal-entry.import.confirm'), ['token' => $token])->assertSessionHas('error');
+        $this->assertSame(0, JournalEntry::count());
+    }
+
+    // ------------------------------------------------------------------
     // Fixture
     // ------------------------------------------------------------------
 
@@ -834,6 +1012,18 @@ class JournalEntryImportTest extends TestCase
             $table->string('source', 20)->nullable();
             $table->unsignedTinyInteger('status')->default(0);
             $table->integer('created_by')->default(0);
+            $table->timestamps();
+        });
+        Schema::create('transaction_lines', function (Blueprint $table) {
+            $table->id();
+            $table->integer('account_id');
+            $table->string('reference');
+            $table->integer('reference_id');
+            $table->integer('reference_sub_id');
+            $table->date('date');
+            $table->decimal('credit', 15, 2)->default('0.00');
+            $table->decimal('debit', 15, 2)->default('0.00');
+            $table->integer('created_by');
             $table->timestamps();
         });
         Schema::create('journal_items', function (Blueprint $table) {

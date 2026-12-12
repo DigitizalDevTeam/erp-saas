@@ -92,18 +92,25 @@ class DocumentVoidService
                 ->whereIn('reference', ['Invoice', 'Invoice Receivable', 'Invoice Payment', 'Invoice Payment AR'])
                 ->delete();
 
-            // Credit note: in auto mode only for money actually
-            // received — an unpaid invoice gets no credit note, a
-            // partially paid one gets a note for the paid amount
-            // (capped at what is still un-credited). Manual mode
-            // keeps the old checkbox behaviour.
+            // Credit note: in auto mode every issued invoice that is
+            // cancelled gets a credit note for its full value not yet
+            // credited, paid or not — the fiscal document that cancels
+            // it (client request 2026-12-12: two cancelled invoices
+            // must show two credit notes). Only the PAID part is money
+            // owed back to the customer; the unpaid part was already
+            // taken off the customer's balance above, so it must not
+            // move the balance again. A draft (never issued) gets no
+            // note unless something was paid. Manual mode keeps the
+            // old checkbox behaviour.
             $remainingCredit = $invoice->getTotal() - $invoice->invoiceTotalCreditNote();
             if ($accountingMode === 'auto') {
-                $noteAmount = min($totalPaid, $remainingCredit);
+                $noteAmount = $invoice->status != 0 ? $remainingCredit : min($totalPaid, $remainingCredit);
                 $shouldCreateNote = $noteAmount > 0;
+                $refundOwed = min($totalPaid, $noteAmount);
             } else {
                 $noteAmount = $remainingCredit;
                 $shouldCreateNote = $createCreditNote;
+                $refundOwed = $noteAmount;
             }
 
             if ($shouldCreateNote && $noteAmount > 0) {
@@ -124,10 +131,10 @@ class DocumentVoidService
                 $noteType = 'credit_note';
 
                 // Mirror a manually created credit note, which debits
-                // the customer balance by the note amount (the refund
-                // now owed to the customer).
-                if ($invoice->customer_id != 0) {
-                    Utility::updateUserBalance('customer', $invoice->customer_id, $noteAmount, 'debit');
+                // the customer balance by the refund now owed to the
+                // customer (in auto mode: the paid part only).
+                if ($invoice->customer_id != 0 && $refundOwed > 0) {
+                    Utility::updateUserBalance('customer', $invoice->customer_id, $refundOwed, 'debit');
                 }
             }
 
