@@ -335,237 +335,6 @@
                                                 </ul>
                                             </li>
                                         @endif
-                                        @if (menu_can_node('menu.dashboard.accounting.cost_centres'))
-                                            <li class="dash-item dash-hasmenu {{ in_array(Request::route()->getName(), ['cost-centres.index', 'cost-centres.create', 'cost-centres.edit', 'cost-centres.settings', 'cost-centre-budgets.index', 'cost-centre-budgets.create', 'cost-centre-budgets.edit', 'cost-centre-budget-approvals.index', 'treasury-dimensions.index', 'treasury-dimensions.bill-payment.edit', 'treasury-dimensions.receipt.edit', 'gl-dimensions.index', 'gl-dimensions.journal.edit', 'gl-dimensions.reverse', 'cost-centre-reports.expense', 'cost-centre-reports.cash', 'cost-centre-reports.reconciliation', 'cost-centre-reports.unassigned', 'cost-centre-reports.budget', 'cost-centre-reports.depreciation', 'cost-centre-reports.maintenance', 'cost-centre-reports.project-centre', 'cost-centre-reports.profitability', 'asset-cost-centre-assignments.index', 'asset-cost-centre-assignments.create', 'asset-cost-centre-assignments.show']) ? 'active dash-trigger' : '' }}">
-                                                <a class="dash-link" href="#">{{ __('Cost Centres') }}<span class="dash-arrow"><i data-feather="chevron-right"></i></span></a>
-                                                <ul class="dash-submenu">
-                                                    @if (menu_can('menu.dashboard.accounting.cost_centres.list'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['cost-centres.index', 'cost-centres.create', 'cost-centres.edit']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('cost-centres.index') }}">{{ __('Cost Centre List') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.cost_centres.asset_assignments'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['asset-cost-centre-assignments.index', 'asset-cost-centre-assignments.create', 'asset-cost-centre-assignments.show']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('asset-cost-centre-assignments.index') }}">{{ __('Asset Assignments') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.cost_centres.budgets'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['cost-centre-budgets.index', 'cost-centre-budgets.create', 'cost-centre-budgets.edit']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('cost-centre-budgets.index') }}">{{ __('Budgets') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.cost_centres.budget_approvals'))
-                                                        <li class="dash-item {{ Request::route()->getName() == 'cost-centre-budget-approvals.index' ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('cost-centre-budget-approvals.index') }}">{{ __('Budget Approvals') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.cost_centres.treasury_dimensions'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-dimensions.index', 'treasury-dimensions.bill-payment.edit', 'treasury-dimensions.receipt.edit']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-dimensions.index') }}">{{ __('Treasury Dimensions') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.cost_centres.gl_dimensions'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['gl-dimensions.index', 'gl-dimensions.journal.edit', 'gl-dimensions.reverse']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('gl-dimensions.index') }}">{{ __('GL Dimensions') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.cost_centres.reports'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['cost-centre-reports.expense', 'cost-centre-reports.cash', 'cost-centre-reports.reconciliation', 'cost-centre-reports.unassigned', 'cost-centre-reports.budget', 'cost-centre-reports.depreciation', 'cost-centre-reports.maintenance', 'cost-centre-reports.project-centre', 'cost-centre-reports.profitability']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('cost-centre-reports.expense') }}">{{ __('Reports') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.cost_centres.settings'))
-                                                        <li class="dash-item {{ Request::route()->getName() == 'cost-centres.settings' ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('cost-centres.settings') }}">{{ __('Settings') }}</a>
-                                                        </li>
-                                                    @endif
-                                                </ul>
-                                            </li>
-                                        @endif
-                                        @if (menu_can_node('menu.dashboard.accounting.treasury'))
-                                            <li class="dash-item dash-hasmenu {{ in_array(Request::route()->getName(), ['treasury-dashboard.index', 'treasury-accounts.index', 'treasury-accounts.create', 'treasury-accounts.edit', 'treasury-accounts.statement', 'treasury-opening-balances.index', 'treasury-opening-balances.create', 'treasury-opening-balances.edit', 'treasury-opening-balances.import', 'treasury-receipts.index', 'treasury-receipts.create', 'treasury-receipts.edit', 'treasury-receipts.show', 'treasury-payment-requests.index', 'treasury-payment-requests.create', 'treasury-payment-requests.edit', 'treasury-payment-requests.show', 'treasury-payment-requests.approvals', 'treasury-payment-requests.reservations', 'treasury-payment-requests.execute-form', 'treasury-payment-batches.index', 'treasury-payment-batches.create', 'treasury-payment-batches.show', 'treasury-transfers.index', 'treasury-transfers.create', 'treasury-transfers.edit', 'treasury-transfers.show', 'treasury-transfers.confirm-form', 'treasury-cash-sessions.index', 'treasury-cash-sessions.create', 'treasury-cash-sessions.show', 'treasury-cash-sessions.count-form', 'treasury-cash-sessions.close-form', 'treasury-cash-sessions.handover-form', 'treasury-petty-cash.index', 'treasury-petty-cash.create', 'treasury-petty-cash.edit', 'treasury-petty-cash.show', 'treasury-petty-cash.expense-form', 'treasury-cash-flow.index', 'treasury-cash-flow.projections', 'treasury-recurring-rules.index', 'treasury-recurring-rules.create', 'treasury-recurring-rules.edit', 'treasury-recurring-rules.show', 'treasury-recurring-occurrences.index', 'treasury-cash-flow-alerts.index', 'treasury-reports.index', 'treasury-reports.show', 'treasury-audit-trail.index', 'treasury.settings']) ? 'active dash-trigger' : '' }}">
-                                                <a class="dash-link" href="#">{{ __('Treasury') }}<span class="dash-arrow"><i data-feather="chevron-right"></i></span></a>
-                                                <ul class="dash-submenu">
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.dashboard'))
-                                                        <li class="dash-item {{ Request::route()->getName() == 'treasury-dashboard.index' ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-dashboard.index') }}">{{ __('Dashboard') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.accounts'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-accounts.index', 'treasury-accounts.create', 'treasury-accounts.edit', 'treasury-accounts.statement']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-accounts.index') }}">{{ __('Accounts') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.opening_balances'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-opening-balances.index', 'treasury-opening-balances.create', 'treasury-opening-balances.edit', 'treasury-opening-balances.import']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-opening-balances.index') }}">{{ __('Opening Balances') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.receipts'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-receipts.index', 'treasury-receipts.create', 'treasury-receipts.edit', 'treasury-receipts.show']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-receipts.index') }}">{{ __('Receipts') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.payment_requests'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-payment-requests.index', 'treasury-payment-requests.create', 'treasury-payment-requests.edit', 'treasury-payment-requests.show', 'treasury-payment-requests.execute-form']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-payment-requests.index') }}">{{ __('Payment Requests') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.payment_requests'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-payment-batches.index', 'treasury-payment-batches.create', 'treasury-payment-batches.show']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-payment-batches.index') }}">{{ __('Payment Batches') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.transfers'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-transfers.index', 'treasury-transfers.create', 'treasury-transfers.edit', 'treasury-transfers.show', 'treasury-transfers.confirm-form']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-transfers.index') }}">{{ __('Transfers') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.cash_sessions'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-cash-sessions.index', 'treasury-cash-sessions.create', 'treasury-cash-sessions.show', 'treasury-cash-sessions.count-form', 'treasury-cash-sessions.close-form', 'treasury-cash-sessions.handover-form']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-cash-sessions.index') }}">{{ __('Cash Registers') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.petty_cash'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-petty-cash.index', 'treasury-petty-cash.create', 'treasury-petty-cash.edit', 'treasury-petty-cash.show', 'treasury-petty-cash.expense-form']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-petty-cash.index') }}">{{ __('Petty Cash') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.advances'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-advances.index', 'treasury-advances.create', 'treasury-advances.edit', 'treasury-advances.show', 'treasury-advances.disburse-form', 'treasury-advances.return-form', 'treasury-advances.line-form']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-advances.index') }}">{{ __('Advances') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.cash_flow'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-cash-flow.index', 'treasury-cash-flow.projections', 'treasury-cash-flow-alerts.index']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-cash-flow.index') }}">{{ __('Cash Flow') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.recurring'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-recurring-rules.index', 'treasury-recurring-rules.create', 'treasury-recurring-rules.edit', 'treasury-recurring-rules.show', 'treasury-recurring-occurrences.index']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-recurring-rules.index') }}">{{ __('Recurring') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.reconciliation'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['bank-reconciliation.index', 'bank-reconciliation.create', 'bank-reconciliation.map', 'bank-reconciliation.show', 'treasury-reconciliation.api-sync-form']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('bank-reconciliation.index') }}">{{ __('Reconciliation') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.approvals'))
-                                                        <li class="dash-item {{ Request::route()->getName() == 'treasury-payment-requests.approvals' ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-payment-requests.approvals') }}">{{ __('Approvals') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.reservations'))
-                                                        <li class="dash-item {{ Request::route()->getName() == 'treasury-payment-requests.reservations' ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-payment-requests.reservations') }}">{{ __('Reservations') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.reports'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-reports.index', 'treasury-reports.show']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-reports.index') }}">{{ __('Reports') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.audit_trail'))
-                                                        <li class="dash-item {{ Request::route()->getName() == 'treasury-audit-trail.index' ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury-audit-trail.index') }}">{{ __('Audit Trail') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.treasury.settings'))
-                                                        <li class="dash-item {{ Request::route()->getName() == 'treasury.settings' ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('treasury.settings') }}">{{ __('Settings') }}</a>
-                                                        </li>
-                                                    @endif
-                                                </ul>
-                                            </li>
-                                        @endif
-                                        @if (menu_can_node('menu.dashboard.accounting.fixed_assets'))
-                                            <li class="dash-item dash-hasmenu {{ in_array(Request::route()->getName(), ['fixed-asset-reports.dashboard', 'fixed-asset-reports.index', 'fixed-asset-reports.show', 'fixed-asset-audit-trail.index', 'fixed-assets.index', 'fixed-assets.show', 'fixed-assets.label', 'fixed-assets.create', 'fixed-assets.edit', 'fixed-asset-acquisitions.index', 'fixed-asset-acquisitions.show', 'fixed-asset-assignments.index', 'fixed-asset-assignments.show', 'fixed-asset-assignments.create', 'fixed-asset-transfers.index', 'fixed-asset-transfers.show', 'fixed-asset-transfers.create', 'fixed-asset-depreciation.index', 'fixed-asset-depreciation.show', 'fixed-asset-depreciation.create', 'fixed-asset-depreciation.report', 'fixed-asset-maintenance.index', 'fixed-asset-maintenance.show', 'fixed-asset-maintenance.create', 'fixed-asset-verifications.index', 'fixed-asset-verifications.show', 'fixed-asset-verifications.create', 'fixed-asset-disposals.index', 'fixed-asset-disposals.show', 'fixed-asset-disposals.create', 'fixed-asset-disposals.execute-form', 'fixed-assets.import', 'fixed-asset-categories.index', 'fixed-asset-categories.create', 'fixed-asset-categories.edit', 'fixed-asset-locations.index', 'fixed-asset-locations.create', 'fixed-asset-locations.edit', 'fixed-assets.settings']) ? 'active dash-trigger' : '' }}">
-                                                <a class="dash-link" href="#">{{ __('Fixed Assets') }}<span class="dash-arrow"><i data-feather="chevron-right"></i></span></a>
-                                                <ul class="dash-submenu">
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.dashboard'))
-                                                        <li class="dash-item {{ Request::route()->getName() == 'fixed-asset-reports.dashboard' ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-asset-reports.dashboard') }}">{{ __('Dashboard') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.reports'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-reports.index', 'fixed-asset-reports.show']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-asset-reports.index') }}">{{ __('Reports') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.audit_trail'))
-                                                        <li class="dash-item {{ Request::route()->getName() == 'fixed-asset-audit-trail.index' ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-asset-audit-trail.index') }}">{{ __('Audit Trail') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.register'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-assets.index', 'fixed-assets.show', 'fixed-assets.label']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-assets.index') }}">{{ __('Asset Register') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.new_asset'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-assets.create', 'fixed-assets.edit']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-assets.create') }}">{{ __('New Asset') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.acquisitions'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-acquisitions.index', 'fixed-asset-acquisitions.show']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-asset-acquisitions.index') }}">{{ __('Acquisitions') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.assignments'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-assignments.index', 'fixed-asset-assignments.show', 'fixed-asset-assignments.create']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-asset-assignments.index') }}">{{ __('Assignments') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.transfers'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-transfers.index', 'fixed-asset-transfers.show', 'fixed-asset-transfers.create']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-asset-transfers.index') }}">{{ __('Transfers') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.depreciation'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-depreciation.index', 'fixed-asset-depreciation.show', 'fixed-asset-depreciation.create', 'fixed-asset-depreciation.report']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-asset-depreciation.index') }}">{{ __('Depreciation') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.maintenance'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-maintenance.index', 'fixed-asset-maintenance.show', 'fixed-asset-maintenance.create']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-asset-maintenance.index') }}">{{ __('Maintenance') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.verification'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-verifications.index', 'fixed-asset-verifications.show', 'fixed-asset-verifications.create']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-asset-verifications.index') }}">{{ __('Physical Verification') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.disposals'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-disposals.index', 'fixed-asset-disposals.show', 'fixed-asset-disposals.create', 'fixed-asset-disposals.execute-form']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-asset-disposals.index') }}">{{ __('Disposals') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.import'))
-                                                        <li class="dash-item {{ Request::route()->getName() == 'fixed-assets.import' ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-assets.import') }}">{{ __('Import Assets') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.categories'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-categories.index', 'fixed-asset-categories.create', 'fixed-asset-categories.edit']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-asset-categories.index') }}">{{ __('Categories') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.locations'))
-                                                        <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-locations.index', 'fixed-asset-locations.create', 'fixed-asset-locations.edit']) ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-asset-locations.index') }}">{{ __('Locations') }}</a>
-                                                        </li>
-                                                    @endif
-                                                    @if (menu_can('menu.dashboard.accounting.fixed_assets.settings'))
-                                                        <li class="dash-item {{ Request::route()->getName() == 'fixed-assets.settings' ? ' active' : '' }}">
-                                                            <a class="dash-link" href="{{ route('fixed-assets.settings') }}">{{ __('Settings') }}</a>
-                                                        </li>
-                                                    @endif
-                                                </ul>
-                                            </li>
-                                        @endif
                                     </ul>
                                 </li>
                             @endif
@@ -749,11 +518,6 @@
                                     </li>
                             @endif
 
-                            @if (menu_can('menu.dashboard.sales'))
-                                <li class="dash-item {{ \Request::route()->getName() == 'sales.dashboard' ? ' active' : '' }}">
-                                    <a class="dash-link" href="{{ route('sales.dashboard') }}">{{ __('Sales Users & Clients') }}</a>
-                                </li>
-                            @endif
 
                             @if (!empty($userPlan) && $userPlan->project == 1 && menu_can('menu.dashboard.project'))
                                     <li
@@ -1255,7 +1019,8 @@
                                         Request::segment(1) == 'bill' || Request::segment(1) == 'expense' ||
                                         Request::segment(1) == 'payment' || Request::segment(1) == 'debit-note' ||
                                         Request::segment(1) == 'quotation' || Request::segment(1) == 'proforma' ||
-                                        Request::segment(1) == 'purchase' || Request::segment(1) == 'vendor-quote' ? ' active dash-trigger'
+                                        Request::segment(1) == 'purchase' || Request::segment(1) == 'vendor-quote' ||
+                                        \Illuminate\Support\Str::startsWith((string) Request::route()?->getName(), ['cost-centre', 'asset-cost-centre', 'treasury', 'gl-dimensions', 'fixed-asset']) ? ' active dash-trigger'
                                             : '' }}">
                             <a href="#!" class="dash-link"><span class="dash-micon"><i
                                         class="ti ti-box"></i></span><span
@@ -1566,11 +1331,235 @@
                                             href="{{ route('goal.index') }}">{{ __('Financial Goal') }}</a>
                                     </li>
                                 @endif
-                                @if (menu_can('menu.accounting_system.setup'))
-                                    <li
-                                        class="dash-item {{ Request::segment(1) == 'taxes' || Request::segment(1) == 'product-category' || Request::segment(1) == 'product-unit' || Request::segment(1) == 'payment-method' || Request::segment(1) == 'custom-field' || Request::segment(1) == 'chart-of-account-type' ? 'active dash-trigger' : '' }}">
-                                        <a class="dash-link"
-                                            href="{{ route('taxes.index') }}">{{ __('Accounting Setup') }}</a>
+                                @if (menu_can_node('menu.dashboard.accounting.cost_centres'))
+                                    <li class="dash-item dash-hasmenu {{ in_array(Request::route()->getName(), ['cost-centres.index', 'cost-centres.create', 'cost-centres.edit', 'cost-centres.settings', 'cost-centre-budgets.index', 'cost-centre-budgets.create', 'cost-centre-budgets.edit', 'cost-centre-budget-approvals.index', 'treasury-dimensions.index', 'treasury-dimensions.bill-payment.edit', 'treasury-dimensions.receipt.edit', 'gl-dimensions.index', 'gl-dimensions.journal.edit', 'gl-dimensions.reverse', 'cost-centre-reports.expense', 'cost-centre-reports.cash', 'cost-centre-reports.reconciliation', 'cost-centre-reports.unassigned', 'cost-centre-reports.budget', 'cost-centre-reports.depreciation', 'cost-centre-reports.maintenance', 'cost-centre-reports.project-centre', 'cost-centre-reports.profitability', 'asset-cost-centre-assignments.index', 'asset-cost-centre-assignments.create', 'asset-cost-centre-assignments.show']) ? 'active dash-trigger' : '' }}">
+                                        <a class="dash-link" href="#">{{ __('Cost Centres') }}<span class="dash-arrow"><i data-feather="chevron-right"></i></span></a>
+                                        <ul class="dash-submenu">
+                                            @if (menu_can('menu.dashboard.accounting.cost_centres.list'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['cost-centres.index', 'cost-centres.create', 'cost-centres.edit']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('cost-centres.index') }}">{{ __('Cost Centre List') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.cost_centres.asset_assignments'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['asset-cost-centre-assignments.index', 'asset-cost-centre-assignments.create', 'asset-cost-centre-assignments.show']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('asset-cost-centre-assignments.index') }}">{{ __('Asset Assignments') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.cost_centres.budgets'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['cost-centre-budgets.index', 'cost-centre-budgets.create', 'cost-centre-budgets.edit']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('cost-centre-budgets.index') }}">{{ __('Budgets') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.cost_centres.budget_approvals'))
+                                                <li class="dash-item {{ Request::route()->getName() == 'cost-centre-budget-approvals.index' ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('cost-centre-budget-approvals.index') }}">{{ __('Budget Approvals') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.cost_centres.treasury_dimensions'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-dimensions.index', 'treasury-dimensions.bill-payment.edit', 'treasury-dimensions.receipt.edit']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-dimensions.index') }}">{{ __('Treasury Dimensions') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.cost_centres.gl_dimensions'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['gl-dimensions.index', 'gl-dimensions.journal.edit', 'gl-dimensions.reverse']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('gl-dimensions.index') }}">{{ __('GL Dimensions') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.cost_centres.reports'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['cost-centre-reports.expense', 'cost-centre-reports.cash', 'cost-centre-reports.reconciliation', 'cost-centre-reports.unassigned', 'cost-centre-reports.budget', 'cost-centre-reports.depreciation', 'cost-centre-reports.maintenance', 'cost-centre-reports.project-centre', 'cost-centre-reports.profitability']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('cost-centre-reports.expense') }}">{{ __('Reports') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.cost_centres.settings'))
+                                                <li class="dash-item {{ Request::route()->getName() == 'cost-centres.settings' ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('cost-centres.settings') }}">{{ __('Settings') }}</a>
+                                                </li>
+                                            @endif
+                                        </ul>
+                                    </li>
+                                @endif
+                                @if (menu_can_node('menu.dashboard.accounting.treasury'))
+                                    <li class="dash-item dash-hasmenu {{ in_array(Request::route()->getName(), ['treasury-dashboard.index', 'treasury-accounts.index', 'treasury-accounts.create', 'treasury-accounts.edit', 'treasury-accounts.statement', 'treasury-opening-balances.index', 'treasury-opening-balances.create', 'treasury-opening-balances.edit', 'treasury-opening-balances.import', 'treasury-receipts.index', 'treasury-receipts.create', 'treasury-receipts.edit', 'treasury-receipts.show', 'treasury-payment-requests.index', 'treasury-payment-requests.create', 'treasury-payment-requests.edit', 'treasury-payment-requests.show', 'treasury-payment-requests.approvals', 'treasury-payment-requests.reservations', 'treasury-payment-requests.execute-form', 'treasury-payment-batches.index', 'treasury-payment-batches.create', 'treasury-payment-batches.show', 'treasury-transfers.index', 'treasury-transfers.create', 'treasury-transfers.edit', 'treasury-transfers.show', 'treasury-transfers.confirm-form', 'treasury-cash-sessions.index', 'treasury-cash-sessions.create', 'treasury-cash-sessions.show', 'treasury-cash-sessions.count-form', 'treasury-cash-sessions.close-form', 'treasury-cash-sessions.handover-form', 'treasury-petty-cash.index', 'treasury-petty-cash.create', 'treasury-petty-cash.edit', 'treasury-petty-cash.show', 'treasury-petty-cash.expense-form', 'treasury-cash-flow.index', 'treasury-cash-flow.projections', 'treasury-recurring-rules.index', 'treasury-recurring-rules.create', 'treasury-recurring-rules.edit', 'treasury-recurring-rules.show', 'treasury-recurring-occurrences.index', 'treasury-cash-flow-alerts.index', 'treasury-reports.index', 'treasury-reports.show', 'treasury-audit-trail.index', 'treasury.settings']) ? 'active dash-trigger' : '' }}">
+                                        <a class="dash-link" href="#">{{ __('Treasury') }}<span class="dash-arrow"><i data-feather="chevron-right"></i></span></a>
+                                        <ul class="dash-submenu">
+                                            @if (menu_can('menu.dashboard.accounting.treasury.dashboard'))
+                                                <li class="dash-item {{ Request::route()->getName() == 'treasury-dashboard.index' ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-dashboard.index') }}">{{ __('Dashboard') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.accounts'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-accounts.index', 'treasury-accounts.create', 'treasury-accounts.edit', 'treasury-accounts.statement']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-accounts.index') }}">{{ __('Accounts') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.opening_balances'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-opening-balances.index', 'treasury-opening-balances.create', 'treasury-opening-balances.edit', 'treasury-opening-balances.import']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-opening-balances.index') }}">{{ __('Opening Balances') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.receipts'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-receipts.index', 'treasury-receipts.create', 'treasury-receipts.edit', 'treasury-receipts.show']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-receipts.index') }}">{{ __('Receipts') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.payment_requests'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-payment-requests.index', 'treasury-payment-requests.create', 'treasury-payment-requests.edit', 'treasury-payment-requests.show', 'treasury-payment-requests.execute-form']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-payment-requests.index') }}">{{ __('Payment Requests') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.payment_requests'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-payment-batches.index', 'treasury-payment-batches.create', 'treasury-payment-batches.show']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-payment-batches.index') }}">{{ __('Payment Batches') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.transfers'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-transfers.index', 'treasury-transfers.create', 'treasury-transfers.edit', 'treasury-transfers.show', 'treasury-transfers.confirm-form']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-transfers.index') }}">{{ __('Transfers') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.cash_sessions'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-cash-sessions.index', 'treasury-cash-sessions.create', 'treasury-cash-sessions.show', 'treasury-cash-sessions.count-form', 'treasury-cash-sessions.close-form', 'treasury-cash-sessions.handover-form']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-cash-sessions.index') }}">{{ __('Cash Registers') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.petty_cash'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-petty-cash.index', 'treasury-petty-cash.create', 'treasury-petty-cash.edit', 'treasury-petty-cash.show', 'treasury-petty-cash.expense-form']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-petty-cash.index') }}">{{ __('Petty Cash') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.advances'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-advances.index', 'treasury-advances.create', 'treasury-advances.edit', 'treasury-advances.show', 'treasury-advances.disburse-form', 'treasury-advances.return-form', 'treasury-advances.line-form']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-advances.index') }}">{{ __('Advances') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.cash_flow'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-cash-flow.index', 'treasury-cash-flow.projections', 'treasury-cash-flow-alerts.index']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-cash-flow.index') }}">{{ __('Cash Flow') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.recurring'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-recurring-rules.index', 'treasury-recurring-rules.create', 'treasury-recurring-rules.edit', 'treasury-recurring-rules.show', 'treasury-recurring-occurrences.index']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-recurring-rules.index') }}">{{ __('Recurring') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.reconciliation'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['bank-reconciliation.index', 'bank-reconciliation.create', 'bank-reconciliation.map', 'bank-reconciliation.show', 'treasury-reconciliation.api-sync-form']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('bank-reconciliation.index') }}">{{ __('Reconciliation') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.approvals'))
+                                                <li class="dash-item {{ Request::route()->getName() == 'treasury-payment-requests.approvals' ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-payment-requests.approvals') }}">{{ __('Approvals') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.reservations'))
+                                                <li class="dash-item {{ Request::route()->getName() == 'treasury-payment-requests.reservations' ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-payment-requests.reservations') }}">{{ __('Reservations') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.reports'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['treasury-reports.index', 'treasury-reports.show']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-reports.index') }}">{{ __('Reports') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.audit_trail'))
+                                                <li class="dash-item {{ Request::route()->getName() == 'treasury-audit-trail.index' ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury-audit-trail.index') }}">{{ __('Audit Trail') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.treasury.settings'))
+                                                <li class="dash-item {{ Request::route()->getName() == 'treasury.settings' ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('treasury.settings') }}">{{ __('Settings') }}</a>
+                                                </li>
+                                            @endif
+                                        </ul>
+                                    </li>
+                                @endif
+                                @if (menu_can_node('menu.dashboard.accounting.fixed_assets'))
+                                    <li class="dash-item dash-hasmenu {{ in_array(Request::route()->getName(), ['fixed-asset-reports.dashboard', 'fixed-asset-reports.index', 'fixed-asset-reports.show', 'fixed-asset-audit-trail.index', 'fixed-assets.index', 'fixed-assets.show', 'fixed-assets.label', 'fixed-assets.create', 'fixed-assets.edit', 'fixed-asset-acquisitions.index', 'fixed-asset-acquisitions.show', 'fixed-asset-assignments.index', 'fixed-asset-assignments.show', 'fixed-asset-assignments.create', 'fixed-asset-transfers.index', 'fixed-asset-transfers.show', 'fixed-asset-transfers.create', 'fixed-asset-depreciation.index', 'fixed-asset-depreciation.show', 'fixed-asset-depreciation.create', 'fixed-asset-depreciation.report', 'fixed-asset-maintenance.index', 'fixed-asset-maintenance.show', 'fixed-asset-maintenance.create', 'fixed-asset-verifications.index', 'fixed-asset-verifications.show', 'fixed-asset-verifications.create', 'fixed-asset-disposals.index', 'fixed-asset-disposals.show', 'fixed-asset-disposals.create', 'fixed-asset-disposals.execute-form', 'fixed-assets.import', 'fixed-asset-categories.index', 'fixed-asset-categories.create', 'fixed-asset-categories.edit', 'fixed-asset-locations.index', 'fixed-asset-locations.create', 'fixed-asset-locations.edit', 'fixed-assets.settings']) ? 'active dash-trigger' : '' }}">
+                                        <a class="dash-link" href="#">{{ __('Fixed Assets') }}<span class="dash-arrow"><i data-feather="chevron-right"></i></span></a>
+                                        <ul class="dash-submenu">
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.dashboard'))
+                                                <li class="dash-item {{ Request::route()->getName() == 'fixed-asset-reports.dashboard' ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-asset-reports.dashboard') }}">{{ __('Dashboard') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.reports'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-reports.index', 'fixed-asset-reports.show']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-asset-reports.index') }}">{{ __('Reports') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.audit_trail'))
+                                                <li class="dash-item {{ Request::route()->getName() == 'fixed-asset-audit-trail.index' ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-asset-audit-trail.index') }}">{{ __('Audit Trail') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.register'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-assets.index', 'fixed-assets.show', 'fixed-assets.label']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-assets.index') }}">{{ __('Asset Register') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.new_asset'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-assets.create', 'fixed-assets.edit']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-assets.create') }}">{{ __('New Asset') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.acquisitions'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-acquisitions.index', 'fixed-asset-acquisitions.show']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-asset-acquisitions.index') }}">{{ __('Acquisitions') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.assignments'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-assignments.index', 'fixed-asset-assignments.show', 'fixed-asset-assignments.create']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-asset-assignments.index') }}">{{ __('Assignments') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.transfers'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-transfers.index', 'fixed-asset-transfers.show', 'fixed-asset-transfers.create']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-asset-transfers.index') }}">{{ __('Transfers') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.depreciation'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-depreciation.index', 'fixed-asset-depreciation.show', 'fixed-asset-depreciation.create', 'fixed-asset-depreciation.report']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-asset-depreciation.index') }}">{{ __('Depreciation') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.maintenance'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-maintenance.index', 'fixed-asset-maintenance.show', 'fixed-asset-maintenance.create']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-asset-maintenance.index') }}">{{ __('Maintenance') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.verification'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-verifications.index', 'fixed-asset-verifications.show', 'fixed-asset-verifications.create']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-asset-verifications.index') }}">{{ __('Physical Verification') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.disposals'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-disposals.index', 'fixed-asset-disposals.show', 'fixed-asset-disposals.create', 'fixed-asset-disposals.execute-form']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-asset-disposals.index') }}">{{ __('Disposals') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.import'))
+                                                <li class="dash-item {{ Request::route()->getName() == 'fixed-assets.import' ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-assets.import') }}">{{ __('Import Assets') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.categories'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-categories.index', 'fixed-asset-categories.create', 'fixed-asset-categories.edit']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-asset-categories.index') }}">{{ __('Categories') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.locations'))
+                                                <li class="dash-item {{ in_array(Request::route()->getName(), ['fixed-asset-locations.index', 'fixed-asset-locations.create', 'fixed-asset-locations.edit']) ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-asset-locations.index') }}">{{ __('Locations') }}</a>
+                                                </li>
+                                            @endif
+                                            @if (menu_can('menu.dashboard.accounting.fixed_assets.settings'))
+                                                <li class="dash-item {{ Request::route()->getName() == 'fixed-assets.settings' ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('fixed-assets.settings') }}">{{ __('Settings') }}</a>
+                                                </li>
+                                            @endif
+                                        </ul>
                                     </li>
                                 @endif
 
@@ -2148,7 +2137,9 @@
                             Request::segment(1) == 'company-backup' ||
                             Request::segment(1) == 'plans' ||
                             Request::segment(1) == 'stripe' ||
-                            Request::segment(1) == 'order'
+                            Request::segment(1) == 'order' ||
+                            in_array(Request::segment(1), ['taxes', 'product-category', 'product-unit', 'payment-method', 'custom-field', 'chart-of-account-type']) ||
+                            Request::route()?->getName() == 'sales.dashboard'
                                 ? ' active dash-trigger'
                                 : '' }}">
                             <a href="#!" class="dash-link">
@@ -2190,6 +2181,18 @@
                                 @if (menu_can('menu.settings.order') && Auth::user()->type == 'company')
                                     <li class="dash-item {{ Request::segment(1) == 'order' ? 'active' : '' }}">
                                         <a href="{{ route('order.index') }}" class="dash-link">{{ __('Order') }}</a>
+                                    </li>
+                                @endif
+                                @if (menu_can('menu.accounting_system.setup'))
+                                    <li
+                                        class="dash-item {{ Request::segment(1) == 'taxes' || Request::segment(1) == 'product-category' || Request::segment(1) == 'product-unit' || Request::segment(1) == 'payment-method' || Request::segment(1) == 'custom-field' || Request::segment(1) == 'chart-of-account-type' ? 'active dash-trigger' : '' }}">
+                                        <a class="dash-link"
+                                            href="{{ route('taxes.index') }}">{{ __('Accounting Setup') }}</a>
+                                    </li>
+                                @endif
+                                @if (menu_can('menu.dashboard.sales'))
+                                    <li class="dash-item {{ \Request::route()->getName() == 'sales.dashboard' ? ' active' : '' }}">
+                                        <a class="dash-link" href="{{ route('sales.dashboard') }}">{{ __('Sales Users & Clients') }}</a>
                                     </li>
                                 @endif
                             </ul>

@@ -137,9 +137,11 @@ class FixedAssetPhase0WorkflowTest extends TestCase
     {
         $tree = SidebarMenuPermissionCatalog::tree();
 
+        // Fixed Assets sits under Accounting System since 2026-12-13
+        // (moved from Dashboard > Accounting; permission key unchanged).
         $accounting = null;
-        foreach ($tree[0]['children'] as $child) {
-            if ($child['permission'] === 'menu.dashboard.accounting') {
+        foreach ($tree as $child) {
+            if ($child['permission'] === 'menu.accounting_system') {
                 $accounting = $child;
             }
         }
