@@ -6291,6 +6291,15 @@ class PosController extends Controller
                 ['from_user_id' => (int) $previousPinId, 'to_user_id' => (int) $user->id]
             );
         }
+        // A colleague taking over the POS by PIN is a login too (Recent
+        // Login Activities). Not when the same person re-enters their PIN,
+        // nor the first PIN of the person who just logged in.
+        $samePerson = $previousPinId
+            ? (int) $previousPinId === (int) $user->id
+            : (int) $user->id === (int) Auth::id();
+        if (! $samePerson) {
+            \App\Services\LoginActivityRecorder::record($user, $request, 'pos_pin');
+        }
         $request->session()->put('pos_pin_user_id', $user->id);
         PosActorService::establishPinActor((int) $user->id);
         $openShift = \App\Models\PosShift::where('user_id', $user->id)

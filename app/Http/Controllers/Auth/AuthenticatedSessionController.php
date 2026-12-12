@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Events\VerifyReCaptchaToken;
 use App\Models\Customer;
 use App\Models\LoginDetail;
+use App\Services\LoginActivityRecorder;
 use App\Models\Plan;
 use App\Models\Vender;
 use  App\Models\Utility;
@@ -231,42 +232,8 @@ class AuthenticatedSessionController extends Controller
             ]
         );
 
-        //start for user log
-        if($user->type != 'company' && $user->type != 'super admin')
-        {
-//            $ip = '49.36.83.154'; // This is static ip address
-            $ip = $_SERVER['REMOTE_ADDR'] ?? request()->ip() ?? '127.0.0.1'; // your ip address here
-            $query = @unserialize(file_get_contents('http://ip-api.com/php/' . $ip));
-
-            $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? (string) $request->userAgent();
-            $whichbrowser = new \WhichBrowser\Parser($userAgent);
-            if ($whichbrowser->device->type == 'bot') {
-                return;
-            }
-            $referrer = isset($_SERVER['HTTP_REFERER']) ? parse_url($_SERVER['HTTP_REFERER']) : null;
-
-            /* Detect extra details about the user */
-            $query['browser_name'] = $whichbrowser->browser->name ?? null;
-            $query['os_name'] = $whichbrowser->os->name ?? null;
-            $query['browser_language'] = isset($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? mb_substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2) : null;
-            $query['device_type'] = get_device_type($userAgent);
-            $query['referrer_host'] = !empty($referrer['host']);
-            $query['referrer_path'] = !empty($referrer['path']);
-
-            isset($query['timezone'])?date_default_timezone_set($query['timezone']):'';
-
-            $json = json_encode($query);
-
-            $login_detail = new LoginDetail();
-            $login_detail->user_id = Auth::user()->id;
-            $login_detail->ip = $ip;
-            $login_detail->date = date('Y-m-d H:i:s');
-            $login_detail->Details = $json;
-            $login_detail->created_by = \Auth::user()->creatorId();
-            $login_detail->save();
-
-        }
-        //end for user log
+        // User log (Recent Login Activities).
+        LoginActivityRecorder::record($user, $request, 'web');
 
         if (CompanyUserRoleService::isPlatformSuperAdmin($user)) {
             return redirect()->route('client.dashboard.view');
@@ -435,6 +402,9 @@ class AuthenticatedSessionController extends Controller
         $user->update([
             'last_login_at' => Carbon::now()->toDateTimeString(),
         ]);
+
+        // POS logins appear under Recent Login Activities too.
+        LoginActivityRecorder::record($user, $request, 'pos');
 
         $request->clearRateLimit();
 
