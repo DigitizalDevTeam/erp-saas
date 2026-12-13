@@ -108,7 +108,12 @@ class WarehouseLossController extends Controller
 
     public function store(Request $request)
     {
-        if (! \Auth::user()->can('create warehouse')) {
+        // Whoever may open Warehouse Loss may record a loss: the same
+        // menu permission that shows the page (role "Stock Control" has
+        // it). "create warehouse" — creating new warehouses — still
+        // works but is no longer required (2026-12-13: Claudio Pagula,
+        // Stock Control, saw the page but every save was denied).
+        if (! menu_can('menu.products_system.warehouse_loss') && ! \Auth::user()->can('create warehouse')) {
             return redirect()->back()->with('error', __('Permission denied.'));
         }
 
