@@ -1592,13 +1592,12 @@ class PosController extends Controller
             ->get()
             ->groupBy('shift_id');
 
-        $list = $shifts->map(function ($shift) use ($currentUserId, $assignments) {
-            $tables = ($assignments->get($shift->id) ?? collect())->map(function ($a) {
-                return [
-                    'id' => $a->table_id,
-                    'name' => $a->table ? $a->table->name : ('Table ' . $a->table_id),
-                ];
-            })->values()->toArray();
+        $openTables = app(\App\Services\PosShiftOpenTablesService::class);
+        $list = $shifts->map(function ($shift) use ($currentUserId, $openTables) {
+            // Assigned tables plus tables with an unpaid order on this shift.
+            $tables = $openTables->transferableTables($shift)
+                ->map(fn ($t) => ['id' => $t['id'], 'name' => $t['name']])
+                ->values()->toArray();
             return [
                 'id' => $shift->id,
                 'user_id' => $shift->user_id,
@@ -5887,6 +5886,23 @@ class PosController extends Controller
                 return response()->json(['error' => __('Cart is empty. Add items before viewing the bill.')], 404);
             }
             return redirect()->back()->with('error', __('Cart is empty. Add items before viewing the bill.'));
+        }
+
+        // A table bill must match what will be charged: unsent cart items
+        // live only in this terminal's session, so a bill printed with them
+        // could be paid from another terminal without them (a 180 MT
+        // difference at Hoya Hoya, 2026-12-15). Send them first.
+        if ($tableId > 0) {
+            $unsent = array_values(array_filter($sess, fn ($entry) => is_array($entry) && empty($entry['pos_line_id'])));
+            if ($unsent !== []) {
+                $names = implode(', ', array_map(fn ($e) => ((float) ($e['quantity'] ?? 1)) . 'x ' . ($e['name'] ?? __('Product')), $unsent));
+                $message = __('These items were not sent yet: :items. Send them before printing the bill, so the bill matches what is charged.', ['items' => $names]);
+                if ($request->ajax()) {
+                    return response()->json(['error' => $message], 422);
+                }
+
+                return redirect()->back()->with('error', $message);
+            }
         }
 
         if ($request->ajax()) {

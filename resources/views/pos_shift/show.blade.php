@@ -301,22 +301,23 @@
                             <label class="form-label">{{ __('pos.to_shift') }}</label>
                             <select name="to_shift_id" id="transferToShift" class="form-control" required>
                                 <option value="">{{ __('pos.select_shift') }}</option>
-                                @foreach(\App\Models\PosShift::where('branch_id', $pos_shift->branch_id)->where('status', 'open')->where('id', '!=', $pos_shift->id)->where('created_by', \Auth::user()->creatorId())->with('user')->get() as $s)
+                                {{-- Waiter / cashier shifts only: the company login's own shift is not a waiter. --}}
+                                @foreach(\App\Models\PosShift::where('branch_id', $pos_shift->branch_id)->where('status', 'open')->where('id', '!=', $pos_shift->id)->where('created_by', \Auth::user()->creatorId())->with('user')->get()->filter(fn ($s) => ! $s->user || ! in_array($s->user->type, ['company', 'super admin'], true)) as $s)
                                     <option value="{{ $s->id }}">{{ $s->user ? $s->user->name : __('Shift') }} #{{ $s->id }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">{{ __('pos.select_tables_to_transfer') }}</label>
-                            <p class="text-muted small mb-2" id="transferTablesCaption"></p>
+                            <p class="text-muted small mb-2">{{ __('Tables of this shift. Ticked tables, with their open orders, move to the waiter chosen above.') }}</p>
                             <div id="transferTablesList">
                                 @php
-                                    $assigned = $pos_shift->tableAssignments->whereNull('unassigned_at');
+                                    $transferable = app(\App\Services\PosShiftOpenTablesService::class)->transferableTables($pos_shift);
                                 @endphp
-                                @forelse($assigned as $a)
+                                @forelse($transferable as $t)
                                     <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" name="table_ids[]" value="{{ $a->table_id }}" id="transfer_tbl_{{ $a->table_id }}">
-                                        <label class="form-check-label" for="transfer_tbl_{{ $a->table_id }}">{{ $a->table ? $a->table->name : '-' }}</label>
+                                        <input class="form-check-input" type="checkbox" name="table_ids[]" value="{{ $t['id'] }}" id="transfer_tbl_{{ $t['id'] }}">
+                                        <label class="form-check-label" for="transfer_tbl_{{ $t['id'] }}">{{ $t['name'] }}@if($t['open_order']) <span class="badge bg-warning text-dark ms-1">{{ __('Open order') }}</span>@endif</label>
                                     </div>
                                 @empty
                                     <p class="text-muted small mb-0">{{ __('No tables assigned to this shift.') }}</p>
@@ -333,71 +334,11 @@
         </div>
     </div>
     <script>
-        // Load the selected waiter's tables when the "To waiter" dropdown
-        // changes; back to "Select shift" restores this shift's own list.
-        (function () {
-            var listEl = document.getElementById('transferTablesList');
-            var captionEl = document.getElementById('transferTablesCaption');
-            var selectEl = document.getElementById('transferToShift');
-            if (!listEl || !selectEl) { return; }
-            var initialHtml = listEl.innerHTML;
-            function esc(s) {
-                var el = document.createElement('textarea');
-                el.textContent = (s === null || s === undefined) ? '' : String(s);
-                return el.innerHTML;
-            }
-            selectEl.addEventListener('change', function () {
-                var shiftId = this.value;
-                if (!shiftId) {
-                    listEl.innerHTML = initialHtml;
-                    if (captionEl) { captionEl.textContent = ''; }
-                    delete selectEl.dataset.loadedShift;
-                    return;
-                }
-                listEl.innerHTML = '<p class="text-muted small mb-0">{{ __('Loading...') }}</p>';
-                fetch('{{ url('pos-shift') }}/' + shiftId + '/assigned-tables', { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
-                    .then(function (r) { return r.json(); })
-                    .then(function (res) {
-                        if (res.error) {
-                            listEl.innerHTML = '<p class="text-danger small mb-0">' + esc(res.error) + '</p>';
-                            delete selectEl.dataset.loadedShift;
-                            return;
-                        }
-                        // The list now shows the other waiter's tables, so
-                        // Transfer (on submit) moves them TO this shift.
-                        selectEl.dataset.loadedShift = shiftId;
-                        if (captionEl) { captionEl.textContent = '{{ __('Tables of') }} ' + (res.shift_label || '') + ' — {{ __('Ticked tables will move to this shift.') }}'; }
-                        if (!res.tables || res.tables.length === 0) {
-                            listEl.innerHTML = '<p class="text-muted small mb-0">{{ __('No tables assigned to this shift.') }}</p>';
-                            return;
-                        }
-                        var html = '';
-                        res.tables.forEach(function (t) {
-                            html += '<div class="form-check"><input class="form-check-input" type="checkbox" name="table_ids[]" value="' + t.id + '" id="transfer_tbl_' + t.id + '"><label class="form-check-label" for="transfer_tbl_' + t.id + '">' + esc(t.name) + '</label></div>';
-                        });
-                        listEl.innerHTML = html;
-                    })
-                    .catch(function () {
-                        listEl.innerHTML = '<p class="text-danger small mb-0">{{ __('pos.error') }}</p>';
-                        delete selectEl.dataset.loadedShift;
-                    });
-            });
-        })();
         document.getElementById('transfer-tables-form') && document.getElementById('transfer-tables-form').addEventListener('submit', function(e) {
             e.preventDefault();
             var form = this;
             var data = new FormData(form);
-            // When the list shows another waiter's tables, Transfer moves the
-            // ticked tables FROM that waiter TO this shift (reverse of the
-            // default direction). Without this swap the submit would silently
-            // do nothing: the endpoint would look for the tables on this
-            // shift, find none, and report success anyway.
-            var loadedShiftId = document.getElementById('transferToShift').dataset.loadedShift;
-            if (loadedShiftId) {
-                var currentShiftId = data.get('from_shift_id');
-                data.set('from_shift_id', loadedShiftId);
-                data.set('to_shift_id', currentShiftId);
-            }
+            // Ticked tables (and their open orders) move FROM this shift TO the chosen waiter.
             var tableIds = [];
             form.querySelectorAll('input[name="table_ids[]"]:checked').forEach(function(cb) { tableIds.push(cb.value); });
             if (tableIds.length === 0) {

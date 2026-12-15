@@ -418,6 +418,11 @@ class PosShiftController extends Controller
                 ->with('error', __('This shift is already closed.'));
         }
 
+        $closeBlocked = app(\App\Services\PosShiftOpenTablesService::class)->closeBlockedReason($pos_shift);
+        if ($closeBlocked !== null) {
+            return redirect()->route('pos-shift.show', $pos_shift)->with('error', $closeBlocked);
+        }
+
         $pos_shift->load(['branch', 'user', 'cashDrops', 'cashIns']);
         $metrics = app(PosShiftReportService::class)->buildShiftMetrics($pos_shift, \Auth::user()->creatorId());
 
@@ -450,6 +455,13 @@ class PosShiftController extends Controller
         ], [
             'closing_balance.min' => __('Closing balance must be zero or positive (physical cash counted in the drawer).'),
         ]);
+
+        // Closing with unpaid table orders hid those orders from the table
+        // screen (it only shows orders of open shifts) and freed the tables.
+        $closeBlocked = app(\App\Services\PosShiftOpenTablesService::class)->closeBlockedReason($pos_shift);
+        if ($closeBlocked !== null) {
+            return redirect()->route('pos-shift.show', $pos_shift)->with('error', $closeBlocked);
+        }
 
         $posIds = app(PosShiftReportService::class)->resolveShiftPosIds($pos_shift, \Auth::user()->creatorId());
         $paidPosIds = Pos::whereIn('id', $posIds)->whereHas('posPayments')->pluck('id');
@@ -516,7 +528,12 @@ class PosShiftController extends Controller
             ->where('status', PosShift::STATUS_OPEN)
             ->get();
 
+        $notClosed = [];
         foreach ($openShifts as $pos_shift) {
+            if (app(\App\Services\PosShiftOpenTablesService::class)->closeBlockedReason($pos_shift) !== null) {
+                $notClosed[] = ($pos_shift->user ? $pos_shift->user->name : __('Shift')) . ' #' . $pos_shift->id;
+                continue;
+            }
             $posIds = Pos::where('shift_id', $pos_shift->id)->pluck('id');
             $salesTotal = PosPayment::whereIn('pos_id', $posIds)->where(function ($q) { $q->whereNull('payment_method')->orWhere('payment_method', '!=', \App\Models\PosPayment::METHOD_INTERNAL); })->sum('amount');
             $cashTotal = (float) PosPayment::whereIn('pos_id', $posIds)->where(function ($q) {
@@ -547,6 +564,10 @@ class PosShiftController extends Controller
             PosAuditLogService::log(PosAuditLog::ACTION_CLOSE_SHIFT, 'pos_shift', (int) $pos_shift->id, __('Shift closed (EOD)'), ['branch_id' => $pos_shift->branch_id, 'closing_balance' => $closingBalance, 'difference' => $difference]);
             $this->releaseShiftTables($pos_shift);
             \App\Services\ShiftEndLowStockReportService::sendForShift($pos_shift);
+        }
+
+        if ($notClosed !== []) {
+            return redirect()->route('report.pos.eod', ['date' => $date])->with('error', __('These shifts were not closed because they still have open tables with unpaid or unsent orders: :shifts. Receive payment or transfer the tables, then close them.', ['shifts' => implode(', ', $notClosed)]));
         }
 
         return redirect()->route('report.pos.eod', ['date' => $date])->with('success', __('All open shifts have been closed.'));
@@ -595,12 +616,7 @@ class PosShiftController extends Controller
         if (\Auth::user()->can('pos restaurant waiter') && !\Auth::user()->can('pos restaurant full') && !\Auth::user()->can('pos restaurant manager')) {
             return response()->json(['error' => __('Only Cashier or Manager can transfer tables.')], 403);
         }
-        $tables = PosTableAssignment::where('shift_id', $pos_shift->id)
-            ->whereNull('unassigned_at')
-            ->with('table')
-            ->get()
-            ->map(fn ($a) => ['id' => $a->table_id, 'name' => $a->table ? $a->table->name : '-'])
-            ->values();
+        $tables = app(\App\Services\PosShiftOpenTablesService::class)->transferableTables($pos_shift);
         return response()->json([
             'shift_label' => ($pos_shift->user ? $pos_shift->user->name : __('Shift')) . ' #' . $pos_shift->id,
             'tables' => $tables,
@@ -635,21 +651,13 @@ class PosShiftController extends Controller
         if ($fromShift->status !== PosShift::STATUS_OPEN || $toShift->status !== PosShift::STATUS_OPEN) {
             return response()->json(['error' => __('Both shifts must be open.')], 422);
         }
-        $tableIds = array_unique((array) $request->table_ids);
-        foreach ($tableIds as $tableId) {
-            PosTableAssignment::where('shift_id', $fromShift->id)->where('table_id', $tableId)->whereNull('unassigned_at')->update(['unassigned_at' => now()]);
-            $exists = PosTableAssignment::where('shift_id', $toShift->id)->where('table_id', $tableId)->whereNull('unassigned_at')->exists();
-            if (!$exists) {
-                $a = new PosTableAssignment();
-                $a->shift_id = $toShift->id;
-                $a->table_id = $tableId;
-                $a->user_id = $toShift->user_id;
-                $a->assigned_at = now();
-                $a->created_by = \Auth::user()->creatorId();
-                $a->save();
-            }
+        if ((int) $fromShift->id === (int) $toShift->id) {
+            return response()->json(['error' => __('pos.from_and_to_must_differ')], 422);
         }
-        return response()->json(['success' => true, 'message' => __('Tables transferred successfully.')]);
+        $tableIds = array_values(array_unique(array_map('intval', (array) $request->table_ids)));
+        $moved = app(\App\Services\PosShiftOpenTablesService::class)->transfer($fromShift, $toShift, $tableIds);
+        PosAuditLogService::log('transfer_tables', 'pos_shift', (int) $fromShift->id, __('Tables transferred'), ['from_shift_id' => $fromShift->id, 'to_shift_id' => $toShift->id, 'table_ids' => $tableIds, 'orders_moved' => $moved]);
+        return response()->json(['success' => true, 'message' => __('Tables transferred successfully.'), 'orders_moved' => $moved]);
     }
 
     /**
