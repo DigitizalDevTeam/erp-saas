@@ -26,6 +26,9 @@ class PosRestaurantRoleService
     /** Permission: view all sales, shifts, reports, EOD */
     public const PERMISSION_MANAGER = 'pos restaurant manager';
 
+    /** Permission: void sent POS items, and approve a cashier's void with PIN/password */
+    public const PERMISSION_VOID = 'pos void items';
+
     /** Permission: POS Production only (Kitchen/Bar – view orders, update line status) */
     public const PERMISSION_POS_PRODUCTION = 'manage pos production';
 
@@ -44,6 +47,7 @@ class PosRestaurantRoleService
             self::PERMISSION_WAITER,
             self::PERMISSION_MANAGER,
             self::PERMISSION_POS_PRODUCTION,
+            self::PERMISSION_VOID,
         ];
     }
 
@@ -74,7 +78,7 @@ class PosRestaurantRoleService
         $roleConfig = [
             self::ROLE_CASHIER => [self::PERMISSION_CASHIER, 'show pos dashboard'],
             self::ROLE_WAITER  => [self::PERMISSION_WAITER, 'show pos dashboard'],
-            self::ROLE_MANAGER => [self::PERMISSION_MANAGER, 'show pos dashboard'],
+            self::ROLE_MANAGER => [self::PERMISSION_MANAGER, self::PERMISSION_VOID, 'show pos dashboard'],
             self::ROLE_BAR     => [self::PERMISSION_POS_PRODUCTION, 'show pos dashboard'],
             self::ROLE_KITCHEN => [self::PERMISSION_POS_PRODUCTION, 'show pos dashboard'],
         ];

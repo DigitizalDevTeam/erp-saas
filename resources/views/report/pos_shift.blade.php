@@ -276,6 +276,7 @@
                                 <th>{{ __('Reason') }}</th>
                                 <th>{{ __('Voided at') }}</th>
                                 <th>{{ __('By') }}</th>
+                                <th>{{ __('Approved by') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -288,6 +289,7 @@
                                     <td>{{ $line->void_reason ?: '—' }}</td>
                                     <td>{{ $line->voided_at ? $line->voided_at->format('Y-m-d H:i') : '—' }}</td>
                                     <td>{{ $line->voidedByUser ? $line->voidedByUser->name : '—' }}</td>
+                                    <td>{{ $line->voidApprovedByUser ? $line->voidApprovedByUser->name : '—' }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

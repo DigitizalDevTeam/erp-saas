@@ -274,9 +274,14 @@ class DocumentVoidService
         });
     }
 
-    public static function logPosLineVoid(int $lineId, int $posId, string $posNumber, ?string $reason = null, ?int $warehouseId = null): DocumentVoidLog
+    public static function logPosLineVoid(int $lineId, int $posId, string $posNumber, ?string $reason = null, ?int $warehouseId = null, ?\App\Models\User $approvedBy = null): DocumentVoidLog
     {
         $user = Auth::user();
+        $meta = ['pos_id' => $posId];
+        if ($approvedBy) {
+            $meta['approved_by'] = (int) $approvedBy->id;
+            $meta['approved_by_name'] = (string) $approvedBy->name;
+        }
 
         return DocumentVoidLog::create([
             'created_by' => $user ? $user->creatorId() : 0,
@@ -288,7 +293,7 @@ class DocumentVoidService
             'warehouse_id' => $warehouseId,
             'stock_restored' => false,
             'accounting_note_created' => false,
-            'meta' => ['pos_id' => $posId],
+            'meta' => $meta,
         ]);
     }
 

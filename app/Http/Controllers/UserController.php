@@ -469,6 +469,9 @@ class UserController extends Controller
 
                 $user->fill($input);
                 $user->warehouse_id = $defaultWarehouseId;
+                if ($request->has('pos_void_blocked') && \Illuminate\Support\Facades\Schema::hasColumn('users', 'pos_void_blocked')) {
+                    $user->pos_void_blocked = $request->boolean('pos_void_blocked');
+                }
                 $user->save();
                 $existingCompanyIds = DB::table('company_user')->where('user_id', $user->id)->pluck('company_id')->map(fn ($cid) => (int) $cid)->all();
                 if (empty($existingCompanyIds)) {

@@ -4342,8 +4342,9 @@ class PosController extends Controller
             return $pinCheck;
         }
         $actor = $pinCheck;
-        if (! PosAuditLogService::authorizeVoidRestaurantLine($request, $actor)) {
-            if (PosAuditLogService::canVoidRestaurantLine($actor) && ! PosAuditLogService::canVoidRestaurantLineDirectly($actor)) {
+        $approver = PosAuditLogService::voidApprover($request, $actor);
+        if (! $approver) {
+            if (PosAuditLogService::canVoidRestaurantLine($actor) && ! PosAuditLogService::canVoidPosItems($actor)) {
                 return response()->json(['error' => __('pos.void_password_invalid')], 403);
             }
 
@@ -4388,19 +4389,24 @@ class PosController extends Controller
         $posProduct->voided_at = now();
         $posProduct->void_reason = $request->reason;
         $posProduct->voided_by = $actor->id;
+        if ((int) $approver->id !== (int) $actor->id && \Illuminate\Support\Facades\Schema::hasColumn('pos_products', 'void_approved_by')) {
+            $posProduct->void_approved_by = $approver->id;
+        }
         $posProduct->save();
         PosAuditLogService::log(
             PosAuditLog::ACTION_VOID_LINE,
             'pos_product',
             (int) $posProduct->id,
             __('Line voided: :reason', ['reason' => $request->reason]),
-            ['pos_id' => $pos->id, 'line_id' => $posProduct->id]
+            ['pos_id' => $pos->id, 'line_id' => $posProduct->id, 'voided_by' => $actor->id, 'approved_by' => $approver->id, 'approved_by_name' => $approver->name]
         );
         DocumentVoidService::logPosLineVoid(
             (int) $posProduct->id,
             (int) $pos->id,
             Auth::user()->posNumberFormat($pos->pos_id, $pos->document_type ?? null),
-            $request->reason
+            $request->reason,
+            null,
+            (int) $approver->id !== (int) $actor->id ? $approver : null
         );
 
         return response()->json(['success' => true, 'message' => __('Line voided.')]);
@@ -6457,7 +6463,7 @@ class PosController extends Controller
         $userOpenShift = $userOpenShifts->first();
         $canShowPayButton = $user->can('pos restaurant full') || $user->can('pos restaurant manager') || $user->can('pos restaurant cashier') || $user->can('manage pos');
         $canShowVoid = $user->canManagePos();
-        $canVoidDirectly = PosAuditLogService::canVoidRestaurantLineDirectly($user);
+        $canVoidDirectly = PosAuditLogService::canVoidPosItems($user);
         $canDeleteSent = PosAuditLogService::canDeleteSentRestaurantLines($user);
         $posDefaultPrepMinutes = (int) (Utility::getValByName('pos_default_prep_minutes') ?: 15);
         if ($posDefaultPrepMinutes < 1) {

@@ -57,13 +57,31 @@ class PosAuditLogService
     }
 
     /**
-     * Verify Manager/Admin account password or Manager/Admin POS PIN for the company.
+     * Who may void sent POS items, and approve a cashier's void with their
+     * PIN or password: the company login, or a user whose role has
+     * "pos void items" and who is not blocked from voiding on their user.
      */
-    public static function verifyManagerAdminOrPosPassword(Request $request, int $creatorId): bool
+    public static function canVoidPosItems(User $user): bool
+    {
+        if (in_array($user->type, ['company', 'super admin'], true)) {
+            return true;
+        }
+        if ((bool) ($user->pos_void_blocked ?? false)) {
+            return false;
+        }
+
+        return $user->can(PosRestaurantRoleService::PERMISSION_VOID);
+    }
+
+    /**
+     * The user whose account password or POS PIN was entered as
+     * manager_password, if that user may approve voids; otherwise null.
+     */
+    public static function findVoidApprover(Request $request, int $creatorId): ?User
     {
         $password = $request->input('manager_password');
         if ($password === null || $password === '') {
-            return false;
+            return null;
         }
 
         $pinCandidate = preg_replace('/\D/', '', (string) $password);
@@ -78,33 +96,51 @@ class PosAuditLogService
             ->get();
 
         foreach ($authorizers as $user) {
-            if (! self::canVoidRestaurantLineDirectly($user)) {
+            if (! self::canVoidPosItems($user)) {
                 continue;
             }
-            if (! empty($user->password) && Hash::check((string) $password, (string) $user->password)) {
-                return true;
-            }
             if ($pinCandidate !== '' && ! empty($user->pos_pin) && (string) $user->pos_pin === (string) $pinCandidate) {
-                return true;
+                return $user;
+            }
+            if (! empty($user->password) && Hash::check((string) $password, (string) $user->password)) {
+                return $user;
             }
         }
 
-        return false;
+        return null;
     }
 
     /**
-     * Authorize void: managers/admins pass immediately; others need a valid manager/admin/POS password.
+     * Verify the account password or POS PIN of a user who may approve voids.
+     */
+    public static function verifyManagerAdminOrPosPassword(Request $request, int $creatorId): bool
+    {
+        return self::findVoidApprover($request, $creatorId) !== null;
+    }
+
+    /**
+     * Who authorizes this void: the actor when they may void, else the
+     * user whose PIN/password was entered. Null means refuse.
+     */
+    public static function voidApprover(Request $request, User $actor): ?User
+    {
+        if (! self::canVoidRestaurantLine($actor)) {
+            return null;
+        }
+        if (self::canVoidPosItems($actor)) {
+            return $actor;
+        }
+
+        return self::findVoidApprover($request, (int) $actor->creatorId());
+    }
+
+    /**
+     * Authorize void: users with the void permission pass immediately;
+     * others need the PIN or password of a user who has it.
      */
     public static function authorizeVoidRestaurantLine(Request $request, User $actor): bool
     {
-        if (! self::canVoidRestaurantLine($actor)) {
-            return false;
-        }
-        if (self::canVoidRestaurantLineDirectly($actor)) {
-            return true;
-        }
-
-        return self::verifyManagerAdminOrPosPassword($request, (int) $actor->creatorId());
+        return self::voidApprover($request, $actor) !== null;
     }
 
     /**

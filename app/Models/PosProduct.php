@@ -122,6 +122,12 @@ class PosProduct extends Model
         return $this->belongsTo(User::class, 'voided_by', 'id');
     }
 
+    /** Whose PIN or password approved the void (null when the voider could void alone). */
+    public function voidApprovedByUser()
+    {
+        return $this->belongsTo(User::class, 'void_approved_by', 'id');
+    }
+
     public function getProductNameAttribute(): string
     {
         $p = $this->product;

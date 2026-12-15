@@ -236,7 +236,7 @@ class PosShiftReportService
         $expectedCash = (float) ($shift->opening_balance ?? 0) + $cashTotal + $cashInsTotal - $cashDropsTotal - $cashOutExpensesTotal;
         $voidedLines = PosProduct::whereIn('pos_id', $posIds)
             ->whereNotNull('voided_at')
-            ->with(['product', 'pos', 'voidedByUser'])
+            ->with(['product', 'pos', 'voidedByUser', 'voidApprovedByUser'])
             ->orderBy('voided_at')
             ->get();
 
@@ -614,7 +614,7 @@ class PosShiftReportService
         $voidedCount = PosProduct::whereIn('pos_id', $posIds)->whereNotNull('voided_at')->count();
         $voidedLines = PosProduct::whereIn('pos_id', $posIds)
             ->whereNotNull('voided_at')
-            ->with(['product', 'pos', 'voidedByUser'])
+            ->with(['product', 'pos', 'voidedByUser', 'voidApprovedByUser'])
             ->orderByDesc('voided_at')
             ->limit(200)
             ->get();

@@ -52,6 +52,16 @@
                 <small class="invalid-feedback d-block"><strong class="text-danger">{{ $message }}</strong></small>
                 @enderror
             </div>
+            @if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'pos_void_blocked'))
+            <div class="form-group col-md-6">
+                {{ Form::label('pos_void_blocked', __('Block POS voids'), ['class' => 'form-label d-block']) }}
+                <input type="hidden" name="pos_void_blocked" value="0">
+                <div class="form-check form-switch mt-1">
+                    <input class="form-check-input" type="checkbox" name="pos_void_blocked" id="pos_void_blocked" value="1" {{ old('pos_void_blocked', $user->pos_void_blocked ?? 0) ? 'checked' : '' }}>
+                    <label class="form-check-label" for="pos_void_blocked">{{ __('This user cannot void POS items or approve voids, even if their role allows it.') }}</label>
+                </div>
+            </div>
+            @endif
             <div class="form-group col-md-6">
                 {{ Form::label('default_warehouse_id', __('Default Warehouse'), ['class' => 'form-label']) }}
                 <select name="default_warehouse_id" id="default_warehouse_id" class="form-control">

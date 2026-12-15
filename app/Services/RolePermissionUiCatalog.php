@@ -273,6 +273,7 @@ class RolePermissionUiCatalog
             'pos restaurant full' => 'POS Restaurant Full',
             'pos restaurant waiter' => 'POS Restaurant Waiter',
             'pos restaurant manager' => 'POS Restaurant Manager',
+            'pos void items' => 'Void POS items (and approve cashier voids)',
             'reject invoice authorization' => 'Reject Invoice Authorization',
         ];
     }
@@ -290,6 +291,7 @@ class RolePermissionUiCatalog
             'pos restaurant full' => 'pos',
             'pos restaurant waiter' => 'pos',
             'pos restaurant manager' => 'pos',
+            'pos void items' => 'pos',
             'reject invoice authorization' => 'account',
         ];
     }
