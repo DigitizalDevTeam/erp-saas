@@ -96,7 +96,13 @@ class NightAuditOrchestratorService
         }
 
         $count = 0;
+        $openTables = app(PosShiftOpenTablesService::class);
         foreach ($query->get() as $shift) {
+            // A shift with unpaid tables stays open: closing it would hide
+            // those orders from the table screen (only open shifts show).
+            if ($openTables->closeBlockedReason($shift) !== null) {
+                continue;
+            }
             $posIds = Pos::where('shift_id', $shift->id)->pluck('id');
             $salesTotal = (float) PosPayment::whereIn('pos_id', $posIds)->where(function ($q) { $q->whereNull('payment_method')->orWhere('payment_method', '!=', \App\Models\PosPayment::METHOD_INTERNAL); })->sum('amount');
             $cashTotal = (float) PosPayment::whereIn('pos_id', $posIds)

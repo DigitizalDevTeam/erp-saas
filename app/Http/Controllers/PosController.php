@@ -351,6 +351,50 @@ class PosController extends Controller
      *
      * @param  array<string|int, mixed>  $sessionItems
      */
+    /**
+     * Unsent items on a table (or an existing takeaway/delivery order)
+     * block payment. The payment saves only sent lines and then clears the
+     * cart, so an unsent item was shown and charged but never recorded
+     * (Hoya Hoya table 24, 2026-12-15: card 7,990, receipt 7,810).
+     */
+    protected function unsentItemsBlockPaymentMessage(int $tableId, int $shiftId, int $posId = 0): ?string
+    {
+        $carts = session()->get('pos_restaurant_cart', []);
+        if (! is_array($carts)) {
+            return null;
+        }
+        // Only when an already-sent, unpaid order would be paid: a brand-new
+        // order paid straight from the cart is created from that cart.
+        $openOrder = function () {
+            return Pos::where('created_by', Auth::user()->creatorId())
+                ->whereNull('cancelled_at')
+                ->whereDoesntHave('posPayments')
+                ->whereHas('items');
+        };
+        $keys = [];
+        if ($tableId > 0 && $shiftId > 0 && $openOrder()->where('table_id', $tableId)->where('shift_id', $shiftId)->exists()) {
+            $keys[] = $tableId . '_' . $shiftId;
+        }
+        if ($posId > 0 && $openOrder()->where('id', $posId)->exists()) {
+            $keys[] = 'pos_' . $posId;
+        }
+        $names = [];
+        foreach ($keys as $key) {
+            foreach ((array) ($carts[$key] ?? []) as $raw) {
+                $v = (array) $raw;
+                if ((int) ($v['line_id'] ?? $v['pos_line_id'] ?? 0) > 0) {
+                    continue; // already sent
+                }
+                $names[] = ((float) ($v['quantity'] ?? 1)) . 'x ' . ($v['name'] ?? __('Product'));
+            }
+        }
+        if ($names === []) {
+            return null;
+        }
+
+        return __('These items were not sent yet: :items. Send them (or remove them) before taking payment, so the receipt matches what is charged.', ['items' => implode(', ', $names)]);
+    }
+
     protected function appendUnsentSessionItems(array &$cart, array $sessionItems): void
     {
         $savedLineIds = [];
@@ -1624,6 +1668,13 @@ class PosController extends Controller
         // Restaurant: when paying a table order, load cart from existing Pos if session cart is empty
         $tableId = (int) $request->get('pos_table_id');
         $shiftId = (int) $request->get('pos_shift_id');
+        if (Auth::user()->canManagePos() && ($unsentMsg = $this->unsentItemsBlockPaymentMessage($tableId, $shiftId, (int) $request->get('pos_id')))) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['error' => $unsentMsg], 422);
+            }
+
+            return redirect()->back()->with('error', $unsentMsg);
+        }
         if (Auth::user()->canManagePos() && $tableId && $shiftId && (empty($sess) || !is_array($sess) || count($sess) === 0)) {
             $creatorId = Auth::user()->creatorId();
             $pos = Pos::where('table_id', $tableId)
@@ -2435,6 +2486,9 @@ class PosController extends Controller
             }
             $orderType = $request->get('pos_order_type');
             $posIdParam = (int) $request->get('pos_id');
+            if ($unsentMsg = $this->unsentItemsBlockPaymentMessage($tableId, $shiftId, $posIdParam)) {
+                return response()->json(['code' => 422, 'error' => $unsentMsg], 422);
+            }
             if (($tableId && $shiftId) && (empty($sales) || !is_array($sales) || count($sales) === 0)) {
                 $existingPosQuery = Pos::where('created_by', $user_id)
                     ->whereNull('cancelled_at')
@@ -6168,6 +6222,15 @@ class PosController extends Controller
             }
             return redirect()->back()->with('error', __('pos.open_shift_required_to_add_closing'));
         }
+        // Same rule as POS Shifts > Close: unpaid tables must be paid or
+        // transferred first, or their orders vanish from the table screen.
+        $closeBlocked = app(\App\Services\PosShiftOpenTablesService::class)->closeBlockedReason($userOpenShift);
+        if ($closeBlocked !== null) {
+            if (request()->ajax() || request()->wantsJson()) {
+                return response()->json(['error' => $closeBlocked], 422);
+            }
+            return redirect()->back()->with('error', $closeBlocked);
+        }
         $userOpenShift->load(['branch', 'user']);
         $metrics = app(\App\Services\PosShiftReportService::class)->buildShiftMetrics($userOpenShift, \Auth::user()->creatorId());
         $expectedCash = (float) ($metrics['expectedCash'] ?? 0);
@@ -6193,6 +6256,10 @@ class PosController extends Controller
             : \App\Models\PosShift::where('user_id', $userId)->where('status', \App\Models\PosShift::STATUS_OPEN)->where('created_by', \Auth::user()->creatorId())->orderBy('opened_at', 'desc')->first();
         if (!$shift) {
             return redirect()->route('pos.dashboard')->with('error', __('pos.open_shift_required_to_add_closing'));
+        }
+        $closeBlocked = app(\App\Services\PosShiftOpenTablesService::class)->closeBlockedReason($shift);
+        if ($closeBlocked !== null) {
+            return redirect()->back()->withInput()->with('error', $closeBlocked);
         }
 
         $posIds = Pos::where('shift_id', $shift->id)->pluck('id');

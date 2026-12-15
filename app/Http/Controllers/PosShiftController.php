@@ -655,7 +655,11 @@ class PosShiftController extends Controller
             return response()->json(['error' => __('pos.from_and_to_must_differ')], 422);
         }
         $tableIds = array_values(array_unique(array_map('intval', (array) $request->table_ids)));
-        $moved = app(\App\Services\PosShiftOpenTablesService::class)->transfer($fromShift, $toShift, $tableIds);
+        try {
+            $moved = app(\App\Services\PosShiftOpenTablesService::class)->transfer($fromShift, $toShift, $tableIds);
+        } catch (\RuntimeException $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
+        }
         PosAuditLogService::log('transfer_tables', 'pos_shift', (int) $fromShift->id, __('Tables transferred'), ['from_shift_id' => $fromShift->id, 'to_shift_id' => $toShift->id, 'table_ids' => $tableIds, 'orders_moved' => $moved]);
         return response()->json(['success' => true, 'message' => __('Tables transferred successfully.'), 'orders_moved' => $moved]);
     }

@@ -60,9 +60,18 @@ class PosShiftOpenTablesService
         return DB::table(RestaurantCartDraftStore::TABLE)
             ->where('created_by', (int) $shift->created_by)
             ->where('cart_key', 'like', '%' . $suffix)
-            ->pluck('cart_key')
-            ->map(function ($key) use ($suffix) {
-                $tableId = substr((string) $key, 0, -strlen($suffix));
+            ->get(['cart_key', 'items'])
+            ->map(function ($row) use ($suffix) {
+                // An empty draft holds nothing to send: it must not block.
+                $items = json_decode((string) $row->items, true);
+                if (! is_array($items) || $items === []) {
+                    return null;
+                }
+                $key = (string) $row->cart_key;
+                if (substr($key, -strlen($suffix)) !== $suffix) {
+                    return null;
+                }
+                $tableId = substr($key, 0, -strlen($suffix));
 
                 return ctype_digit($tableId) ? (int) $tableId : null;
             })
@@ -137,6 +146,15 @@ class PosShiftOpenTablesService
     public function transfer(PosShift $from, PosShift $to, array $tableIds): int
     {
         $tableIds = array_values(array_unique(array_map('intval', $tableIds)));
+
+        // Both shifts holding unsent items for the same table cannot be
+        // merged safely (items are keyed by product), and leaving the old
+        // draft behind would block the old shift from ever closing.
+        $conflicts = array_values(array_intersect($tableIds, $this->tablesWithUnsentItems($from), $this->tablesWithUnsentItems($to)));
+        if ($conflicts !== []) {
+            $names = PosTable::whereIn('id', $conflicts)->orderBy('name')->pluck('name')->implode(', ');
+            throw new \RuntimeException(__('Both waiters have unsent items on table(s) :tables. Send or remove them on one side first, then transfer.', ['tables' => $names]));
+        }
 
         return DB::transaction(function () use ($from, $to, $tableIds) {
             $movedOrders = 0;
