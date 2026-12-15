@@ -215,6 +215,9 @@
                                         <input class="form-check-input" type="checkbox" name="inss_employer_pays_all" id="inss_employer_pays_all" value="1" {{ old('inss_employer_pays_all', 0) ? 'checked' : '' }}>
                                         <label class="form-check-label" for="inss_employer_pays_all">{{ __('Enable to make company pay 3% employee share for this employee.') }}</label>
                                     </div>
+                                    @if (\App\Services\PayrollTaxService::companySettingPaysEmployeeInss((int) \Auth::user()->creatorId()))
+                                        <small class="text-info d-block mt-1">{{ __('Not needed: the company setting (System Settings › Payroll accounting) already makes the company pay INSS 3% for every employee.') }}</small>
+                                    @endif
                                 </div>
                             </div>
                         </div>

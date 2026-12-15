@@ -1012,6 +1012,9 @@
                                 </div>
                                 @php
                                     $payrollLiabAccounts = \App\Support\PayrollChartAccountOptions::listLiabilitiesForCurrentUser(__('Select liability account'));
+                                    $payrollExpenseAccounts = \App\Support\PayrollChartAccountOptions::listForCurrentUser(__('Select expense account'));
+                                    // Pre-select the standard account when none was chosen yet.
+                                    $payrollAccounts = \App\Services\PayrollAccountingService::resolveAccounts((int) \Auth::user()->creatorId());
                                 @endphp
                                 <div class="form-group col-md-12">
                                     <h6 class="mt-2 mb-1">{{ __('Payroll accounting (HRM + Account plans)') }}</h6>
@@ -1042,19 +1045,27 @@
                                         $setting['payroll_tax_burden_mode'] ?? 'worker_pays',
                                         ['class' => 'form-control selectric'],
                                     ) }}
-                                    <small class="text-muted d-block mt-1">{{ __('Use this to choose statutory burden policy per company. IRPC remains part of fiscal closing setup.') }}</small>
+                                    <small class="text-muted d-block mt-1">{{ __('This is the main setting for every employee. The "Company pays employee INSS 3%" switch on an employee only matters when this is "Worker pays".') }}</small>
                                 </div>
                                 <div class="form-group col-md-4">
                                     {{ Form::label('payroll_irps_liability_account', __('IRPS liability account'), ['class' => 'form-label']) }}
-                                    {{ Form::select('payroll_irps_liability_account', $payrollLiabAccounts, $setting['payroll_irps_liability_account'] ?? '', ['class' => 'form-control selectric']) }}
+                                    {{ Form::select('payroll_irps_liability_account', $payrollLiabAccounts, ($setting['payroll_irps_liability_account'] ?? '') ?: ($payrollAccounts['irps'] ?: ''), ['class' => 'form-control selectric']) }}
                                 </div>
                                 <div class="form-group col-md-4">
-                                    {{ Form::label('payroll_inss_employee_liability_account', __('INSS (employee) liability account'), ['class' => 'form-label']) }}
-                                    {{ Form::select('payroll_inss_employee_liability_account', $payrollLiabAccounts, $setting['payroll_inss_employee_liability_account'] ?? '', ['class' => 'form-control selectric']) }}
+                                    {{ Form::label('payroll_inss_employee_liability_account', __('INSS liability account'), ['class' => 'form-label']) }}
+                                    {{ Form::select('payroll_inss_employee_liability_account', $payrollLiabAccounts, ($setting['payroll_inss_employee_liability_account'] ?? '') ?: ($payrollAccounts['inss'] ?: ''), ['class' => 'form-control selectric']) }}
                                 </div>
                                 <div class="form-group col-md-4">
                                     {{ Form::label('payroll_salaries_payable_account', __('Salaries payable account'), ['class' => 'form-label']) }}
-                                    {{ Form::select('payroll_salaries_payable_account', $payrollLiabAccounts, $setting['payroll_salaries_payable_account'] ?? '', ['class' => 'form-control selectric']) }}
+                                    {{ Form::select('payroll_salaries_payable_account', $payrollLiabAccounts, ($setting['payroll_salaries_payable_account'] ?? '') ?: ($payrollAccounts['payable'] ?: ''), ['class' => 'form-control selectric']) }}
+                                </div>
+                                <div class="form-group col-md-4">
+                                    {{ Form::label('payroll_employer_charges_account', __('Company payroll charges expense account'), ['class' => 'form-label']) }}
+                                    {{ Form::select('payroll_employer_charges_account', $payrollExpenseAccounts, ($setting['payroll_employer_charges_account'] ?? '') ?: ($payrollAccounts['employer_expense'] ?: ''), ['class' => 'form-control selectric']) }}
+                                    <small class="text-muted d-block mt-1">{{ __('Expense for the INSS and IRPS the company pays (usually 623 Payroll Charges).') }}</small>
+                                </div>
+                                <div class="form-group col-md-8">
+                                    <small class="text-muted d-block mt-4">{{ __('Empty accounts are filled with the standard codes: IRPS 4421, INSS 449, salaries payable 4622, payroll charges 623. Save to keep them.') }}</small>
                                 </div>
                                 <div class="form-group col-md-6">
                                     {{ Form::label('expense_prefix', __('Expense Prefix'), ['class' => 'form-label']) }}

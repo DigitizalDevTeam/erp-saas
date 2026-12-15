@@ -210,6 +210,55 @@ class PayrollIrpsFixTest extends TestCase
         $this->assertSame(3500.0, (float) $payslip->inss_employer_amount);
         $this->assertSame(0.0, (float) $payslip->irps_amount);
         $this->assertSame(50000.0, (float) $payslip->net_payble);
+
+        // The IRPS the company pays is still worked out and kept apart.
+        $this->assertSame(5225.0, (float) $payslip->irps_company_amount);
+
+        $paid = PayrollTaxService::companyContributions($payslip);
+        $this->assertSame(2000.0, $paid['inss_company']);
+        $this->assertSame(1500.0, $paid['inss_employee_by_company']);
+        $this->assertSame(5225.0, $paid['irps_by_company']);
+        $this->assertSame(8725.0, $paid['total']);
+        $this->assertTrue(PayrollTaxService::companySettingPaysEmployeeInss(3));
+    }
+
+    public function test_worker_pays_mode_shows_only_the_company_4_percent(): void
+    {
+        $payslip = PaySlip::findOrFail(1);
+        PayrollTaxService::recalculatePayslip($payslip, Employee::findOrFail(1));
+        $payslip->save();
+
+        $this->assertSame(0.0, (float) $payslip->irps_company_amount);
+        $paid = PayrollTaxService::companyContributions($payslip);
+        $this->assertSame(2000.0, $paid['inss_company']);
+        $this->assertSame(0.0, $paid['inss_employee_by_company']);
+        $this->assertSame(0.0, $paid['irps_by_company']);
+        $this->assertSame(2000.0, $paid['total']);
+        $this->assertFalse(PayrollTaxService::companySettingPaysEmployeeInss(1));
+    }
+
+    public function test_payroll_accounts_default_to_standard_codes_unless_chosen(): void
+    {
+        DB::table('chart_of_accounts')->insert([
+            ['id' => 41, 'code' => '4421', 'name' => 'Employment Income', 'created_by' => 4],
+            ['id' => 42, 'code' => '449', 'name' => 'INSS', 'created_by' => 4],
+            ['id' => 43, 'code' => '4622', 'name' => 'Remunerations Payable', 'created_by' => 4],
+            ['id' => 44, 'code' => '623', 'name' => 'Payroll Charges', 'created_by' => 4],
+            ['id' => 45, 'code' => '4912', 'name' => 'Salaries & Wages Payable', 'created_by' => 4],
+            // Another company's account with the same code is never used.
+            ['id' => 51, 'code' => '4421', 'name' => 'Employment Income', 'created_by' => 5],
+        ]);
+        DB::table('settings')->insert([
+            ['name' => 'payroll_salaries_payable_account', 'value' => '45', 'created_by' => 4],
+            ['name' => 'payroll_irps_liability_account', 'value' => '51', 'created_by' => 4],
+        ]);
+
+        $accounts = \App\Services\PayrollAccountingService::resolveAccounts(4);
+
+        $this->assertSame(41, $accounts['irps']);           // chosen 51 belongs to company 5
+        $this->assertSame(42, $accounts['inss']);
+        $this->assertSame(45, $accounts['payable']);        // chosen in settings
+        $this->assertSame(44, $accounts['employer_expense']);
     }
 
     public function test_payroll_report_shows_inss_and_irps_totals(): void
@@ -404,6 +453,7 @@ class PayrollIrpsFixTest extends TestCase
             $table->decimal('inss_employee_amount', 15, 2)->default(0);
             $table->decimal('inss_employer_amount', 15, 2)->default(0);
             $table->decimal('irps_amount', 15, 2)->default(0);
+            $table->decimal('irps_company_amount', 15, 2)->default(0);
             $table->decimal('net_payble', 15, 2)->default(0);
             $table->integer('created_by')->default(0);
             $table->timestamps();

@@ -591,6 +591,7 @@ namespace App\Models;
                 'payroll_irps_liability_account' => '',
                 'payroll_inss_employee_liability_account' => '',
                 'payroll_salaries_payable_account' => '',
+                'payroll_employer_charges_account' => '',
 
                 // Default attendance profile for new employees (can override per employee)
                 'default_work_schedule_type' => 'office_fixed',

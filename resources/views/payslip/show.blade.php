@@ -235,6 +235,7 @@
                                                         @endif
                                                         </tbody>
                                                     </table>
+                                                    @include('payslip._company_contributions', ['payslip' => $payslip, 'fmtUser' => \Auth::user()])
                                                 </div>
                                             </div>
                                         </div>

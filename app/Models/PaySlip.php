@@ -12,6 +12,7 @@ class PaySlip extends Model
         'inss_employee_amount',
         'inss_employer_amount',
         'irps_amount',
+        'irps_company_amount',
         'basic_salary',
         'salary_month',
         'status',

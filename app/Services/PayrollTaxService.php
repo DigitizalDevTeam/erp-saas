@@ -13,9 +13,9 @@ class PayrollTaxService
     public const BURDEN_COMPANY_PAYS_INSS = 'company_pays_inss';
     public const BURDEN_COMPANY_PAYS_ALL = 'company_pays_all';
 
-    private static function resolvePayrollBurdenMode(Employee $employee): string
+    public static function burdenModeForCreator(int $creatorId): string
     {
-        $settings = Utility::settingsById((int) $employee->created_by);
+        $settings = Utility::settingsById($creatorId);
         $mode = (string) ($settings['payroll_tax_burden_mode'] ?? self::BURDEN_WORKER_PAYS);
 
         if (!in_array($mode, [self::BURDEN_WORKER_PAYS, self::BURDEN_COMPANY_PAYS_INSS, self::BURDEN_COMPANY_PAYS_ALL], true)) {
@@ -23,6 +23,20 @@ class PayrollTaxService
         }
 
         return $mode;
+    }
+
+    /**
+     * True when the company setting already makes the company pay the
+     * employee's 3% INSS for everyone, so the per-employee switch has no effect.
+     */
+    public static function companySettingPaysEmployeeInss(int $creatorId): bool
+    {
+        return in_array(self::burdenModeForCreator($creatorId), [self::BURDEN_COMPANY_PAYS_INSS, self::BURDEN_COMPANY_PAYS_ALL], true);
+    }
+
+    private static function resolvePayrollBurdenMode(Employee $employee): string
+    {
+        return self::burdenModeForCreator((int) $employee->created_by);
     }
 
     public static function calculateInss(Employee $employee, float $grossMonthly): array
@@ -55,13 +69,22 @@ class PayrollTaxService
 
     public static function calculateIrps(Employee $employee, float $grossMonthly): float
     {
-        $grossMonthly = max(0, $grossMonthly);
         $burdenMode = self::resolvePayrollBurdenMode($employee);
         if ($burdenMode === self::BURDEN_COMPANY_PAYS_ALL) {
             // Company absorbs IRPS in this mode, so no employee withholding on payslip.
             return 0.0;
         }
 
+        return self::irpsFromTable($employee, $grossMonthly);
+    }
+
+    /**
+     * IRPS due on the salary per the company's withholding table,
+     * whoever pays it.
+     */
+    public static function irpsFromTable(Employee $employee, float $grossMonthly): float
+    {
+        $grossMonthly = max(0, $grossMonthly);
         $dependents = (int) ($employee->dependents ?? 0);
 
         $row = IrpsWithholdingRow::query()
@@ -117,7 +140,38 @@ class PayrollTaxService
         $payslip->inss_employee_amount = $inss['employee'];
         $payslip->inss_employer_amount = $inss['employer'];
         $payslip->irps_amount = $irps;
+        $payslip->irps_company_amount = self::resolvePayrollBurdenMode($employee) === self::BURDEN_COMPANY_PAYS_ALL
+            ? self::irpsFromTable($employee, $irpsBase)
+            : 0.0;
         $payslip->net_payble = max(0, $netBeforeStatutory - (float) $payslip->inss_employee_amount - (float) $payslip->irps_amount);
     }
-}
 
+    /**
+     * What the company pays on top of the salary, for the payslip:
+     * INSS company share (4%), the employee's INSS 3% when the company
+     * covers it, and IRPS when the company covers it.
+     *
+     * @return array{inss_company: float, inss_employee_by_company: float, irps_by_company: float, total: float}
+     */
+    public static function companyContributions(PaySlip $payslip): array
+    {
+        $employer = round((float) ($payslip->inss_employer_amount ?? 0), 2);
+        $employeeWithheld = round((float) ($payslip->inss_employee_amount ?? 0), 2);
+
+        // inss_employer_amount holds 4% + 3% when the company also pays the
+        // employee share (nothing withheld from the employee).
+        $employeeByCompany = 0.0;
+        if ($employer > 0 && $employeeWithheld <= 0) {
+            $employeeByCompany = round($employer * 3 / 7, 2);
+        }
+        $companyShare = round($employer - $employeeByCompany, 2);
+        $irps = round((float) ($payslip->irps_company_amount ?? 0), 2);
+
+        return [
+            'inss_company' => $companyShare,
+            'inss_employee_by_company' => $employeeByCompany,
+            'irps_by_company' => $irps,
+            'total' => round($companyShare + $employeeByCompany + $irps, 2),
+        ];
+    }
+}

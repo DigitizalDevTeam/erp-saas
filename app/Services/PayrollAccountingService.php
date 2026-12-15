@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\BankAccount;
+use App\Models\ChartOfAccount;
 use App\Models\Employee;
 use App\Models\JournalEntry;
 use App\Models\Loan;
@@ -42,6 +43,59 @@ class PayrollAccountingService
     }
 
     /**
+     * Standard Mozambique (PGC-NIRF) codes used when a payroll account
+     * has not been chosen in System Settings. First code found wins.
+     */
+    public const DEFAULT_ACCOUNT_CODES = [
+        'irps' => ['4421', '442'],
+        'inss' => ['449'],
+        'payable' => ['4622', '4912', '462'],
+        'employer_expense' => ['623', '62'],
+    ];
+
+    public const ACCOUNT_SETTING_KEYS = [
+        'irps' => 'payroll_irps_liability_account',
+        'inss' => 'payroll_inss_employee_liability_account',
+        'payable' => 'payroll_salaries_payable_account',
+        'employer_expense' => 'payroll_employer_charges_account',
+    ];
+
+    /**
+     * Payroll accounts for a company: the account chosen in System Settings,
+     * or else the standard chart-of-accounts code for it (0 when neither exists).
+     *
+     * @return array{irps: int, inss: int, payable: int, employer_expense: int}
+     */
+    public static function resolveAccounts(int $creatorId): array
+    {
+        $settings = Utility::settingsById($creatorId);
+        $resolved = [];
+
+        foreach (self::ACCOUNT_SETTING_KEYS as $key => $settingKey) {
+            $chosen = (int) ($settings[$settingKey] ?? 0);
+            if ($chosen > 0 && ChartOfAccount::where('created_by', $creatorId)->whereKey($chosen)->exists()) {
+                $resolved[$key] = $chosen;
+                continue;
+            }
+            $resolved[$key] = self::defaultAccountId($creatorId, $key);
+        }
+
+        return $resolved;
+    }
+
+    public static function defaultAccountId(int $creatorId, string $key): int
+    {
+        foreach (self::DEFAULT_ACCOUNT_CODES[$key] ?? [] as $code) {
+            $id = ChartOfAccount::where('created_by', $creatorId)->where('code', $code)->value('id');
+            if ($id) {
+                return (int) $id;
+            }
+        }
+
+        return 0;
+    }
+
+    /**
      * Posts a balanced journal for a payslip payment: expense debits, IRPS / INSS / loan / deduction credits,
      * net salaries payable, clearing payable, and bank credit. Updates bank balance via JournalEntryPoster.
      *
@@ -66,10 +120,11 @@ class PayrollAccountingService
             throw new \InvalidArgumentException($err);
         }
 
-        $settings = Utility::settings();
-        $irpsAcc = (int) ($settings['payroll_irps_liability_account'] ?? 0);
-        $inssAcc = (int) ($settings['payroll_inss_employee_liability_account'] ?? 0);
-        $payableAcc = (int) ($settings['payroll_salaries_payable_account'] ?? 0);
+        $accounts = self::resolveAccounts($creatorId);
+        $irpsAcc = $accounts['irps'];
+        $inssAcc = $accounts['inss'];
+        $payableAcc = $accounts['payable'];
+        $employerExpenseAcc = $accounts['employer_expense'];
 
         $date = Carbon::parse($payslip->salary_month . '-01')->endOfMonth()->format('Y-m-d');
         $basicSalary = (float) $payslip->basic_salary;
@@ -119,6 +174,20 @@ class PayrollAccountingService
 
         $pushCr($irpsAcc, $irps, __('IRPS withheld'));
         $pushCr($inssAcc, $inssEmp, __('INSS (employee) withheld'));
+
+        // What the company pays on top of the salary: its INSS (4%, plus the
+        // employee 3% when it covers it) and IRPS when it covers it.
+        // Posted only when both accounts exist, so it never blocks a payment.
+        $inssCompany = round((float) ($payslip->inss_employer_amount ?? 0), 2);
+        $irpsCompany = round((float) ($payslip->irps_company_amount ?? 0), 2);
+        if ($employerExpenseAcc > 0 && $inssAcc > 0 && $inssCompany > 0) {
+            $pushDr($employerExpenseAcc, $inssCompany, __('Payroll charges — INSS paid by company'));
+            $pushCr($inssAcc, $inssCompany, __('INSS paid by company'));
+        }
+        if ($employerExpenseAcc > 0 && $irpsAcc > 0 && $irpsCompany > 0) {
+            $pushDr($employerExpenseAcc, $irpsCompany, __('Payroll charges — IRPS paid by company'));
+            $pushCr($irpsAcc, $irpsCompany, __('IRPS paid by company'));
+        }
         // Net salary: credit salaries payable (liability to employee), then debit payable and debit bank (this app decreases bank on debit).
         $pushCr($payableAcc, $net, __('Net salaries payable'));
         $pushDr($payableAcc, $net, __('Clear net salaries payable'));
@@ -186,10 +255,10 @@ class PayrollAccountingService
 
     public function validatePrerequisites(PaySlip $payslip, Employee $employee): ?string
     {
-        $settings = Utility::settings();
-        $irpsAcc = (int) ($settings['payroll_irps_liability_account'] ?? 0);
-        $inssAcc = (int) ($settings['payroll_inss_employee_liability_account'] ?? 0);
-        $payableAcc = (int) ($settings['payroll_salaries_payable_account'] ?? 0);
+        $accounts = self::resolveAccounts((int) $payslip->created_by);
+        $irpsAcc = $accounts['irps'];
+        $inssAcc = $accounts['inss'];
+        $payableAcc = $accounts['payable'];
 
         $irps = round((float) $payslip->irps_amount, 2);
         $inssEmp = round((float) $payslip->inss_employee_amount, 2);

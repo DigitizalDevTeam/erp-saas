@@ -432,6 +432,25 @@ class CostCentrePhase7WorkflowTest extends TestCase
         $this->assertSame(2, JournalLineDimension::where('source', JournalLineDimension::SOURCE_PAYROLL)->where('status', 'active')->count());
     }
 
+    public function test_company_paid_inss_and_irps_post_as_payroll_charges(): void
+    {
+        DB::table('chart_of_accounts')->insert([
+            ['id' => 7, 'code' => '623', 'name' => 'Payroll Charges', 'created_by' => 1],
+        ]);
+        $payslip = $this->makePayslip();
+        $payslip->update(['inss_employer_amount' => 70, 'irps_company_amount' => 100]);
+
+        $journal = app(PayrollAccountingService::class)->postPaymentJournal($payslip->fresh(), \App\Models\Employee::findOrFail(1));
+
+        $items = DB::table('journal_items')->where('journal', $journal->id)->get();
+        $this->assertEqualsWithDelta(170.0, (float) $items->where('account', 7)->sum('debit'), 0.001);
+        $this->assertEqualsWithDelta(70.0, (float) $items->where('account', 4)->sum('credit'), 0.001);
+        $this->assertEqualsWithDelta(100.0, (float) $items->where('account', 3)->sum('credit'), 0.001);
+        $this->assertEqualsWithDelta((float) $items->sum('debit'), (float) $items->sum('credit'), 0.001);
+        // Net pay is unchanged: the bank still pays out 1000.
+        $this->assertEqualsWithDelta(1000.0, (float) $items->where('account', 5)->sum('debit'), 0.001);
+    }
+
     public function test_payslip_split_validation_rejects_bad_splits(): void
     {
         $payslip = $this->makePayslip();
@@ -1129,6 +1148,7 @@ class CostCentrePhase7WorkflowTest extends TestCase
             $table->decimal('inss_employee_amount', 15, 2)->default(0);
             $table->decimal('inss_employer_amount', 15, 2)->default(0);
             $table->decimal('irps_amount', 15, 2)->default(0);
+            $table->decimal('irps_company_amount', 15, 2)->default(0);
             $table->string('salary_month', 20)->nullable();
             $table->integer('status')->default(0);
             $table->unsignedBigInteger('payroll_journal_id')->nullable();

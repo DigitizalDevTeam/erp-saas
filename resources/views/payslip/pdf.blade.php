@@ -235,7 +235,7 @@
 
                         <div class="row mt-4">
                             <div class="col-lg-8">
-
+                                @include('payslip._company_contributions', ['payslip' => $payslip, 'fmtUser' => \Auth::user()])
                             </div>
                             <div class="col-lg-4 text-end text-sm">
                                 <div class="invoice-detail-item pb-2">

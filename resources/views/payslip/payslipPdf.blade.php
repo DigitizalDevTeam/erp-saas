@@ -217,7 +217,12 @@
                                             </tbody>
                                         </table>
                                     </div>
-                                    <div class="row mt-4 justify-content-end">
+                                    <div class="row mt-4">
+                                        <div class="col-lg-8 col-md-7">
+                                            @include('payslip._company_contributions', ['payslip' => $payslip, 'fmtUser' => $user])
+                                        </div>
+                                    </div>
+                                    <div class="row mt-2 justify-content-end">
                                         <div class="col-lg-3 col-md-5 text-end">
                                             <ul class="list-unstyled">
                                                 <li class="d-flex align-items-center justify-content-between mb-1"><strong>{{__('Total Earning')}}</strong><p class="mb-0">{{ $user->priceFormat($payslipDetail['totalEarning'])}}</p></li>
