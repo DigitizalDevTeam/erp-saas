@@ -1434,6 +1434,7 @@ Route::group(['middleware' => ['verified']], function () {
             Route::post('reports/product-system/store-check', [ProductReportsController::class, 'storeStockAudit'])->name('reports.product.store-check.save');
             Route::get('reports/product-system/store-check/history', [ProductReportsController::class, 'storeCheckHistory'])->name('reports.product.store-check.history');
             Route::get('reports/product-system/store-check/{id}', [ProductReportsController::class, 'storeCheckShow'])->name('reports.product.store-check.show');
+            Route::post('reports/product-system/store-check/{id}/apply', [ProductReportsController::class, 'storeCheckApply'])->name('reports.product.store-check.apply');
             Route::get('reports/product-system/warehouse-stock', [ProductReportsController::class, 'warehouseStock'])->name('reports.product.warehouse-stock');
             Route::get('reports/product-system/total-stock-value', [ProductReportsController::class, 'totalStockValue'])->name('reports.product.total-stock-value');
             Route::get('reports/product-system/total-stock-value/export', [ProductReportsController::class, 'totalStockValueExport'])->name('reports.product.total-stock-value.export');

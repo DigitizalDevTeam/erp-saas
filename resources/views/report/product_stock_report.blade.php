@@ -51,6 +51,8 @@
                                             <span class="status_badge badge bg-danger p-2 px-3 rounded">{{ ucfirst($stock->type) }}</span>
                                         @elseif($stock->type == "pos")
                                             <span class="status_badge badge bg-info p-2 px-3 rounded">{{ ucfirst($stock->type) }}</span>
+                                        @elseif($stock->type == "stock_adjustment")
+                                            <span class="status_badge badge bg-dark p-2 px-3 rounded">{{ __('Stock adjustment') }}</span>
                                         @endif
                                     </td>
                                     <td class="font-style">{{ !empty($stock->stock_identifiers) ? $stock->stock_identifiers : '—' }}</td>

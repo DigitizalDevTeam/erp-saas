@@ -527,6 +527,36 @@ class ProductReportsController extends Controller
     }
 
     /**
+     * Apply a saved store check's differences to the warehouse stock.
+     */
+    public function storeCheckApply(Request $request, $id)
+    {
+        $this->ensureStockReport('menu.dashboard.product_system.store_check');
+
+        $user = \Auth::user();
+        if (! \App\Services\StockAuditAdjustmentService::canApply($user)) {
+            return redirect()->back()->with('error', __('Permission denied.'));
+        }
+
+        $audit = StockAudit::with('warehouse')
+            ->where('created_by', $this->creatorId())
+            ->findOrFail($id);
+
+        try {
+            $result = app(\App\Services\StockAuditAdjustmentService::class)->apply($audit, $user);
+        } catch (\RuntimeException $e) {
+            return redirect()->route('reports.product.store-check.show', $audit->id)->with('error', $e->getMessage());
+        }
+
+        $message = __(':count product(s) adjusted in the stock.', ['count' => $result['adjusted']]);
+        if (! empty($result['skipped'])) {
+            $message .= ' ' . __('Not adjusted (variants, batch or serial tracked, adjust by hand): :list', ['list' => implode(', ', $result['skipped'])]);
+        }
+
+        return redirect()->route('reports.product.store-check.show', $audit->id)->with('success', $message);
+    }
+
+    /**
      * Warehouse-wise stock with row/shelf from product master.
      */
     public function warehouseStock(Request $request)

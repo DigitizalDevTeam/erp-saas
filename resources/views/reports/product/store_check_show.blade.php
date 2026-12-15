@@ -45,7 +45,25 @@
             @php
                 $diffCount = $audit->lines->filter(fn ($l) => $l->difference !== null && (float) $l->difference != 0)->count();
                 $counted = $audit->lines->filter(fn ($l) => $l->physical_quantity !== null)->count();
+                $canApplyStock = \App\Services\StockAuditAdjustmentService::canApply(Auth::user());
             @endphp
+
+            @if($audit->applied_at)
+                <div class="alert alert-success py-2">
+                    {{ __('Applied to the stock on :date by :user.', ['date' => Auth::user()->dateFormat($audit->applied_at) . ' ' . $audit->applied_at->format('H:i'), 'user' => optional($audit->appliedByUser)->name ?? '—']) }}
+                </div>
+            @elseif($diffCount > 0)
+                <div class="alert alert-warning py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <span>{{ __('This count is not applied to the stock yet. Applying adds or removes each difference in :warehouse.', ['warehouse' => $audit->warehouse->name ?? '—']) }}</span>
+                    @if($canApplyStock)
+                        <form method="POST" action="{{ route('reports.product.store-check.apply', $audit->id) }}" class="m-0"
+                              onsubmit="return confirm('{{ __('Apply :count difference(s) to the stock of :warehouse? This can be done once only.', ['count' => $diffCount, 'warehouse' => addslashes($audit->warehouse->name ?? '')]) }}');">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-primary"><i class="ti ti-check"></i> {{ __('Apply adjustment to stock') }}</button>
+                        </form>
+                    @endif
+                </div>
+            @endif
             <div class="row g-2 mb-3">
                 <div class="col-md-4">
                     <div class="border rounded p-2">
@@ -78,6 +96,9 @@
                             <th class="text-end">{{ __('System quantity') }}</th>
                             <th class="text-end">{{ __('Physical quantity') }}</th>
                             <th class="text-end">{{ __('Difference') }}</th>
+                            @if($audit->applied_at)
+                                <th class="text-end">{{ __('Adjusted') }}</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -92,6 +113,9 @@
                                 <td class="text-end {{ (float) ($line->difference ?? 0) < 0 ? 'text-danger' : ((float) ($line->difference ?? 0) > 0 ? 'text-success' : '') }}">
                                     {{ $line->difference !== null ? number_format((float) $line->difference, 2) : '—' }}
                                 </td>
+                                @if($audit->applied_at)
+                                    <td class="text-end">{{ $line->adjusted_quantity !== null ? number_format((float) $line->adjusted_quantity, 2) : '—' }}</td>
+                                @endif
                             </tr>
                         @endforeach
                     </tbody>

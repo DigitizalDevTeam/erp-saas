@@ -61,6 +61,7 @@
                             <th>{{ __('Period') }}</th>
                             <th>{{ __('Notes') }}</th>
                             <th>{{ __('Saved At') }}</th>
+                            <th>{{ __('Stock') }}</th>
                             <th>{{ __('Action') }}</th>
                         </tr>
                     </thead>
@@ -78,6 +79,13 @@
                                 <td>{{ \Illuminate\Support\Str::limit($audit->notes, 50) ?: '—' }}</td>
                                 <td>{{ Auth::user()->dateFormat($audit->created_at) }}</td>
                                 <td>
+                                    @if($audit->applied_at)
+                                        <span class="badge bg-success">{{ __('Applied') }}</span>
+                                    @else
+                                        <span class="badge bg-secondary">{{ __('Not applied') }}</span>
+                                    @endif
+                                </td>
+                                <td>
                                     <a href="{{ route('reports.product.store-check.show', $audit->id) }}" class="btn btn-sm btn-primary" title="{{ __('Open') }}">
                                         <i class="ti ti-eye"></i>
                                     </a>
@@ -88,7 +96,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-muted py-4">
+                                <td colspan="8" class="text-center text-muted py-4">
                                     {{ __('No store checks found for the selected warehouse/date filters.') }}
                                     <div class="mt-2">
                                         <a href="{{ route('reports.product.store-check') }}" class="btn btn-sm btn-primary">{{ __('Create Store Check') }}</a>

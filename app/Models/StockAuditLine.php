@@ -18,6 +18,7 @@ class StockAuditLine extends Model
         'system_quantity',
         'physical_quantity',
         'difference',
+        'adjusted_quantity',
     ];
 
     protected $casts = [
