@@ -3045,13 +3045,13 @@ Route::group(['middleware' => ['verified']], function () {
     Route::get('pos-restaurant/keep-alive', function () {
         return response()->json(['ok' => true]);
     })->name('pos.restaurant.keep-alive')->middleware(['auth']);
-    Route::post('pos-restaurant/void-line/{line}', [PosController::class, 'voidRestaurantLine'])->name('pos.restaurant.void-line');
-    Route::post('pos-restaurant/delete-lines', [PosController::class, 'deleteRestaurantLines'])->name('pos.restaurant.delete-lines');
-    Route::post('pos-restaurant/join-tables', [PosController::class, 'joinRestaurantTables'])->name('pos.restaurant.join-tables');
-    Route::post('pos-restaurant/move-table', [PosController::class, 'moveRestaurantTable'])->name('pos.restaurant.move-table');
-    Route::get('pos-restaurant/transfer-items-data', [PosController::class, 'transferItemsData'])->name('pos.restaurant.transfer-items-data');
-    Route::post('pos-restaurant/transfer-items', [PosController::class, 'transferRestaurantItems'])->name('pos.restaurant.transfer-items');
-    Route::post('pos-restaurant/split-order', [PosController::class, 'splitRestaurantOrderByItems'])->name('pos.restaurant.split-order');
+    Route::post('pos-restaurant/void-line/{line}', [PosController::class, 'voidRestaurantLine'])->name('pos.restaurant.void-line')->middleware(['auth', 'XSS']);
+    Route::post('pos-restaurant/delete-lines', [PosController::class, 'deleteRestaurantLines'])->name('pos.restaurant.delete-lines')->middleware(['auth', 'XSS']);
+    Route::post('pos-restaurant/join-tables', [PosController::class, 'joinRestaurantTables'])->name('pos.restaurant.join-tables')->middleware(['auth', 'XSS']);
+    Route::post('pos-restaurant/move-table', [PosController::class, 'moveRestaurantTable'])->name('pos.restaurant.move-table')->middleware(['auth', 'XSS']);
+    Route::get('pos-restaurant/transfer-items-data', [PosController::class, 'transferItemsData'])->name('pos.restaurant.transfer-items-data')->middleware(['auth', 'XSS']);
+    Route::post('pos-restaurant/transfer-items', [PosController::class, 'transferRestaurantItems'])->name('pos.restaurant.transfer-items')->middleware(['auth', 'XSS']);
+    Route::post('pos-restaurant/split-order', [PosController::class, 'splitRestaurantOrderByItems'])->name('pos.restaurant.split-order')->middleware(['auth', 'XSS']);
     Route::get('pos/customer-balance', [PosController::class, 'getCustomerBalance'])->name('pos.customer.balance')->middleware(['auth', 'XSS']);
     Route::get('pos/customer-outstanding-invoices', [PosController::class, 'getCustomerOutstandingInvoices'])->name('pos.customer.outstanding.invoices')->middleware(['auth', 'XSS']);
     Route::get('pos/bank-accounts', [PosController::class, 'getPosBankAccounts'])->name('pos.bank.accounts')->middleware(['auth', 'XSS']);

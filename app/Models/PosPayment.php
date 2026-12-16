@@ -34,6 +34,18 @@ class PosPayment extends Model
         'created_by',
     ];
 
+    protected static function booted(): void
+    {
+        // Who took the money: the person signed in on the POS.
+        static::creating(function (PosPayment $payment) {
+            if (! $payment->received_by
+                && \Illuminate\Support\Facades\Auth::check()
+                && \Illuminate\Support\Facades\Schema::hasColumn('pos_payments', 'received_by')) {
+                $payment->received_by = \App\Services\PosActorService::posActorId() ?: null;
+            }
+        });
+    }
+
     public static function labelForMethod(?string $method): string
     {
         $method = strtolower(trim((string) $method));

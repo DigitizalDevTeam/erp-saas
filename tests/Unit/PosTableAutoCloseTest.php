@@ -34,6 +34,12 @@ class PosTableAutoCloseTest extends TestCase
             $table->integer('created_by')->nullable();
             $table->timestamps();
         });
+        Schema::create('pos_shifts', function ($table) {
+            $table->increments('id');
+            $table->string('status')->default('open');
+            $table->integer('created_by')->nullable();
+            $table->timestamps();
+        });
         Schema::create('pos', function ($table) {
             $table->increments('id');
             $table->string('pos_id')->nullable();
@@ -72,6 +78,7 @@ class PosTableAutoCloseTest extends TestCase
         Schema::dropIfExists('pos_payments');
         Schema::dropIfExists('pos_products');
         Schema::dropIfExists('pos');
+        Schema::dropIfExists('pos_shifts');
         Schema::dropIfExists('pos_tables');
 
         parent::tearDown();

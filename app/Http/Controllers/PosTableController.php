@@ -332,6 +332,13 @@ class PosTableController extends Controller
             return response()->json(['error' => __('pos.open_shift_required_to_open_table')], 422);
         }
 
+        // The person's own shift first: the screen may still hold the shift
+        // of another waiter's table that was looked at before.
+        $own = app(\App\Services\PosPaymentShiftService::class)->ownOpenShift((int) $table->branch_id);
+        if ($own) {
+            return $own;
+        }
+
         $shift = PosShift::query()
             ->where('id', $shiftId)
             ->where('created_by', \Auth::user()->creatorId())

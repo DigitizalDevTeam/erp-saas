@@ -9155,5 +9155,6 @@
     "Pick this branch in the agent window.": "Escolha esta filial na janela do agente.",
     "Not running on any PC. Last seen": "Não está rodando em nenhum PC. Visto pela última vez há",
     "No agent has connected to this branch yet.": "Nenhum agente se conectou a esta filial ainda.",
-    "Update available": "Atualização disponível"
+    "Update available": "Atualização disponível",
+    "Open your own shift before receiving a payment: the money is counted on the shift of the person who receives it.": "Abra o seu próprio turno antes de receber um pagamento: o dinheiro conta no turno de quem o recebe."
 }

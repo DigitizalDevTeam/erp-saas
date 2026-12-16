@@ -17,6 +17,7 @@ use App\Models\PosBalance;
 use App\Models\PosAuditLog;
 use App\Services\BusinessDayLockService;
 use App\Services\PosActorService;
+use App\Services\PosPaymentShiftService;
 use App\Services\DocumentVoidService;
 use App\Services\DocumentLayoutRenderer;
 use App\Services\PosAuditLogService;
@@ -918,6 +919,33 @@ class PosController extends Controller
         return $actor->can('manage pos') ? $pool : [];
     }
 
+    /** Own open shift of the signed-in person for a new restaurant sale (null = not a restaurant sale / no shift). */
+    protected function receiverShiftId(Request $request, ?int $branchId): ?int
+    {
+        if (! PosPaymentShiftService::isRestaurantSale((int) $request->get('pos_table_id'), $request->get('pos_order_type'))) {
+            return null;
+        }
+
+        return app(\App\Services\PosPaymentShiftService::class)->ownOpenShift($branchId)?->id;
+    }
+
+    /** Error when the signed-in person has no open shift to receive a restaurant payment on. */
+    protected function receiverShiftMissingMessage(Request $request): ?string
+    {
+        $tableId = (int) $request->get('pos_table_id');
+        if (! PosPaymentShiftService::isRestaurantSale($tableId, $request->get('pos_order_type'))
+            || ($tableId <= 0 && ! $request->filled('pos_shift_id'))) { // retail page: shifts stay optional
+            return null;
+        }
+        $branchId = $tableId > 0
+            ? (int) PosTable::where('id', $tableId)->where('created_by', Auth::user()->creatorId())->value('branch_id')
+            : (int) ($request->get('pos_restaurant_branch') ?: $request->get('branch_id') ?: 0);
+
+        return app(\App\Services\PosPaymentShiftService::class)->ownOpenShift($branchId)
+            ? null
+            : PosPaymentShiftService::shiftRequiredMessage();
+    }
+
     /**
      * Resolve open shift for a POS payment (request param, table order, actor shift, or branch fallback).
      */
@@ -1240,11 +1268,17 @@ class PosController extends Controller
             ->whereDoesntHave('posPayments')
             ->whereHas('items');
         if ($shiftId) {
-            $openChecks->where('shift_id', $shiftId);
+            // Checks of one table can sit on two shifts: a paid check moves
+            // to the receiver's shift, the unpaid ones stay behind.
+            $openShiftIds = \App\Models\PosShift::where('created_by', $userId)
+                ->where('status', \App\Models\PosShift::STATUS_OPEN)
+                ->pluck('id')->push($shiftId)->unique()->values()->all();
+            $openChecks->whereIn('shift_id', $openShiftIds);
         }
         $hasOpenChecks = $openChecks->exists();
 
         if (! $hasOpenChecks) {
+            app(\App\Services\PosPaymentShiftService::class)->releaseTransferredTable($tableId, $userId);
             PosTable::where('id', $tableId)->where('created_by', $userId)->update([
                 'status' => PosTable::STATUS_AVAILABLE,
                 'current_guests' => 0,
@@ -1668,6 +1702,15 @@ class PosController extends Controller
         // Restaurant: when paying a table order, load cart from existing Pos if session cart is empty
         $tableId = (int) $request->get('pos_table_id');
         $shiftId = (int) $request->get('pos_shift_id');
+        // No own shift, no payment: refuse before the card is charged.
+        $shiftMsg = Auth::user()->canManagePos() ? $this->receiverShiftMissingMessage($request) : null;
+        if ($shiftMsg) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['error' => $shiftMsg], 422);
+            }
+
+            return redirect()->back()->with('error', $shiftMsg);
+        }
         if (Auth::user()->canManagePos() && ($unsentMsg = $this->unsentItemsBlockPaymentMessage($tableId, $shiftId, (int) $request->get('pos_id')))) {
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json(['error' => $unsentMsg], 422);
@@ -2168,7 +2211,8 @@ class PosController extends Controller
         $branch_id = ($warehouse && $warehouse->branch_id) ? $warehouse->branch_id : Branch::where('created_by', $user_id)->value('id');
 
         // LAN sales belong to the LAN till's shift (sent separately), never to an open web shift.
-        $shiftId = $sync ? null : $this->resolvePosShiftId($request, $branch_id ? (int) $branch_id : null);
+        $shiftId = $sync ? null : ($this->receiverShiftId($request, $branch_id ? (int) $branch_id : null)
+            ?? $this->resolvePosShiftId($request, $branch_id ? (int) $branch_id : null));
 
         $pos = new Pos();
         $pos->pos_id = $pos_id;
@@ -2486,6 +2530,9 @@ class PosController extends Controller
             }
             $orderType = $request->get('pos_order_type');
             $posIdParam = (int) $request->get('pos_id');
+            if ($shiftMsg = $this->receiverShiftMissingMessage($request)) {
+                return response()->json(['code' => 422, 'error' => $shiftMsg], 422);
+            }
             if ($unsentMsg = $this->unsentItemsBlockPaymentMessage($tableId, $shiftId, $posIdParam)) {
                 return response()->json(['code' => 422, 'error' => $unsentMsg], 422);
             }
@@ -2802,6 +2849,11 @@ class PosController extends Controller
                         $posPayment->created_by = $user_id;
                         $posPayment->save();
                     }
+                    // The money counts on the shift of whoever received it.
+                    if (PosPaymentShiftService::isRestaurantSale((int) $pos->table_id, $pos->order_type)
+                        && ($receiverShift = app(\App\Services\PosPaymentShiftService::class)->ownOpenShift((int) $pos->branch_id))) {
+                        app(\App\Services\PosPaymentShiftService::class)->moveToReceiver($pos, $receiverShift);
+                    }
                     $pos->load('items');
                     $skipInvoice = $this->shouldSkipPosInvoiceForHotelRoom($request, $user_id);
                     $invoice = $skipInvoice ? null : app(PosToInvoiceService::class)->createInvoiceFromPos($pos);
@@ -2830,7 +2882,8 @@ class PosController extends Controller
                 $warehouse = warehouse::find($warehouse_id);
                 $branch_id = ($warehouse && $warehouse->branch_id) ? $warehouse->branch_id : Branch::where('created_by', $user_id)->value('id');
 
-                $shiftId = $this->resolvePosShiftId($request, $branch_id ? (int) $branch_id : null, $existingPos ?? null);
+                $shiftId = $this->receiverShiftId($request, $branch_id ? (int) $branch_id : null)
+                    ?? $this->resolvePosShiftId($request, $branch_id ? (int) $branch_id : null, $existingPos ?? null);
 
                 // Manager approval for large discounts: before the order or any deduction is created.
                 if ($approval = $this->discountManagerApprovalResponse((float) $discount, $this->posDiscountCheckSubtotal($sales ?? []), $request)) {
@@ -3578,6 +3631,9 @@ class PosController extends Controller
             if ($pos) {
                 $sessionCartKey = $tableId . '_' . ($pos->shift_id ?? $shiftId);
             } else {
+                // Nothing saved on this table: continue on the own shift, not
+                // on the shift of the table that was looked at before.
+                $shiftId = app(\App\Services\PosPaymentShiftService::class)->shiftForNewOrder($shiftId, $branchId, (string) $tableId);
                 $sessionCartKey = $tableId . '_' . $shiftId;
             }
         } elseif (in_array($orderType, [Pos::ORDER_TYPE_DELIVERY, Pos::ORDER_TYPE_TAKEAWAY], true) && $shiftId && $branchId) {
@@ -3599,6 +3655,7 @@ class PosController extends Controller
                 }
             }
             if ($sessionCartKey === null) {
+                $shiftId = app(\App\Services\PosPaymentShiftService::class)->shiftForNewOrder($shiftId, $branchId, (string) $orderType);
                 $sessionCartKey = $orderType . '_' . $shiftId;
                 // Do not load any existing pos for "New" order; $pos stays null, only session cart is used
             }
@@ -3942,6 +3999,21 @@ class PosController extends Controller
         }
         // Delivery/takeaway without pos_id = always create new Pos (do not find first open order)
 
+        // A new order opens on the own shift of the person sending it.
+        $requestedShiftId = $shiftId;
+        if (! $pos && ($ownShift = app(\App\Services\PosPaymentShiftService::class)->ownOpenShift($branchId)) && (int) $ownShift->id !== $shiftId) {
+            $shiftId = (int) $ownShift->id;
+            if (! $isNonDineIn) {
+                $pos = Pos::where('shift_id', $shiftId)
+                    ->where('branch_id', $branchId)
+                    ->where('created_by', $creatorId)
+                    ->whereNull('cancelled_at')
+                    ->whereDoesntHave('posPayments')
+                    ->where('table_id', $tableId)
+                    ->first();
+            }
+        }
+
         if (!$pos) {
             $pos = new Pos();
             $pos->document_type = Pos::DOCUMENT_TYPE_CASH_SALE;
@@ -4253,11 +4325,13 @@ class PosController extends Controller
         $cartKey = 'pos_restaurant_cart';
         $allCarts = $request->session()->get($cartKey, []);
         $keysToClear = [];
-        if ($tableId && $shiftId) {
-            $keysToClear[] = $tableId . '_' . $shiftId;
-        }
-        if ($orderType && $shiftId) {
-            $keysToClear[] = $orderType . '_' . $shiftId;
+        foreach (array_unique([$shiftId, $requestedShiftId]) as $sentShiftId) {
+            if ($tableId && $sentShiftId) {
+                $keysToClear[] = $tableId . '_' . $sentShiftId;
+            }
+            if ($orderType && $sentShiftId) {
+                $keysToClear[] = $orderType . '_' . $sentShiftId;
+            }
         }
         if ($pos && $pos->id) {
             $keysToClear[] = 'pos_' . $pos->id;
@@ -6699,7 +6773,12 @@ class PosController extends Controller
                 ->where('status', \App\Models\PosShift::STATUS_OPEN)
                 ->first();
             if ($shift) {
-                $posShiftId = $shift->id;
+                // The screen can hold a colleague's shift: count the money on the receiver's own.
+                $ownShift = app(PosPaymentShiftService::class)->ownOpenShift((int) $shift->branch_id);
+                if (! $ownShift) {
+                    return response()->json(['success' => false, 'message' => PosPaymentShiftService::shiftRequiredMessage()], 422);
+                }
+                $posShiftId = $ownShift->id;
             }
         }
 

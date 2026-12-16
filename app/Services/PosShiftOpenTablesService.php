@@ -177,6 +177,9 @@ class PosShiftOpenTablesService
                     $a->user_id = $to->user_id;
                     $a->assigned_at = now();
                     $a->created_by = (int) $to->created_by;
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('pos_table_assignments', 'via_transfer')) {
+                        $a->via_transfer = 1; // released again once the table is paid
+                    }
                     $a->save();
                 }
 
