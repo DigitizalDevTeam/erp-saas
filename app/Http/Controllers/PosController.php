@@ -839,9 +839,6 @@ class PosController extends Controller
                 (float) $line->price,
                 $variantId
             );
-            $line->price = $unitCost;
-            $line->save();
-
             $taxRate = 0.0;
             if (! empty($product->tax_id)) {
                 $taxIds = array_filter(array_map('trim', explode(',', (string) $product->tax_id)));
@@ -849,6 +846,11 @@ class PosController extends Controller
                     $taxRate = (float) \App\Models\Tax::whereIn('id', $taxIds)->sum('rate');
                 }
             }
+            $line->price = $unitCost;
+            // Receipts and the shift report read this one: left alone it stays at the sale price.
+            $line->unit_subtotal = round($unitCost * (1 + ($taxRate / 100)), 2);
+            $line->save();
+
             $total += ($unitCost * (float) $line->quantity) * (1 + ($taxRate / 100));
         }
 
@@ -1898,6 +1900,9 @@ class PosController extends Controller
                 $sales['data'][$key]['subtotal'] = Auth::user()->priceFormat($value['subtotal']);
                 $sales['data'][$key]['unit_incl_vat'] = $sales['data'][$key]['unit_incl_vat']
                     ?? Auth::user()->priceFormat(self::unitInclVatForSessionRow(is_array($value) ? $value : []));
+                // Shown instead of the sale price once Internal Consumption is chosen.
+                $sales['data'][$key]['cost_unit_incl_vat'] = Auth::user()->priceFormat(round($costUnit * (1 + $taxRate / 100), 2));
+                $sales['data'][$key]['cost_subtotal'] = Auth::user()->priceFormat(round($costLineNet + $costLineTax, 2));
                 $mainsubtotal += $value['subtotal'];
 
                 $summaryLines[] = [

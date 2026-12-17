@@ -29,8 +29,8 @@
                                 <tr>
                                     <td>{{ $row['name'] ?? '' }}</td>
                                     <td class="text-center">{{ $row['quantity'] ?? '' }}</td>
-                                    <td class="text-end">{{ $row['unit_incl_vat'] ?? '' }}</td>
-                                    <td class="text-end">{{ $row['subtotal'] ?? '' }}</td>
+                                    <td class="text-end pay-line-money" data-sale="{{ $row['unit_incl_vat'] ?? '' }}" data-cost="{{ $row['cost_unit_incl_vat'] ?? ($row['unit_incl_vat'] ?? '') }}">{{ $row['unit_incl_vat'] ?? '' }}</td>
+                                    <td class="text-end pay-line-money" data-sale="{{ $row['subtotal'] ?? '' }}" data-cost="{{ $row['cost_subtotal'] ?? ($row['subtotal'] ?? '') }}">{{ $row['subtotal'] ?? '' }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -202,6 +202,9 @@
         var docType = $('#document_type').val() || 'cash_sale';
         var useCost = docType === 'internal_consumption';
         totalRaw = useCost ? costTotalRaw : saleTotalRaw;
+        $('.pay-line-money').each(function () {
+            $(this).text($(this).attr(useCost ? 'data-cost' : 'data-sale'));
+        });
         $('#order-summary-subtotal').text(formatNum(useCost ? costSubtotalRaw : saleSubtotalRaw));
         $('#order-summary-tax').text(formatNum(useCost ? costTaxRaw : saleTaxRaw));
         $('#order-summary-discount').text(formatNum(discountRaw));
