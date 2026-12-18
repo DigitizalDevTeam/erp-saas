@@ -2158,13 +2158,13 @@ class ProductReportsController extends Controller
         }
 
         foreach ($stockQuery->orderByDesc('created_at')->orderByDesc('id')->limit(5000)->get() as $sr) {
-            $direction = $this->stockDirection($sr->type);
+            [$direction, $quantity] = $this->stockMovementDirection($sr->type, (float) $sr->quantity);
             $movements->push((object) [
                 'at' => $sr->created_at,
                 'product_id' => $sr->product_id,
                 'product_name' => $this->formatProductLabel($sr->product, $sr->product_id),
                 'direction' => $direction,
-                'quantity' => (float) $sr->quantity,
+                'quantity' => $quantity,
                 'kind' => $sr->type,
                 'reference' => $sr->description,
                 'ref_type' => $sr->type,
@@ -2258,6 +2258,24 @@ class ProductReportsController extends Controller
         $in = ['purchase', 'bill', 'manually', 'transfer_in', 'transfer_reversal_in'];
 
         return in_array($type, $in, true) ? 'in' : 'out';
+    }
+
+    /**
+     * Direction and quantity as the report shows them. A negative quantity
+     * undoes the movement of its type: a POS void or removed line is stored
+     * as type "pos" with -qty ("quantity returned"), and stock comes back IN.
+     * The report always shows a positive quantity with the real direction.
+     *
+     * @return array{0: string, 1: float}
+     */
+    public function stockMovementDirection(string $type, float $quantity): array
+    {
+        $direction = $this->stockDirection($type);
+        if ($quantity < 0) {
+            $direction = $direction === 'in' ? 'out' : 'in';
+        }
+
+        return [$direction, abs($quantity)];
     }
 
     /**
