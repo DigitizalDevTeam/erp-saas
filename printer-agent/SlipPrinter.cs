@@ -29,6 +29,86 @@ public static class SlipPrinter
     private const float KeyValueGap = 10f;
     private const float TopPadding = 2f;
 
+    // Tests only: lets a test send the print to a file (Microsoft Print to PDF).
+    internal static Action<PrintDocument>? BeforePrint = null;
+
+    // Page units are 1/100 inch. Blank paper after the last line, so the
+    // cutter does not cut through the end of the receipt.
+    private const float BottomFeed = 40f;
+
+    // Longest page we ask the driver for (~3 m, the usual thermal maximum).
+    // Anything longer simply continues on a next page.
+    private const int MaxPageLength = 11800;
+
+    /// <summary>
+    /// Height of each line in page units (1/100 inch), measured the way
+    /// PrintPage draws it.
+    /// </summary>
+    private static List<float> MeasureLineHeights(List<SlipLine> lines, Func<SlipLine, Font> fontFor, float contentWidth)
+    {
+        using var bmp = new Bitmap(Math.Max(8, (int)Math.Ceiling(contentWidth) + 8), 8);
+        bmp.SetResolution(100f, 100f);
+        using var g = Graphics.FromImage(bmp);
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+
+        var heights = new List<float>(lines.Count);
+        foreach (var line in lines)
+        {
+            heights.Add(DrawLine(g, Brushes.Black, fontFor(line), line, 0f, contentWidth, 0f));
+        }
+
+        return heights;
+    }
+
+    /// <summary>
+    /// When the content is longer than the driver's page, ask for a page as
+    /// long as the content (custom paper size). Short receipts keep the
+    /// driver's page untouched. A driver that refuses keeps its size, and the
+    /// caller then continues on further pages.
+    /// </summary>
+    internal static void FitPageLength(PrintDocument doc, float neededHeight)
+    {
+        try
+        {
+            var settings = doc.DefaultPageSettings;
+            if (settings.Landscape)
+            {
+                return;
+            }
+
+            var paper = settings.PaperSize;
+            int needed = (int)Math.Ceiling(neededHeight * 1.03f) + 10;
+            if (needed <= paper.Height)
+            {
+                return;
+            }
+
+            settings.PaperSize = new PaperSize("Receipt", paper.Width, Math.Min(needed, MaxPageLength));
+        }
+        catch (Exception)
+        {
+            // Keep the driver's page; printing goes on over several pages.
+        }
+    }
+
+    /// <summary>
+    /// Bottom of the paper the printer really gives us. When a driver ignores
+    /// the custom page length, PageBounds still reports the length we asked
+    /// for, but the printer's clip area keeps its own (shorter) page: going by
+    /// PageBounds would draw past the real page end and lose the rest again.
+    /// </summary>
+    private static float UsableBottom(PrintPageEventArgs e)
+    {
+        float bottom = e.PageBounds.Bottom;
+        var clip = e.Graphics!.VisibleClipBounds;
+        if (clip.Height > 10f && clip.Bottom < bottom)
+        {
+            bottom = clip.Bottom;
+        }
+
+        return bottom;
+    }
+
     public static void PrintJob(PrintJobDto job)
     {
         var requestedName = (job.SystemPrinterName ?? "").Trim();
@@ -67,6 +147,20 @@ public static class SlipPrinter
         var bodyBoldFont = new Font("Consolas", 9f, FontStyle.Bold);
         var brush = Brushes.Black;
 
+        Font FontFor(SlipLine line) => line.Kind == SlipLineKind.Title
+            ? titleFont
+            : (line.Bold ? bodyBoldFont : bodyFont);
+
+        // A long receipt (big table bill) is taller than the page the printer
+        // driver reports (often ~297 mm), and everything past it was dropped.
+        // Measure it first: make the page as long as the receipt when the
+        // driver allows it, and go on to further pages when it does not.
+        float pageWidthHint = doc.DefaultPageSettings.Bounds.Width;
+        var heights = MeasureLineHeights(lines, FontFor,
+            Math.Max(40f, pageWidthHint - SidePaddingLeft - SidePaddingRight));
+        FitPageLength(doc, TopPadding + heights.Sum() + BottomFeed);
+
+        int next = 0;
         doc.PrintPage += (_, e) =>
         {
             var g = e.Graphics!;
@@ -77,31 +171,28 @@ public static class SlipPrinter
             float contentLeft = pageLeft + SidePaddingLeft;
             float contentWidth = Math.Max(40f, pageWidth - SidePaddingLeft - SidePaddingRight);
             float y = e.PageBounds.Top + TopPadding;
+            float bottom = UsableBottom(e) - 2f;
 
-            foreach (var line in lines)
+            int first = next;
+            while (next < lines.Count)
             {
-                Font font;
-                if (line.Kind == SlipLineKind.Title)
+                // Always print at least one line per page, so a line taller
+                // than a page can never loop forever.
+                if (next > first && y + heights[next] > bottom)
                 {
-                    font = titleFont;
-                }
-                else if (line.Bold)
-                {
-                    font = bodyBoldFont;
-                }
-                else
-                {
-                    font = bodyFont;
+                    break;
                 }
 
-                y += DrawLine(g, brush, font, line, contentLeft, contentWidth, y);
+                y += DrawLine(g, brush, FontFor(lines[next]), lines[next], contentLeft, contentWidth, y);
+                next++;
             }
 
-            e.HasMorePages = false;
+            e.HasMorePages = next < lines.Count;
         };
 
         try
         {
+            BeforePrint?.Invoke(doc);
             doc.Print();
         }
         finally
@@ -242,6 +333,13 @@ public static class SlipPrinter
         doc.DocumentName = documentName;
         doc.DefaultPageSettings.Margins = new Margins(0, 0, 0, 0);
 
+        // Full paper width, never shrunk to one page (a long bill became
+        // unreadable or was cut). Page as long as the image when the driver
+        // allows it; otherwise the image goes on over the next pages.
+        float widthHint = Math.Max(1f, doc.DefaultPageSettings.Bounds.Width - 4f);
+        FitPageLength(doc, image.Height * (widthHint / image.Width) + 4f + BottomFeed);
+
+        int srcTop = 0;
         doc.PrintPage += (_, e) =>
         {
             var g = e.Graphics!;
@@ -249,24 +347,23 @@ public static class SlipPrinter
             g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
 
             var page = e.PageBounds;
-            float maxW = Math.Max(1f, page.Width - 4f);
-            float scale = maxW / image.Width;
-            float drawW = maxW;
-            float drawH = image.Height * scale;
-            // Keep aspect; if taller than page, scale down to fit height once (single page).
-            if (drawH > page.Height - 4f)
-            {
-                scale = (page.Height - 4f) / image.Height;
-                drawW = image.Width * scale;
-                drawH = page.Height - 4f;
-            }
-
-            float x = page.Left + (page.Width - drawW) / 2f;
+            float drawW = Math.Max(1f, page.Width - 4f);
+            float scale = drawW / image.Width;
+            float x = page.Left + 2f;
             float y = page.Top + 2f;
-            g.DrawImage(image, x, y, drawW, drawH);
-            e.HasMorePages = false;
+            float room = Math.Max(10f, UsableBottom(e) - 2f - y);
+
+            int srcRows = Math.Max(1, Math.Min(image.Height - srcTop, (int)Math.Floor(room / scale)));
+            g.DrawImage(
+                image,
+                new RectangleF(x, y, drawW, srcRows * scale),
+                new RectangleF(0, srcTop, image.Width, srcRows),
+                GraphicsUnit.Pixel);
+            srcTop += srcRows;
+            e.HasMorePages = srcTop < image.Height;
         };
 
+        BeforePrint?.Invoke(doc);
         doc.Print();
     }
 
