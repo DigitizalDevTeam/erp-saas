@@ -7560,6 +7560,7 @@
     "One signed amount column (+ / −)": "One signed amount column (+ / −)",
     "One user cannot approve two steps of the same plan.": "One user cannot approve two steps of the same plan.",
     "Only Admin / Company Admin can delete sent items.": "Only Admin / Company Admin can delete sent items.",
+    "Only a manager with void permission can delete sent items.": "Only a manager with void permission can delete sent items.",
     "Only Cashier or Manager can close tables.": "Only Cashier or Manager can close tables.",
     "Only Cashier or Manager can transfer tables.": "Only Cashier or Manager can transfer tables.",
     "Only Manager can void items.": "Only Manager can void items.",

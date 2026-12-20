@@ -39,12 +39,15 @@ class PosAuditLogService
     }
 
     /**
-     * Admin / company admin may delete sent lines from the restaurant cart.
+     * Who may delete sent lines from the restaurant cart: the same people who
+     * may void (company login, or a role with "pos void items" and not
+     * blocked on the user). "manage pos" alone is not enough: cashiers,
+     * waiters and Stock Control have it, and a sent item that went to the
+     * kitchen must not disappear without a manager.
      */
     public static function canDeleteSentRestaurantLines(User $actor): bool
     {
-        return $actor->can('manage pos')
-            || in_array($actor->type, ['company', 'super admin'], true);
+        return self::canVoidPosItems($actor);
     }
 
     /**

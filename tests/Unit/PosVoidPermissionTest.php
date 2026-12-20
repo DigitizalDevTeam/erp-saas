@@ -142,6 +142,22 @@ class PosVoidPermissionTest extends TestCase
         $this->assertNull(PosAuditLogService::voidApprover($this->request('5566'), $this->cashier));
     }
 
+    /**
+     * Hoya Hoya, 2026-12-20: "anyone can delete". Deleting a SENT item
+     * needed only "manage pos" (cashiers, waiters, Stock Control). It now
+     * follows the void rule: only managers / company login.
+     */
+    public function test_delete_sent_items_only_for_who_may_void(): void
+    {
+        $this->assertTrue(PosAuditLogService::canDeleteSentRestaurantLines($this->manager));
+        $this->assertTrue(PosAuditLogService::canDeleteSentRestaurantLines($this->company));
+        $this->assertFalse(PosAuditLogService::canDeleteSentRestaurantLines($this->cashier));
+        $this->assertFalse(PosAuditLogService::canDeleteSentRestaurantLines($this->employee), '"manage pos" alone');
+
+        $this->manager->forceFill(['pos_void_blocked' => true])->save();
+        $this->assertFalse(PosAuditLogService::canDeleteSentRestaurantLines($this->manager->fresh()), 'blocked manager');
+    }
+
     public function test_blocked_manager_cannot_void_or_approve(): void
     {
         $this->manager->forceFill(['pos_void_blocked' => true])->save();

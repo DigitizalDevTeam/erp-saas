@@ -32,6 +32,7 @@ use App\Services\PosRecipeDeductionService;
 use App\Services\NegativeStockAuthorizationService;
 use App\Services\PosWarehouseAvailabilityService;
 use App\Services\RestaurantItemTransferService;
+use App\Services\PosLineSplitService;
 use App\Services\PosPrintRoutingService;
 use App\Services\PosPrinterAgentService;
 use App\Services\PosRestaurantRoleService;
@@ -4559,7 +4560,7 @@ class PosController extends Controller
         }
         $actor = $pinCheck;
         if (! PosAuditLogService::canDeleteSentRestaurantLines($actor)) {
-            return response()->json(['error' => __('Only Admin / Company Admin can delete sent items.')], 403);
+            return response()->json(['error' => __('Only a manager with void permission can delete sent items.')], 403);
         }
 
         $request->validate([
@@ -5064,6 +5065,7 @@ class PosController extends Controller
                         ProductOptionService::normalizeSelectedOptions($line->selected_options_json ?? null)
                     ),
                     'quantity' => (int) $line->quantity,
+                    'can_split' => PosLineSplitService::canSplit($line),
                     'status' => $line->status ?? PosProduct::STATUS_PENDING,
                     'is_sent' => $line->sent_at !== null,
                 ];
@@ -5100,6 +5102,9 @@ class PosController extends Controller
             'shift_id' => 'required|exists:pos_shifts,id',
             'line_ids' => 'required|array|min:1',
             'line_ids.*' => 'exists:pos_products,id',
+            // Optional, per line: how many units to move ("Margarita x2" -> 1).
+            'quantities' => 'nullable|array',
+            'quantities.*' => 'nullable|integer|min:1',
         ]);
         $creatorId = Auth::user()->creatorId();
         $branchId = (int) $request->branch_id;
@@ -5164,10 +5169,35 @@ class PosController extends Controller
             }
         }
 
+        $quantities = [];
+        foreach ((array) $request->input('quantities', []) as $lineId => $qty) {
+            if ($qty !== null && $qty !== '') {
+                $quantities[(int) $lineId] = (int) $qty;
+            }
+        }
+
+        DB::beginTransaction();
         try {
-            $result = (new RestaurantItemTransferService())->transferLines($sourcePos, $targetPos, $lineIds, $sourceSessionRows);
+            // Part of a line: the units moved become their own line first.
+            $moveIds = [];
+            foreach ($lineIds as $lineId) {
+                $line = PosProduct::where('id', $lineId)->lockForUpdate()->first();
+                if (! $line || (int) $line->pos_id !== (int) $sourcePos->id) {
+                    throw new \InvalidArgumentException('Some items do not belong to the source table.');
+                }
+                $qty = $quantities[$lineId] ?? (int) $line->quantity;
+                $moveIds[] = (int) PosLineSplitService::takeQuantity($line, $qty)->id;
+            }
+
+            $result = (new RestaurantItemTransferService())->transferLines($sourcePos, $targetPos, $moveIds, $sourceSessionRows);
+            DB::commit();
         } catch (\InvalidArgumentException $e) {
+            DB::rollBack();
+
             return response()->json(['error' => __($e->getMessage())], 422);
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
         }
 
         $sourceEmptied = (bool) $result['source_emptied'];
@@ -5186,6 +5216,8 @@ class PosController extends Controller
                 'source_table_id' => $sourceTableId,
                 'target_table_id' => $targetTableId,
                 'line_ids' => $lineIds,
+                'quantities' => $quantities,
+                'moved_line_ids' => $moveIds,
                 'items_moved' => $result['moved_count'],
                 'source_emptied' => $sourceEmptied,
             ]
@@ -5223,6 +5255,10 @@ class PosController extends Controller
             'splits.*.label' => 'required|string|max:120',
             'splits.*.line_ids' => 'required|array|min:1',
             'splits.*.line_ids.*' => 'integer|exists:pos_products,id',
+            // Optional, per line: how many units this guest takes
+            // ("Margarita x2": 1 for Mesa 5, 1 for Mesa 2).
+            'splits.*.quantities' => 'nullable|array',
+            'splits.*.quantities.*' => 'nullable|integer|min:1',
         ]);
 
         $creatorId = Auth::user()->creatorId();
@@ -5240,17 +5276,6 @@ class PosController extends Controller
             return response()->json(['error' => __('Please create or select a warehouse.')], 422);
         }
 
-        $allLineIds = [];
-        foreach ($request->splits as $split) {
-            foreach ($split['line_ids'] as $lineId) {
-                $lineId = (int) $lineId;
-                if (in_array($lineId, $allLineIds, true)) {
-                    return response()->json(['error' => __('pos.split_line_assigned_twice')], 422);
-                }
-                $allLineIds[] = $lineId;
-            }
-        }
-
         $sourcePosList = Pos::where('table_id', $tableId)
             ->where('branch_id', $branchId)
             ->where('shift_id', $shiftId)
@@ -5264,46 +5289,57 @@ class PosController extends Controller
             return response()->json(['error' => __('pos.split_requires_sent_items')], 422);
         }
 
-        $linePosMap = [];
+        // Active lines of the table's open checks: id => quantity.
+        $lineQty = [];
         foreach ($sourcePosList as $pos) {
-                foreach ($pos->items as $line) {
+            foreach ($pos->items as $line) {
                 if ($line->voided_at || $line->removed_from_cart_at) {
                     continue;
                 }
-                $linePosMap[(int) $line->id] = $pos;
+                $lineQty[(int) $line->id] = (int) $line->quantity;
             }
         }
 
-        foreach ($allLineIds as $lineId) {
-            if (! isset($linePosMap[$lineId])) {
-                return response()->json(['error' => __('pos.split_invalid_line')], 422);
-            }
+        // Per guest: line => units. A line may go to several guests when each
+        // takes part of it ("Margarita x2": 1 for Mesa 5, 1 for Mesa 2).
+        try {
+            ['plan' => $splitPlan, 'assigned' => $assignedQty] = PosLineSplitService::planSplits((array) $request->splits, $lineQty);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['error' => __($e->getMessage())], 422);
         }
 
         $parentPos = $sourcePosList->first();
         $createdChecks = [];
 
-        // When every active line of the original check is being split off, the
-        // first group keeps the original check (and its number) instead of a
-        // new check being opened and the original cancelled empty, which left
-        // a gap in the document numbering.
-        $parentActiveIds = $parentPos->items
-            ->filter(fn ($l) => ! $l->voided_at && ! $l->removed_from_cart_at)
-            ->pluck('id')->map(fn ($id) => (int) $id)->all();
-        $reuseParent = $parentActiveIds !== [] && array_diff($parentActiveIds, $allLineIds) === [];
+        // When every active line of the original check is being split off in
+        // full, the first group keeps the original check (and its number)
+        // instead of a new check being opened and the original cancelled
+        // empty, which left a gap in the document numbering.
+        $parentActive = $parentPos->items
+            ->filter(fn ($l) => ! $l->voided_at && ! $l->removed_from_cart_at);
+        $reuseParent = $parentActive->isNotEmpty() && $parentActive->every(
+            fn ($l) => ($assignedQty[(int) $l->id] ?? 0) === (int) $l->quantity
+        );
+
+        // The line holding exactly $qty units of $lineId, split off when needed.
+        $takeLine = function (int $lineId, int $qty): int {
+            $line = \App\Models\PosProduct::where('id', $lineId)->lockForUpdate()->firstOrFail();
+
+            return (int) PosLineSplitService::takeQuantity($line, $qty)->id;
+        };
 
         DB::beginTransaction();
         try {
-        foreach ($request->splits as $split) {
+        foreach ($request->splits as $i => $split) {
             $label = trim((string) $split['label']);
-            $lineIds = array_map('intval', $split['line_ids']);
+            $lineIds = array_keys($splitPlan[$i] ?? []);
 
             if ($reuseParent) {
                 $reuseParent = false;
                 $parentPos->guest_name = $label;
                 $parentPos->save();
-                foreach ($lineIds as $lineId) {
-                    \App\Models\PosProduct::where('id', $lineId)->update(['pos_id' => $parentPos->id]);
+                foreach ($splitPlan[$i] as $lineId => $qty) {
+                    \App\Models\PosProduct::where('id', $takeLine($lineId, $qty))->update(['pos_id' => $parentPos->id]);
                 }
                 $createdChecks[] = [
                     'pos_id' => $parentPos->id,
@@ -5330,8 +5366,8 @@ class PosController extends Controller
             $checkPos->pos_user_id = PosActorService::posActorId();
             $checkPos->save();
 
-            foreach ($lineIds as $lineId) {
-                \App\Models\PosProduct::where('id', $lineId)->update(['pos_id' => $checkPos->id]);
+            foreach ($splitPlan[$i] as $lineId => $qty) {
+                \App\Models\PosProduct::where('id', $takeLine($lineId, $qty))->update(['pos_id' => $checkPos->id]);
             }
 
             $createdChecks[] = [
@@ -5350,6 +5386,10 @@ class PosController extends Controller
             }
         }
             DB::commit();
+        } catch (\InvalidArgumentException $e) {
+            DB::rollBack();
+
+            return response()->json(['error' => __($e->getMessage())], 422);
         } catch (\Throwable $e) {
             DB::rollBack();
             throw $e;

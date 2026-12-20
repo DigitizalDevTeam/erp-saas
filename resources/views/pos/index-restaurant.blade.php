@@ -3698,36 +3698,86 @@
             window.posRestaurantSplitConfig = null;
             var posSplitGuestGroups = [];
 
+            // Sent lines of the table: { lineId: { name, qty, unit } }. A line
+            // can go to several guests when each takes part of its quantity
+            // ("Margarita x2": 1 for Mesa 5, 1 for Mesa 2).
+            var posSplitLines = {};
+            var posSplitLineOrder = [];
+
+            function posSplitRemaining(lineId) {
+                var line = posSplitLines[lineId];
+                if (!line) return 0;
+                var used = 0;
+                posSplitGuestGroups.forEach(function (g) {
+                    (g.items || []).forEach(function (it) {
+                        if (String(it.line_id) === String(lineId)) used += it.qty;
+                    });
+                });
+                return Math.max(0, line.qty - used);
+            }
+
             function posBuildSplitItemsList() {
-                var html = '';
-                var hasSent = false;
+                posSplitLines = {};
+                posSplitLineOrder = [];
                 $('#tbody-restaurant tr[data-product-id]').each(function () {
                     var lineId = $(this).attr('data-line-id');
                     var isSent = $(this).attr('data-is-sent') === '1';
-                    if (!lineId || !isSent) return;
-                    hasSent = true;
-                    var name = $(this).attr('data-name') || $(this).find('.name').text();
+                    var isVoided = $(this).attr('data-voided') === '1';
+                    if (!lineId || !isSent || isVoided) return;
+                    var qty = parseInt($(this).attr('data-quantity'), 10) || 1;
                     var sub = parseFloat($(this).attr('data-subtotal')) || 0;
-                    html += '<div class="form-check"><input class="form-check-input pos-split-item-cb" type="checkbox" value="' + lineId + '" data-name="' + posEscapeHtml(name) + '" data-subtotal="' + sub + '" id="splitline' + lineId + '"><label class="form-check-label" for="splitline' + lineId + '">' + posEscapeHtml(name) + ' <span class="text-muted">(' + posFormatAmount(sub) + ')</span></label></div>';
+                    posSplitLines[lineId] = {
+                        name: $(this).attr('data-name') || $(this).find('.name').text(),
+                        qty: qty,
+                        unit: qty > 0 ? sub / qty : sub
+                    };
+                    posSplitLineOrder.push(lineId);
                 });
-                if (!hasSent) {
-                    html = '<p class="text-muted small mb-0">{{ __("pos.split_requires_sent_items") }}</p>';
-                }
-                $('#pos-split-items-list').html(html);
                 posSplitGuestGroups = [];
                 $('#pos-split-guest-groups').empty();
+                posRenderSplitItemsList();
             }
+
+            function posRenderSplitItemsList() {
+                if (posSplitLineOrder.length === 0) {
+                    $('#pos-split-items-list').html('<p class="text-muted small mb-0">{{ __("pos.split_requires_sent_items") }}</p>');
+                    return;
+                }
+                var html = '';
+                posSplitLineOrder.forEach(function (lineId) {
+                    var line = posSplitLines[lineId];
+                    var left = posSplitRemaining(lineId);
+                    if (left <= 0) return;
+                    html += '<div class="d-flex align-items-center gap-2 mb-1">'
+                        + '<div class="form-check flex-grow-1 mb-0"><input class="form-check-input pos-split-item-cb" type="checkbox" value="' + lineId + '" id="splitline' + lineId + '">'
+                        + '<label class="form-check-label" for="splitline' + lineId + '">' + posEscapeHtml(line.name)
+                        + ' <span class="text-muted">' + (line.qty > 1 ? ('x' + line.qty + ' · ' + posFormatAmount(line.unit) + ' ') : '(' + posFormatAmount(line.unit) + ')') + '</span>'
+                        + (left < line.qty ? ' <span class="badge bg-light text-dark">' + left + ' {{ __("pos.qty_left") }}</span>' : '')
+                        + '</label></div>';
+                    if (left > 1) {
+                        html += '<label class="small text-muted mb-0" for="splitqty' + lineId + '">{{ __("pos.qty_short") }}</label>'
+                            + '<input type="number" class="form-control form-control-sm pos-split-item-qty" style="width:72px" id="splitqty' + lineId + '" data-line-id="' + lineId + '" min="1" max="' + left + '" step="1" value="' + left + '">';
+                    }
+                    html += '</div>';
+                });
+                $('#pos-split-items-list').html(html || '<p class="text-muted small mb-0">{{ __("pos.no_data_found") }}</p>');
+            }
+
+            $(document).on('input change', '.pos-split-item-qty', function () {
+                $('#splitline' + $(this).data('line-id')).prop('checked', true);
+            });
 
             function posRenderSplitGuestGroups() {
                 var html = '';
                 posSplitGuestGroups.forEach(function (g, idx) {
                     html += '<div class="border rounded p-2"><div class="d-flex justify-content-between align-items-center mb-1"><strong>' + posEscapeHtml(g.label) + '</strong><button type="button" class="btn btn-sm btn-outline-danger pos-split-remove-guest" data-idx="' + idx + '">&times;</button></div><ul class="small mb-0 ps-3">';
                     (g.items || []).forEach(function (it) {
-                        html += '<li>' + posEscapeHtml(it.name) + '</li>';
+                        html += '<li>' + (it.qty > 1 || (posSplitLines[it.line_id] && posSplitLines[it.line_id].qty > 1) ? it.qty + '× ' : '') + posEscapeHtml(it.name) + '</li>';
                     });
                     html += '</ul></div>';
                 });
                 $('#pos-split-guest-groups').html(html || '<p class="text-muted small mb-0">{{ __("pos.no_guest_checks_yet") }}</p>');
+                posRenderSplitItemsList();
             }
 
             $(document).on('click', '#pos-split-add-guest', function () {
@@ -3736,18 +3786,25 @@
                     show_toastr('{{ __("Error") }}', '{{ __("pos.guest_label_required") }}', 'error');
                     return;
                 }
-                var lineIds = [];
                 var items = [];
+                var bad = false;
                 $('.pos-split-item-cb:checked').each(function () {
-                    lineIds.push(parseInt($(this).val(), 10));
-                    items.push({ line_id: parseInt($(this).val(), 10), name: $(this).data('name') || $(this).attr('data-name') });
+                    var lineId = String($(this).val());
+                    var left = posSplitRemaining(lineId);
+                    var $q = $('#splitqty' + lineId);
+                    var qty = $q.length ? parseInt($q.val(), 10) : left;
+                    if (!qty || qty < 1 || qty > left) { bad = true; return; }
+                    items.push({ line_id: parseInt(lineId, 10), qty: qty, name: posSplitLines[lineId] ? posSplitLines[lineId].name : '' });
                 });
-                if (lineIds.length === 0) {
+                if (bad) {
+                    show_toastr('{{ __("Error") }}', '{{ __("pos.invalid_split_quantity") }}', 'error');
+                    return;
+                }
+                if (items.length === 0) {
                     show_toastr('{{ __("Error") }}', '{{ __("pos.select_items_for_guest") }}', 'error');
                     return;
                 }
-                posSplitGuestGroups.push({ label: label, line_ids: lineIds, items: items });
-                $('.pos-split-item-cb:checked').prop('checked', false);
+                posSplitGuestGroups.push({ label: label, items: items });
                 $('#pos-split-guest-label').val('');
                 posRenderSplitGuestGroups();
             });
@@ -3809,7 +3866,13 @@
                     return;
                 }
                 var splits = posSplitGuestGroups.map(function (g) {
-                    return { label: g.label, line_ids: g.line_ids };
+                    var lineIds = [];
+                    var quantities = {};
+                    (g.items || []).forEach(function (it) {
+                        lineIds.push(it.line_id);
+                        quantities[it.line_id] = it.qty;
+                    });
+                    return { label: g.label, line_ids: lineIds, quantities: quantities };
                 });
                 $.ajax({
                     url: '{{ route("pos.restaurant.split-order") }}',
@@ -3992,7 +4055,13 @@
                         if (it.option_labels && it.option_labels.length) {
                             label += '<br><small class="text-muted">' + posEscapeHtml(it.option_labels.join(', ')) + '</small>';
                         }
-                        html += '<div class="form-check"><input class="form-check-input pos-transfer-item" type="checkbox" value="' + it.line_id + '" id="ti' + it.line_id + '"><label class="form-check-label" for="ti' + it.line_id + '">' + label + '</label></div>';
+                        html += '<div class="d-flex align-items-center gap-2 mb-1"><div class="form-check flex-grow-1 mb-0"><input class="form-check-input pos-transfer-item" type="checkbox" value="' + it.line_id + '" id="ti' + it.line_id + '"><label class="form-check-label" for="ti' + it.line_id + '">' + label + '</label></div>';
+                        // Part of the line: "Margarita x2" -> move 1.
+                        if (it.can_split && it.quantity > 1) {
+                            html += '<label class="small text-muted mb-0" for="tiq' + it.line_id + '">{{ __("pos.qty_short") }}</label>'
+                                + '<input type="number" class="form-control form-control-sm pos-transfer-qty" style="width:72px" id="tiq' + it.line_id + '" data-line-id="' + it.line_id + '" min="1" max="' + it.quantity + '" step="1" value="' + it.quantity + '">';
+                        }
+                        html += '</div>';
                     });
                     if (html === '') {
                         html = '<p class="text-muted small mb-0">{{ __("pos.no_transfer_items") }}</p>';
@@ -4020,6 +4089,9 @@
                     $('#pos-transfer-target-list').html('<p class="text-muted small mb-0">{{ __("pos.error") }}</p>');
                 });
             });
+            $(document).on('input change', '.pos-transfer-qty', function () {
+                $('#ti' + $(this).data('line-id')).prop('checked', true);
+            });
             $(document).on('change', '#pos-transfer-items-select-all', function () {
                 $('.pos-transfer-item').prop('checked', $(this).is(':checked'));
             });
@@ -4030,7 +4102,23 @@
                 var shiftId = $('#pos_shift_id_hidden').val();
                 if (!sourceTableId || !branchId || !shiftId) return;
                 var ids = [];
-                $('.pos-transfer-item:checked').each(function () { ids.push($(this).val()); });
+                var quantities = {};
+                var badQty = false;
+                $('.pos-transfer-item:checked').each(function () {
+                    var id = $(this).val();
+                    ids.push(id);
+                    var $q = $('#tiq' + id);
+                    if ($q.length) {
+                        var q = parseInt($q.val(), 10);
+                        var max = parseInt($q.attr('max'), 10);
+                        if (!q || q < 1 || q > max) { badQty = true; return; }
+                        quantities[id] = q;
+                    }
+                });
+                if (badQty) {
+                    show_toastr('{{ __("Error") }}', '{{ __("pos.invalid_split_quantity") }}', 'error');
+                    return;
+                }
                 if (ids.length === 0 || !targetTableId) {
                     show_toastr('{{ __("Error") }}', '{{ __("pos.select_items_and_target") }}', 'error');
                     return;
@@ -4038,7 +4126,7 @@
                 $.ajax({
                     url: '{{ route("pos.restaurant.transfer-items") }}',
                     method: 'POST',
-                    data: { _token: $('meta[name="csrf-token"]').attr('content'), branch_id: branchId, source_table_id: sourceTableId, target_table_id: targetTableId, shift_id: shiftId, line_ids: ids },
+                    data: { _token: $('meta[name="csrf-token"]').attr('content'), branch_id: branchId, source_table_id: sourceTableId, target_table_id: targetTableId, shift_id: shiftId, line_ids: ids, quantities: quantities },
                     success: function (data) {
                         $('#posTransferItemsModal').modal('hide');
                         show_toastr('{{ __("Success") }}', data.message || '{{ __("pos.items_transferred_success") }}', 'success');

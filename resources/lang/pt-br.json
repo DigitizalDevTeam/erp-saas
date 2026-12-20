@@ -5109,6 +5109,7 @@
     "One user cannot approve two steps of the same plan.": "Um usuário não pode aprovar duas etapas do mesmo plano.",
     "Online": "On-line",
     "Only Admin / Company Admin can delete sent items.": "Somente o administrador/administrador da empresa pode excluir itens enviados.",
+    "Only a manager with void permission can delete sent items.": "Só um gerente com permissão de anular pode eliminar itens enviados.",
     "Only Cashier or Manager can close tables.": "Somente o Caixa ou o Gerente podem fechar mesas.",
     "Only Cashier or Manager can transfer tables.": "Somente o Caixa ou o Gerente podem transferir mesas.",
     "Only Manager can void items.": "Somente o Gerente pode anular itens.",
