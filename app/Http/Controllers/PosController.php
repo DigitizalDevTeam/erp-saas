@@ -4559,8 +4559,12 @@ class PosController extends Controller
             return $pinCheck;
         }
         $actor = $pinCheck;
-        if (! PosAuditLogService::canDeleteSentRestaurantLines($actor)) {
-            return response()->json(['error' => __('Only a manager with void permission can delete sent items.')], 403);
+        // A manager deletes directly; anyone else who may use the POS needs
+        // a manager's PIN or password (same rule as voids), and the audit
+        // log keeps both names: who deleted and who approved.
+        $approver = PosAuditLogService::voidApprover($request, $actor);
+        if (! $approver) {
+            return response()->json(['error' => __('A manager PIN or password is required to delete sent items.'), 'approval_required' => true], 403);
         }
 
         $request->validate([
@@ -4624,6 +4628,9 @@ class PosController extends Controller
                     'product_id' => $posProduct->product_id,
                     'product_name' => $productName,
                     'quantity' => (int) $posProduct->quantity,
+                    'deleted_by' => (int) $actor->id,
+                    'approved_by' => (int) $approver->id,
+                    'approved_by_name' => $approver->name,
                 ]
             );
             $deleted++;

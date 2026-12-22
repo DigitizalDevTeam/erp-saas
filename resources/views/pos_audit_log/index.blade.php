@@ -42,6 +42,7 @@
                                     <th>{{ __('Date') }}</th>
                                     <th>{{ __('Action') }}</th>
                                     <th>{{ __('User') }}</th>
+                                    <th>{{ __('Approved by') }}</th>
                                     <th>{{ __('Description') }}</th>
                                     <th>{{ __('IP') }}</th>
                                 </tr>
@@ -52,11 +53,16 @@
                                         <td>{{ $log->created_at ? $log->created_at->format('Y-m-d H:i:s') : '-' }}</td>
                                         <td><span class="badge bg-secondary">{{ $log->action }}</span></td>
                                         <td>{{ $log->user ? $log->user->name : '-' }}</td>
+                                        @php
+                                            $m = is_array($log->meta) ? $log->meta : [];
+                                            $approvedBy = $m['approved_by_name'] ?? (isset($m['authorized_by']) ? ($approverNames[$m['authorized_by']] ?? null) : null);
+                                        @endphp
+                                        <td>{{ $approvedBy ?: '—' }}</td>
                                         <td>{{ $log->displayDescription() ?: '—' }}</td>
                                         <td><small>{{ $log->ip ?: '—' }}</small></td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="5" class="text-center text-muted">{{ __('No audit log entries.') }}</td></tr>
+                                    <tr><td colspan="6" class="text-center text-muted">{{ __('No audit log entries.') }}</td></tr>
                                 @endforelse
                             </tbody>
                         </table>

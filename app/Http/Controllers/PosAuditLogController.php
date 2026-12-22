@@ -34,6 +34,14 @@ class PosAuditLogController extends Controller
         }
 
         $logs = $query->paginate(50);
-        return view('pos_audit_log.index', compact('logs'));
+        // Approver names: voids/deletes store approved_by_name; negative
+        // stock sales store the authorizing user's id.
+        $approverIds = collect($logs->items())
+            ->map(fn ($l) => is_array($l->meta) ? ($l->meta['authorized_by'] ?? null) : null)
+            ->filter()->unique()->values()->all();
+        $approverNames = $approverIds
+            ? \App\Models\User::whereIn('id', $approverIds)->pluck('name', 'id')->all()
+            : [];
+        return view('pos_audit_log.index', compact('logs', 'approverNames'));
     }
 }

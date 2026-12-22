@@ -752,6 +752,29 @@
 </div>
 @endif
 
+{{-- Delete sent items: manager approval (cashier/waiter) --}}
+@if($canShowVoid ?? false)
+<div class="modal fade" id="posDeleteApproveModal" tabindex="-1" aria-labelledby="posDeleteApproveModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="posDeleteApproveModalLabel">{{ __('Manager approval') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">{{ __('A manager must approve deleting sent items.') }}</p>
+                <label class="form-label" for="pos-delete-password-input">{{ __('pos.void_password_label') }} <span class="text-danger">*</span></label>
+                <input type="password" id="pos-delete-password-input" class="form-control" autocomplete="new-password" placeholder="{{ __('pos.void_password_label') }}">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('pos.cancel') }}</button>
+                <button type="button" class="btn btn-danger" id="pos-delete-approve-confirm-btn">{{ __('pos.delete_selected') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
 {{-- Preparation time modal --}}
 <div class="modal fade" id="posPrepTimeModal" tabindex="-1" aria-labelledby="posPrepTimeModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-sm">

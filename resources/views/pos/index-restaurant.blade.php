@@ -3033,7 +3033,7 @@
                 }
                 var hasSent = posRestaurantOrderHasSentLines();
                 if (hasSent) {
-                    if (!canDeleteSent) {
+                    if (!canDeleteSent && !canShowVoid) {
                         show_toastr('{{ __("pos.error") }}', '{{ __("pos.delete_sent_admin_only") }}', 'error');
                         return;
                     }
@@ -3069,7 +3069,9 @@
                 var $btn = $('#pos-empty-cart-restaurant');
                 if (!$btn.length) return;
                 var hasSent = posRestaurantOrderHasSentLines();
-                var allowDeleteSent = canDeleteSent === true || canDeleteSent === 1 || canDeleteSent === '1';
+                // Managers delete directly; other POS users may select and
+                // delete with a manager's PIN (asked on confirm).
+                var allowDeleteSent = canDeleteSent === true || canDeleteSent === 1 || canDeleteSent === '1' || canShowVoid === true;
                 if (posDeleteSelectMode && allowDeleteSent) {
                     $btn.addClass('d-none');
                     return;
@@ -3094,7 +3096,7 @@
 
             function posRestaurantApplyDeleteCheckboxes() {
                 $('#tbody-restaurant .pos-cart-line__select').remove();
-                if (!posDeleteSelectMode || !canDeleteSent) return;
+                if (!posDeleteSelectMode || (!canDeleteSent && !canShowVoid)) return;
                 $('#tbody-restaurant tr[data-product-id]').each(function () {
                     var $row = $(this);
                     if ($row.attr('data-is-sent') !== '1' || $row.attr('data-voided') === '1') return;
@@ -3107,7 +3109,7 @@
             }
 
             function posRestaurantEnterDeleteSelectMode() {
-                if (!canDeleteSent) {
+                if (!canDeleteSent && !canShowVoid) {
                     show_toastr('{{ __("pos.error") }}', '{{ __("pos.delete_sent_admin_only") }}', 'error');
                     return;
                 }
@@ -3142,13 +3144,35 @@
                     return;
                 }
                 if (!confirm('{{ __("pos.are_you_sure") }} {{ __("pos.delete_selected") }}?')) return;
-                var $btn = $(this);
+                if (!canDeleteSent) {
+                    // Not a manager: ask for a manager's PIN/password first.
+                    $('#posDeleteApproveModal').data('line-ids', lineIds);
+                    $('#pos-delete-password-input').val('');
+                    $('#posDeleteApproveModal').modal('show');
+                    return;
+                }
+                posRestaurantSendDeleteLines(lineIds, '', $(this));
+            });
+
+            $(document).on('click', '#pos-delete-approve-confirm-btn', function () {
+                var lineIds = $('#posDeleteApproveModal').data('line-ids') || [];
+                var managerPassword = ($('#pos-delete-password-input').val() || '').trim();
+                if (!lineIds.length) return;
+                if (!managerPassword) {
+                    show_toastr('{{ __("pos.error") }}', '{{ __("pos.void_password_required") }}', 'error');
+                    return;
+                }
+                posRestaurantSendDeleteLines(lineIds, managerPassword, $(this));
+            });
+
+            function posRestaurantSendDeleteLines(lineIds, managerPassword, $btn) {
                 $btn.prop('disabled', true);
                 $.ajax({
                     url: posRestaurantDeleteLinesUrl,
                     type: 'POST',
-                    data: { _token: '{{ csrf_token() }}', line_ids: lineIds },
+                    data: { _token: '{{ csrf_token() }}', line_ids: lineIds, manager_password: managerPassword },
                     success: function (res) {
+                        $('#posDeleteApproveModal').modal('hide');
                         posRestaurantExitDeleteSelectMode();
                         show_toastr('success', (res && res.message) ? res.message : '{{ __("pos.items_deleted_from_cart") }}', 'success');
                         var tableId = $('#pos_table_id_hidden').val() || $('#pos_restaurant_table_id').val();
@@ -3170,7 +3194,7 @@
                         $btn.prop('disabled', false);
                     }
                 });
-            });
+            }
 
             function posRestaurantOrderHasSentLines() {
                 return $('#tbody-restaurant tr[data-product-id][data-is-sent="1"]:not([data-voided="1"])').length > 0;

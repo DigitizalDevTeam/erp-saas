@@ -10181,5 +10181,9 @@
     "Payment on another shift": "Pagamento noutro turno",
     "Recovered line": "Linha recuperada",
     "Recovered payment": "Pagamento recuperado",
-    "Switch user": "Trocar utilizador"
+    "Switch user": "Trocar utilizador",
+    "Approved by": "Aprovado por",
+    "Manager approval": "Aprovação do gestor",
+    "A manager must approve deleting sent items.": "Um gestor tem de aprovar a eliminação de itens enviados.",
+    "A manager PIN or password is required to delete sent items.": "É necessário o PIN ou a senha de um gestor para eliminar itens enviados."
 }
