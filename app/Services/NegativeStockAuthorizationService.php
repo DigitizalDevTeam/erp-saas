@@ -39,7 +39,9 @@ class NegativeStockAuthorizationService
 
     /**
      * Whether this user may authorize without entering a password:
-     * managers, POS admins, and the company owner (same set as void approval).
+     * the company owner, or a role with "pos void items" not blocked on the
+     * user (same set as void approval). "manage pos" alone is not enough:
+     * cashiers, waiters and Stock Control have it.
      */
     public static function canAuthorizeDirectly(?User $user): bool
     {
@@ -47,7 +49,7 @@ class NegativeStockAuthorizationService
             return false;
         }
 
-        return PosAuditLogService::canVoidRestaurantLineDirectly($user);
+        return PosAuditLogService::canVoidPosItems($user);
     }
 
     /**
@@ -92,7 +94,7 @@ class NegativeStockAuthorizationService
             ->get();
 
         foreach ($authorizers as $user) {
-            if (! PosAuditLogService::canVoidRestaurantLineDirectly($user)) {
+            if (! PosAuditLogService::canVoidPosItems($user)) {
                 continue;
             }
             if (! empty($user->password) && Hash::check($password, (string) $user->password)) {

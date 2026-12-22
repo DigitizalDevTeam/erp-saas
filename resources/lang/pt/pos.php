@@ -303,7 +303,7 @@ return [
     'select_items_to_transfer' => 'Selecione os itens a serem transferidos',
     'select_shift' => 'Selecione o turno',
     'shift' => 'Mudança',
-    'split_bill_item_based' => 'Fatura dividida por itens',
+    'split_bill_item_based' => 'Conta dividida por itens',
     'split_invalid_line' => 'Um ou mais itens não estão mais neste pedido.',
     'split_line_assigned_twice' => 'Cada item só pode ser atribuído a um convidado.',
     'split_line_assigned_twice_qty' => 'Este item já foi dado inteiro a outro convidado. Escolha uma quantidade para cada convidado.',

@@ -4793,7 +4793,7 @@ class PosController extends Controller
 
         if ($movedCount > 0) {
             PosAuditLogService::log(
-                PosAuditLog::ACTION_SEND_ORDER,
+                PosAuditLog::ACTION_JOIN_TABLES,
                 'pos',
                 (int) $targetPos->id,
                 __('Tables joined'),
@@ -4946,7 +4946,7 @@ class PosController extends Controller
         $sourceTable->update($this->restaurantTableAvailablePayload());
 
         PosAuditLogService::log(
-            PosAuditLog::ACTION_SEND_ORDER,
+            PosAuditLog::ACTION_MOVE_TABLE,
             'pos',
             (int) $targetPos->id,
             __('Table moved'),
@@ -5396,7 +5396,7 @@ class PosController extends Controller
         }
 
         PosAuditLogService::log(
-            PosAuditLog::ACTION_SEND_ORDER,
+            PosAuditLog::ACTION_SPLIT_BILL,
             'pos',
             (int) $parentPos->id,
             __('pos.split_bill_item_based'),
