@@ -8,6 +8,7 @@
     <div class="card-body">
 
         <div class="text-end">
+            <a title="{{ __('Print') }}" href="#" class="btn btn-sm btn-info me-1" data-bs-toggle="tooltip" data-bs-original-title="{{ __('Print') }}" onclick="printPayslip(); return false;"><span class="ti ti-printer"></span></a>
             <a title="{{ __('Download') }}" href="#" class="btn btn-sm btn-primary me-1" data-bs-toggle="tooltip" data-bs-original-title="{{ __('Download') }}" onclick="saveAsPDF()"><span class="ti ti-download"></span></a>
             <a title="{{ __('Mail Send') }}" href="{{route('payslip.send',[$employee->id,$payslip->salary_month])}}" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" data-bs-original-title="{{ __('Mail Send') }}"><span class="ti ti-send"></span></a>
         </div>
@@ -279,8 +280,27 @@
             filename: filename,
             image: {type: 'jpeg', quality: 1},
             html2canvas: {scale: 4, dpi: 72, letterRendering: true},
-            jsPDF: {unit: 'in', format: 'A2'}
+            jsPDF: {unit: 'in', format: 'letter'}
         };
         html2pdf().set(opt).from(element).save();
+    }
+
+    // Print only the payslip, on Letter paper.
+    function printPayslip() {
+        var element = document.getElementById('printableArea');
+        if (!element) { return; }
+        var styles = '';
+        document.querySelectorAll('link[rel="stylesheet"], style').forEach(function (el) { styles += el.outerHTML; });
+        var w = window.open('', '_blank', 'width=900,height=1000');
+        if (!w) { window.print(); return; }
+        w.document.open();
+        w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + (filename || 'Payslip') + '</title>' + styles
+            + '<style>@page { size: letter; margin: 0.4in; } html, body { background: #fff !important; margin: 0; } .invoice { box-shadow: none !important; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }</style>'
+            + '</head><body>' + element.outerHTML + '</body></html>');
+        w.document.close();
+        var done = false;
+        var go = function () { if (done) { return; } done = true; w.focus(); w.print(); setTimeout(function () { w.close(); }, 500); };
+        w.onload = function () { setTimeout(go, 300); };
+        setTimeout(go, 2500);
     }
 </script>
