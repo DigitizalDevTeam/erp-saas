@@ -87,6 +87,15 @@ class Loan extends Model
         $monthYm = $forPayrollMonthYm ?? date('Y-m');
 
         if ($this->isInstallment()) {
+            // An instalment already booked for this month still counts when
+            // the payslip is recalculated (the last instalment marks the loan
+            // completed, which made a second recalculation drop it).
+            if ($this->id) {
+                $booked = \App\Models\LoanRepayment::where('loan_id', $this->id)->where('salary_month', $monthYm)->value('total_paid');
+                if ($booked !== null) {
+                    return (float) $booked;
+                }
+            }
             if ($this->loan_status !== self::STATUS_ACTIVE) {
                 return 0.0;
             }
