@@ -22,6 +22,40 @@ class StockAuditAdjustmentService
 {
     public const STOCK_REPORT_TYPE = 'stock_adjustment';
 
+    /** A count older than this is flagged out of date (warn before applying). */
+    public const STALE_AFTER_DAYS = 2;
+
+    /**
+     * A newer store check of the same warehouse that is already applied.
+     * Applying an older count after it would undo the newer, correct figures.
+     */
+    public static function newerAppliedCheck(StockAudit $audit): ?StockAudit
+    {
+        return StockAudit::where('created_by', $audit->created_by)
+            ->where('warehouse_id', $audit->warehouse_id)
+            ->whereNotNull('applied_at')
+            ->where('id', '!=', $audit->id)
+            ->where('created_at', '>', $audit->created_at)
+            ->orderByDesc('created_at')
+            ->first();
+    }
+
+    /**
+     * Not applied, and either older than STALE_AFTER_DAYS or overtaken by a
+     * newer applied count: applying it now would likely make stock wrong.
+     */
+    public static function isOutOfDate(StockAudit $audit): bool
+    {
+        if ($audit->applied_at !== null) {
+            return false;
+        }
+        if ($audit->created_at && $audit->created_at->lt(now()->subDays(self::STALE_AFTER_DAYS))) {
+            return true;
+        }
+
+        return self::newerAppliedCheck($audit) !== null;
+    }
+
     /**
      * Who may apply a store check to the stock.
      */
@@ -44,6 +78,9 @@ class StockAuditAdjustmentService
             $audit = StockAudit::whereKey($audit->id)->lockForUpdate()->firstOrFail();
             if ($audit->applied_at !== null) {
                 throw new \RuntimeException(__('This store check was already applied to the stock.'));
+            }
+            if (self::newerAppliedCheck($audit) !== null) {
+                throw new \RuntimeException(__('A newer store check of this warehouse is already applied. This count is out of date: count again instead.'));
             }
 
             $creatorId = (int) $audit->created_by;

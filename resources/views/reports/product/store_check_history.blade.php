@@ -49,6 +49,20 @@
         </div>
     </div>
 
+    @php
+        $pendingChecks = \App\Models\StockAudit::where('created_by', Auth::user()->creatorId())
+            ->whereNull('applied_at')
+            ->where('created_at', '>=', now()->subDays(\App\Services\StockAuditAdjustmentService::STALE_AFTER_DAYS))
+            ->get()
+            ->reject(fn ($a) => \App\Services\StockAuditAdjustmentService::newerAppliedCheck($a) !== null)
+            ->count();
+    @endphp
+    @if($pendingChecks > 0)
+        <div class="alert alert-danger">
+            {{ __(':count recent store check(s) are NOT applied to the stock yet. Open each one and press "Apply adjustment to stock".', ['count' => $pendingChecks]) }}
+        </div>
+    @endif
+
     <div class="card">
         <div class="card-body table-border-style">
             <div class="table-responsive">
@@ -81,8 +95,10 @@
                                 <td>
                                     @if($audit->applied_at)
                                         <span class="badge bg-success">{{ __('Applied') }}</span>
+                                    @elseif(\App\Services\StockAuditAdjustmentService::isOutOfDate($audit))
+                                        <span class="badge bg-secondary">{{ __('Out of date') }}</span>
                                     @else
-                                        <span class="badge bg-secondary">{{ __('Not applied') }}</span>
+                                        <span class="badge bg-danger">{{ __('Not applied') }}</span>
                                     @endif
                                 </td>
                                 <td>

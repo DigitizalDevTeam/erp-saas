@@ -83,7 +83,7 @@
                     <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="{{ __('Search…') }}">
                 </div>
                 <div class="col-auto">
-                        <button type="submit" class="btn btn-primary">{{ __('Apply') }}</button>
+                        <button type="submit" class="btn btn-primary">{{ __('Filter') }}</button>
                     <a href="{{ route('reports.product.store-check') }}" class="btn btn-outline-secondary">{{ __('Reset') }}</a>
                         <a href="{{ route('reports.product.store-check.history') }}" class="btn btn-outline-primary">
                             <i class="ti ti-history"></i> {{ __('History') }}
@@ -165,8 +165,16 @@
                             <label class="form-label">{{ __('Notes') }} <span class="text-muted">({{ __('optional') }})</span></label>
                             <textarea name="notes" class="form-control" rows="2" placeholder="{{ __('Count notes, team, etc.') }}">{{ old('notes') }}</textarea>
                         </div>
-                        <div class="col-md-4 d-flex align-items-end">
-                            <button type="submit" class="btn btn-success w-100"><i class="ti ti-device-floppy"></i> {{ __('Save stock audit') }}</button>
+                        <div class="col-md-4 d-flex flex-column justify-content-end gap-2">
+                            @if(\App\Services\StockAuditAdjustmentService::canApply(Auth::user()))
+                                <button type="submit" name="apply_now" value="1" class="btn btn-success w-100"
+                                        onclick="return confirm('{{ __('Save this count and update the stock of the warehouse to the counted quantities?') }}');">
+                                    <i class="ti ti-check"></i> {{ __('Save and apply to stock') }}
+                                </button>
+                                <button type="submit" class="btn btn-outline-secondary w-100"><i class="ti ti-device-floppy"></i> {{ __('Save as draft (stock not changed)') }}</button>
+                            @else
+                                <button type="submit" class="btn btn-success w-100"><i class="ti ti-device-floppy"></i> {{ __('Save count (a manager applies it to the stock)') }}</button>
+                            @endif
                         </div>
                     </div>
 

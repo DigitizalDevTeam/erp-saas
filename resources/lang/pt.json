@@ -10185,5 +10185,20 @@
     "Approved by": "Aprovado por",
     "Manager approval": "Aprovação do gestor",
     "A manager must approve deleting sent items.": "Um gestor tem de aprovar a eliminação de itens enviados.",
-    "A manager PIN or password is required to delete sent items.": "É necessário o PIN ou a senha de um gestor para eliminar itens enviados."
+    "A manager PIN or password is required to delete sent items.": "É necessário o PIN ou a senha de um gestor para eliminar itens enviados.",
+    "Save and apply to stock": "Guardar e aplicar ao stock",
+    "Save as draft (stock not changed)": "Guardar como rascunho (stock não muda)",
+    "Save count (a manager applies it to the stock)": "Guardar contagem (um gestor aplica ao stock)",
+    "Save this count and update the stock of the warehouse to the counted quantities?": "Guardar esta contagem e atualizar o stock do armazém para as quantidades contadas?",
+    "Count saved as draft. It is NOT applied to the stock yet.": "Contagem guardada como rascunho. Ainda NÃO foi aplicada ao stock.",
+    "Count saved and applied: :count product(s) adjusted in the stock.": "Contagem guardada e aplicada: :count produto(s) ajustado(s) no stock.",
+    "Count saved, but you may not apply it to the stock. Ask a manager to press \"Apply adjustment to stock\".": "Contagem guardada, mas não pode aplicá-la ao stock. Peça a um gestor para carregar em \"Aplicar ajuste ao stock\".",
+    "A newer store check of this warehouse is already applied. This count is out of date: count again instead.": "Já foi aplicada uma verificação mais recente deste armazém. Esta contagem está desatualizada: faça nova contagem.",
+    "Out of date: a newer store check of this warehouse (#:id) is already applied. This count can no longer be applied; count again instead.": "Desatualizada: já foi aplicada uma verificação mais recente deste armazém (#:id). Esta contagem já não pode ser aplicada; faça nova contagem.",
+    "Warning: this count is more than :days days old. Sales and deliveries since then are not in it, so applying it may make the stock wrong. Counting again is safer.": "Atenção: esta contagem tem mais de :days dias. Vendas e entradas desde então não estão incluídas, por isso aplicá-la pode deixar o stock errado. É mais seguro contar de novo.",
+    "Out of date": "Desatualizada",
+    ":count recent store check(s) are NOT applied to the stock yet. Open each one and press \"Apply adjustment to stock\".": ":count verificação(ões) recente(s) ainda NÃO aplicada(s) ao stock. Abra cada uma e carregue em \"Aplicar ajuste ao stock\".",
+    "Apply adjustment to stock": "Aplicar ajuste ao stock",
+    "Not applied": "Não aplicada",
+    "Applied": "Aplicada"
 }

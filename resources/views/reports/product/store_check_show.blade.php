@@ -46,13 +46,24 @@
                 $diffCount = $audit->lines->filter(fn ($l) => $l->difference !== null && (float) $l->difference != 0)->count();
                 $counted = $audit->lines->filter(fn ($l) => $l->physical_quantity !== null)->count();
                 $canApplyStock = \App\Services\StockAuditAdjustmentService::canApply(Auth::user());
+                $newerApplied = $audit->applied_at ? null : \App\Services\StockAuditAdjustmentService::newerAppliedCheck($audit);
+                $outOfDate = \App\Services\StockAuditAdjustmentService::isOutOfDate($audit);
             @endphp
 
             @if($audit->applied_at)
                 <div class="alert alert-success py-2">
                     {{ __('Applied to the stock on :date by :user.', ['date' => Auth::user()->dateFormat($audit->applied_at) . ' ' . $audit->applied_at->format('H:i'), 'user' => optional($audit->appliedByUser)->name ?? '—']) }}
                 </div>
+            @elseif($newerApplied)
+                <div class="alert alert-secondary py-2">
+                    {{ __('Out of date: a newer store check of this warehouse (#:id) is already applied. This count can no longer be applied; count again instead.', ['id' => $newerApplied->id]) }}
+                </div>
             @elseif($diffCount > 0)
+                @if($outOfDate)
+                    <div class="alert alert-danger py-2 mb-2">
+                        {{ __('Warning: this count is more than :days days old. Sales and deliveries since then are not in it, so applying it may make the stock wrong. Counting again is safer.', ['days' => \App\Services\StockAuditAdjustmentService::STALE_AFTER_DAYS]) }}
+                    </div>
+                @endif
                 <div class="alert alert-warning py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
                     <span>{{ __('This count is not applied to the stock yet. Applying adds or removes each difference in :warehouse.', ['warehouse' => $audit->warehouse->name ?? '—']) }}</span>
                     @if($canApplyStock)

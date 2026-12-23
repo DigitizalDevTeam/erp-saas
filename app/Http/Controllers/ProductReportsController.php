@@ -283,8 +283,9 @@ class ProductReportsController extends Controller
             ->orderBy('name')
             ->pluck('name', 'id');
 
+        // Ingredients hold stock too (kitchen ingredients, barrels).
         $q = ProductService::where('created_by', $creatorId)
-            ->where('type', 'product');
+            ->whereIn('type', ['product', 'ingredient']);
 
         if ($request->filled('search')) {
             $s = '%' . trim((string) $request->search) . '%';
@@ -403,7 +404,7 @@ class ProductReportsController extends Controller
         $checkDate = Carbon::parse($validated['check_date'])->toDateString();
 
         $products = ProductService::where('created_by', $creatorId)
-            ->where('type', 'product')
+            ->whereIn('type', ['product', 'ingredient'])
             ->whereIn('id', $productIds)
             ->get()
             ->keyBy('id');
@@ -461,9 +462,29 @@ class ProductReportsController extends Controller
             return $audit;
         });
 
+        if ($request->boolean('apply_now')) {
+            $user = \Auth::user();
+            if (! \App\Services\StockAuditAdjustmentService::canApply($user)) {
+                return redirect()
+                    ->route('reports.product.store-check.show', $audit->id)
+                    ->with('error', __('Count saved, but you may not apply it to the stock. Ask a manager to press "Apply adjustment to stock".'));
+            }
+            try {
+                $result = app(\App\Services\StockAuditAdjustmentService::class)->apply($audit, $user);
+            } catch (\RuntimeException $e) {
+                return redirect()->route('reports.product.store-check.show', $audit->id)->with('error', $e->getMessage());
+            }
+            $message = __('Count saved and applied: :count product(s) adjusted in the stock.', ['count' => $result['adjusted']]);
+            if (! empty($result['skipped'])) {
+                $message .= ' ' . __('Not adjusted (variants, batch or serial tracked, adjust by hand): :list', ['list' => implode(', ', $result['skipped'])]);
+            }
+
+            return redirect()->route('reports.product.store-check.show', $audit->id)->with('success', $message);
+        }
+
         return redirect()
             ->route('reports.product.store-check.show', $audit->id)
-            ->with('success', __('Stock audit saved successfully.'));
+            ->with('success', __('Count saved as draft. It is NOT applied to the stock yet.'));
     }
 
     public function storeCheckHistory(Request $request)
