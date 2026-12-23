@@ -4927,8 +4927,34 @@ namespace App\Models;
 
         //  Start Storage Setting
 
+        /**
+         * Script/executable extensions that must never be uploaded, checked on
+         * both the client file name and the stored name. Laravel's own php
+         * block misses variants such as .php74.
+         */
+        public static function blockedUploadMessage($request, $key_name, $name): ?string
+        {
+            $names = [(string) $name];
+            $file = $request->file($key_name);
+            if ($file instanceof \Illuminate\Http\UploadedFile) {
+                $names[] = (string) $file->getClientOriginalName();
+            }
+            foreach ($names as $n) {
+                if (preg_match('/\.(php\d*|phtml|phar|pht|phps|pgif|shtml|cgi|pl|py|sh|bash|asp|aspx|jsp|exe|htaccess|user\.ini)(\.|$)/i', $n)
+                    || preg_match('/^\.ht/i', basename($n))) {
+                    return __('This file type is not allowed.');
+                }
+            }
+
+            return null;
+        }
         public static function upload_file($request, $key_name, $name, $path, $custom_validation = [])
         {
+            // Never store a file that the web server could run as a script
+            // (a JPEG named .php74 was uploaded as an avatar in June 2026).
+            if ($blockedMsg = self::blockedUploadMessage($request, $key_name, $name)) {
+                return ['flag' => 0, 'msg' => $blockedMsg];
+            }
             try {
                 $settings = Utility::getStorageSetting();
 
@@ -5052,7 +5078,11 @@ namespace App\Models;
 
         public static function upload_coustom_file($request, $key_name, $name, $path, $data_key, $custom_validation = [])
         {
-
+            // Never store a file that the web server could run as a script
+            // (a JPEG named .php74 was uploaded as an avatar in June 2026).
+            if ($blockedMsg = self::blockedUploadMessage($request, $key_name, $name)) {
+                return ['flag' => 0, 'msg' => $blockedMsg];
+            }
             try {
                 $settings = Utility::getStorageSetting();
 
