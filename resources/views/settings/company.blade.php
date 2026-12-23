@@ -1041,11 +1041,12 @@
                                             'worker_pays' => __('Worker pays IRPS + 3% INSS (company pays 4% INSS)'),
                                             'company_pays_inss' => __('Company pays INSS 3% + 4% (worker still pays IRPS)'),
                                             'company_pays_all' => __('Company pays all (INSS 3%+4% + IRPS)'),
+                                            'worker_inss_company_irps' => __('Worker pays 3% INSS, company pays 4% INSS + IRPS'),
                                         ],
                                         $setting['payroll_tax_burden_mode'] ?? 'worker_pays',
                                         ['class' => 'form-control selectric'],
                                     ) }}
-                                    <small class="text-muted d-block mt-1">{{ __('This is the main setting for every employee. The "Company pays employee INSS 3%" switch on an employee only matters when this is "Worker pays".') }}</small>
+                                    <small class="text-muted d-block mt-1">{{ __('This is the main setting for every employee. The "Company pays employee INSS 3%" switch on an employee only matters when the worker pays the 3% INSS (first or last option); with the last option, a switched-on employee has everything paid by the company.') }}</small>
                                 </div>
                                 <div class="form-group col-md-4">
                                     {{ Form::label('payroll_irps_liability_account', __('IRPS liability account'), ['class' => 'form-label']) }}

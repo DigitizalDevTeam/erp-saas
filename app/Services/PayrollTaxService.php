@@ -12,13 +12,17 @@ class PayrollTaxService
     public const BURDEN_WORKER_PAYS = 'worker_pays';
     public const BURDEN_COMPANY_PAYS_INSS = 'company_pays_inss';
     public const BURDEN_COMPANY_PAYS_ALL = 'company_pays_all';
+    // Worker pays 3% INSS; company pays 4% INSS and the IRPS. The employee
+    // switch "Company pays employee INSS 3%" makes the company pay all for
+    // that employee (Hoya Hoya, Dec 2026).
+    public const BURDEN_WORKER_INSS_COMPANY_IRPS = 'worker_inss_company_irps';
 
     public static function burdenModeForCreator(int $creatorId): string
     {
         $settings = Utility::settingsById($creatorId);
         $mode = (string) ($settings['payroll_tax_burden_mode'] ?? self::BURDEN_WORKER_PAYS);
 
-        if (!in_array($mode, [self::BURDEN_WORKER_PAYS, self::BURDEN_COMPANY_PAYS_INSS, self::BURDEN_COMPANY_PAYS_ALL], true)) {
+        if (!in_array($mode, [self::BURDEN_WORKER_PAYS, self::BURDEN_COMPANY_PAYS_INSS, self::BURDEN_COMPANY_PAYS_ALL, self::BURDEN_WORKER_INSS_COMPANY_IRPS], true)) {
             return self::BURDEN_WORKER_PAYS;
         }
 
@@ -37,6 +41,14 @@ class PayrollTaxService
     private static function resolvePayrollBurdenMode(Employee $employee): string
     {
         return self::burdenModeForCreator((int) $employee->created_by);
+    }
+
+    /**
+     * True when the company, not the worker, pays this employee's IRPS.
+     */
+    public static function companyPaysIrps(Employee $employee): bool
+    {
+        return in_array(self::resolvePayrollBurdenMode($employee), [self::BURDEN_COMPANY_PAYS_ALL, self::BURDEN_WORKER_INSS_COMPANY_IRPS], true);
     }
 
     public static function calculateInss(Employee $employee, float $grossMonthly): array
@@ -69,8 +81,7 @@ class PayrollTaxService
 
     public static function calculateIrps(Employee $employee, float $grossMonthly): float
     {
-        $burdenMode = self::resolvePayrollBurdenMode($employee);
-        if ($burdenMode === self::BURDEN_COMPANY_PAYS_ALL) {
+        if (self::companyPaysIrps($employee)) {
             // Company absorbs IRPS in this mode, so no employee withholding on payslip.
             return 0.0;
         }
@@ -140,7 +151,7 @@ class PayrollTaxService
         $payslip->inss_employee_amount = $inss['employee'];
         $payslip->inss_employer_amount = $inss['employer'];
         $payslip->irps_amount = $irps;
-        $payslip->irps_company_amount = self::resolvePayrollBurdenMode($employee) === self::BURDEN_COMPANY_PAYS_ALL
+        $payslip->irps_company_amount = self::companyPaysIrps($employee)
             ? self::irpsFromTable($employee, $irpsBase)
             : 0.0;
         $payslip->net_payble = max(0, $netBeforeStatutory - (float) $payslip->inss_employee_amount - (float) $payslip->irps_amount);

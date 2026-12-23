@@ -10146,7 +10146,7 @@
     "Total received": "Total recebido",
     "By account": "Por conta",
     "Treasury receipt": "Recibo de tesouraria",
-    "Receipt \/ Invoice \/ Ref": "Recibo \/ Factura \/ Ref",
+    "Receipt / Invoice / Ref": "Recibo / Factura / Ref",
     "Print receipt": "Imprimir recibo",
     "Received from": "Recebido de",
     "For invoice": "Referente à factura",
@@ -10155,7 +10155,7 @@
     "Received by": "Recebido por",
     "Customer statement": "Extracto de cliente",
     "Show statement": "Ver extracto",
-    "Received \/ credited": "Recebido \/ creditado",
+    "Received / credited": "Recebido / creditado",
     "No movements in this period.": "Sem movimentos neste período.",
     "Invoices and receipts": "Facturas e recibos",
     "No invoices in this period.": "Sem facturas neste período.",
@@ -10200,5 +10200,7 @@
     ":count recent store check(s) are NOT applied to the stock yet. Open each one and press \"Apply adjustment to stock\".": ":count verificação(ões) recente(s) ainda NÃO aplicada(s) ao stock. Abra cada uma e carregue em \"Aplicar ajuste ao stock\".",
     "Apply adjustment to stock": "Aplicar ajuste ao stock",
     "Not applied": "Não aplicada",
-    "Applied": "Aplicada"
+    "Applied": "Aplicada",
+    "Worker pays 3% INSS, company pays 4% INSS + IRPS": "Trabalhador paga 3% INSS, empresa paga 4% INSS + IRPS",
+    "This is the main setting for every employee. The \"Company pays employee INSS 3%\" switch on an employee only matters when the worker pays the 3% INSS (first or last option); with the last option, a switched-on employee has everything paid by the company.": "Esta é a definição principal para todos os funcionários. A opção \"Empresa paga INSS 3% do funcionário\" num funcionário só conta quando o trabalhador paga os 3% de INSS (primeira ou última opção); com a última opção, a empresa paga tudo para esse funcionário."
 }
