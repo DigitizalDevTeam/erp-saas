@@ -790,7 +790,8 @@ class PosPrinterAgentService
             }
             $vatBreakdown[$rateKey]['net'] += $net;
             $vatBreakdown[$rateKey]['tax'] += $vat;
-            $rows[] = [
+            // Printed receipt: identical lines show once, quantities added up.
+            \App\Services\PosBillLineMerger::add($rows, $billMerge, \App\Services\PosBillLineMerger::keyForItem($item, $taxRate, $amounts), [
                 'name' => $product ? (string) $product->name : __('Product'),
                 'qty' => $qty,
                 'price' => round($price, 2),
@@ -799,7 +800,10 @@ class PosPrinterAgentService
                 'line_total' => round($lineTotal, 2),
                 'tax_label' => $taxRate > 0 ? (__('VAT') . ' ' . rtrim(rtrim(number_format($taxRate, 2, '.', ''), '0'), '.') . '%') : '',
                 'note' => (string) ($item->description ?? ''),
-            ];
+            ], ['qty' => $qty, 'total' => $lineTotal], fn (array $r, array $s) => array_merge($r, [
+                'qty' => \App\Services\PosBillLineMerger::qty($s['qty']),
+                'line_total' => round($s['total'], 2),
+            ]));
         }
 
         $discount = (float) $pos->posPayments->sum('discount');
@@ -1301,7 +1305,8 @@ class PosPrinterAgentService
             $lineTotal = $amounts['line_total'];
             $mainsubtotal += $lineTotal;
             $saleSelected = ProductOptionService::normalizeSelectedOptions($item->selected_options_json ?? null);
-            $sales['data'][] = [
+            // Printed receipt: identical lines show once, quantities added up.
+            \App\Services\PosBillLineMerger::add($sales['data'], $billMerge, \App\Services\PosBillLineMerger::keyForItem($item, $taxRate, $amounts), [
                 'name' => ($product && $saleSelected !== [])
                     ? ProductOptionService::formatLineName($product, $saleSelected)
                     : ($product ? $product->name : __('Product')),
@@ -1314,7 +1319,11 @@ class PosPrinterAgentService
                 'unit_incl_vat' => $user->priceFormat($amounts['unit']),
                 'subtotal' => $user->priceFormat($lineTotal),
                 'description' => $item->description ?? '',
-            ];
+            ], ['qty' => $qty, 'tax' => $tax, 'total' => $lineTotal], fn (array $r, array $s) => array_merge($r, [
+                'quantity' => \App\Services\PosBillLineMerger::qty($s['qty']),
+                'tax_amount' => $user->priceFormat($s['tax']),
+                'subtotal' => $user->priceFormat($s['total']),
+            ]));
 
             $key = (string) $taxRate;
             if (! isset($vatBreakdown[$key])) {

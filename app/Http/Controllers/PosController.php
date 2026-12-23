@@ -5836,7 +5836,8 @@ class PosController extends Controller
                     $lineTotal = $amounts['line_total'];
                     $mainsubtotal += $lineTotal;
                     $saleSelected = ProductOptionService::normalizeSelectedOptions($item->selected_options_json ?? null);
-                    $sales['data'][] = [
+                    // Printed bill: identical lines show once, quantities added up.
+                    \App\Services\PosBillLineMerger::add($sales['data'], $billMerge, \App\Services\PosBillLineMerger::keyForItem($item, $taxRate, $amounts), [
                         'name' => ($product && $saleSelected !== [])
                             ? ProductOptionService::formatLineName($product, $saleSelected)
                             : ($product ? $product->name : __('Product')),
@@ -5849,7 +5850,11 @@ class PosController extends Controller
                         'unit_incl_vat' => $user->priceFormat($amounts['unit']),
                         'subtotal' => $user->priceFormat($lineTotal),
                         'description' => $item->description ?? '',
-                    ];
+                    ], ['qty' => $qty, 'tax' => $tax, 'total' => $lineTotal], fn (array $r, array $s) => array_merge($r, [
+                        'quantity' => \App\Services\PosBillLineMerger::qty($s['qty']),
+                        'tax_amount' => $user->priceFormat($s['tax']),
+                        'subtotal' => $user->priceFormat($s['total']),
+                    ]));
                 }
                 $sales['discount'] = $user->priceFormat($discount);
                 $sales['sub_total'] = $user->priceFormat($mainsubtotal);
@@ -5964,15 +5969,21 @@ class PosController extends Controller
                 $subtotal = ($value['price'] ?? 0) * ($value['quantity'] ?? 0);
                 $tax = ($subtotal * $taxRate) / 100;
             }
-            $sales['data'][$key]['name'] = $value['name'];
-            $sales['data'][$key]['quantity'] = $value['quantity'];
-            $sales['data'][$key]['price'] = Auth::user()->priceFormat($value['price']);
-            $sales['data'][$key]['tax'] = $value['tax'] . '%';
-            $sales['data'][$key]['product_tax'] = $value['product_tax'];
-            $sales['data'][$key]['tax_amount'] = Auth::user()->priceFormat($tax);
-            $sales['data'][$key]['subtotal'] = Auth::user()->priceFormat($value['subtotal']);
-                $sales['data'][$key]['unit_incl_vat'] = $sales['data'][$key]['unit_incl_vat']
-                    ?? Auth::user()->priceFormat(self::unitInclVatForSessionRow(is_array($value) ? $value : []));
+            // Printed bill: identical lines show once, quantities added up.
+            \App\Services\PosBillLineMerger::add($sales['data'], $billMerge, \App\Services\PosBillLineMerger::keyForSessionRow(is_array($value) ? $value : []), [
+                'name' => $value['name'],
+                'quantity' => $value['quantity'],
+                'price' => Auth::user()->priceFormat($value['price']),
+                'tax' => $value['tax'] . '%',
+                'product_tax' => $value['product_tax'],
+                'tax_amount' => Auth::user()->priceFormat($tax),
+                'subtotal' => Auth::user()->priceFormat($value['subtotal']),
+                'unit_incl_vat' => Auth::user()->priceFormat(self::unitInclVatForSessionRow(is_array($value) ? $value : [])),
+            ], ['qty' => (float) ($value['quantity'] ?? 0), 'tax' => $tax, 'total' => (float) ($value['subtotal'] ?? 0)], fn (array $r, array $s) => array_merge($r, [
+                'quantity' => \App\Services\PosBillLineMerger::qty($s['qty']),
+                'tax_amount' => Auth::user()->priceFormat($s['tax']),
+                'subtotal' => Auth::user()->priceFormat($s['total']),
+            ]));
             $mainsubtotal += $value['subtotal'];
         }
 
@@ -6159,14 +6170,21 @@ class PosController extends Controller
                 $subtotal = ($value['price'] ?? 0) * ($value['quantity'] ?? 0);
                 $tax = ($subtotal * $taxRate) / 100;
             }
-            $sales['data'][$key]['name'] = $value['name'];
-            $sales['data'][$key]['quantity'] = $value['quantity'];
-            $sales['data'][$key]['price'] = $user->priceFormat($value['price']);
-            $sales['data'][$key]['tax'] = $value['tax'] . '%';
-            $sales['data'][$key]['product_tax'] = $value['product_tax'];
-            $sales['data'][$key]['tax_amount'] = $user->priceFormat($tax);
-            $sales['data'][$key]['subtotal'] = $user->priceFormat($value['subtotal']);
-            $sales['data'][$key]['unit_incl_vat'] = $user->priceFormat(self::unitInclVatForSessionRow(is_array($value) ? $value : []));
+            // Printed bill: identical lines show once, quantities added up.
+            \App\Services\PosBillLineMerger::add($sales['data'], $billMerge, \App\Services\PosBillLineMerger::keyForSessionRow(is_array($value) ? $value : []), [
+                'name' => $value['name'],
+                'quantity' => $value['quantity'],
+                'price' => $user->priceFormat($value['price']),
+                'tax' => $value['tax'] . '%',
+                'product_tax' => $value['product_tax'],
+                'tax_amount' => $user->priceFormat($tax),
+                'subtotal' => $user->priceFormat($value['subtotal']),
+                'unit_incl_vat' => $user->priceFormat(self::unitInclVatForSessionRow(is_array($value) ? $value : [])),
+            ], ['qty' => (float) ($value['quantity'] ?? 0), 'tax' => $tax, 'total' => (float) ($value['subtotal'] ?? 0)], fn (array $r, array $s) => array_merge($r, [
+                'quantity' => \App\Services\PosBillLineMerger::qty($s['qty']),
+                'tax_amount' => $user->priceFormat($s['tax']),
+                'subtotal' => $user->priceFormat($s['total']),
+            ]));
             $mainsubtotal += $value['subtotal'];
         }
         $discount = !empty($request->discount) ? $request->discount : 0;
@@ -6277,7 +6295,8 @@ class PosController extends Controller
             $lineTotal = $amounts['line_total'];
             $mainsubtotal += $lineTotal;
             $saleSelected = ProductOptionService::normalizeSelectedOptions($item->selected_options_json ?? null);
-            $sales['data'][] = [
+            // Printed receipt: identical lines show once, quantities added up.
+            \App\Services\PosBillLineMerger::add($sales['data'], $billMerge, \App\Services\PosBillLineMerger::keyForItem($item, $taxRate, $amounts), [
                 'name' => ($product && $saleSelected !== [])
                     ? ProductOptionService::formatLineName($product, $saleSelected)
                     : ($product ? $product->name : __('Product')),
@@ -6289,7 +6308,11 @@ class PosController extends Controller
                 'tax_amount' => $user->priceFormat($tax),
                 'subtotal' => $user->priceFormat($lineTotal),
                 'description' => $item->description ?? '',
-            ];
+            ], ['qty' => $qty, 'tax' => $tax, 'total' => $lineTotal], fn (array $r, array $s) => array_merge($r, [
+                'quantity' => \App\Services\PosBillLineMerger::qty($s['qty']),
+                'tax_amount' => $user->priceFormat($s['tax']),
+                'subtotal' => $user->priceFormat($s['total']),
+            ]));
         }
         $sales['discount'] = $user->priceFormat($discount);
         $sales['sub_total'] = $user->priceFormat($mainsubtotal);
