@@ -103,7 +103,9 @@ class PaySlipController extends Controller
             ->where('created_by', \Auth::user()->creatorId())
             ->pluck('employee_id')
             ->toArray();
-        $payslip_employee   = Employee::where('created_by', \Auth::user()->creatorId())->where('company_doj', '<=', date($year . '-' . $month . '-t'))->count();
+        // Inactive employees never get a payslip (an inactive duplicate of
+        // Sonia Joaquim got double payslips, Dec 2026).
+        $payslip_employee   = Employee::where('created_by', \Auth::user()->creatorId())->where('is_active', 1)->where('company_doj', '<=', date($year . '-' . $month . '-t'))->count();
 
         $resignation = Resignation::where('created_by' , \Auth::user()->creatorId())->where('resignation_date', '<=' , date('Y-m-d'))->pluck('employee_id')->toArray();
 
@@ -116,6 +118,7 @@ class PaySlipController extends Controller
                 ->whereNotIn('id', $existingPayslipEmployeeIds)
                 ->whereNotIn('id', $resignation)
                 ->whereNotIn('id', $termination)
+                ->where('is_active', 1)
                 ->where('salary', '>', 0)
                 ->get();
 
