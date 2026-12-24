@@ -4484,7 +4484,7 @@ class PosController extends Controller
             return response()->json(['error' => __('Only Manager can void items.')], 403);
         }
 
-        $request->validate(['reason' => 'required|string|max:500', 'loss_destination' => 'nullable|string|max:50']);
+        $request->validate(['reason' => 'required|string|max:500', 'loss_destination' => 'nullable|string|max:50', 'quantity' => 'nullable|integer|min:1']);
         $posProduct = PosProduct::where('id', $line)->whereHas('pos', function ($q) use ($actor) {
             $q->where('created_by', $actor->creatorId());
         })->with('pos')->first();
@@ -4504,6 +4504,22 @@ class PosController extends Controller
         // #7: a deleted line was already settled; voiding it would record its loss again.
         if ($posProduct->removed_from_cart_at) {
             return response()->json(['error' => __('This line was already deleted.')], 422);
+        }
+        // Void part of a line ("2x Pequeno almoco" -> void 1): the units become
+        // their own line first (same split as moving items), and only that
+        // line is voided; its stock restore works from its own quantity.
+        $lineQtyBefore = (int) $posProduct->quantity;
+        $voidQty = (int) $request->input('quantity', 0);
+        if ($voidQty > $lineQtyBefore) {
+            return response()->json(['error' => __('pos.invalid_split_quantity')], 422);
+        }
+        if ($voidQty > 0 && $voidQty < $lineQtyBefore) {
+            try {
+                $posProduct = PosLineSplitService::takeQuantity($posProduct, $voidQty);
+                $posProduct->setRelation('pos', $pos);
+            } catch (\InvalidArgumentException $e) {
+                return response()->json(['error' => __($e->getMessage())], 422);
+            }
         }
         // Kitchen Production Phase 2: decide before/after preparation
         // BEFORE the status is changed to cancelled (the decision reads
@@ -4531,7 +4547,7 @@ class PosController extends Controller
             'pos_product',
             (int) $posProduct->id,
             __('Line voided: :reason', ['reason' => $request->reason]),
-            ['pos_id' => $pos->id, 'line_id' => $posProduct->id, 'voided_by' => $actor->id, 'approved_by' => $approver->id, 'approved_by_name' => $approver->name]
+            ['pos_id' => $pos->id, 'line_id' => $posProduct->id, 'quantity' => (int) $posProduct->quantity, 'line_quantity_before' => $lineQtyBefore, 'voided_by' => $actor->id, 'approved_by' => $approver->id, 'approved_by_name' => $approver->name]
         );
         DocumentVoidService::logPosLineVoid(
             (int) $posProduct->id,

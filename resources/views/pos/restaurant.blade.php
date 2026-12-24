@@ -733,6 +733,13 @@
             </div>
             <div class="modal-body">
                 <p class="mb-2" id="pos-void-line-name"></p>
+                <div class="mb-3" id="pos-void-qty-wrap" style="display:none">
+                    <label class="form-label" for="pos-void-qty-input">{{ __('pos.void_quantity_label') }}</label>
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="number" id="pos-void-qty-input" class="form-control" style="max-width:110px" min="1" step="1" value="1">
+                        <span class="text-muted">{{ __('pos.void_quantity_of') }} <strong id="pos-void-qty-total">1</strong></span>
+                    </div>
+                </div>
                 <label class="form-label">{{ __('Reason') }} <span class="text-danger">*</span></label>
                 <textarea id="pos-void-reason-input" class="form-control" rows="3" maxlength="500" placeholder="{{ __('pos.void_reason_required') }}"></textarea>
                 <div class="mt-3">

@@ -2391,7 +2391,7 @@
                     html += '<span class="badge pos-cart-line__void-badge">{{ __("pos.voided") }}</span>';
                 } else if (it.is_sent) {
                     if (canShowVoid && it.line_id) {
-                        html += '<button type="button" class="btn btn-warning btn-sm pos-void-line pos-cart-line__void-btn" data-line-id="' + it.line_id + '" data-name="' + esc(lineName) + '" title="{{ __("pos.void") }}">{{ __("pos.void") }}</button>';
+                        html += '<button type="button" class="btn btn-warning btn-sm pos-void-line pos-cart-line__void-btn" data-line-id="' + it.line_id + '" data-name="' + esc(lineName) + '" data-qty="' + (parseInt(qty, 10) || 1) + '" title="{{ __("pos.void") }}">{{ __("pos.void") }}</button>';
                     }
                 } else {
                     var delId = 'delete-form-r-' + cartKey + '-' + idx;
@@ -2870,6 +2870,12 @@
                 $('#pos-void-line-name').text(name ? (name + ' — ' + '{{ __("pos.void_reason_required") }}') : '{{ __("pos.void_reason_required") }}');
                 $('#pos-void-reason-input').val('');
                 $('#pos-void-password-input').val('');
+                // Quantity to void: only when the line has more than one unit.
+                var lineQty = parseInt($(this).data('qty'), 10) || 1;
+                $('#posVoidLineModal').data('void-line-qty', lineQty);
+                $('#pos-void-qty-input').attr('max', lineQty).val(lineQty);
+                $('#pos-void-qty-total').text(lineQty);
+                $('#pos-void-qty-wrap').toggle(lineQty > 1);
                 $('#posVoidLineModal').modal('show');
             });
             $('#pos-void-confirm-btn').on('click', function () {
@@ -2885,13 +2891,19 @@
                     show_toastr('{{ __("pos.error") }}', '{{ __("pos.void_password_required") }}', 'error');
                     return;
                 }
+                var lineQtyAll = parseInt($('#posVoidLineModal').data('void-line-qty'), 10) || 1;
+                var voidQty = lineQtyAll > 1 ? (parseInt($('#pos-void-qty-input').val(), 10) || 0) : lineQtyAll;
+                if (voidQty < 1 || voidQty > lineQtyAll) {
+                    show_toastr('{{ __("pos.error") }}', '{{ __("pos.invalid_split_quantity") }}', 'error');
+                    return;
+                }
                 var url = posRestaurantVoidLineUrl.replace('__LINE__', lineId);
                 var $btn = $(this);
                 $btn.prop('disabled', true);
                 $.ajax({
                     url: url,
                     type: 'POST',
-                    data: { _token: '{{ csrf_token() }}', reason: reason, manager_password: managerPassword },
+                    data: { _token: '{{ csrf_token() }}', reason: reason, manager_password: managerPassword, quantity: voidQty },
                     success: function () {
                         $('#posVoidLineModal').modal('hide');
                         var tableId = $('#pos_table_id_hidden').val() || $('#pos_restaurant_table_id').val();

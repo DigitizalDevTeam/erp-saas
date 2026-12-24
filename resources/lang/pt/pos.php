@@ -324,4 +324,6 @@ return [
     'variant_required_for_product' => '":product" precisa de um tamanho/cor. Remova ou anule esta linha, adicione o produto novamente e escolha o tamanho/cor e depois pague.',
     'void_password_invalid' => 'Senha de gerente/administrador ou PDV inválida.',
     'void_summary' => 'Resumo anulado',
+    'void_quantity_label' => 'Quantidade a anular',
+    'void_quantity_of' => 'de',
 ];
