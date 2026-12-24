@@ -52,6 +52,14 @@
                                                 {!! Form::hidden('allowance_id[]', $allownace->id, ['class' => 'form-control']) !!}
                                             </div>
                                         @endforeach
+                                        {{-- Nothing to edit: new items are added in Set salary, then Update picks them up. --}}
+                                        @if(empty($allowances))
+                                            <div class="col-md-12">
+                                                <p class="text-muted small mb-2">{{ __('Nothing here for this employee. Add it in Set salary, then come back and press Update.') }}
+                                                    <a href="{{ route('setsalary.show', $payslip->employee_id) }}" target="_blank">{{ __('Open Set salary') }} <i class="ti ti-external-link"></i></a>
+                                                </p>
+                                            </div>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -72,6 +80,14 @@
                                                 {!! Form::hidden('commission_id[]', $commission->id, ['class' => 'form-control']) !!}
                                             </div>
                                         @endforeach
+                                        {{-- Nothing to edit: new items are added in Set salary, then Update picks them up. --}}
+                                        @if(empty($commissions))
+                                            <div class="col-md-12">
+                                                <p class="text-muted small mb-2">{{ __('Nothing here for this employee. Add it in Set salary, then come back and press Update.') }}
+                                                    <a href="{{ route('setsalary.show', $payslip->employee_id) }}" target="_blank">{{ __('Open Set salary') }} <i class="ti ti-external-link"></i></a>
+                                                </p>
+                                            </div>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -96,6 +112,14 @@
                                                 {!! Form::hidden('loan_id[]', $loan->id, ['class' => 'form-control']) !!}
                                             </div>
                                         @endforeach
+                                        {{-- Nothing to edit: new items are added in Set salary, then Update picks them up. --}}
+                                        @if(empty($loans))
+                                            <div class="col-md-12">
+                                                <p class="text-muted small mb-2">{{ __('Nothing here for this employee. Add it in Set salary, then come back and press Update.') }}
+                                                    <a href="{{ route('setsalary.show', $payslip->employee_id) }}" target="_blank">{{ __('Open Set salary') }} <i class="ti ti-external-link"></i></a>
+                                                </p>
+                                            </div>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -116,6 +140,14 @@
                                                 {!! Form::hidden('saturation_deductions_id[]', $deduction->id, ['class' => 'form-control']) !!}
                                             </div>
                                         @endforeach
+                                        {{-- Nothing to edit: new items are added in Set salary, then Update picks them up. --}}
+                                        @if(empty($saturation_deductions))
+                                            <div class="col-md-12">
+                                                <p class="text-muted small mb-2">{{ __('Nothing here for this employee. Add it in Set salary, then come back and press Update.') }}
+                                                    <a href="{{ route('setsalary.show', $payslip->employee_id) }}" target="_blank">{{ __('Open Set salary') }} <i class="ti ti-external-link"></i></a>
+                                                </p>
+                                            </div>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -136,6 +168,14 @@
                                                 {!! Form::hidden('other_payment_id[]', $payment->id, ['class' => 'form-control']) !!}
                                             </div>
                                         @endforeach
+                                        {{-- Nothing to edit: new items are added in Set salary, then Update picks them up. --}}
+                                        @if(empty($other_payments))
+                                            <div class="col-md-12">
+                                                <p class="text-muted small mb-2">{{ __('Nothing here for this employee. Add it in Set salary, then come back and press Update.') }}
+                                                    <a href="{{ route('setsalary.show', $payslip->employee_id) }}" target="_blank">{{ __('Open Set salary') }} <i class="ti ti-external-link"></i></a>
+                                                </p>
+                                            </div>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -162,6 +202,14 @@
                                                 {!! Form::text('hours[]', $overtime->hours, ['class' => 'form-control']) !!}
                                             </div>
                                         @endforeach
+                                        {{-- Nothing to edit: new items are added in Set salary, then Update picks them up. --}}
+                                        @if(empty($overtimes))
+                                            <div class="col-md-12">
+                                                <p class="text-muted small mb-2">{{ __('Nothing here for this employee. Add it in Set salary, then come back and press Update.') }}
+                                                    <a href="{{ route('setsalary.show', $payslip->employee_id) }}" target="_blank">{{ __('Open Set salary') }} <i class="ti ti-external-link"></i></a>
+                                                </p>
+                                            </div>
+                                        @endif
                                     </div>
                                 </div>
                             </div>

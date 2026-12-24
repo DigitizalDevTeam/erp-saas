@@ -10086,5 +10086,7 @@
     "Leave empty for no upper limit": "Leave empty for no upper limit",
     "Leave empty for no withholding": "Leave empty for no withholding",
     "e.g. 0.20": "e.g. 0.20",
-    "Login as User": "Login as User"
+    "Login as User": "Login as User",
+    "Payslip original label": "ORIGINAL",
+    "Payslip copy label": "COPY"
 }

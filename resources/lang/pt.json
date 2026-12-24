@@ -10202,5 +10202,9 @@
     "Not applied": "Não aplicada",
     "Applied": "Aplicada",
     "Worker pays 3% INSS, company pays 4% INSS + IRPS": "Trabalhador paga 3% INSS, empresa paga 4% INSS + IRPS",
-    "This is the main setting for every employee. The \"Company pays employee INSS 3%\" switch on an employee only matters when the worker pays the 3% INSS (first or last option); with the last option, a switched-on employee has everything paid by the company.": "Esta é a definição principal para todos os funcionários. A opção \"Empresa paga INSS 3% do funcionário\" num funcionário só conta quando o trabalhador paga os 3% de INSS (primeira ou última opção); com a última opção, a empresa paga tudo para esse funcionário."
+    "This is the main setting for every employee. The \"Company pays employee INSS 3%\" switch on an employee only matters when the worker pays the 3% INSS (first or last option); with the last option, a switched-on employee has everything paid by the company.": "Esta é a definição principal para todos os funcionários. A opção \"Empresa paga INSS 3% do funcionário\" num funcionário só conta quando o trabalhador paga os 3% de INSS (primeira ou última opção); com a última opção, a empresa paga tudo para esse funcionário.",
+    "Nothing here for this employee. Add it in Set salary, then come back and press Update.": "Nada aqui para este funcionário. Adicione em Definir salário, depois volte e clique em Atualizar.",
+    "Open Set salary": "Abrir Definir salário",
+    "Payslip original label": "ORIGINAL",
+    "Payslip copy label": "CÓPIA"
 }
