@@ -83,6 +83,13 @@
                     <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="{{ __('Search…') }}">
                 </div>
                 <div class="col-auto">
+                    <input type="hidden" name="stock_only" value="0">
+                    <div class="form-check mb-2">
+                        <input type="checkbox" class="form-check-input" name="stock_only" value="1" id="stock_only" {{ ! empty($stockOnly) ? 'checked' : '' }} onchange="this.form.submit()">
+                        <label class="form-check-label" for="stock_only">{{ __('Only products of this warehouse') }}</label>
+                    </div>
+                </div>
+                <div class="col-auto">
                         <button type="submit" class="btn btn-primary">{{ __('Filter') }}</button>
                     <a href="{{ route('reports.product.store-check') }}" class="btn btn-outline-secondary">{{ __('Reset') }}</a>
                         <a href="{{ route('reports.product.store-check.history') }}" class="btn btn-outline-primary">

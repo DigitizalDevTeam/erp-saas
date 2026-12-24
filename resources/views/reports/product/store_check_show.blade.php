@@ -10,7 +10,7 @@
 
 @section('action-btn')
     <div class="float-end d-flex gap-2">
-        <a href="{{ route('reports.product.store-check.show', $audit->id) }}?print=1" target="_blank" class="btn btn-sm btn-secondary">
+        <a href="{{ route('reports.product.store-check.show', ['id' => $audit->id, 'print' => 1, 'show' => $show]) }}" target="_blank" class="btn btn-sm btn-secondary">
             <i class="ti ti-printer"></i> {{ __('Print') }}
         </a>
         <a href="{{ route('reports.product.store-check.history', array_filter(['warehouse_id' => $audit->warehouse_id])) }}" class="btn btn-sm btn-outline-primary">{{ __('Back to history') }}</a>
@@ -96,6 +96,15 @@
                 </div>
             </div>
 
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="text-muted small">{{ __('Show') }}:</span>
+                @foreach(['counted' => __('Counted'), 'diff' => __('Differences only'), 'all' => __('All products')] as $key => $label)
+                    <a href="{{ route('reports.product.store-check.show', ['id' => $audit->id, 'show' => $key]) }}"
+                       class="btn btn-sm {{ $show === $key ? 'btn-primary' : 'btn-outline-primary' }}">{{ $label }}</a>
+                @endforeach
+                <span class="text-muted small ms-2">{{ $visibleLines->count() }} / {{ $audit->lines->count() }}</span>
+            </div>
+
             <div class="table-responsive">
                 <table class="table table-striped">
                     <thead>
@@ -113,7 +122,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($audit->lines as $line)
+                        @forelse($visibleLines as $line)
                             <tr>
                                 <td>{{ $line->product_name }}</td>
                                 <td>{{ $line->sku ?: '—' }}</td>
@@ -128,7 +137,9 @@
                                     <td class="text-end">{{ $line->adjusted_quantity !== null ? number_format((float) $line->adjusted_quantity, 2) : '—' }}</td>
                                 @endif
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="{{ $audit->applied_at ? 8 : 7 }}" class="text-center text-muted">{{ __('No products to show.') }}</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

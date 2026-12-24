@@ -10088,5 +10088,8 @@
     "e.g. 0.20": "e.g. 0.20",
     "Login as User": "Login as User",
     "Payslip original label": "ORIGINAL",
-    "Payslip copy label": "COPY"
+    "Payslip copy label": "COPY",
+    "Only products of this warehouse": "Only products of this warehouse",
+    "Differences only": "Differences only",
+    "No products to show.": "No products to show."
 }

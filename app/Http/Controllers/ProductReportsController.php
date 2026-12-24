@@ -308,6 +308,14 @@ class ProductReportsController extends Controller
             $q->where('shelf_no', 'like', $cf);
         }
 
+        // Only products that belong to this warehouse (have a stock row there); untick to see all.
+        $stockOnly = $request->input('stock_only', '1') === '1';
+        if ($warehouseId && $stockOnly) {
+            $q->whereIn('id', WarehouseProduct::where('created_by', $creatorId)
+                ->where('warehouse_id', $warehouseId)
+                ->select('product_id'));
+        }
+
         $products = $q->orderBy('name')->get();
 
         $warehouseQtyMap = [];
@@ -348,7 +356,8 @@ class ProductReportsController extends Controller
             'periodStart',
             'periodEnd',
             'periodLabel',
-            'history'
+            'history',
+            'stockOnly'
         ));
     }
 
@@ -540,11 +549,29 @@ class ProductReportsController extends Controller
             ->where('created_by', $this->creatorId())
             ->findOrFail($id);
 
+        // Which lines to list: counted (default), diff (differences only) or all.
+        $show = $request->input('show', 'counted');
+        if (! in_array($show, ['counted', 'diff', 'all'], true)) {
+            $show = 'counted';
+        }
+        $isDiff = fn ($l) => $l->difference !== null && (float) $l->difference != 0;
+        $visibleLines = $audit->lines
+            ->filter(fn ($l) => match ($show) {
+                'counted' => $l->physical_quantity !== null,
+                'diff' => $isDiff($l),
+                default => true,
+            })
+            ->sortBy(fn ($l) => [
+                $isDiff($l) ? 0 : ($l->physical_quantity !== null ? 1 : 2),
+                mb_strtolower((string) $l->product_name),
+            ])
+            ->values();
+
         if ($request->boolean('print')) {
-            return view('reports.product.print.store_check_show', compact('audit'));
+            return view('reports.product.print.store_check_show', compact('audit', 'show', 'visibleLines'));
         }
 
-        return view('reports.product.store_check_show', compact('audit'));
+        return view('reports.product.store_check_show', compact('audit', 'show', 'visibleLines'));
     }
 
     /**

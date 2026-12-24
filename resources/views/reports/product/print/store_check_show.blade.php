@@ -44,7 +44,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($audit->lines as $line)
+            @foreach($visibleLines as $line)
                 <tr>
                     <td>{{ $line->product_name }}</td>
                     <td>{{ $line->sku ?: '—' }}</td>
