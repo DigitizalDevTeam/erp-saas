@@ -64,6 +64,8 @@ class StoreCheckExportShiftEmailTest extends TestCase
 
         $this->assertCount(7, $rows[5]);
         $this->assertSame(['Amarula', '00095', '2', 'C', 128.0, null, null], $rows[6]);
+        $this->assertSame([''], $rows[4], 'spacer row is kept so the header stays on row 6');
+        $this->assertInstanceOf(\Maatwebsite\Excel\Concerns\WithStrictNullComparison::class, new StoreCheckExport($this->audit(false), $lines, 'all'), 'zero stays 0, not blank');
     }
 
     public function test_shift_report_recipients_are_parsed_and_cleaned(): void

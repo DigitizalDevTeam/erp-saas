@@ -6,6 +6,7 @@ use App\Models\StockAudit;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
+use Maatwebsite\Excel\Concerns\WithStrictNullComparison;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
@@ -15,7 +16,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  * warehouse and date, then the same lines and columns the screen shows
  * for the chosen filter (counted, differences only, or all products).
  */
-class StoreCheckExport implements FromArray, WithColumnWidths, WithStyles, WithTitle
+class StoreCheckExport implements FromArray, WithColumnWidths, WithStrictNullComparison, WithStyles, WithTitle
 {
     private int $headerRow = 6;
 
@@ -50,7 +51,7 @@ class StoreCheckExport implements FromArray, WithColumnWidths, WithStyles, WithT
             [__('Warehouse'), $audit->warehouse->name ?? '-', __('Count date'), optional($audit->check_date ?? $audit->created_at)->format('Y-m-d')],
             [__('Show'), $showLabel, __('Applied'), $applied ? $audit->applied_at->format('Y-m-d H:i') : '-'],
             [__('Notes'), (string) ($audit->notes ?? '')],
-            [],
+            [''],
         ];
 
         $head = [__('Product'), __('SKU'), __('Row'), __('Column'), __('System quantity'), __('Physical quantity'), __('Difference')];
