@@ -77,7 +77,7 @@
 
     <!-- Favicon icon -->
     <link rel="icon"
-        href="{{ $logo . '/' . (isset($company_favicon) && !empty($company_favicon) ? $company_favicon : 'favicon.png')  . '?' . time() }}"
+        href="{{ $logo . '/' . (isset($company_favicon) && !empty($company_favicon) ? $company_favicon : 'favicon.png')  . '?' . \App\Models\Utility::logoVersion(isset($company_favicon) && !empty($company_favicon) ? $company_favicon : 'favicon.png') }}"
         type="image/x-icon" />
 
     <!-- font css -->
@@ -141,11 +141,11 @@
                         <a class="navbar-brand" href="{{ route('landingpage.home',['lang' => $lang]) }}">
                             @if ($setting['cust_darklayout'] == 'on')
                                 <img class="logo"
-                                    src="{{ $logo . (isset($company_logo) && !empty($company_logo) ? $company_logo : 'logo-light.png') . '?' . time() }}"
+                                    src="{{ $logo . (isset($company_logo) && !empty($company_logo) ? $company_logo : 'logo-light.png') . '?' . \App\Models\Utility::logoVersion(isset($company_logo) && !empty($company_logo) ? $company_logo : 'logo-light.png') }}"
                                     alt="" loading="lazy"/>
                             @else
                                 <img class="logo"
-                                    src="{{ $logo . (isset($company_logo) && !empty($company_logo) ? $company_logo : 'logo-dark.png') . '?' . time() }}"
+                                    src="{{ $logo . (isset($company_logo) && !empty($company_logo) ? $company_logo : 'logo-dark.png') . '?' . \App\Models\Utility::logoVersion(isset($company_logo) && !empty($company_logo) ? $company_logo : 'logo-dark.png') }}"
                                     alt="" loading="lazy"/>
                             @endif
                         </a>

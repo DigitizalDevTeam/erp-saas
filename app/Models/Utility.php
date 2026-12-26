@@ -5202,6 +5202,30 @@ namespace App\Models;
             }
         }
 
+        /**
+         * Cache-busting version for a logo/favicon URL: the file's change
+         * time, so browsers keep it until a new logo is uploaded. "?time()"
+         * made every page download it again (a 1.3 MB favicon on each page).
+         * Files on S3/Wasabi (no local copy) get a daily value.
+         */
+        public static function logoVersion(?string $file): string
+        {
+            $file = ltrim(str_replace('\\', '/', (string) $file), '/');
+            if ($file !== '' && ! str_contains($file, '..')) {
+                foreach ([
+                    base_path('storage/uploads/logo/' . $file),
+                    storage_path('app/public/uploads/logo/' . $file),
+                    public_path('storage/uploads/logo/' . $file),
+                ] as $path) {
+                    if (is_file($path)) {
+                        return (string) filemtime($path);
+                    }
+                }
+            }
+
+            return date('Ymd');
+        }
+
         public static function get_file($path)
         {
             $settings = Utility::getStorageSetting();

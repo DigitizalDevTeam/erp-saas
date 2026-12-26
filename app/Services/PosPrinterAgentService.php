@@ -1105,7 +1105,11 @@ class PosPrinterAgentService
     protected static function readLogoFileBytes(string $relativePath): ?string
     {
         $relativePath = ltrim(str_replace('\\', '/', $relativePath), '/');
+        // storage/<path> first: uploads live there on the live server
+        // (storage/pos_logo, storage/uploads/logo). Without it the logo was
+        // fetched from the site's own URL on every heartbeat and receipt.
         $localCandidates = [
+            storage_path($relativePath),
             storage_path('app/public/' . $relativePath),
             public_path($relativePath),
             storage_path('app/' . $relativePath),
