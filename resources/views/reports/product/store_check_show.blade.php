@@ -13,6 +13,9 @@
         <a href="{{ route('reports.product.store-check.show', ['id' => $audit->id, 'print' => 1, 'show' => $show]) }}" target="_blank" class="btn btn-sm btn-secondary">
             <i class="ti ti-printer"></i> {{ __('Print') }}
         </a>
+        <a href="{{ route('reports.product.store-check.show', ['id' => $audit->id, 'export' => 'xlsx', 'show' => $show]) }}" class="btn btn-sm btn-success">
+            <i class="ti ti-file-spreadsheet"></i> {{ __('Export Excel') }}
+        </a>
         <a href="{{ route('reports.product.store-check.history', array_filter(['warehouse_id' => $audit->warehouse_id])) }}" class="btn btn-sm btn-outline-primary">{{ __('Back to history') }}</a>
     </div>
 @endsection

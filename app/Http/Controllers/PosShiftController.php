@@ -377,33 +377,14 @@ class PosShiftController extends Controller
             return redirect()->back()->with('error', __('Permission denied.'));
         }
         $pos_shift->load(['branch', 'user', 'cashDrops.user', 'cashIns.user']);
-        $creatorId = \Auth::user()->creatorId();
-        $service = app(PosShiftReportService::class);
-        $metrics = $service->buildShiftMetrics($pos_shift, $creatorId);
-        // Warehouses picked when this shift was closed win over the branch
-        // default: the report shows only the selected warehouses. Shifts
-        // closed without a selection (or before this feature) keep the old
-        // behaviour — branch default warehouse, or all when there is none.
-        $selectedWarehouseIds = $pos_shift->report_warehouse_ids;
-        if (is_array($selectedWarehouseIds)) {
-            $minimumStock = $service->minimumStockAlertRows($creatorId, null, $selectedWarehouseIds);
-            $metrics['minimumStockWarehouseNames'] = $service->reportWarehouseNames($selectedWarehouseIds, $creatorId);
-        } else {
-            $minimumStock = $service->minimumStockAlertRows($creatorId, $pos_shift->branch ? $pos_shift->branch->resolveDefaultWarehouseId() : null);
-        }
-        $metrics['minimumStockRows'] = $minimumStock['rows'];
-        $metrics['minimumStockThreshold'] = $minimumStock['globalThreshold'];
+        $data = app(PosShiftReportService::class)->fullShiftReportData($pos_shift, (int) \Auth::user()->creatorId());
 
         $printFormat = request()->input('print');
         if (in_array($printFormat, ['a4', '80'], true)) {
-            return view($printFormat === 'a4' ? 'pos_shift.report_print_a4' : 'pos_shift.report_print_80', array_merge($metrics, [
-                'pos_shift' => $pos_shift,
-            ]));
+            return view($printFormat === 'a4' ? 'pos_shift.report_print_a4' : 'pos_shift.report_print_80', $data);
         }
 
-        return view('pos_shift.report', array_merge($metrics, [
-            'pos_shift' => $pos_shift,
-        ]));
+        return view('pos_shift.report', $data);
     }
 
     public function closeForm(PosShift $pos_shift)
@@ -505,11 +486,23 @@ class PosShiftController extends Controller
         PosAuditLogService::log(PosAuditLog::ACTION_CLOSE_SHIFT, 'pos_shift', (int) $pos_shift->id, __('Shift closed'), ['branch_id' => $pos_shift->branch_id, 'closing_balance' => $closingBalance, 'difference' => $difference]);
         $this->releaseShiftTables($pos_shift);
 
-        // Shift-end low-stock report (per warehouse, min only). Never
-        // breaks the close: the service catches its own failures.
-        \App\Services\ShiftEndLowStockReportService::sendForShift($pos_shift);
+        // Shift-end emails (low-stock report and the shift report PDF) go
+        // out after the page has been sent, so closing never waits on them.
+        $this->sendShiftEndEmailsAfterResponse($pos_shift);
 
         return redirect()->route('pos-shift.show', $pos_shift)->with('success', __('Shift closed successfully.'));
+    }
+
+    /**
+     * Shift-end emails, sent after the response so the close screen never
+     * waits for the PDF or the mail server:
+     *  - low-stock report (Settings > Email > Product Low Stock By Warehouses)
+     *  - shift report PDF (Settings > Email > Shift report)
+     * Each one catches its own failures and never affects the closed shift.
+     */
+    private function sendShiftEndEmailsAfterResponse(PosShift $shift): void
+    {
+        \App\Services\ShiftReportEmailService::afterShiftClosed($shift);
     }
 
     /**
@@ -563,7 +556,7 @@ class PosShiftController extends Controller
             $pos_shift->save();
             PosAuditLogService::log(PosAuditLog::ACTION_CLOSE_SHIFT, 'pos_shift', (int) $pos_shift->id, __('Shift closed (EOD)'), ['branch_id' => $pos_shift->branch_id, 'closing_balance' => $closingBalance, 'difference' => $difference]);
             $this->releaseShiftTables($pos_shift);
-            \App\Services\ShiftEndLowStockReportService::sendForShift($pos_shift);
+            $this->sendShiftEndEmailsAfterResponse($pos_shift);
         }
 
         if ($notClosed !== []) {
@@ -709,6 +702,7 @@ class PosShiftController extends Controller
         $expectedCash = (float) ($metrics['expectedCash'] ?? 0);
         $this->sendShiftClosedEmailToManagers($pos_shift, $expectedCash);
         PosEodReportAlerts::sendOnShiftClose($pos_shift);
+        \App\Services\ShiftReportEmailService::queueForShift($pos_shift);
 
         return redirect()->route('pos-shift.show', $pos_shift)->with('success', __('Shift email sent.'));
     }

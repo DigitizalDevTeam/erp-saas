@@ -217,7 +217,7 @@ class ShiftReportWarehouseSelectionTest extends TestCase
         $this->assertStringContainsString('report_warehouse_ids', $closeCount);
         $this->assertStringContainsString('type="checkbox"', $closeCount);
 
-        $shiftController = file_get_contents(app_path('Http/Controllers/PosShiftController.php'));
+        $shiftController = file_get_contents(app_path('Http/Controllers/PosShiftController.php')) . file_get_contents(app_path('Services/PosShiftReportService.php'));
         $this->assertStringContainsString('normalizeReportWarehouseIds', $shiftController);
         $this->assertStringContainsString('minimumStockWarehouseNames', $shiftController);
 

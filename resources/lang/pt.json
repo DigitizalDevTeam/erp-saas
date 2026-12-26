@@ -10209,5 +10209,11 @@
     "Payslip copy label": "CÓPIA",
     "Only products of this warehouse": "Só produtos deste armazém",
     "Differences only": "Só diferenças",
-    "No products to show.": "Nenhum produto para mostrar."
+    "No products to show.": "Nenhum produto para mostrar.",
+    "Only differences": "Só diferenças",
+    "Count date": "Data da contagem",
+    "Adjusted": "Ajustado",
+    "Shift report": "Relatório de turno",
+    "When a POS shift is closed, its shift report is emailed here as a PDF. It is sent in the background, so closing the shift does not wait. Leave empty to skip.": "Quando um turno POS é fechado, o relatório do turno é enviado para estes emails em PDF. O envio é feito em segundo plano, por isso o fecho do turno não fica à espera. Deixe vazio para não enviar.",
+    "A POS shift has been closed. The shift report is attached as a PDF.": "Um turno POS foi fechado. O relatório do turno segue em anexo em PDF."
 }

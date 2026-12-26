@@ -98,7 +98,7 @@ class PosShiftReportPrintDesignsTest extends TestCase
         $this->assertStringContainsString('minimumStockAlertRows', $reportController);
         $this->assertStringContainsString("'minimumStockRows'", $reportController);
 
-        $shiftController = file_get_contents(app_path('Http/Controllers/PosShiftController.php'));
+        $shiftController = file_get_contents(app_path('Http/Controllers/PosShiftController.php')) . file_get_contents(app_path('Services/PosShiftReportService.php'));
         $this->assertStringContainsString('minimumStockAlertRows', $shiftController);
         $this->assertStringContainsString('resolveDefaultWarehouseId', $shiftController);
         $this->assertStringContainsString("'minimumStockRows'", $shiftController);

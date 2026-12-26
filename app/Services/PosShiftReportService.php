@@ -755,4 +755,28 @@ class PosShiftReportService
             PosPayment::METHOD_INTERNAL => __('pos.payment_internal'),
         ];
     }
+
+    /**
+     * Everything the shift report screen, print and email show for one
+     * shift: the metrics plus the Minimum Stock Alert rows. Warehouses
+     * picked when the shift was closed win; otherwise the branch default
+     * warehouse (or all when there is none).
+     */
+    public function fullShiftReportData(PosShift $shift, int $creatorId): array
+    {
+        $shift->loadMissing(['branch', 'user', 'cashDrops.user', 'cashIns.user']);
+        $metrics = $this->buildShiftMetrics($shift, $creatorId);
+        $selectedWarehouseIds = $shift->report_warehouse_ids;
+        if (is_array($selectedWarehouseIds)) {
+            $minimumStock = $this->minimumStockAlertRows($creatorId, null, $selectedWarehouseIds);
+            $metrics['minimumStockWarehouseNames'] = $this->reportWarehouseNames($selectedWarehouseIds, $creatorId);
+        } else {
+            $minimumStock = $this->minimumStockAlertRows($creatorId, $shift->branch ? $shift->branch->resolveDefaultWarehouseId() : null);
+        }
+        $metrics['minimumStockRows'] = $minimumStock['rows'];
+        $metrics['minimumStockThreshold'] = $minimumStock['globalThreshold'];
+        $metrics['pos_shift'] = $shift;
+
+        return $metrics;
+    }
 }

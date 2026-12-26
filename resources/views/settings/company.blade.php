@@ -1889,6 +1889,15 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="row mt-3">
+                                <div class="col-md-12">
+                                    <div class="form-group mb-0">
+                                        {{ Form::label('pos_shift_report_emails', __('Shift report'), ['class' => 'form-label']) }}
+                                        {{ Form::text('pos_shift_report_emails', isset($emailSetting['pos_shift_report_emails']) ? $emailSetting['pos_shift_report_emails'] : '', ['class' => 'form-control', 'placeholder' => __('Enter emails separated by commas')]) }}
+                                        <small class="text-muted">{{ __('When a POS shift is closed, its shift report is emailed here as a PDF. It is sent in the background, so closing the shift does not wait. Leave empty to skip.') }}</small>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div class="card-footer p-3">
                             <div class="form-group d-flex flex-wrap gap-2 align-items-center justify-content-end mb-0">

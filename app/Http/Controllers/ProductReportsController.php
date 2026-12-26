@@ -571,6 +571,13 @@ class ProductReportsController extends Controller
             return view('reports.product.print.store_check_show', compact('audit', 'show', 'visibleLines'));
         }
 
+        if ($request->input('export') === 'xlsx') {
+            return \Maatwebsite\Excel\Facades\Excel::download(
+                new \App\Exports\StoreCheckExport($audit, $visibleLines, $show),
+                'store-check-' . $audit->id . '-' . $show . '.xlsx'
+            );
+        }
+
         return view('reports.product.store_check_show', compact('audit', 'show', 'visibleLines'));
     }
 

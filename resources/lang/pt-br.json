@@ -9157,5 +9157,12 @@
     "Not running on any PC. Last seen": "Não está rodando em nenhum PC. Visto pela última vez há",
     "No agent has connected to this branch yet.": "Nenhum agente se conectou a esta filial ainda.",
     "Update available": "Atualização disponível",
-    "Open your own shift before receiving a payment: the money is counted on the shift of the person who receives it.": "Abra o seu próprio turno antes de receber um pagamento: o dinheiro conta no turno de quem o recebe."
+    "Open your own shift before receiving a payment: the money is counted on the shift of the person who receives it.": "Abra o seu próprio turno antes de receber um pagamento: o dinheiro conta no turno de quem o recebe.",
+    "Only differences": "Só diferenças",
+    "Count date": "Data da contagem",
+    "Applied": "Aplicado",
+    "Adjusted": "Ajustado",
+    "Shift report": "Relatório de turno",
+    "When a POS shift is closed, its shift report is emailed here as a PDF. It is sent in the background, so closing the shift does not wait. Leave empty to skip.": "Quando um turno POS é fechado, o relatório do turno é enviado para estes emails em PDF. O envio é feito em segundo plano, por isso o fecho do turno não fica à espera. Deixe vazio para não enviar.",
+    "A POS shift has been closed. The shift report is attached as a PDF.": "Um turno POS foi fechado. O relatório do turno segue em anexo em PDF."
 }
