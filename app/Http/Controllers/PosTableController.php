@@ -185,6 +185,9 @@ class PosTableController extends Controller
             && ($blocked = $this->tableReleaseBlockedReason($table))) {
             return response()->json(['error' => $blocked], 422);
         }
+        if ($status === PosTable::STATUS_AVAILABLE && $oldStatus !== PosTable::STATUS_AVAILABLE) {
+            $this->cancelEmptyOpenOrders($table);
+        }
         $table->status = $status;
         if ($request->has('guests_count')) {
             $guests = $request->input('guests_count');
@@ -266,6 +269,7 @@ class PosTableController extends Controller
         if ($blocked = $this->tableReleaseBlockedReason($table)) {
             return response()->json(['error' => $blocked], 422);
         }
+        $this->cancelEmptyOpenOrders($table);
         $table->status = PosTable::STATUS_AVAILABLE;
         $table->current_guests = null;
         $table->customer_name = null;
@@ -273,6 +277,40 @@ class PosTableController extends Controller
         $table->save();
         PosAuditLogService::log(PosAuditLog::ACTION_CLOSE_TABLE, 'pos_table', (int) $table->id, __('Table closed (force)'), ['table_name' => $table->name, 'shift_id' => $shift->id]);
         return response()->json(['success' => true, 'status' => $table->status]);
+    }
+
+    /**
+     * Hoya Hoya, 2026-12-24: every item on Table 02 was voided and the table
+     * closed, but the empty order stayed open, so reopening the table picked
+     * it up again with all the voided items. When a table is released, its
+     * unpaid orders with no live item left are closed (cancelled_at), the
+     * same way a split or transfer closes an emptied order. Stock is not
+     * touched: each voided or removed item already settled its own stock.
+     *
+     * @return int number of orders closed
+     */
+    private function cancelEmptyOpenOrders(PosTable $table): int
+    {
+        $creatorId = (int) \Auth::user()->creatorId();
+        $empty = Pos::where('table_id', $table->id)
+            ->where('created_by', $creatorId)
+            ->whereNull('cancelled_at')
+            ->whereDoesntHave('posPayments')
+            ->whereHas('shift', fn ($q) => $q->where('status', PosShift::STATUS_OPEN))
+            ->whereDoesntHave('items', function ($q) {
+                $q->whereNull('voided_at')
+                    ->whereNull('removed_from_cart_at')
+                    ->where(function ($s) {
+                        $s->whereNull('status')->orWhere('status', '!=', PosProduct::STATUS_CANCELLED);
+                    });
+            })
+            ->get();
+        foreach ($empty as $pos) {
+            $pos->cancelled_at = now();
+            $pos->save();
+        }
+
+        return $empty->count();
     }
 
     /**

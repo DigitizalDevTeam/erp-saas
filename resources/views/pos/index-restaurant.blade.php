@@ -800,7 +800,7 @@
                     <div class="row g-2 mb-3">
                         <div class="col-md-3">
                             <label class="form-label small mb-0">{{ __('pos.pos_number') }}</label>
-                            <input type="text" class="form-control form-control-sm" id="pay-receipts-pos-number" placeholder="#POS00071">
+                            <input type="text" class="form-control form-control-sm" id="pay-receipts-pos-number" placeholder="{{ Auth::user()->posNumberFormat(71) }}">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label small mb-0">{{ __('Customer Name') }}</label>

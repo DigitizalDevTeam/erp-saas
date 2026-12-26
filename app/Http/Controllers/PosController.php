@@ -3314,17 +3314,28 @@ class PosController extends Controller
             ->whereHas('posPayments')
             ->with(['customer', 'posPayments']);
 
-        if ($request->filled('shift_id')) {
+        // Hoya Hoya, 2026-12-26: the window only searched the current shift,
+        // so in the morning (new shift, nothing paid yet) it always showed
+        // "No data found", even for a receipt number typed in. Now: when a
+        // number, name or amount is typed, search every receipt; with
+        // nothing typed, show this shift's receipts, or the latest ones
+        // when this shift has none yet.
+        $hasCriteria = $request->filled('pos_number') || $request->filled('customer_name')
+            || ($request->filled('amount') && is_numeric($request->amount));
+        $limit = ($request->filled('amount') && is_numeric($request->amount)) ? 2000 : 200;
+        if (! $hasCriteria && $request->filled('shift_id')) {
             $shift = \App\Models\PosShift::where('id', (int) $request->shift_id)
                 ->where('created_by', $creatorId)
                 ->first();
-            if ($shift) {
-                $shiftPosIds = app(\App\Services\PosShiftReportService::class)
-                    ->resolveShiftPosIds($shift, $creatorId);
-                if ($shiftPosIds->isEmpty()) {
-                    return response()->json(['success' => true, 'data' => []]);
-                }
+            $shiftPosIds = $shift
+                ? app(\App\Services\PosShiftReportService::class)->resolveShiftPosIds($shift, $creatorId)
+                : collect();
+            $paidInShift = $shiftPosIds->isNotEmpty()
+                && Pos::whereIn('id', $shiftPosIds)->whereHas('posPayments')->exists();
+            if ($paidInShift) {
                 $query->whereIn('id', $shiftPosIds);
+            } else {
+                $limit = 50;
             }
         }
 
@@ -3342,7 +3353,7 @@ class PosController extends Controller
                 })->orWhere('guest_name', 'like', '%' . $name . '%');
             });
         }
-        $list = $query->orderBy('id', 'desc')->limit(200)->get();
+        $list = $query->orderBy('id', 'desc')->limit($limit)->get();
 
         if ($request->filled('amount') && is_numeric($request->amount)) {
             $amount = (float) $request->amount;
