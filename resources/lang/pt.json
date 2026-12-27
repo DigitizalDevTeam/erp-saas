@@ -10215,5 +10215,9 @@
     "Adjusted": "Ajustado",
     "Shift report": "Relatório de turno",
     "When a POS shift is closed, its shift report is emailed here as a PDF. It is sent in the background, so closing the shift does not wait. Leave empty to skip.": "Quando um turno POS é fechado, o relatório do turno é enviado para estes emails em PDF. O envio é feito em segundo plano, por isso o fecho do turno não fica à espera. Deixe vazio para não enviar.",
-    "A POS shift has been closed. The shift report is attached as a PDF.": "Um turno POS foi fechado. O relatório do turno segue em anexo em PDF."
+    "A POS shift has been closed. The shift report is attached as a PDF.": "Um turno POS foi fechado. O relatório do turno segue em anexo em PDF.",
+    "Not adjusted": "Não ajustado",
+    "This line was not adjusted. Count it again in a new store check.": "Esta linha não foi ajustada. Conte novamente numa nova verificação de stock.",
+    "Showing the latest :shown of :total movements. Choose a product, warehouse or dates to narrow the list, or use Export CSV for all of them.": "A mostrar os últimos :shown de :total movimentos. Escolha um produto, armazém ou datas para reduzir a lista, ou use Exportar CSV para ver todos.",
+    "Older manual stock additions have no warehouse recorded and are not shown when a warehouse is chosen.": "Entradas manuais antigas não têm armazém registado e não aparecem quando escolhe um armazém."
 }

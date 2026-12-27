@@ -15,8 +15,31 @@ class StockReport extends Model
         'type',
         'type_id',
         'warehouse_loss_id',
+        'warehouse_id',
         'description',
     ];
+
+    /**
+     * Every new movement records its warehouse (Product transactions
+     * warehouse filter).
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (StockReport $row) {
+            static $hasColumn = null;
+            $hasColumn ??= \Illuminate\Support\Facades\Schema::hasColumn('stock_reports', 'warehouse_id');
+            if ($hasColumn && empty($row->warehouse_id)) {
+                $row->warehouse_id = \App\Services\StockReportWarehouseResolver::resolve(
+                    $row->type, $row->type_id, $row->product_id, $row->warehouse_loss_id
+                );
+            }
+        });
+    }
+
+    public function warehouse()
+    {
+        return $this->belongsTo(warehouse::class, 'warehouse_id');
+    }
 
     public function warehouseLoss()
     {

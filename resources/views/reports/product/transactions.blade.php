@@ -30,6 +30,15 @@
                     </select>
                 </div>
                 <div class="col-md-2">
+                    <label class="form-label">{{ __('Warehouse') }}</label>
+                    <select name="warehouse_id" class="form-control">
+                        <option value="">{{ __('All warehouses') }}</option>
+                        @foreach($warehouses as $wid => $wname)
+                            <option value="{{ $wid }}" {{ (string) request('warehouse_id') === (string) $wid ? 'selected' : '' }}>{{ $wname }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-2">
                     <label class="form-label">{{ __('Movement type') }}</label>
                     <select name="movement_type" class="form-control">
                         <option value="">{{ __('All') }}</option>
@@ -72,6 +81,14 @@
         </div>
         <div class="card">
             <div class="card-body table-border-style">
+                @if($totalMovements > $screenLimit)
+                    <div class="alert alert-info py-2 small no-print">
+                        {{ __('Showing the latest :shown of :total movements. Choose a product, warehouse or dates to narrow the list, or use Export CSV for all of them.', ['shown' => $screenLimit, 'total' => $totalMovements]) }}
+                    </div>
+                @endif
+                @if(request('warehouse_id'))
+                    <div class="text-muted small mb-2 no-print">{{ __('Older manual stock additions have no warehouse recorded and are not shown when a warehouse is chosen.') }}</div>
+                @endif
                 <div class="table-responsive">
                     <table class="table table-striped table-sm">
                         <thead>
@@ -81,6 +98,7 @@
                             <th>{{ __('IN / OUT') }}</th>
                             <th class="text-end">{{ __('Qty') }}</th>
                             <th>{{ __('Type') }}</th>
+                            <th>{{ __('Warehouse') }}</th>
                             <th>{{ __('Reference') }}</th>
                             <th class="no-print">{{ __('Detail') }}</th>
                         </tr>
@@ -103,6 +121,7 @@
                                 </td>
                                 <td class="text-end">{{ number_format($m->quantity, 2) }}</td>
                                 <td>{{ ucfirst(str_replace('_', ' ', $m->kind)) }}</td>
+                                <td class="small">{{ $m->warehouse ?? '—' }}</td>
                                 <td class="small">{{ \Illuminate\Support\Str::limit($m->reference, 80) }}</td>
                                 <td class="no-print">
                                     @if($canDoc)

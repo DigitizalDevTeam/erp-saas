@@ -53,6 +53,9 @@ class LowStockNotificationService
      */
     public static function checkProductWarehouse(int $productId, int $warehouseId, int $companyId): void
     {
+        // Every warehouse stock change passes here: the stock movement
+        // written next for this product records this warehouse.
+        StockReportWarehouseResolver::remember($productId, $warehouseId);
         if ($productId <= 0 || $warehouseId <= 0 || $companyId <= 0) {
             return;
         }

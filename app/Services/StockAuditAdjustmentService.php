@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\ProductExpiryLot;
+use App\Services\BatchLotDeductionService;
 use App\Models\ProductService;
 use App\Models\StockAudit;
 use App\Models\StockAuditLine;
@@ -68,6 +70,29 @@ class StockAuditAdjustmentService
     }
 
     /**
+     * Keep a batch-tracked product's batches in step with the counted stock:
+     * fewer counted → take from the batches (oldest / first-to-expire first),
+     * more counted → add a "Store Check" batch with no expiry date.
+     */
+    private static function adjustBatches(ProductService $product, StockAudit $audit, string $direction, float $qty, int $creatorId): void
+    {
+        if ($direction === 'minus') {
+            BatchLotDeductionService::deductLots((int) $product->id, $qty, $creatorId, (int) $audit->warehouse_id);
+
+            return;
+        }
+        ProductExpiryLot::create([
+            'product_id' => (int) $product->id,
+            'warehouse_id' => (int) $audit->warehouse_id,
+            'source' => 'store_check',
+            'batch_no' => 'SC#' . $audit->id,
+            'expiry_date' => null,
+            'quantity_in' => $qty,
+            'quantity_remaining' => $qty,
+            'created_by' => $creatorId,
+        ]);
+    }
+    /**
      * @return array{adjusted: int, skipped: array<int, string>}
      *
      * @throws \RuntimeException when the store check was already applied.
@@ -101,9 +126,11 @@ class StockAuditAdjustmentService
                     $skipped[] = (string) $line->product_name;
                     continue;
                 }
-                // Variant, batch and serial-tracked stock lives in its own
-                // records; a plain warehouse adjustment would leave them out of step.
-                if ($product->variants_enabled || $product->batch_tracking || $product->identifier_tracking) {
+                // Variant and serial-tracked stock lives in its own records; a
+                // plain warehouse adjustment would leave them out of step.
+                // Batch-tracked products are adjusted (warehouse + batches below):
+                // skipping them left Ginger Ale & co. wrong after the count.
+                if ($product->variants_enabled || $product->identifier_tracking) {
                     $skipped[] = (string) $product->name;
                     continue;
                 }
@@ -113,6 +140,9 @@ class StockAuditAdjustmentService
                 $qty = abs($delta);
 
                 Utility::warehouse_quantity($direction, $qty, (int) $product->id, (int) $audit->warehouse_id);
+                if ($product->batch_tracking) {
+                    self::adjustBatches($product, $audit, $direction, $qty, $creatorId);
+                }
                 Utility::total_quantity($direction, $qty, (int) $product->id);
                 Utility::addProductStock(
                     (int) $product->id,

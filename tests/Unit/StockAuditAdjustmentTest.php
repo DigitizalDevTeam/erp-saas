@@ -101,6 +101,21 @@ class StockAuditAdjustmentTest extends TestCase
             $table->integer('created_by')->nullable();
             $table->timestamps();
         });
+        Schema::create('product_expiry_lots', function ($table) {
+            $table->increments('id');
+            $table->integer('product_id');
+            $table->integer('warehouse_id')->nullable();
+            $table->integer('purchase_id')->nullable();
+            $table->integer('purchase_product_id')->nullable();
+            $table->string('source')->nullable();
+            $table->string('batch_no')->nullable();
+            $table->date('mfg_date')->nullable();
+            $table->date('expiry_date')->nullable();
+            $table->decimal('quantity_in', 15, 4)->default(0);
+            $table->decimal('quantity_remaining', 15, 4)->default(0);
+            $table->integer('created_by')->nullable();
+            $table->timestamps();
+        });
         Schema::create('stock_audits', function ($table) {
             $table->increments('id');
             $table->integer('created_by');
@@ -151,11 +166,16 @@ class StockAuditAdjustmentTest extends TestCase
             ['warehouse_id' => 54, 'product_id' => 90, 'quantity' => 10, 'created_by' => $this->company->id],
         ]);
         DB::table('product_services')->where('id', 90)->update(['batch_tracking' => true]);
+        // Vinho (lote): two batches in BEBIDAS, 6 (expires first) + 4.
+        DB::table('product_expiry_lots')->insert([
+            ['product_id' => 90, 'warehouse_id' => 54, 'batch_no' => 'A', 'expiry_date' => '2099-01-01', 'quantity_in' => 6, 'quantity_remaining' => 6, 'created_by' => $this->company->id],
+            ['product_id' => 90, 'warehouse_id' => 54, 'batch_no' => 'B', 'expiry_date' => '2099-06-01', 'quantity_in' => 4, 'quantity_remaining' => 4, 'created_by' => $this->company->id],
+        ]);
     }
 
     protected function tearDown(): void
     {
-        foreach (['stock_audit_lines', 'stock_audits', 'stock_reports', 'warehouse_products', 'warehouses', 'product_services', 'model_has_permissions', 'model_has_roles', 'role_has_permissions', 'roles', 'permissions', 'users'] as $table) {
+        foreach (['product_expiry_lots', 'stock_audit_lines', 'stock_audits', 'stock_reports', 'warehouse_products', 'warehouses', 'product_services', 'model_has_permissions', 'model_has_roles', 'role_has_permissions', 'roles', 'permissions', 'users'] as $table) {
             Schema::dropIfExists($table);
         }
 
@@ -193,14 +213,18 @@ class StockAuditAdjustmentTest extends TestCase
 
         $result = app(StockAuditAdjustmentService::class)->apply($audit, $this->company);
 
-        $this->assertSame(2, $result['adjusted']);
-        $this->assertSame(['Vinho (lote)'], $result['skipped']);
+        // Batch-tracked products are adjusted too (Ginger Ale was skipped before).
+        $this->assertSame(3, $result['adjusted']);
+        $this->assertSame([], $result['skipped']);
 
         // BEBIDAS now matches the count; BAR is untouched.
         $this->assertSame(180.0, $this->warehouseQty(54, 88));
         $this->assertSame(72.0, $this->warehouseQty(54, 89));
         $this->assertSame(437.0, $this->warehouseQty(52, 88));
-        $this->assertSame(10.0, $this->warehouseQty(54, 90), 'batch-tracked product left alone');
+        $this->assertSame(8.0, $this->warehouseQty(54, 90), 'batch-tracked product adjusted');
+        // The 2 missing came off the batch that expires first.
+        $this->assertSame(4.0, (float) DB::table('product_expiry_lots')->where('batch_no', 'A')->value('quantity_remaining'));
+        $this->assertSame(4.0, (float) DB::table('product_expiry_lots')->where('batch_no', 'B')->value('quantity_remaining'));
 
         // Product totals follow the warehouse change.
         $this->assertSame(617.0, (float) ProductService::find(88)->quantity);
@@ -208,7 +232,7 @@ class StockAuditAdjustmentTest extends TestCase
 
         // Stock history records each adjustment against the store check.
         $reports = DB::table('stock_reports')->where('type', 'stock_adjustment')->where('type_id', $audit->id)->get();
-        $this->assertCount(2, $reports);
+        $this->assertCount(3, $reports);
         $this->assertSame(180.0, (float) $reports->firstWhere('product_id', 88)->quantity);
         $this->assertSame(-99.0, (float) $reports->firstWhere('product_id', 89)->quantity);
 
@@ -216,7 +240,28 @@ class StockAuditAdjustmentTest extends TestCase
         $this->assertNotNull($audit->applied_at);
         $this->assertSame($this->company->id, (int) $audit->applied_by);
         $this->assertSame(180.0, (float) StockAuditLine::where('product_id', 88)->value('adjusted_quantity'));
-        $this->assertNull(StockAuditLine::where('product_id', 90)->value('adjusted_quantity'));
+        $this->assertSame(-2.0, (float) StockAuditLine::where('product_id', 90)->value('adjusted_quantity'));
+    }
+
+    public function test_batch_product_counted_higher_gets_a_store_check_batch(): void
+    {
+        $audit = StockAudit::create([
+            'created_by' => $this->company->id, 'warehouse_id' => 54,
+            'check_date' => '2026-12-24', 'period_type' => 'all',
+        ]);
+        StockAuditLine::create([
+            'stock_audit_id' => $audit->id, 'product_id' => 90, 'product_name' => 'Vinho (lote)',
+            'system_quantity' => 10, 'physical_quantity' => 13, 'difference' => 3,
+        ]);
+
+        app(StockAuditAdjustmentService::class)->apply($audit, $this->company);
+
+        $this->assertSame(13.0, $this->warehouseQty(54, 90));
+        $lot = DB::table('product_expiry_lots')->where('source', 'store_check')->first();
+        $this->assertNotNull($lot);
+        $this->assertSame('SC#' . $audit->id, $lot->batch_no);
+        $this->assertSame(3.0, (float) $lot->quantity_remaining);
+        $this->assertSame(54, (int) $lot->warehouse_id);
     }
 
     public function test_sales_after_the_count_are_kept(): void
@@ -245,7 +290,7 @@ class StockAuditAdjustmentTest extends TestCase
         }
 
         $this->assertSame(180.0, $this->warehouseQty(54, 88));
-        $this->assertSame(2, DB::table('stock_reports')->where('type', 'stock_adjustment')->count());
+        $this->assertSame(3, DB::table('stock_reports')->where('type', 'stock_adjustment')->count());
     }
 
     public function test_user_without_stock_rights_cannot_apply(): void

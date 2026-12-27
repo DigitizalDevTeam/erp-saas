@@ -137,7 +137,15 @@
                                     {{ $line->difference !== null ? number_format((float) $line->difference, 2) : '—' }}
                                 </td>
                                 @if($audit->applied_at)
-                                    <td class="text-end">{{ $line->adjusted_quantity !== null ? number_format((float) $line->adjusted_quantity, 2) : '—' }}</td>
+                                    <td class="text-end">
+                                        @if ($line->adjusted_quantity !== null)
+                                            {{ number_format((float) $line->adjusted_quantity, 2) }}
+                                        @elseif ((float) ($line->difference ?? 0) != 0)
+                                            <span class="badge bg-danger" title="{{ __('This line was not adjusted. Count it again in a new store check.') }}">{{ __('Not adjusted') }}</span>
+                                        @else
+                                            —
+                                        @endif
+                                    </td>
                                 @endif
                             </tr>
                         @empty

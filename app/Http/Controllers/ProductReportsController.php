@@ -2115,17 +2115,25 @@ class ProductReportsController extends Controller
     /**
      * All movements: stock_reports + warehouse transfers.
      */
+    public const TRANSACTIONS_SCREEN_LIMIT = 500;
+
     public function transactions(Request $request)
     {
         $this->ensureStockReport('menu.dashboard.product_system.transactions');
 
-        ['movements' => $movements, 'products' => $products] = $this->transactionsData($request);
+        ['movements' => $movements, 'products' => $products, 'warehouses' => $warehouses] = $this->transactionsData($request);
 
         if ($request->boolean('print')) {
             return $this->printResponse('reports.product.print.transactions', __('Product transactions'), compact('movements'));
         }
 
-        return view('reports.product.transactions', compact('movements', 'products'));
+        // Drawing thousands of rows made the page hang: the screen shows the
+        // latest rows only; Export CSV still has all of them.
+        $totalMovements = $movements->count();
+        $screenLimit = self::TRANSACTIONS_SCREEN_LIMIT;
+        $movements = $movements->take($screenLimit);
+
+        return view('reports.product.transactions', compact('movements', 'products', 'warehouses', 'totalMovements', 'screenLimit'));
     }
 
     public function transactionsExport(Request $request)
@@ -2152,6 +2160,7 @@ class ProductReportsController extends Controller
                 __('IN / OUT'),
                 __('Qty'),
                 __('Type'),
+                __('Warehouse'),
                 __('Reference'),
             ]);
 
@@ -2167,6 +2176,7 @@ class ProductReportsController extends Controller
                     strtoupper((string) $m->direction),
                     $m->quantity,
                     ucfirst(str_replace('_', ' ', (string) $m->kind)),
+                    $m->warehouse ?? '',
                     $m->reference,
                 ]);
             }
@@ -2194,10 +2204,18 @@ class ProductReportsController extends Controller
                 return [$p->id => $label];
             });
 
+        $warehouses = warehouse::where('created_by', $creatorId)->orderBy('name')->pluck('name', 'id');
+        $warehouseId = $request->filled('warehouse_id') ? (int) $request->warehouse_id : 0;
+        $hasWarehouseColumn = \Illuminate\Support\Facades\Schema::hasColumn('stock_reports', 'warehouse_id');
+
         $movements = collect();
 
         $stockQuery = StockReport::with('product')
             ->where('created_by', $creatorId);
+
+        if ($warehouseId > 0 && $hasWarehouseColumn) {
+            $stockQuery->where('warehouse_id', $warehouseId);
+        }
 
         if ($request->filled('product_id')) {
             $stockQuery->where('product_id', (int) $request->product_id);
@@ -2229,6 +2247,7 @@ class ProductReportsController extends Controller
                 'ref_type' => $sr->type,
                 'ref_id' => (int) $sr->type_id,
                 'stock_report_id' => $sr->id,
+                'warehouse' => $hasWarehouseColumn && $sr->warehouse_id ? ($warehouses[$sr->warehouse_id] ?? ('#' . $sr->warehouse_id)) : null,
             ]);
         }
 
@@ -2237,6 +2256,9 @@ class ProductReportsController extends Controller
 
         if ($request->filled('product_id')) {
             $wtQuery->where('product_id', (int) $request->product_id);
+        }
+        if ($warehouseId > 0) {
+            $wtQuery->where(fn ($q) => $q->where('from_warehouse', $warehouseId)->orWhere('to_warehouse', $warehouseId));
         }
         if ($request->filled('date_from')) {
             $wtQuery->whereRaw('COALESCE(date, DATE(created_at)) >= ?', [$request->date_from]);
@@ -2265,6 +2287,7 @@ class ProductReportsController extends Controller
             $from = $wt->fromWarehouse->name ?? ('#' . $wt->from_warehouse);
             $to = $wt->toWarehouse->name ?? ('#' . $wt->to_warehouse);
 
+            if ($warehouseId <= 0 || (int) $wt->from_warehouse === $warehouseId) {
             $movements->push((object) [
                 'at' => $date,
                 'product_id' => $wt->product_id,
@@ -2276,7 +2299,10 @@ class ProductReportsController extends Controller
                 'ref_type' => 'warehouse_transfer',
                 'ref_id' => (int) $wt->id,
                 'stock_report_id' => null,
+                'warehouse' => $from,
             ]);
+            }
+            if ($warehouseId <= 0 || (int) $wt->to_warehouse === $warehouseId) {
             $movements->push((object) [
                 'at' => $date,
                 'product_id' => $wt->product_id,
@@ -2288,14 +2314,16 @@ class ProductReportsController extends Controller
                 'ref_type' => 'warehouse_transfer',
                 'ref_id' => (int) $wt->id,
                 'stock_report_id' => null,
+                'warehouse' => $to,
             ]);
+            }
         }
 
         $movements = $movements->sortByDesc(function ($m) {
             return $m->at instanceof \Carbon\Carbon ? $m->at->timestamp : strtotime((string) $m->at);
         })->values();
 
-        return compact('movements', 'products');
+        return compact('movements', 'products', 'warehouses');
     }
 
     protected function formatProductLabel($product, $productId): string
