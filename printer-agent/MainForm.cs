@@ -607,6 +607,12 @@ public partial class MainForm : Form
                 catch (Exception ex)
                 {
                     Log($"Job #{job.Id} failed: {ex.Message}");
+                    if (ex.Message.StartsWith("Printer not found on this PC", StringComparison.OrdinalIgnoreCase))
+                    {
+                        // Tell the ERP this PC's printers again on the next poll, so it
+                        // sends jobs for this printer to the PC that has it.
+                        _lastPrinterSync = DateTime.MinValue;
+                    }
                     try
                     {
                         await client.AckAsync(job.Id, false, ex.Message, ct);

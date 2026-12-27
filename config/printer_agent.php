@@ -6,6 +6,6 @@
  * to public/downloads/print-agent/ under the "file" name below.
  */
 return [
-    'version' => '1.3.1',
+    'version' => '1.3.2',
     'file' => 'downloads/print-agent/PosPrinterAgent-Setup.msi',
 ];
