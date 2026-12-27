@@ -323,7 +323,9 @@ class ProductReportsController extends Controller
             $warehouseQtyMap = WarehouseProduct::where('created_by', $creatorId)
                 ->where('warehouse_id', $warehouseId)
                 ->whereIn('product_id', $products->pluck('id'))
-                ->pluck('quantity', 'product_id')
+                ->groupBy('product_id')
+                ->selectRaw('product_id, SUM(quantity) as qty')
+                ->pluck('qty', 'product_id')
                 ->map(fn ($q) => (float) $q)
                 ->all();
         }
@@ -430,7 +432,9 @@ class ProductReportsController extends Controller
         $warehouseQtyMap = WarehouseProduct::where('created_by', $creatorId)
             ->where('warehouse_id', $warehouseId)
             ->whereIn('product_id', $productIds)
-            ->pluck('quantity', 'product_id')
+            ->groupBy('product_id')
+            ->selectRaw('product_id, SUM(quantity) as qty')
+            ->pluck('qty', 'product_id')
             ->map(fn ($q) => (float) $q)
             ->all();
 

@@ -380,7 +380,7 @@ class PosPrinterAgentService
      * @param  array<int, array{system_name: string, display_name?: string|null}>  $printers
      * @return array<int, PosAgentPrinter>
      */
-    public static function syncPrinters(int $branchId, int $creatorId, array $printers): array
+    public static function syncPrinters(int $branchId, int $creatorId, array $printers, ?string $machineName = null): array
     {
         $now = now();
         $synced = [];
@@ -409,7 +409,93 @@ class PosPrinterAgentService
             $synced[] = $row;
         }
 
+        self::rememberMachinePrinters($branchId, $machineName, collect($synced)->pluck('system_name')->all());
+
         return $synced;
+    }
+
+    /**
+     * Replace the list of printers one agent PC has (from its last sync).
+     */
+    public static function rememberMachinePrinters(int $branchId, ?string $machineName, array $systemNames): void
+    {
+        $machine = trim((string) $machineName);
+        if ($machine === '' || ! \Illuminate\Support\Facades\Schema::hasTable('pos_agent_machine_printers')) {
+            return;
+        }
+        $now = now();
+        DB::transaction(function () use ($branchId, $machine, $systemNames, $now) {
+            DB::table('pos_agent_machine_printers')
+                ->where('branch_id', $branchId)
+                ->where('machine_name', $machine)
+                ->delete();
+            $rows = [];
+            foreach (array_unique(array_filter(array_map(static fn ($n) => trim((string) $n), $systemNames))) as $name) {
+                $rows[] = [
+                    'branch_id' => $branchId,
+                    'machine_name' => $machine,
+                    'system_name' => $name,
+                    'last_seen_at' => $now,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+            if ($rows) {
+                DB::table('pos_agent_machine_printers')->insert($rows);
+            }
+        });
+    }
+
+    /**
+     * Printers one agent PC reported, or null if it never reported (old
+     * agent / not synced yet): then it may take any job, as before.
+     *
+     * @return array<int, string>|null
+     */
+    public static function machinePrinterNames(int $branchId, ?string $machineName): ?array
+    {
+        $machine = trim((string) $machineName);
+        if ($machine === '' || ! \Illuminate\Support\Facades\Schema::hasTable('pos_agent_machine_printers')) {
+            return null;
+        }
+        $names = DB::table('pos_agent_machine_printers')
+            ->where('branch_id', $branchId)
+            ->where('machine_name', $machine)
+            ->pluck('system_name')
+            ->all();
+
+        return $names ? $names : null;
+    }
+
+    /** Last part of a printer name: "\\POS01\XP-80" → "xp-80". */
+    private static function printerLeaf(string $name): string
+    {
+        $name = rtrim(trim($name), '\\/');
+        $pos = max(strrpos($name, '\\') === false ? -1 : strrpos($name, '\\'), strrpos($name, '/') === false ? -1 : strrpos($name, '/'));
+
+        return mb_strtolower($pos >= 0 ? substr($name, $pos + 1) : $name);
+    }
+
+    /**
+     * Same matching as the agent (SlipPrinter.ResolveInstalledPrinterName):
+     * exact name, or the same printer name after the share path.
+     */
+    public static function machineHasPrinter(array $machinePrinters, ?string $requested): bool
+    {
+        $requested = trim((string) $requested);
+        if ($requested === '') {
+            return true; // the agent reports this error itself
+        }
+        $reqLower = mb_strtolower($requested);
+        $reqLeaf = self::printerLeaf($requested);
+        foreach ($machinePrinters as $p) {
+            $p = trim((string) $p);
+            if (mb_strtolower($p) === $reqLower || self::printerLeaf($p) === $reqLeaf) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static function getConfig(int $branchId, int $creatorId): ?PosBranchPrintConfig
@@ -1473,16 +1559,27 @@ class PosPrinterAgentService
      *
      * @return array<int, PosPrintJob>
      */
-    public static function claimPendingJobs(int $branchId, int $creatorId, int $limit = 20): array
+    public static function claimPendingJobs(int $branchId, int $creatorId, int $limit = 20, ?string $machineName = null): array
     {
-        return DB::transaction(function () use ($branchId, $creatorId, $limit) {
+        // Several PCs may run the agent for one branch. A PC only takes jobs
+        // for printers it has; the others stay pending for the right PC
+        // (before: whichever PC asked first took them and failed with
+        // "Printer not found on this PC").
+        $machinePrinters = self::machinePrinterNames($branchId, $machineName);
+
+        return DB::transaction(function () use ($branchId, $creatorId, $limit, $machinePrinters) {
             $jobs = PosPrintJob::where('branch_id', $branchId)
                 ->where('created_by', $creatorId)
                 ->where('status', PosPrintJob::STATUS_PENDING)
                 ->orderBy('id')
-                ->limit($limit)
+                ->limit($machinePrinters === null ? $limit : 200)
                 ->lockForUpdate()
                 ->get();
+            if ($machinePrinters !== null) {
+                $jobs = $jobs->filter(fn (PosPrintJob $j) => self::machineHasPrinter($machinePrinters, $j->system_printer_name))
+                    ->take($limit)
+                    ->values();
+            }
 
             $now = now();
             foreach ($jobs as $job) {

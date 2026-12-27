@@ -4619,7 +4619,7 @@ namespace App\Models;
             } else {
                 $q->whereNull('product_variant_id');
             }
-            $product = $q->first();
+            $product = $q->orderBy('id')->first();
             // Never silently skip a 'minus': if the warehouse row is missing,
             // create it (as 'plus' does) so the deduction is recorded instead
             // of diverging the warehouse figure from the global stock.
@@ -4857,17 +4857,22 @@ namespace App\Models;
                 ? (int) $product_variant_id
                 : null;
 
+            // One stock row per product per warehouse (and variant). Row/shelf
+            // is only the row's location: a different location updates it,
+            // never opens a second row. A second row split the stock — sales
+            // and Store Check adjustments took from one row (already at 0)
+            // while Store Check showed the other, so stock never came down.
             $base = WarehouseProduct::where('product_id', $product_id)
                 ->where('warehouse_id', $warehouse_id)
-                ->where('row_no', $row_no)
-                ->where('shelf_no', $shelf_no)
                 ->where('created_by', $creatorId);
             if ($variantKey !== null) {
                 $base->where('product_variant_id', $variantKey);
             } else {
                 $base->whereNull('product_variant_id');
             }
-            $product = $base->first();
+            $rows = $base->orderBy('id')->get();
+            $product = $rows->first(fn ($r) => (string) ($r->row_no ?? '') === $row_no && (string) ($r->shelf_no ?? '') === $shelf_no)
+                ?? $rows->first();
 
             if ($product) {
                 $product_quantity = (float) $product->quantity + (float) $quantity;
@@ -4892,21 +4897,21 @@ namespace App\Models;
                 return;
             }
 
-            $match = [
-                'warehouse_id' => $warehouse_id,
-                'product_id' => $product_id,
-                'created_by' => $creatorId,
-                'row_no' => $row_no,
-                'shelf_no' => $shelf_no,
-                'product_variant_id' => $variantKey,
-            ];
-
-            WarehouseProduct::updateOrCreate(
-                $match,
-                [
-                    'quantity' => $product_quantity,
-                ]
-            );
+            if (! $product) {
+                $product = new WarehouseProduct();
+                $product->warehouse_id = $warehouse_id;
+                $product->product_id = $product_id;
+                $product->created_by = $creatorId;
+                $product->product_variant_id = $variantKey;
+                $product->row_no = $row_no;
+                $product->shelf_no = $shelf_no;
+            } elseif ($row_no !== '' || $shelf_no !== '') {
+                // A location was given: move the row there.
+                $product->row_no = $row_no;
+                $product->shelf_no = $shelf_no;
+            }
+            $product->quantity = $product_quantity;
+            $product->save();
 
             \App\Services\LowStockNotificationService::checkProductWarehouse(
                 (int) $product_id, (int) $warehouse_id, $creatorId

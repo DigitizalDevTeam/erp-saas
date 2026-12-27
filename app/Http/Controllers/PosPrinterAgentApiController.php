@@ -153,7 +153,7 @@ class PosPrinterAgentApiController extends Controller
 
         $creatorId = (int) $branch->created_by;
         PosPrinterAgentService::recordHeartbeat($branchId, $creatorId, $request->get('machine_name'));
-        $synced = PosPrinterAgentService::syncPrinters($branchId, $creatorId, $request->printers);
+        $synced = PosPrinterAgentService::syncPrinters($branchId, $creatorId, $request->printers, $request->get('machine_name'));
 
         return $this->success([
             'count' => count($synced),
@@ -185,7 +185,7 @@ class PosPrinterAgentApiController extends Controller
 
         $creatorId = (int) $branch->created_by;
         PosPrinterAgentService::recordHeartbeat($branchId, $creatorId, $request->get('machine_name'));
-        $jobs = PosPrinterAgentService::claimPendingJobs($branchId, $creatorId, 20);
+        $jobs = PosPrinterAgentService::claimPendingJobs($branchId, $creatorId, 20, $request->get('machine_name'));
 
         return $this->success([
             'jobs' => collect($jobs)->map(static function (PosPrintJob $job) {
