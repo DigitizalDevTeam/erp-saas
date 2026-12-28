@@ -338,7 +338,7 @@
                 .pos-table-legend-dot--occupied { background: #ffc107; }
                 .pos-table-legend-dot--reserved { background: #6c757d; }
                 </style>
-                <div class="pos-floor-modal-header d-flex flex-nowrap overflow-auto align-items-center gap-2 px-3 py-2 border-bottom bg-white">
+                <div class="pos-floor-modal-header d-flex flex-nowrap align-items-center gap-2 px-3 py-2 border-bottom bg-white" style="overflow-x:auto;overflow-y:hidden">
                     <strong class="text-dark text-nowrap">{{ $tp('pos.select_table', 'Select Table') }}</strong>
                     <label class="small text-muted mb-0 text-nowrap" for="pos-floor-modal-area">{{ __('Area') }}</label>
                     <select class="form-select form-select-sm flex-shrink-1" id="pos-floor-modal-area" style="max-width: 16rem; min-width: 7rem;"></select>
