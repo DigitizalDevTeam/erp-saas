@@ -1026,6 +1026,7 @@
         };
     </script>
     <script src="{{ asset('js/custom.js') }}?v=20261126"></script>
+    <script src="{{ asset('js/decimal-comma.js') }}?v=20261228"></script>
 
     @if ($message = Session::get('success'))
         <script>
