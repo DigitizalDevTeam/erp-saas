@@ -1178,6 +1178,9 @@ Route::group(['middleware' => ['verified']], function () {
             Route::get('invoice-receipts/{id}', [\App\Http\Controllers\InvoiceReceiptController::class, 'show'])->name('invoice-receipts.show');
             // Customer statement: invoices against receipts, running balance.
             Route::get('customer-statement', [\App\Http\Controllers\CustomerStatementController::class, 'index'])->name('customer-statement.index');
+            // Client point 8: supplier statement and balances of all clients and suppliers.
+            Route::get('supplier-statement', [\App\Http\Controllers\SupplierStatementController::class, 'index'])->name('supplier-statement.index');
+            Route::get('statement-balances', [\App\Http\Controllers\StatementBalancesController::class, 'index'])->name('statement-balances.index');
             // Client point 5: POS credit sales saved on walk-in, to assign to the right client.
             Route::get('walk-in-credits', [\App\Http\Controllers\WalkInCreditController::class, 'index'])->name('walk-in-credits.index');
             Route::post('walk-in-credits/{pos}/assign', [\App\Http\Controllers\WalkInCreditController::class, 'assign'])->name('walk-in-credits.assign');

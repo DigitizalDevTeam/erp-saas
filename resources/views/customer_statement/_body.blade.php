@@ -59,7 +59,7 @@
 <table class="table cs-table">
     <thead>
     <tr><th>{{ __('Invoice') }}</th><th>{{ __('Date') }}</th><th>{{ __('Due Date') }}</th><th class="text-end">{{ __('Total') }}</th>
-        <th>{{ __('Receipts') }}</th><th class="text-end">{{ __('Balance') }}</th></tr>
+        <th>{{ __('Receipts') }}</th><th class="text-end">{{ __('Balance') }}</th>@if (empty($print))<th></th>@endif</tr>
     </thead>
     <tbody>
     @forelse ($invoices as $inv)
@@ -77,6 +77,16 @@
                 @if ($inv['credited'] != 0)<div class="small text-info">{{ __('Credit Note') }}: {{ \Auth::user()->priceFormat($inv['credited']) }}</div>@endif
             </td>
             <td class="text-end {{ $inv['balance'] > 0.004 ? 'text-danger fw-bold' : 'text-success' }}">{{ \Auth::user()->priceFormat($inv['balance']) }}</td>
+            @if (empty($print))
+                <td class="text-end">
+                    {{-- Client point 8d: receive a payment from the statement (same form as on the invoice). --}}
+                    @if ($inv['balance'] > 0.004 && in_array($inv['status'] ?? 0, [1, 2, 3], true))
+                        @can('create payment invoice')
+                            <a href="#" data-url="{{ route('invoice.payments', $inv['id']) }}" data-ajax-popup="true" data-title="{{ __('Add Payment') }}" class="btn btn-sm btn-success text-nowrap"><i class="ti ti-report-money"></i> {{ __('Receive payment') }}</a>
+                        @endcan
+                    @endif
+                </td>
+            @endif
         </tr>
     @empty
         <tr><td colspan="6" class="text-center text-muted">{{ __('No invoices in this period.') }}</td></tr>

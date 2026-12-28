@@ -10234,5 +10234,21 @@
     "Credit sale assigned to :client.": "Venda a crédito atribuída a :client.",
     "POS credit sales saved on Walk-in, with no client. Choose the client for each one: the sale, its invoice and the debt move to that client's statement.": "Vendas a crédito do POS gravadas em Cliente de balcão, sem cliente. Escolha o cliente de cada uma: a venda, a fatura e a dívida passam para o extrato desse cliente.",
     "No walk-in credit sales.": "Sem vendas a crédito sem cliente.",
-    "Still due": "Em dívida"
+    "Still due": "Em dívida",
+    "Supplier statement": "Extrato do fornecedor",
+    "Select supplier": "Selecionar fornecedor",
+    "Balances (clients and suppliers)": "Saldos (clientes e fornecedores)",
+    "Billed": "Faturado",
+    "Paid / credited": "Pago / creditado",
+    "Balance owed": "Saldo em dívida",
+    "Bills and payments": "Faturas e pagamentos",
+    "No bills in this period.": "Sem faturas de compra neste período.",
+    "To receive (clients)": "A receber (clientes)",
+    "To pay (suppliers)": "A pagar (fornecedores)",
+    "As of": "Até",
+    "Show all (also zero balance)": "Mostrar todos (também saldo zero)",
+    "Suppliers": "Fornecedores",
+    "Walk-in credit sales not assigned to a client": "Vendas a crédito ainda sem cliente",
+    "No balances.": "Sem saldos.",
+    "Supplier invoice": "Fatura do fornecedor"
 }

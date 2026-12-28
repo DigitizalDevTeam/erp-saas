@@ -8,6 +8,7 @@
 @endsection
 @section('action-btn')
     <div class="float-end ms-2">
+        <a href="{{ route('statement-balances.index') }}" class="btn btn-sm btn-outline-primary"><i class="ti ti-scale"></i> {{ __('Balances (clients and suppliers)') }}</a>
         <a href="{{ route('walk-in-credits.index') }}" class="btn btn-sm btn-outline-warning"><i class="ti ti-user-question"></i> {{ __('Walk-in credit sales') }}</a>
     </div>
     @if ($customer)

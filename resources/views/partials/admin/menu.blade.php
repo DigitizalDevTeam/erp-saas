@@ -1151,6 +1151,9 @@
                                                 <li class="dash-item {{ str_starts_with(optional(Request::route())->getName() ?? '', 'customer-statement') ? ' active' : '' }}">
                                                     <a class="dash-link" href="{{ route('customer-statement.index') }}">{{ __('Customer statement') }}</a>
                                                 </li>
+                                                <li class="dash-item {{ str_starts_with(optional(Request::route())->getName() ?? '', 'statement-balances') ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('statement-balances.index') }}">{{ __('Balances (clients and suppliers)') }}</a>
+                                                </li>
                                             @endif
                                             @if (menu_can('menu.accounting_system.sales.billing_contracts'))
                                                 <li
@@ -1247,6 +1250,9 @@
                                                     class="dash-item {{ Request::route()->getName() == 'bill.index' || Request::route()->getName() == 'bill.create' || Request::route()->getName() == 'bill.edit' || Request::route()->getName() == 'bill.show' ? ' active' : '' }}">
                                                     <a class="dash-link"
                                                     href="{{ route('bill.index') }}">{{ __('Purchase Invoice') }}</a>
+                                                </li>
+                                                <li class="dash-item {{ str_starts_with(optional(Request::route())->getName() ?? '', 'supplier-statement') ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('supplier-statement.index') }}">{{ __('Supplier statement') }}</a>
                                                 </li>
                                             @endif
                                             @if (menu_can('menu.accounting_system.purchases.expense'))

@@ -76,7 +76,7 @@ class CustomerStatementController extends Controller
     }
 
     /** Every movement of the customer, oldest first. */
-    private function entries(int $creatorId, int $customerId): array
+    public function entries(int $creatorId, int $customerId): array
     {
         $entries = [];
         $invoices = $this->customerInvoices($creatorId, $customerId)->get();
@@ -139,6 +139,7 @@ class CustomerStatementController extends Controller
 
             return [
                 'id' => $invoice->id, 'number' => $invoice->displayNumber(), 'date' => $invoice->issue_date, 'due' => $invoice->due_date,
+                'status' => (int) $invoice->status,
                 'total' => $total,
                 'receipts' => $paid->map(fn ($p) => ['id' => (int) $p->id, 'number' => $this->receiptNumber($p), 'date' => $p->date, 'amount' => (float) $p->amount])->values()->all(),
                 'credited' => round($credited, 2),

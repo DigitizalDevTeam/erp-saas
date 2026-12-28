@@ -10106,5 +10106,22 @@
     "Credit sale assigned to :client.": "Credit sale assigned to :client.",
     "POS credit sales saved on Walk-in, with no client. Choose the client for each one: the sale, its invoice and the debt move to that client's statement.": "POS credit sales saved on Walk-in, with no client. Choose the client for each one: the sale, its invoice and the debt move to that client's statement.",
     "No walk-in credit sales.": "No walk-in credit sales.",
-    "Still due": "Still due"
+    "Still due": "Still due",
+    "Supplier statement": "Supplier statement",
+    "Select supplier": "Select supplier",
+    "Balances (clients and suppliers)": "Balances (clients and suppliers)",
+    "Billed": "Billed",
+    "Paid / credited": "Paid / credited",
+    "Balance owed": "Balance owed",
+    "Bills and payments": "Bills and payments",
+    "No bills in this period.": "No bills in this period.",
+    "To receive (clients)": "To receive (clients)",
+    "To pay (suppliers)": "To pay (suppliers)",
+    "As of": "As of",
+    "Show all (also zero balance)": "Show all (also zero balance)",
+    "Suppliers": "Suppliers",
+    "Received / credited": "Received / credited",
+    "Walk-in credit sales not assigned to a client": "Walk-in credit sales not assigned to a client",
+    "No balances.": "No balances.",
+    "Supplier invoice": "Supplier invoice"
 }
