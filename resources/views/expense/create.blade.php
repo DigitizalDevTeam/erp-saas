@@ -796,19 +796,19 @@
                                 </td>
                                 <td>
                                     <div class="form-group price-input input-group search-form">
-                                        {{ Form::number('quantity','', array('class' => 'form-control quantity','placeholder'=>__('Qty'), 'required' => 'required')) }}
+                                        {{ Form::number('quantity','', array('step' => 'any', 'class' => 'form-control quantity','placeholder'=>__('Qty'), 'required' => 'required')) }}
                                         <span class="unit input-group-text bg-transparent"></span>
                                     </div>
                                 </td>
                                 <td>
                                     <div class="form-group price-input input-group search-form">
-                                        {{ Form::number('price','', array('class' => 'form-control price','placeholder'=>__('Price'), 'required' => 'required')) }}
+                                        {{ Form::number('price','', array('step' => 'any', 'class' => 'form-control price','placeholder'=>__('Price'), 'required' => 'required')) }}
                                         <span class="input-group-text bg-transparent">{{\Auth::user()->currencySymbol()}}</span>
                                     </div>
                                 </td>
                                 <td>
                                     <div class="form-group price-input input-group search-form">
-                                        {{ Form::number('discount','', array('class' => 'form-control discount','placeholder'=>__('Discount'), 'required' => 'required')) }}
+                                        {{ Form::number('discount','', array('step' => 'any', 'class' => 'form-control discount','placeholder'=>__('Discount'), 'required' => 'required')) }}
                                         <span class="input-group-text bg-transparent">{{\Auth::user()->currencySymbol()}}</span>
                                     </div>
                                 </td>
@@ -849,7 +849,7 @@
                                 </td>
                                 <td class="form-group">
                                     <div class="input-group ">
-                                        {{ Form::number('amount','', array('class' => 'form-control accountAmount','placeholder'=>__('Amount'))) }}
+                                        {{ Form::number('amount','', array('step' => 'any', 'class' => 'form-control accountAmount','placeholder'=>__('Amount'))) }}
                                         <span class="input-group-text bg-transparent">{{\Auth::user()->currencySymbol()}}</span>
                                     </div>
                                 </td>

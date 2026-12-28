@@ -591,13 +591,13 @@
                                 </td>
                                 <td class="item-col-price">
                                     <div class="form-group price-input input-group search-form mb-0">
-                                        {{ Form::number('price','', array('class' => 'form-control price','required'=>'required','placeholder'=>__('Price'),'required'=>'required')) }}
+                                        {{ Form::number('price','', array('step' => 'any', 'class' => 'form-control price','required'=>'required','placeholder'=>__('Price'),'required'=>'required')) }}
                                         <span class="input-group-text bg-transparent">{{\Auth::user()->currencySymbol()}}</span>
                                     </div>
                                 </td>
                                 <td class="item-col-discount">
                                     <div class="form-group price-input input-group search-form mb-0">
-                                        {{ Form::number('discount','', array('class' => 'form-control discount','required'=>'required','placeholder'=>__('Discount'))) }}
+                                        {{ Form::number('discount','', array('step' => 'any', 'class' => 'form-control discount','required'=>'required','placeholder'=>__('Discount'))) }}
                                         <span class="input-group-text bg-transparent">{{\Auth::user()->currencySymbol()}}</span>
                                     </div>
                                 </td>

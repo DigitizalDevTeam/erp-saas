@@ -19,7 +19,7 @@
           {{Form::label('amount',__('Amount'),['class'=>'form-label'])}}<x-required></x-required>
           <div class="form-group price-input input-group search-form">
               <span class="input-group-text bg-transparent">{{\Auth::user()->currencySymbol()}}</span>
-              {{Form::number('amount',null,array('class'=>'form-control','required' => 'required','min' => '0', 'placeholder'=>__('Enter Amount')))}}
+              {{Form::number('amount',null,array('step' => 'any', 'class'=>'form-control','required' => 'required','min' => '0', 'placeholder'=>__('Enter Amount')))}}
           </div>
       </div>
 

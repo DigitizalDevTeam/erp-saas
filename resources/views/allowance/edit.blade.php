@@ -31,7 +31,7 @@
             <div class="col-md-6">
                 <div class="form-group">
                     {{ Form::label('amount', __('Amount') , ['class' => 'form-label'])  }}<x-required></x-required>
-                    {{ Form::number('amount',null, array('class' => 'form-control ','required'=>'required', 'placeholder'=>__('Enter Amount'))) }}
+                    {{ Form::number('amount',null, array('step' => 'any', 'class' => 'form-control ','required'=>'required', 'placeholder'=>__('Enter Amount'))) }}
                 </div>
             </div>
             <div class="col-md-12">

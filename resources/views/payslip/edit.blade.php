@@ -99,7 +99,7 @@
                                                 <div class="col-12 col-md-6">
                                                     <div class="form-group">
                                                         {{ Form::label('amount', __('Amount')) }}
-                                                        {{ Form::number('amount',null, array('class' => 'form-control ','required'=>'required')) }}
+                                                        {{ Form::number('amount',null, array('step' => 'any', 'class' => 'form-control ','required'=>'required')) }}
                                                     </div>
                                                 </div>
                                             </div>
@@ -162,7 +162,7 @@
                                                 <div class="col-12 col-md-6">
                                                     <div class="form-group">
                                                         {{ Form::label('amount', __('Amount')) }}
-                                                        {{ Form::number('amount',null, array('class' => 'form-control ','required'=>'required')) }}
+                                                        {{ Form::number('amount',null, array('step' => 'any', 'class' => 'form-control ','required'=>'required')) }}
                                                     </div>
                                                 </div>
                                             </div>
@@ -230,7 +230,7 @@
                                                 <div class="col-12 col-md-4">
                                                     <div class="form-group">
                                                         {{ Form::label('amount', __('Loan Amount')) }}
-                                                        {{ Form::number('amount',null, array('class' => 'form-control ','required'=>'required')) }}
+                                                        {{ Form::number('amount',null, array('step' => 'any', 'class' => 'form-control ','required'=>'required')) }}
                                                     </div>
                                                 </div>
                                             </div>
@@ -331,7 +331,7 @@
                                                 <div class="col-12 col-md-6">
                                                     <div class="form-group">
                                                         {{ Form::label('amount', __('Amount')) }}
-                                                        {{ Form::number('amount',null, array('class' => 'form-control ','required'=>'required')) }}
+                                                        {{ Form::number('amount',null, array('step' => 'any', 'class' => 'form-control ','required'=>'required')) }}
                                                     </div>
                                                 </div>
                                             </div>
@@ -396,7 +396,7 @@
                                                 <div class="col-12 col-md-6">
                                                     <div class="form-group">
                                                         {{ Form::label('amount', __('Amount')) }}
-                                                        {{ Form::number('amount',null, array('class' => 'form-control ','required'=>'required')) }}
+                                                        {{ Form::number('amount',null, array('step' => 'any', 'class' => 'form-control ','required'=>'required')) }}
                                                     </div>
                                                 </div>
                                             </div>
