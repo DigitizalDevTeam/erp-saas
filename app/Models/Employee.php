@@ -104,7 +104,10 @@ class Employee extends Model
     }
 
     /**
-     * Earnings base used for IRPS before non-statutory deductions are applied.
+     * Taxable pay for INSS and IRPS (Danilo point 1, 28 Dec 2026): everything
+     * the employee earns in the month (salary, allowances, commission, bonus /
+     * other payments, overtime) minus the absence deductions (pay not earned).
+     * Loans and advances do NOT reduce it: they are repaid from the net pay.
      *
      * @param  string|null  $forPayrollMonthYm
      */
@@ -112,11 +115,12 @@ class Employee extends Model
     {
         $totals = $this->get_payroll_component_totals($forPayrollMonthYm);
 
-        return $this->salary
+        return max(0, $this->salary
             + $totals['allowance']
             + $totals['commission']
             + $totals['other_payment']
-            + $totals['overtime'];
+            + $totals['overtime']
+            - $totals['saturation_deduction']);
     }
 
     /**

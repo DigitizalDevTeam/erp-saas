@@ -135,9 +135,9 @@ class PayrollTaxService
      * current components and the company's withholding table, and set
      * the net payable. Does NOT save: the caller saves the payslip.
      *
-     * INSS (employee 3% / employer 4%) is calculated on the net before
-     * statutory deductions; IRPS is calculated on the IRPS base
-     * (basic + allowance + commission + other payment + overtime).
+     * INSS (employee 3% / employer 4%) and IRPS are both calculated on the
+     * taxable pay (basic + allowance + commission + other payment + overtime
+     * - absence deductions). Loans do not reduce it (Danilo point 1).
      */
     public static function recalculatePayslip(PaySlip $payslip, Employee $employee): void
     {
@@ -145,7 +145,7 @@ class PayrollTaxService
         $netBeforeStatutory = (float) $employee->get_net_salary($salaryMonth);
         $irpsBase = (float) $employee->get_irps_base_salary($salaryMonth);
 
-        $inss = self::calculateInss($employee, $netBeforeStatutory);
+        $inss = self::calculateInss($employee, $irpsBase);
         $irps = self::calculateIrps($employee, $irpsBase);
 
         $payslip->inss_employee_amount = $inss['employee'];
