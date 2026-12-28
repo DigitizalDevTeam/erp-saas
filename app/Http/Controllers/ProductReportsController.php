@@ -1100,7 +1100,10 @@ class ProductReportsController extends Controller
             return $this->printResponse('reports.product.print.stock_movement', __('Stock Movement report'), compact('rows', 'dateFrom', 'dateTo'));
         }
 
-        return view('reports.product.stock_movement', compact('rows', 'dateFrom', 'dateTo', 'sortBy', 'limit'));
+        $categories = ProductServiceCategory::where('created_by', $this->creatorId())->orderBy('name')->pluck('name', 'id');
+        $warehouseList = warehouse::where('created_by', $this->creatorId())->orderBy('name')->pluck('name', 'id');
+
+        return view('reports.product.stock_movement', compact('rows', 'dateFrom', 'dateTo', 'sortBy', 'limit', 'categories', 'warehouseList'));
     }
 
     public function stockMovementExport(Request $request)
@@ -1127,6 +1130,7 @@ class ProductReportsController extends Controller
                 __('ID'),
                 __('SKU'),
                 __('Description'),
+                __('Category'),
                 __('Movement'),
                 __('From'),
                 __('To'),
@@ -1142,6 +1146,7 @@ class ProductReportsController extends Controller
                     $r->product_id,
                     $r->sku ?: '',
                     $r->description,
+                    $r->category ?? '',
                     $r->movement,
                     $r->from_warehouse,
                     $r->to_warehouse,
@@ -1235,6 +1240,45 @@ class ProductReportsController extends Controller
         $limit = max(10, min(500, (int) $request->input('limit', 50)));
         $source = $request->input('source', '');
         $search = trim((string) $request->input('search', ''));
+        $categoryId = (int) $request->input('category_id', 0);
+        $warehouseId = (int) $request->input('warehouse_id', 0);
+        $srHasWarehouse = \Illuminate\Support\Facades\Schema::hasColumn('stock_reports', 'warehouse_id');
+        $warehouseNames = warehouse::where('created_by', $creatorId)->pluck('name', 'id');
+
+        // Category: column on every row, optional filter.
+        $withCategory = function ($q) use ($categoryId) {
+            $q->leftJoin('product_service_categories as pc', 'pc.id', '=', 'p.category_id')
+                ->addSelect('pc.name as category_name');
+            if ($categoryId > 0) {
+                $q->where('p.category_id', $categoryId);
+            }
+
+            return $q;
+        };
+        $describe = function ($item) {
+            $desc = trim((string) ($item->name ?? ''));
+            $extra = trim((string) ($item->product_description ?? ''));
+            if ($extra !== '') {
+                $desc = $desc !== '' ? ($desc . ' — ' . $extra) : $extra;
+            }
+
+            return $desc;
+        };
+        $searchIn = function ($q, array $extraColumns) use ($search) {
+            if ($search === '') {
+                return;
+            }
+            $s = '%' . $search . '%';
+            $q->where(function ($qq) use ($s, $extraColumns) {
+                $qq->where('p.name', 'like', $s)
+                    ->orWhere('p.sku', 'like', $s)
+                    ->orWhere('p.description', 'like', $s)
+                    ->orWhere('p.id', 'like', $s);
+                foreach ($extraColumns as $col) {
+                    $qq->orWhere($col, 'like', $s);
+                }
+            });
+        };
 
         $rows = collect();
 
@@ -1260,33 +1304,22 @@ class ProductReportsController extends Controller
                     'wto.name as to_name',
                     DB::raw('(SELECT COALESCE(SUM(wp.quantity), 0) FROM warehouse_products wp WHERE wp.warehouse_id = wt.to_warehouse AND wp.product_id = wt.product_id) as to_stock'),
                 ]);
-
-            if ($search !== '') {
-                $s = '%' . $search . '%';
-                $transferQ->where(function ($qq) use ($s) {
-                    $qq->where('p.name', 'like', $s)
-                        ->orWhere('p.sku', 'like', $s)
-                        ->orWhere('p.description', 'like', $s)
-                        ->orWhere('p.id', 'like', $s)
-                        ->orWhere('wf.name', 'like', $s)
-                        ->orWhere('wto.name', 'like', $s);
-                });
+            $withCategory($transferQ);
+            if ($warehouseId > 0) {
+                $transferQ->where(fn ($q) => $q->where('wt.from_warehouse', $warehouseId)->orWhere('wt.to_warehouse', $warehouseId));
             }
+            $searchIn($transferQ, ['wf.name', 'wto.name']);
 
             foreach ($transferQ->get() as $item) {
-                $desc = trim((string) ($item->name ?? ''));
-                $extra = trim((string) ($item->product_description ?? ''));
-                if ($extra !== '') {
-                    $desc = $desc !== '' ? ($desc . ' — ' . $extra) : $extra;
-                }
-
                 $rows->push((object) [
                     'detail_kind' => null,
                     'detail_id' => null,
+                    'detail_url' => route('reports.product.document', ['docType' => 'warehouse_transfer', 'id' => (int) $item->ref_id]),
                     'transaction_kind' => 'transfer',
                     'product_id' => (int) $item->product_id,
                     'sku' => $item->sku,
-                    'description' => $desc,
+                    'description' => $describe($item),
+                    'category' => $item->category_name ?? null,
                     'movement' => round((float) $item->quantity, 2),
                     'from_warehouse' => $item->from_name ?: '—',
                     'to_warehouse' => $item->to_name ?: '—',
@@ -1308,6 +1341,7 @@ class ProductReportsController extends Controller
                 ->select([
                     'wl.id as ref_id',
                     'wl.product_id',
+                    'wl.warehouse_id',
                     'p.sku',
                     'p.name',
                     'p.description as product_description',
@@ -1316,39 +1350,28 @@ class ProductReportsController extends Controller
                     'wl.created_at',
                     'wl.reason',
                     'wh.name as from_name',
+                    DB::raw('(SELECT COALESCE(SUM(wp.quantity), 0) FROM warehouse_products wp WHERE wp.warehouse_id = wl.warehouse_id AND wp.product_id = wl.product_id) as wh_stock'),
                 ]);
-
-            if ($search !== '') {
-                $s = '%' . $search . '%';
-                $lossQ->where(function ($qq) use ($s) {
-                    $qq->where('p.name', 'like', $s)
-                        ->orWhere('p.sku', 'like', $s)
-                        ->orWhere('p.description', 'like', $s)
-                        ->orWhere('p.id', 'like', $s)
-                        ->orWhere('wl.reason', 'like', $s)
-                        ->orWhere('wh.name', 'like', $s)
-                        ->orWhere('wl.write_off_no', 'like', $s);
-                });
+            $withCategory($lossQ);
+            if ($warehouseId > 0) {
+                $lossQ->where('wl.warehouse_id', $warehouseId);
             }
+            $searchIn($lossQ, ['wl.reason', 'wh.name', 'wl.write_off_no']);
 
             foreach ($lossQ->get() as $item) {
-                $desc = trim((string) ($item->name ?? ''));
-                $extra = trim((string) ($item->product_description ?? ''));
-                if ($extra !== '') {
-                    $desc = $desc !== '' ? ($desc . ' — ' . $extra) : $extra;
-                }
-
                 $rows->push((object) [
                     'detail_kind' => 'loss',
                     'detail_id' => (int) $item->ref_id,
+                    'detail_url' => null,
                     'transaction_kind' => 'loss',
                     'product_id' => (int) $item->product_id,
                     'sku' => $item->sku,
-                    'description' => $desc,
+                    'description' => $describe($item),
+                    'category' => $item->category_name ?? null,
                     'movement' => round((float) $item->quantity, 2),
                     'from_warehouse' => $item->from_name ?: '—',
                     'to_warehouse' => '—',
-                    'to_warehouse_stock' => null,
+                    'to_warehouse_stock' => $item->wh_stock !== null ? round((float) $item->wh_stock, 2) : null,
                     'reason' => $item->reason ?: '—',
                     'sort_date' => $item->created_at ?: ($item->date . ' 00:00:00'),
                 ]);
@@ -1374,25 +1397,13 @@ class ProductReportsController extends Controller
                     'sr.description as ledger_description',
                     'sr.type',
                 ]);
-
-            if ($search !== '') {
-                $s = '%' . $search . '%';
-                $deleteQ->where(function ($qq) use ($s) {
-                    $qq->where('p.name', 'like', $s)
-                        ->orWhere('p.sku', 'like', $s)
-                        ->orWhere('p.description', 'like', $s)
-                        ->orWhere('p.id', 'like', $s)
-                        ->orWhere('sr.description', 'like', $s);
-                });
+            $withCategory($deleteQ);
+            if ($warehouseId > 0 && $srHasWarehouse) {
+                $deleteQ->where('sr.warehouse_id', $warehouseId);
             }
+            $searchIn($deleteQ, ['sr.description']);
 
             foreach ($deleteQ->get() as $item) {
-                $desc = trim((string) ($item->name ?? ''));
-                $extra = trim((string) ($item->product_description ?? ''));
-                if ($extra !== '') {
-                    $desc = $desc !== '' ? ($desc . ' — ' . $extra) : $extra;
-                }
-
                 $from = '—';
                 $to = '—';
                 $ledgerDesc = (string) ($item->ledger_description ?? '');
@@ -1404,10 +1415,12 @@ class ProductReportsController extends Controller
                 $rows->push((object) [
                     'detail_kind' => 'delete',
                     'detail_id' => (int) $item->ref_id,
+                    'detail_url' => null,
                     'transaction_kind' => 'delete',
                     'product_id' => (int) $item->product_id,
                     'sku' => $item->sku,
-                    'description' => $desc,
+                    'description' => $describe($item),
+                    'category' => $item->category_name ?? null,
                     'movement' => round((float) $item->quantity, 2),
                     'from_warehouse' => $from,
                     'to_warehouse' => $to,
@@ -1418,16 +1431,27 @@ class ProductReportsController extends Controller
             }
         }
 
+        // POS sales and store check / stock introduction adjustments come
+        // from the stock ledger; both carry the warehouse they moved.
+        $ledgerSources = [];
         if ($source === '' || $source === 'pos') {
-            $posQ = DB::table('stock_reports as sr')
+            $ledgerSources['pos'] = ['pos'];
+        }
+        if ($source === '' || $source === 'adjustment') {
+            $ledgerSources['adjustment'] = ['stock_adjustment', 'stock_introduction'];
+        }
+        foreach ($ledgerSources as $kind => $types) {
+            $ledgerQ = DB::table('stock_reports as sr')
                 ->join('product_services as p', 'p.id', '=', 'sr.product_id')
                 ->where('sr.created_by', $creatorId)
                 ->where('p.created_by', $creatorId)
-                ->where('sr.type', 'pos')
+                ->whereIn('sr.type', $types)
                 ->whereDate('sr.created_at', '>=', $dateFrom)
                 ->whereDate('sr.created_at', '<=', $dateTo)
-                ->select([
+                ->select(array_merge([
                     'sr.id as ref_id',
+                    'sr.type_id',
+                    'sr.type',
                     'sr.product_id',
                     'p.sku',
                     'p.name',
@@ -1436,42 +1460,63 @@ class ProductReportsController extends Controller
                     'sr.created_at',
                     'sr.description as ledger_description',
                     'p.quantity as current_stock',
-                ]);
-
-            if ($search !== '') {
-                $s = '%' . $search . '%';
-                $posQ->where(function ($qq) use ($s) {
-                    $qq->where('p.name', 'like', $s)
-                        ->orWhere('p.sku', 'like', $s)
-                        ->orWhere('p.description', 'like', $s)
-                        ->orWhere('p.id', 'like', $s)
-                        ->orWhere('sr.description', 'like', $s);
-                });
+                ], $srHasWarehouse ? [
+                    'sr.warehouse_id',
+                    DB::raw('(SELECT SUM(wp.quantity) FROM warehouse_products wp WHERE wp.warehouse_id = sr.warehouse_id AND wp.product_id = sr.product_id) as wh_stock'),
+                ] : []));
+            $withCategory($ledgerQ);
+            if ($warehouseId > 0 && $srHasWarehouse) {
+                $ledgerQ->where('sr.warehouse_id', $warehouseId);
             }
+            $searchIn($ledgerQ, ['sr.description']);
 
-            foreach ($posQ->get() as $item) {
-                $desc = trim((string) ($item->name ?? ''));
-                $extra = trim((string) ($item->product_description ?? ''));
-                if ($extra !== '') {
-                    $desc = $desc !== '' ? ($desc . ' — ' . $extra) : $extra;
+            foreach ($ledgerQ->get() as $item) {
+                $whName = ($srHasWarehouse && ! empty($item->warehouse_id)) ? ($warehouseNames[$item->warehouse_id] ?? ('#' . $item->warehouse_id)) : '—';
+                $stock = ($srHasWarehouse && ! empty($item->warehouse_id) && $item->wh_stock !== null)
+                    ? round((float) $item->wh_stock, 2)
+                    : ($item->current_stock !== null ? round((float) $item->current_stock, 2) : null);
+                $ledgerDesc = trim((string) ($item->ledger_description ?? ''));
+
+                if ($kind === 'pos') {
+                    $rows->push((object) [
+                        'detail_kind' => null,
+                        'detail_id' => null,
+                        'detail_url' => (int) $item->type_id > 0 ? route('reports.product.document', ['docType' => 'pos', 'id' => (int) $item->type_id]) : null,
+                        'transaction_kind' => 'pos',
+                        'product_id' => (int) $item->product_id,
+                        'sku' => $item->sku,
+                        'description' => $describe($item),
+                        'category' => $item->category_name ?? null,
+                        // Sales move stock out: negative movement shows the actual
+                        // deducted quantity (e.g. option qty 40 -> -40).
+                        'movement' => -round((float) $item->quantity, 2),
+                        'from_warehouse' => $whName,
+                        'to_warehouse' => '—',
+                        'to_warehouse_stock' => $stock,
+                        'reason' => $ledgerDesc !== '' ? $ledgerDesc : __('POS sale'),
+                        'sort_date' => $item->created_at,
+                    ]);
+                } else {
+                    // Signed: + adds stock (to the warehouse), - removes it (from it).
+                    $qty = round((float) $item->quantity, 2);
+                    $isStoreCheck = $item->type === 'stock_adjustment' && (int) $item->type_id > 0 && str_starts_with($ledgerDesc, 'Store Check');
+                    $rows->push((object) [
+                        'detail_kind' => null,
+                        'detail_id' => null,
+                        'detail_url' => $isStoreCheck ? route('reports.product.store-check.show', (int) $item->type_id) : null,
+                        'transaction_kind' => $item->type === 'stock_introduction' ? 'stock introduction' : 'adjustment',
+                        'product_id' => (int) $item->product_id,
+                        'sku' => $item->sku,
+                        'description' => $describe($item),
+                        'category' => $item->category_name ?? null,
+                        'movement' => $qty,
+                        'from_warehouse' => $qty < 0 ? $whName : '—',
+                        'to_warehouse' => $qty < 0 ? '—' : $whName,
+                        'to_warehouse_stock' => $stock,
+                        'reason' => $ledgerDesc !== '' ? $ledgerDesc : '—',
+                        'sort_date' => $item->created_at,
+                    ]);
                 }
-
-                $rows->push((object) [
-                    'detail_kind' => null,
-                    'detail_id' => null,
-                    'transaction_kind' => 'pos',
-                    'product_id' => (int) $item->product_id,
-                    'sku' => $item->sku,
-                    'description' => $desc,
-                    // Sales move stock out: negative movement shows the actual
-                    // deducted quantity (e.g. option qty 40 -> -40).
-                    'movement' => -round((float) $item->quantity, 2),
-                    'from_warehouse' => '—',
-                    'to_warehouse' => '—',
-                    'to_warehouse_stock' => $item->current_stock !== null ? round((float) $item->current_stock, 2) : null,
-                    'reason' => trim((string) ($item->ledger_description ?? '')) !== '' ? $item->ledger_description : __('POS sale'),
-                    'sort_date' => $item->created_at,
-                ]);
             }
         }
 
@@ -1485,7 +1530,6 @@ class ProductReportsController extends Controller
 
         return compact('rows', 'dateFrom', 'dateTo', 'sortBy', 'limit');
     }
-
     /**
      * Products with zero or negative on-hand quantity.
      */

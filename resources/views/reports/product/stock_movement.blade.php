@@ -28,6 +28,25 @@
                         <option value="loss" {{ request('source') === 'loss' ? 'selected' : '' }}>{{ __('Loss / write-off') }}</option>
                         <option value="delete" {{ request('source') === 'delete' ? 'selected' : '' }}>{{ __('Delete') }}</option>
                         <option value="pos" {{ request('source') === 'pos' ? 'selected' : '' }}>{{ __('POS sale') }}</option>
+                        <option value="adjustment" {{ request('source') === 'adjustment' ? 'selected' : '' }}>{{ __('Stock adjustment (store check)') }}</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">{{ __('Warehouse') }}</label>
+                    <select name="warehouse_id" class="form-control">
+                        <option value="">{{ __('All warehouses') }}</option>
+                        @foreach($warehouseList as $wid => $wname)
+                            <option value="{{ $wid }}" {{ (string) request('warehouse_id') === (string) $wid ? 'selected' : '' }}>{{ $wname }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">{{ __('Category') }}</label>
+                    <select name="category_id" class="form-control">
+                        <option value="">{{ __('All categories') }}</option>
+                        @foreach($categories as $cid => $cname)
+                            <option value="{{ $cid }}" {{ (string) request('category_id') === (string) $cid ? 'selected' : '' }}>{{ $cname }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="col-md-2">
@@ -79,6 +98,7 @@
                                 <th>{{ __('ID') }}</th>
                                 <th>{{ __('SKU') }}</th>
                                 <th>{{ __('Description') }}</th>
+                                <th>{{ __('Category') }}</th>
                                 <th class="text-end">{{ __('Movement') }}</th>
                                 <th>{{ __('From') }}</th>
                                 <th>{{ __('To') }}</th>
@@ -95,6 +115,7 @@
                                     <td>{{ $r->product_id }}</td>
                                     <td>{{ $r->sku ?: '—' }}</td>
                                     <td>{{ $r->description ?: '—' }}</td>
+                                    <td class="small">{{ $r->category ?? '—' }}</td>
                                     <td class="text-end fw-semibold">{{ number_format((float) $r->movement, 2) }}</td>
                                     <td>{{ $r->from_warehouse }}</td>
                                     <td>{{ $r->to_warehouse }}</td>
@@ -107,7 +128,9 @@
                                     </td>
                                     <td class="small">{{ \Illuminate\Support\Str::limit($r->reason, 60) }}</td>
                                     <td class="no-print">
-                                        @if(in_array($r->detail_kind, ['loss', 'delete'], true) && $r->detail_id)
+                                        @if(! empty($r->detail_url))
+                                            <a href="{{ $r->detail_url }}" class="btn btn-sm btn-outline-primary">{{ __('View') }}</a>
+                                        @elseif(in_array($r->detail_kind, ['loss', 'delete'], true) && $r->detail_id)
                                             <button type="button"
                                                     class="btn btn-sm btn-outline-primary js-stock-movement-view"
                                                     data-kind="{{ $r->detail_kind }}"
@@ -121,7 +144,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="11" class="text-center text-muted">{{ __('No stock movements found for the selected period.') }}</td>
+                                    <td colspan="12" class="text-center text-muted">{{ __('No stock movements found for the selected period.') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>

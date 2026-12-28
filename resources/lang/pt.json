@@ -10225,5 +10225,6 @@
     "Food and desserts (kitchen print zone) sold on the POS take stock from this warehouse when no warehouse is picked on the line. Drinks stay on the POS warehouse.": "Comida e sobremesas (zona de impressão cozinha) vendidas no POS saem deste armazém quando a linha não tem armazém escolhido. As bebidas ficam no armazém do POS.",
     "Choose one product and one warehouse to see the stock balance after each movement.": "Escolha um produto e um armazém para ver o saldo de stock depois de cada movimento.",
     "All (this warehouse)": "Todos (deste armazém)",
-    "Zero stock": "Sem stock"
+    "Zero stock": "Sem stock",
+    "Stock adjustment (store check)": "Ajuste de stock (verificação de loja)"
 }
