@@ -141,6 +141,7 @@ class WarehouseSingleRowAndAgentRoutingTest extends TestCase
             $table->string('status')->default('pending');
             $table->text('error_message')->nullable();
             $table->timestamp('claimed_at')->nullable();
+            $table->string('claimed_by_machine', 100)->nullable();
             $table->timestamp('printed_at')->nullable();
             $table->timestamps();
         });
@@ -237,12 +238,26 @@ class WarehouseSingleRowAndAgentRoutingTest extends TestCase
         $bar = $this->job('\\\\Pos01\\xp-80');
         $receipt = $this->job('XP-80');
 
+        // DESKTOP-X has "\\Pos01\xp-80" exactly; "XP-80" only through the share,
+        // and POS01 (online) has "XP-80" exactly, so that one stays for POS01.
         $other = PosPrinterAgentService::claimPendingJobs(41, 1, 20, 'DESKTOP-X');
-        $this->assertEqualsCanonicalizing([$bar->id, $receipt->id], collect($other)->pluck('id')->all());
+        $this->assertSame([$bar->id], collect($other)->pluck('id')->all());
         $this->assertSame(PosPrintJob::STATUS_PENDING, $kitchen->fresh()->status);
 
         $pos01 = PosPrinterAgentService::claimPendingJobs(41, 1, 20, 'POS01');
-        $this->assertSame([$kitchen->id], collect($pos01)->pluck('id')->all());
+        $this->assertEqualsCanonicalizing([$kitchen->id, $receipt->id], collect($pos01)->pluck('id')->all());
+    }
+
+    /** Share only, and no PC online has the exact name: the share PC prints it. */
+    public function test_share_pc_prints_when_no_exact_printer_pc_is_online(): void
+    {
+        PosPrinterAgentService::syncPrinters(41, 1, [['system_name' => 'XP-80']], 'POS01');
+        \Illuminate\Support\Facades\DB::table('pos_agent_machine_printers')->where('machine_name', 'POS01')->update(['last_seen_at' => now()->subHour()]);
+        PosPrinterAgentService::syncPrinters(41, 1, [['system_name' => '\\\\Pos01\\xp-80']], 'LAPTOP');
+
+        $receipt = $this->job('XP-80');
+        $got = PosPrinterAgentService::claimPendingJobs(41, 1, 20, 'LAPTOP');
+        $this->assertSame([$receipt->id], collect($got)->pluck('id')->all());
     }
 
     public function test_printer_names_match_like_the_agent(): void

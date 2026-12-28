@@ -99,6 +99,8 @@ class PosPrinterAgentApiController extends Controller
             'server_time' => now()->toIso8601String(),
             'invoice_template' => $profile['invoice_template'],
             'logo_hash' => $profile['logo_hash'],
+            // Agent 1.4.0+: offers this update to the user (popup).
+            'update' => PosPrinterAgentService::agentUpdateInfo(),
         ], 'Heartbeat ok');
     }
 

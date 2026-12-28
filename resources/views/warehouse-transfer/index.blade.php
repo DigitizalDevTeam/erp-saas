@@ -9,7 +9,7 @@
 @section('action-btn')
     <div class="float-end">
         @if(Auth::user()->can('create warehouse') || Auth::user()->can('menu.products_system.transfer'))
-        <a href="#" data-size="lg" data-url="{{ route('warehouse-transfer.create') }}" data-ajax-popup="true"
+        <a href="#" data-size="xl" data-url="{{ route('warehouse-transfer.create') }}" data-ajax-popup="true"
             data-bs-toggle="tooltip" title="{{ __('Create') }}" data-title="{{ __('Create Warehouse Transfer') }}"
             class="btn btn-sm btn-primary">
             <i class="ti ti-plus"></i>
@@ -101,19 +101,15 @@
 @push('script-page')
     <script>
         (function () {
-            var wtLineIndex = 0;
+            // Each line has its own From / To warehouse (one form, many transfers).
+            var wtProductCache = {};
 
-            function wtFillProductSelects($root, wareProducts) {
-                $root.find('.wt-product-select').each(function () {
-                    var $sel = $(this);
-                    var v = $sel.val();
-                    $sel.empty().append('<option value="">{{ __('Select Product') }}</option>');
-                    $.each(wareProducts, function (key, value) {
-                        $sel.append('<option value="' + key + '">' + value + '</option>');
-                    });
-                    if (v) {
-                        $sel.val(v);
-                    }
+            function wtRenumber($tbody) {
+                $tbody.find('tr').each(function (i) {
+                    $(this).find('.wt-line-from').attr('name', 'items[' + i + '][from_warehouse]');
+                    $(this).find('.wt-line-to').attr('name', 'items[' + i + '][to_warehouse]');
+                    $(this).find('.wt-product-select').attr('name', 'items[' + i + '][product_id]');
+                    $(this).find('.wt-qty-input').attr('name', 'items[' + i + '][quantity]');
                 });
             }
 
@@ -122,30 +118,58 @@
                 $root.find('.wt-remove-line').toggleClass('d-none', n <= 1);
             }
 
-            $(document).on('change', '#commonModal .wt-from-warehouse, #commonModal #wt_warehouse_id', function () {
-                var wid = $(this).val();
-                var $form = $(this).closest('form');
-                if (!wid) return;
-                $.ajax({
+            function wtFillLine($row, data, keepProduct, keepTo) {
+                var $sel = $row.find('.wt-product-select');
+                $sel.empty().append('<option value="">{{ __('Select Product') }}</option>');
+                $.each(data.ware_products || {}, function (key, value) {
+                    if (key === '') return;
+                    $sel.append($('<option></option>').val(key).text(value));
+                });
+                if (keepProduct && $sel.find('option[value="' + keepProduct + '"]').length) {
+                    $sel.val(keepProduct);
+                }
+                var $to = $row.find('.wt-line-to');
+                $to.empty();
+                $.each(data.to_warehouses || {}, function (key, value) {
+                    $to.append($('<option></option>').val(key).text(value));
+                });
+                if (keepTo && $to.find('option[value="' + keepTo + '"]').length) {
+                    $to.val(keepTo);
+                }
+            }
+
+            // Load products (and allowed destinations) for one line's From warehouse.
+            function wtLoadLine($row, keepProduct, keepTo) {
+                var wid = $row.find('.wt-line-from').val();
+                if (!wid) {
+                    wtFillLine($row, {}, null, null);
+                    return $.Deferred().resolve().promise();
+                }
+                if (wtProductCache[wid]) {
+                    wtFillLine($row, wtProductCache[wid], keepProduct, keepTo);
+                    return $.Deferred().resolve().promise();
+                }
+                return $.ajax({
                     url: '{{ route('warehouse-transfer.getproduct') }}',
                     type: 'POST',
                     data: { warehouse_id: wid, _token: '{{ csrf_token() }}' },
                     success: function (data) {
-                        wtFillProductSelects($form, data.ware_products || {});
-                        var $to = $form.find('select[name="to_warehouse"]');
-                        $to.empty();
-                        $.each(data.to_warehouses || {}, function (key, value) {
-                            $to.append('<option value="' + key + '">' + value + '</option>');
-                        });
+                        wtProductCache[wid] = data || {};
+                        wtFillLine($row, wtProductCache[wid], keepProduct, keepTo);
                     }
                 });
+            }
+
+            $(document).on('change', '#commonModal .wt-line-from', function () {
+                var $row = $(this).closest('tr');
+                $row.find('.wt-max-hint').addClass('d-none').text('');
+                wtLoadLine($row, null, $row.find('.wt-line-to').val());
             });
 
             $(document).on('change', '#commonModal .wt-product-select', function () {
-                var pid = $(this).val();
                 var $row = $(this).closest('tr');
-                var $form = $(this).closest('form');
-                var wid = $form.find('#wt_warehouse_id').val();
+                var pid = $(this).val();
+                var wid = $row.find('.wt-line-from').val();
                 var $hint = $row.find('.wt-max-hint');
                 var $qty = $row.find('.wt-qty-input');
                 if (!pid || !wid) {
@@ -172,20 +196,20 @@
                 e.preventDefault();
                 var $form = $(this).closest('form');
                 var $tbody = $form.find('#wt-lines-body');
-                var $first = $tbody.find('tr').first();
-                wtLineIndex++;
-                var idx = $tbody.find('tr').length;
-                var $tr = $first.clone();
-                $tr.find('input,select').val('');
+                var $last = $tbody.find('tr').last();
+                var fromVal = $last.find('.wt-line-from').val();
+                var toVal = $last.find('.wt-line-to').val();
+                var $tr = $last.clone();
+                $tr.find('input').val('').removeAttr('max');
                 $tr.find('.wt-max-hint').addClass('d-none').text('');
-                $tr.find('.wt-product-select').attr('name', 'items[' + idx + '][product_id]');
-                $tr.find('.wt-qty-input').attr('name', 'items[' + idx + '][quantity]');
                 $tbody.append($tr);
+                // Same warehouses as the line above; product and quantity empty.
+                $tr.find('.wt-line-from').val(fromVal);
+                $tr.find('.wt-line-to').val(toVal);
+                $tr.find('.wt-product-select').val('');
+                wtRenumber($tbody);
                 wtRefreshRemoveButtons($form);
-                var wid = $form.find('#wt_warehouse_id').val();
-                if (wid) {
-                    $form.find('.wt-from-warehouse').trigger('change');
-                }
+                $tr.find('.wt-product-select').trigger('focus');
             });
 
             $(document).on('click', '#commonModal .wt-remove-line', function (e) {
@@ -194,17 +218,30 @@
                 var $tbody = $form.find('#wt-lines-body');
                 if ($tbody.find('tr').length <= 1) return;
                 $(this).closest('tr').remove();
-                $tbody.find('tr').each(function (i) {
-                    $(this).find('.wt-product-select').attr('name', 'items[' + i + '][product_id]');
-                    $(this).find('.wt-qty-input').attr('name', 'items[' + i + '][quantity]');
-                });
+                wtRenumber($tbody);
                 wtRefreshRemoveButtons($form);
+            });
+
+            $(document).on('submit', '#commonModal #warehouse-transfer-form', function (e) {
+                var bad = false;
+                $(this).find('#wt-lines-body tr').each(function () {
+                    var f = $(this).find('.wt-line-from').val(), t = $(this).find('.wt-line-to').val();
+                    var p = $(this).find('.wt-product-select').val(), q = parseFloat($(this).find('.wt-qty-input').val());
+                    if (!p && !q) return; // empty line: ignored
+                    if (!f || !t || f === t) bad = true;
+                });
+                if (bad) {
+                    e.preventDefault();
+                    if (typeof show_toastr === 'function') {
+                        show_toastr('{{ __('Error') }}', '{{ __('Each line needs a From and a To warehouse, and they must be different.') }}', 'error');
+                    }
+                }
             });
 
             $(document).on('shown.bs.modal', '#commonModal', function () {
                 var $f = $('#commonModal #warehouse-transfer-form');
                 if ($f.length) {
-                    wtLineIndex = 0;
+                    wtProductCache = {};
                     wtRefreshRemoveButtons($f);
                 }
             });

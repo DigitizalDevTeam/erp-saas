@@ -57,6 +57,20 @@
                         @endforeach
                     </select>
                 </div>
+                <div class="mb-3" id="printer-settings-scope-wrap">
+                    <label class="form-label d-block">{{ __('Printers for') }}</label>
+                    <div class="btn-group w-100" role="group">
+                        <input type="radio" class="btn-check" name="printer-settings-scope" id="printer-settings-scope-branch" value="branch" checked>
+                        <label class="btn btn-outline-primary" for="printer-settings-scope-branch"><i class="ti ti-building-store me-1"></i>{{ __('All PCs of this branch') }}</label>
+                        <input type="radio" class="btn-check" name="printer-settings-scope" id="printer-settings-scope-device" value="device">
+                        <label class="btn btn-outline-primary" for="printer-settings-scope-device"><i class="ti ti-device-desktop me-1"></i>{{ __('This PC only') }}</label>
+                    </div>
+                    <div id="printer-settings-device-box" class="mt-2 d-none">
+                        <input type="text" id="printer-settings-device-name" class="form-control" maxlength="100" placeholder="{{ __('Name of this PC (e.g. POS01, Bar PC)') }}">
+                        <small class="text-muted">{{ __('Printers chosen here are used only on this PC. Leave one on "Same as branch" to use the branch printer.') }}</small>
+                    </div>
+                    <div id="printer-settings-device-note" class="small mt-1 d-none"></div>
+                </div>
                 <div class="mb-3">
                     <label class="form-label" for="printer-settings-kitchen">{{ __('Kitchen Printer') }}</label>
                     <div class="input-group">
@@ -91,6 +105,7 @@
                     </div>
                     <small class="text-muted">{{ __('Used for bills, invoices, receipts, and other non-kitchen/bar prints via the Print Agent.') }}</small>
                 </div>
+                <div id="printer-settings-branch-only">
                 <div class="mb-3 form-check form-switch">
                     <input class="form-check-input" type="checkbox" role="switch" id="printer-settings-use-agent" value="1">
                     <label class="form-check-label" for="printer-settings-use-agent">{{ __('pos.use_print_agent_for_invoice') }}</label>
@@ -100,6 +115,7 @@
                     <input class="form-check-input" type="checkbox" role="switch" id="printer-settings-save-image" value="1">
                     <label class="form-check-label" for="printer-settings-save-image">{{ __('pos.save_image_when_offline') }}</label>
                     <div class="form-text">{{ __('pos.save_image_when_offline_help') }}</div>
+                </div>
                 </div>
                 <div id="printer-settings-empty" class="alert alert-warning d-none mb-0">
                     {{ __('Install and start the printer agent to sync printers. Until then, browser printing remains available as a fallback.') }}
@@ -122,8 +138,10 @@
     document.addEventListener('DOMContentLoaded', function () {
         var printerSettingsStatusTimer = null;
 
-        function fillPrinterSelect($select, printers, selectedId) {
-            var placeholder = '{{ __("Select printer") }}';
+        var printerSettingsLast = null;
+
+        function fillPrinterSelect($select, printers, selectedId, placeholderText) {
+            var placeholder = placeholderText || '{{ __("Select printer") }}';
             $select.empty().append($('<option></option>').val('').text(placeholder));
             (printers || []).forEach(function (p) {
                 var label = p.display_name || p.system_name || ('#' + p.id);
@@ -253,6 +271,48 @@
             }
         }
 
+        function printerScope() {
+            return $('input[name="printer-settings-scope"]:checked').val() === 'device' ? 'device' : 'branch';
+        }
+
+        function printerNameById(printers, id) {
+            var found = (printers || []).filter(function (p) { return parseInt(p.id, 10) === parseInt(id, 10); })[0];
+            return found ? (found.display_name || found.system_name) : '';
+        }
+
+        // Fill the three printer lists for the chosen scope: the branch
+        // printers, or this PC's own (empty = "Same as branch: X").
+        function applyPrinterScope() {
+            var isDevice = printerScope() === 'device';
+            $('#printer-settings-device-box').toggleClass('d-none', !isDevice);
+            $('#printer-settings-branch-only').toggleClass('d-none', isDevice);
+            if (!printerSettingsLast) {
+                return;
+            }
+            var d = printerSettingsLast;
+            var sameAs = function (branchId) {
+                var n = printerNameById(d.printers, branchId);
+                return n ? '{{ __("Same as branch") }}: ' + n : '{{ __("Same as branch (none)") }}';
+            };
+            [['#printer-settings-kitchen', 'kitchen_printer_id'], ['#printer-settings-bar', 'bar_printer_id'], ['#printer-settings-default', 'default_printer_id']].forEach(function (pair) {
+                if (isDevice) {
+                    fillPrinterSelect($(pair[0]), d.printers, d.device[pair[1]] || null, sameAs(d.config[pair[1]]));
+                } else {
+                    fillPrinterSelect($(pair[0]), d.printers, d.config[pair[1]] || null);
+                }
+            });
+            var $note = $('#printer-settings-device-note');
+            if (!isDevice && d.device && d.device.use_own_printers) {
+                $note.removeClass('d-none').addClass('text-warning').text('{{ __("Note: this PC uses its own printers (This PC only). Changes here apply to the other PCs.") }}');
+            } else {
+                $note.addClass('d-none').text('');
+            }
+        }
+
+        $(document).on('change', 'input[name="printer-settings-scope"]', function () {
+            applyPrinterScope();
+        });
+
         function loadPrinterSettings() {
             var branchId = currentBranchId();
             if (!branchId) {
@@ -267,9 +327,11 @@
                 success: function (res) {
                     var printers = (res && res.printers) ? res.printers : [];
                     var config = (res && res.config) ? res.config : {};
-                    fillPrinterSelect($('#printer-settings-kitchen'), printers, config.kitchen_printer_id || null);
-                    fillPrinterSelect($('#printer-settings-bar'), printers, config.bar_printer_id || null);
-                    fillPrinterSelect($('#printer-settings-default'), printers, config.default_printer_id || null);
+                    var device = (res && res.device) ? res.device : {};
+                    printerSettingsLast = { printers: printers, config: config, device: device };
+                    $('#printer-settings-device-name').val(device.name || '');
+                    $(device.use_own_printers ? '#printer-settings-scope-device' : '#printer-settings-scope-branch').prop('checked', true);
+                    applyPrinterScope();
                     $('#printer-settings-use-agent').prop('checked', !!config.use_print_agent_for_invoice);
                     $('#printer-settings-save-image').prop('checked', !!config.save_image_when_offline);
                     $('#printer-settings-empty').toggleClass('d-none', printers.length > 0);
@@ -370,7 +432,9 @@
                     bar_printer_id: $('#printer-settings-bar').val() || '',
                     default_printer_id: $('#printer-settings-default').val() || '',
                     use_print_agent_for_invoice: $('#printer-settings-use-agent').is(':checked') ? 1 : 0,
-                    save_image_when_offline: $('#printer-settings-save-image').is(':checked') ? 1 : 0
+                    save_image_when_offline: $('#printer-settings-save-image').is(':checked') ? 1 : 0,
+                    scope: printerScope(),
+                    device_name: $('#printer-settings-device-name').val() || ''
                 },
                 success: function (res) {
                     printerSettingsToast('{{ __("Success") }}', (res && res.message) ? res.message : '{{ __("Printer configuration saved.") }}', 'success');

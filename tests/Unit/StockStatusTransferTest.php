@@ -215,4 +215,54 @@ class StockStatusTransferTest extends TestCase
         $this->assertSame(404, $this->transfer(['item_id' => $other->id])->getStatusCode());
         $this->assertSame(0, WarehouseTransfer::count());
     }
+
+    private function storeTransfer(array $items): \Illuminate\Http\RedirectResponse
+    {
+        $request = Request::create('/warehouse-transfer', 'POST', ['date' => '2026-12-29', 'items' => $items]);
+        $request->setUserResolver(fn () => Auth::user());
+
+        return (new \App\Http\Controllers\WarehouseTransferController())->store($request);
+    }
+
+    public function test_one_form_can_hold_lines_with_different_warehouses(): void
+    {
+        $cozinha = warehouse::create(['name' => 'COZINHA', 'created_by' => $this->creatorId]);
+
+        $response = $this->storeTransfer([
+            ['from_warehouse' => $this->bar->id, 'to_warehouse' => $this->bebidas->id, 'product_id' => $this->product->id, 'quantity' => 10],
+            ['from_warehouse' => $this->bar->id, 'to_warehouse' => $cozinha->id, 'product_id' => $this->product->id, 'quantity' => 5],
+            ['from_warehouse' => $this->bebidas->id, 'to_warehouse' => $cozinha->id, 'product_id' => $this->product->id, 'quantity' => 4],
+        ]);
+
+        $this->assertTrue(session()->has('success'), (string) session('error'));
+        $this->assertSame(85.0, $this->stockIn($this->bar->id));
+        $this->assertSame(6.0, $this->stockIn($this->bebidas->id));
+        $this->assertSame(9.0, $this->stockIn($cozinha->id));
+        $this->assertSame(3, WarehouseTransfer::count());
+        // One document (batch) for the whole form, so it prints on one sheet.
+        $this->assertSame(1, WarehouseTransfer::distinct()->count('transfer_batch_id'));
+        $this->assertSame(
+            [[$this->bar->id, $this->bebidas->id], [$this->bar->id, $cozinha->id], [$this->bebidas->id, $cozinha->id]],
+            WarehouseTransfer::orderBy('id')->get()->map(fn ($t) => [(int) $t->from_warehouse, (int) $t->to_warehouse])->all()
+        );
+    }
+
+    public function test_bad_line_cancels_the_whole_form(): void
+    {
+        $this->storeTransfer([
+            ['from_warehouse' => $this->bar->id, 'to_warehouse' => $this->bebidas->id, 'product_id' => $this->product->id, 'quantity' => 10],
+            ['from_warehouse' => $this->bar->id, 'to_warehouse' => $this->bar->id, 'product_id' => $this->product->id, 'quantity' => 5],
+        ]);
+        $this->assertTrue(session()->has('error'));
+        $this->assertSame(100.0, $this->stockIn($this->bar->id));
+        $this->assertSame(0, WarehouseTransfer::count());
+
+        // Not enough stock on a later line rolls back the earlier lines too.
+        $this->storeTransfer([
+            ['from_warehouse' => $this->bar->id, 'to_warehouse' => $this->bebidas->id, 'product_id' => $this->product->id, 'quantity' => 10],
+            ['from_warehouse' => $this->bebidas->id, 'to_warehouse' => $this->bar->id, 'product_id' => $this->product->id, 'quantity' => 50],
+        ]);
+        $this->assertSame(100.0, $this->stockIn($this->bar->id));
+        $this->assertSame(0, WarehouseTransfer::count());
+    }
 }

@@ -7,6 +7,11 @@ public partial class MainForm : Form
     private CancellationTokenSource? _loopCts;
     private bool _running;
     private bool _busy;
+    private AgentUpdateInfo? _offeredUpdate;
+    private DateTime _updateSnoozeUntil = DateTime.MinValue;
+    private bool _updatePromptOpen;
+    private bool _updating;
+    private readonly ToolStripMenuItem _trayUpdateItem = new() { Visible = false };
     private bool _forceExit;
     private DateTime _lastPrinterSync = DateTime.MinValue;
     private DateTime _lastHeartbeat = DateTime.MinValue;
@@ -204,6 +209,8 @@ public partial class MainForm : Form
 
         var menu = new ContextMenuStrip();
         menu.Items.Add("Open", null, (_, _) => ShowMainWindow());
+        _trayUpdateItem.Click += (_, _) => PromptUpdate(force: true);
+        menu.Items.Add(_trayUpdateItem);
         menu.Items.Add("Exit", null, (_, _) => ExitApplication());
         _tray.ContextMenuStrip = menu;
     }
@@ -297,6 +304,8 @@ public partial class MainForm : Form
             _appliedTemplate = template;
             Log("Invoice template from ERP: " + template + ".");
         }
+
+        HandleUpdateOffer(info.Update);
 
         try
         {
@@ -535,6 +544,117 @@ public partial class MainForm : Form
         if (!silent)
         {
             Log("Agent stopped.");
+        }
+    }
+
+    // ---- Auto update (1.4.0+) --------------------------------------------------------------
+
+    /// <summary>The ERP offers a newer agent in the heartbeat: show the tray item and ask (not more
+    /// than once every 4 hours after "Later").</summary>
+    private void HandleUpdateOffer(AgentUpdateInfo? update)
+    {
+        if (!AgentUpdater.IsValid(update) || !AgentUpdater.IsNewer(update!.Version, ApiClient.AgentVersion))
+        {
+            return;
+        }
+
+        var isNewOffer = _offeredUpdate?.Version != update.Version;
+        _offeredUpdate = update;
+        _trayUpdateItem.Text = "Install update v" + update.Version;
+        _trayUpdateItem.Visible = true;
+        if (isNewOffer)
+        {
+            Log($"Update available: v{update.Version} (this PC has v{ApiClient.AgentVersion}).");
+        }
+
+        if (!_updatePromptOpen && !_updating && DateTime.UtcNow >= _updateSnoozeUntil && IsHandleCreated)
+        {
+            // Never let the offer break the heartbeat (and so the agent start).
+            try
+            {
+                BeginInvoke(new Action(() => PromptUpdate(force: false)));
+            }
+            catch (Exception ex)
+            {
+                Log("Update prompt skipped: " + ex.Message);
+            }
+        }
+    }
+
+    private void PromptUpdate(bool force)
+    {
+        var update = _offeredUpdate;
+        if (update == null || _updating || _updatePromptOpen)
+        {
+            return;
+        }
+        if (!force && DateTime.UtcNow < _updateSnoozeUntil)
+        {
+            return;
+        }
+
+        _updatePromptOpen = true;
+        try
+        {
+            _tray.ShowBalloonTip(5000, "POS Printer Agent", $"Update v{update.Version} is available.", ToolTipIcon.Info);
+            using var owner = new Form { TopMost = true, ShowInTaskbar = false, StartPosition = FormStartPosition.CenterScreen, Size = new Size(1, 1), Opacity = 0 };
+            owner.Show();
+            var answer = MessageBox.Show(owner,
+                $"POS Printer Agent v{update.Version} is available (this PC has v{ApiClient.AgentVersion}).\n\n" +
+                "Update now? The agent downloads it, waits until nothing is printing, installs it and starts again by itself. " +
+                "Windows will ask you to allow the installation: click Yes.",
+                "POS Printer Agent update", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+            if (answer == DialogResult.Yes)
+            {
+                _ = StartUpdateAsync(update);
+            }
+            else
+            {
+                _updateSnoozeUntil = DateTime.UtcNow.AddHours(4);
+                Log("Update postponed: asking again in 4 hours (or use the tray menu).");
+            }
+        }
+        finally
+        {
+            _updatePromptOpen = false;
+        }
+    }
+
+    private async Task StartUpdateAsync(AgentUpdateInfo update)
+    {
+        if (_updating)
+        {
+            return;
+        }
+
+        _updating = true;
+        try
+        {
+            Log($"Downloading update v{update.Version}...");
+            var progress = new Progress<int>(pct => SetStatus($"Online — downloading update {pct}%"));
+            var msi = await AgentUpdater.DownloadAsync(update, progress, CancellationToken.None);
+            Log("Update downloaded and checked. Waiting until nothing is printing...");
+
+            // Do not cut a slip in the middle: wait for the current poll/print to finish (max 60 s).
+            var waited = 0;
+            while (_busy && waited < 60000)
+            {
+                await Task.Delay(500);
+                waited += 500;
+            }
+
+            Log("Installing update v" + update.Version + ": the agent closes and starts again by itself.");
+            AgentUpdater.InstallAndRestart(msi);
+            ExitApplication();
+        }
+        catch (Exception ex)
+        {
+            _updating = false;
+            _updateSnoozeUntil = DateTime.UtcNow.AddHours(1);
+            SetStatus("Online");
+            Log("Update failed: " + ex.Message);
+            MessageBox.Show("The update could not be installed: " + ex.Message + "\n\nPrinting goes on with this version. It will try again later.",
+                "POS Printer Agent update", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 

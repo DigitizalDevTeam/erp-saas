@@ -467,6 +467,49 @@ class PosPrinterAgentService
         return $names ? $names : null;
     }
 
+    private static ?bool $hasClaimedBy = null;
+
+    private static function hasClaimedByColumn(): bool
+    {
+        return self::$hasClaimedBy ??= \Illuminate\Support\Facades\Schema::hasColumn('pos_print_jobs', 'claimed_by_machine');
+    }
+
+    public static function machineHasExactPrinter(array $machinePrinters, ?string $requested): bool
+    {
+        $req = mb_strtolower(trim((string) $requested));
+        foreach ($machinePrinters as $p) {
+            if (mb_strtolower(trim((string) $p)) === $req) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Printer names (lower case) that other agent PCs of the branch, seen in
+     * the last 10 minutes, have exactly.
+     *
+     * @return array<string, true>
+     */
+    private static function exactNamesOnOtherMachines(int $branchId, ?string $machineName): array
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasTable('pos_agent_machine_printers')) {
+            return [];
+        }
+        $names = DB::table('pos_agent_machine_printers')
+            ->where('branch_id', $branchId)
+            ->where('machine_name', '!=', trim((string) $machineName))
+            ->where('last_seen_at', '>=', now()->subMinutes(10))
+            ->pluck('system_name');
+        $out = [];
+        foreach ($names as $n) {
+            $out[mb_strtolower(trim((string) $n))] = true;
+        }
+
+        return $out;
+    }
+
     /** Last part of a printer name: "\\POS01\XP-80" → "xp-80". */
     private static function printerLeaf(string $name): string
     {
@@ -498,11 +541,127 @@ class PosPrinterAgentService
         return false;
     }
 
-    public static function getConfig(int $branchId, int $creatorId): ?PosBranchPrintConfig
+    /** Cookie that names this POS PC (browser) for its own printer choices. */
+    public const DEVICE_COOKIE = 'pos_device_key';
+
+    /**
+     * Printer setup used for printing: the branch setup, with this PC's own
+     * printers on top when "This PC only" is set for it. Not for saving:
+     * edit the branch setup through saveConfig() / getBranchConfig().
+     */
+    public static function getConfig(int $branchId, int $creatorId, bool $forThisDevice = true): ?PosBranchPrintConfig
+    {
+        $config = self::getBranchConfig($branchId, $creatorId);
+        if (! $config || ! $forThisDevice) {
+            return $config;
+        }
+        $device = self::deviceConfig($branchId, $creatorId);
+        if (! $device || ! $device->use_own_printers) {
+            return $config;
+        }
+        $merged = clone $config;
+        foreach (['kitchen_printer_id', 'bar_printer_id', 'default_printer_id'] as $field) {
+            if ((int) $device->{$field} > 0) {
+                $merged->setAttribute($field, (int) $device->{$field});
+            }
+        }
+
+        return $merged;
+    }
+
+    /** The branch printer setup, for every PC of the branch. */
+    public static function getBranchConfig(int $branchId, int $creatorId): ?PosBranchPrintConfig
     {
         return PosBranchPrintConfig::where('branch_id', $branchId)
             ->where('created_by', $creatorId)
             ->first();
+    }
+
+    /**
+     * This PC's key from its cookie; with $create, makes one (5 years) when
+     * the PC has none yet. Null outside a browser request.
+     */
+    public static function currentDeviceKey(bool $create = false): ?string
+    {
+        try {
+            $request = request();
+        } catch (\Throwable $e) {
+            return null;
+        }
+        if (! $request) {
+            return null;
+        }
+        $key = (string) $request->cookie(self::DEVICE_COOKIE, '');
+        if (preg_match('/^[a-f0-9]{32}$/', $key)) {
+            return $key;
+        }
+        if (! $create) {
+            return null;
+        }
+        $key = bin2hex(random_bytes(16));
+        \Illuminate\Support\Facades\Cookie::queue(self::DEVICE_COOKIE, $key, 60 * 24 * 365 * 5);
+        // Same request (e.g. saving right away) sees the new key too.
+        $request->cookies->set(self::DEVICE_COOKIE, $key);
+
+        return $key;
+    }
+
+    public static function deviceConfig(int $branchId, int $creatorId, ?string $deviceKey = null): ?\App\Models\PosDevicePrintConfig
+    {
+        $deviceKey = $deviceKey ?? self::currentDeviceKey();
+        if (! $deviceKey || ! \Illuminate\Support\Facades\Schema::hasTable('pos_device_print_configs')) {
+            return null;
+        }
+
+        return \App\Models\PosDevicePrintConfig::where('branch_id', $branchId)
+            ->where('created_by', $creatorId)
+            ->where('device_key', $deviceKey)
+            ->first();
+    }
+
+    /** A printer id of this branch, or null. */
+    private static function branchPrinterIdOrNull(?int $printerId, int $branchId, int $creatorId): ?int
+    {
+        if (! $printerId) {
+            return null;
+        }
+
+        return PosAgentPrinter::where('id', $printerId)
+            ->where('branch_id', $branchId)
+            ->where('created_by', $creatorId)
+            ->exists() ? $printerId : null;
+    }
+
+    /**
+     * Save this PC's own printers. Empty = use the branch printer. With no
+     * printer chosen at all, the PC goes back to the branch setup.
+     */
+    public static function saveDeviceConfig(
+        int $branchId,
+        int $creatorId,
+        string $deviceKey,
+        ?string $deviceName,
+        ?int $kitchenPrinterId,
+        ?int $barPrinterId,
+        ?int $defaultPrinterId
+    ): \App\Models\PosDevicePrintConfig {
+        $kitchen = self::branchPrinterIdOrNull($kitchenPrinterId, $branchId, $creatorId);
+        $bar = self::branchPrinterIdOrNull($barPrinterId, $branchId, $creatorId);
+        $default = self::branchPrinterIdOrNull($defaultPrinterId, $branchId, $creatorId);
+        $name = trim((string) $deviceName);
+
+        return \App\Models\PosDevicePrintConfig::updateOrCreate(
+            ['branch_id' => $branchId, 'device_key' => $deviceKey],
+            [
+                'created_by' => $creatorId,
+                'device_name' => $name !== '' ? mb_substr($name, 0, 100) : null,
+                'use_own_printers' => (bool) ($kitchen || $bar || $default),
+                'kitchen_printer_id' => $kitchen,
+                'bar_printer_id' => $bar,
+                'default_printer_id' => $default,
+                'last_seen_at' => now(),
+            ]
+        );
     }
 
     public static function saveConfig(
@@ -1671,7 +1830,7 @@ class PosPrinterAgentService
         // "Printer not found on this PC").
         $machinePrinters = self::machinePrinterNames($branchId, $machineName);
 
-        return DB::transaction(function () use ($branchId, $creatorId, $limit, $machinePrinters) {
+        return DB::transaction(function () use ($branchId, $creatorId, $limit, $machinePrinters, $machineName) {
             $jobs = PosPrintJob::where('branch_id', $branchId)
                 ->where('created_by', $creatorId)
                 ->where('status', PosPrintJob::STATUS_PENDING)
@@ -1680,15 +1839,32 @@ class PosPrinterAgentService
                 ->lockForUpdate()
                 ->get();
             if ($machinePrinters !== null) {
-                $jobs = $jobs->filter(fn (PosPrintJob $j) => self::machineHasPrinter($machinePrinters, $j->system_printer_name))
+                // Exact printer name first: a PC that only reaches the printer
+                // through a share ("\\POS01\XP-80" for "XP-80") takes the job only
+                // when no PC online has a printer with exactly that name.
+                $exactElsewhere = self::exactNamesOnOtherMachines($branchId, $machineName);
+                $jobs = $jobs->filter(function (PosPrintJob $j) use ($machinePrinters, $exactElsewhere) {
+                    if (self::machineHasExactPrinter($machinePrinters, $j->system_printer_name)) {
+                        return true;
+                    }
+
+                    return ! isset($exactElsewhere[mb_strtolower(trim((string) $j->system_printer_name))])
+                        && self::machineHasPrinter($machinePrinters, $j->system_printer_name);
+                })
                     ->take($limit)
                     ->values();
             }
 
             $now = now();
+            $byMachine = $machineName !== null && trim($machineName) !== '' && self::hasClaimedByColumn()
+                ? mb_substr(trim($machineName), 0, 100) : null;
             foreach ($jobs as $job) {
                 $job->status = PosPrintJob::STATUS_PRINTING;
                 $job->claimed_at = $now;
+                if ($byMachine !== null) {
+                    // Which PC took the job (to trace double prints).
+                    $job->claimed_by_machine = $byMachine;
+                }
                 $job->save();
             }
 
@@ -1831,6 +2007,36 @@ class PosPrinterAgentService
     }
 
     /** Latest agent version offered for download, and its URL. */
+    /**
+     * Update offer for the agent (heartbeat): latest version, download link,
+     * SHA-256 and size of the installer, so the agent can check the file
+     * before installing it. Null when the installer file is missing.
+     *
+     * @return array{version: string, url: string, sha256: string, size: int}|null
+     */
+    public static function agentUpdateInfo(): ?array
+    {
+        $version = (string) config('printer_agent.version', '');
+        $relative = (string) config('printer_agent.file', 'downloads/print-agent/PosPrinterAgent-Setup.msi');
+        $path = public_path($relative);
+        if ($version === '' || ! is_file($path)) {
+            return null;
+        }
+        $size = (int) filesize($path);
+        $mtime = (int) filemtime($path);
+        $sha = \Illuminate\Support\Facades\Cache::remember(
+            'print_agent_msi_sha256_' . md5($path . '|' . $size . '|' . $mtime),
+            now()->addDays(30),
+            static fn () => hash_file('sha256', $path)
+        );
+
+        return [
+            'version' => $version,
+            'url' => self::agentDownload()['url'],
+            'sha256' => (string) $sha,
+            'size' => $size,
+        ];
+    }
     public static function agentDownload(): array
     {
         $version = (string) config('printer_agent.version', '');

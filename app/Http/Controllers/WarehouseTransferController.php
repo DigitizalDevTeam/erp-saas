@@ -121,20 +121,26 @@ class WarehouseTransferController extends Controller
                 $pid = isset($row['product_id']) ? (int) $row['product_id'] : 0;
                 $qty = isset($row['quantity']) ? (float) $row['quantity'] : 0;
                 if ($pid > 0 && $qty > 0) {
-                    $lines[] = ['product_id' => $pid, 'quantity' => $qty];
+                    // Each line can have its own From / To; fall back to the form-level fields.
+                    $lines[] = [
+                        'product_id' => $pid,
+                        'quantity' => $qty,
+                        'from' => (int) ($row['from_warehouse'] ?? $request->from_warehouse ?? 0),
+                        'to' => (int) ($row['to_warehouse'] ?? $request->to_warehouse ?? 0),
+                    ];
                 }
             }
         } elseif ($request->filled('product_id') && $request->filled('quantity')) {
             $lines[] = [
                 'product_id' => (int) $request->product_id,
                 'quantity' => (float) $request->quantity,
+                'from' => (int) $request->from_warehouse,
+                'to' => (int) $request->to_warehouse,
             ];
         }
 
         $validator = \Validator::make(
             array_merge($request->all(), ['_lines' => $lines]), [
-                'from_warehouse' => 'required',
-                'to_warehouse' => 'required',
                 '_lines' => 'required|array|min:1',
             ]
         );
@@ -144,23 +150,25 @@ class WarehouseTransferController extends Controller
             return redirect()->back()->with('error', $messages->first());
         }
 
-        $fromId = (int) $request->from_warehouse;
-        $toId = (int) $request->to_warehouse;
         $fromIds = $this->fromWarehouseIds();
         $toIds = $this->toWarehouseIds();
 
-        if (! in_array($fromId, $fromIds, true) || ! in_array($toId, $toIds, true)) {
-            return redirect()->route('warehouse-transfer.index')->with('error', __('Permission denied.'));
-        }
-
-        if ($fromId === $toId) {
-            return redirect()->route('warehouse-transfer.index')->with('error', __('From and To warehouse must be different.'));
+        foreach ($lines as $line) {
+            if ($line['from'] <= 0 || $line['to'] <= 0) {
+                return redirect()->route('warehouse-transfer.index')->with('error', __('Each line needs a From and a To warehouse.'));
+            }
+            if (! in_array($line['from'], $fromIds, true) || ! in_array($line['to'], $toIds, true)) {
+                return redirect()->route('warehouse-transfer.index')->with('error', __('Permission denied.'));
+            }
+            if ($line['from'] === $line['to']) {
+                return redirect()->route('warehouse-transfer.index')->with('error', __('From and To warehouse must be different.'));
+            }
         }
 
         $batchId = count($lines) > 1 ? (string) Str::uuid() : null;
 
         foreach ($lines as $line) {
-            $validatorLine = \Validator::make($line, [
+            $validatorLine = \Validator::make(['product_id' => $line['product_id'], 'quantity' => $line['quantity']], [
                 'product_id' => 'required|integer|min:1',
                 'quantity' => 'required|numeric|min:0.0001',
             ]);
@@ -170,12 +178,16 @@ class WarehouseTransferController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($request, $lines, $batchId, $fromId, $toId) {
+            DB::transaction(function () use ($request, $lines, $batchId) {
                 $transferDate = $request->date ?: date('Y-m-d');
-                $fromName = warehouse::find($fromId)->name ?? ('#' . $fromId);
-                $toName = warehouse::find($toId)->name ?? ('#' . $toId);
+                $names = warehouse::whereIn('id', array_unique(array_merge(array_column($lines, 'from'), array_column($lines, 'to'))))
+                    ->pluck('name', 'id');
 
                 foreach ($lines as $line) {
+                    $fromId = $line['from'];
+                    $toId = $line['to'];
+                    $fromName = $names[$fromId] ?? ('#' . $fromId);
+                    $toName = $names[$toId] ?? ('#' . $toId);
                     $fromWarehouse = WarehouseProduct::where('warehouse_id', $fromId)
                         ->where('product_id', $line['product_id'])
                         ->first();

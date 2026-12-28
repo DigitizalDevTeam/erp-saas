@@ -184,6 +184,10 @@ public sealed class HeartbeatInfo
 
     [JsonPropertyName("logo_hash")]
     public string? LogoHash { get; set; }
+
+    /// <summary>Newer agent offered by the ERP (null when none / older ERP).</summary>
+    [JsonPropertyName("update")]
+    public AgentUpdateInfo? Update { get; set; }
 }
 
 public sealed class JobsData

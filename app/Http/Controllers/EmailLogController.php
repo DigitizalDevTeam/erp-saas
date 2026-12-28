@@ -19,8 +19,12 @@ class EmailLogController extends Controller
             ->with('user')
             ->orderByDesc('created_at');
 
-        if ($user->type !== 'super admin') {
+        $isSuperAdmin = $user->type === 'super admin';
+        if (! $isSuperAdmin) {
             $query->where('created_by', $user->creatorId());
+        } elseif ($request->filled('company_id')) {
+            // Super admin: one company's emails (0 = system / no company).
+            $query->where('created_by', (int) $request->company_id);
         }
 
         if ($request->filled('status') && in_array($request->status, [EmailLog::STATUS_SUCCESS, EmailLog::STATUS_FAILED], true)) {
@@ -43,8 +47,13 @@ class EmailLogController extends Controller
             $query->whereDate('created_at', '<=', $request->date_to);
         }
 
+        $totals = (clone $query)->reorder()->selectRaw('status, COUNT(*) as c')->groupBy('status')->pluck('c', 'status');
         $logs = $query->paginate(50)->withQueryString();
 
-        return view('email_logs.index', compact('logs'));
+        $companies = $isSuperAdmin
+            ? \App\Models\User::where('type', 'company')->orderBy('name')->pluck('name', 'id')
+            : collect();
+
+        return view('email_logs.index', compact('logs', 'totals', 'companies', 'isSuperAdmin'));
     }
 }

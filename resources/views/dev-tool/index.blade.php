@@ -18,6 +18,18 @@
             @if (session('error'))
                 <div class="alert alert-danger">{{ session('error') }}</div>
             @endif
+            <div class="card mb-3">
+                <div class="card-body d-flex flex-wrap align-items-center gap-3">
+                    <div class="me-auto">
+                        <h5 class="mb-1"><i class="ti ti-mail-check me-1"></i>{{ __('Email log') }}</h5>
+                        <div class="text-muted small">{{ __('Every email sent by the system, for all companies, with its status.') }}</div>
+                    </div>
+                    <span class="badge bg-success fs-6 fw-normal">{{ __('Sent (24 h)') }}: {{ (int) ($emailStats['success'] ?? 0) }}</span>
+                    <span class="badge bg-danger fs-6 fw-normal">{{ __('Failed (24 h)') }}: {{ (int) ($emailStats['failed'] ?? 0) }}</span>
+                    <a href="{{ route('email_logs.index') }}" class="btn btn-primary btn-sm">{{ __('Open email log') }}</a>
+                    <a href="{{ route('email_logs.index', ['status' => 'failed']) }}" class="btn btn-outline-danger btn-sm">{{ __('Failed only') }}</a>
+                </div>
+            </div>
             @php $report = session('migrate_report'); @endphp
             @if (is_array($report))
                 <div class="card mb-3">

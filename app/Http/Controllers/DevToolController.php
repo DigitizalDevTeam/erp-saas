@@ -24,7 +24,12 @@ class DevToolController extends Controller
 
         $log = $this->readLog($selected);
 
+        $emailStats = \Illuminate\Support\Facades\Schema::hasTable('email_logs')
+            ? \App\Models\EmailLog::where('created_at', '>=', now()->subDay())->selectRaw('status, COUNT(*) as c')->groupBy('status')->pluck('c', 'status')
+            : collect();
+
         return view('dev-tool.index', [
+            'emailStats' => $emailStats,
             'pending' => $this->pendingMigrations(),
             'seeders' => $this->seederClasses(),
             'appDebug' => (bool) config('app.debug'),

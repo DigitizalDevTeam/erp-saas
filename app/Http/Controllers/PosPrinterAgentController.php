@@ -50,11 +50,21 @@ class PosPrinterAgentController extends Controller
             })
             ->values();
 
-        $config = PosPrinterAgentService::getConfig($branchId, $creatorId);
+        // The branch setup (all PCs), and this PC's own printers apart.
+        $config = PosPrinterAgentService::getBranchConfig($branchId, $creatorId);
+        $deviceKey = PosPrinterAgentService::currentDeviceKey(true);
+        $device = PosPrinterAgentService::deviceConfig($branchId, $creatorId, $deviceKey);
 
         return response()->json([
             'success' => true,
             'printers' => $printers,
+            'device' => [
+                'name' => $device ? $device->device_name : null,
+                'use_own_printers' => $device ? (bool) $device->use_own_printers : false,
+                'kitchen_printer_id' => $device ? $device->kitchen_printer_id : null,
+                'bar_printer_id' => $device ? $device->bar_printer_id : null,
+                'default_printer_id' => $device ? $device->default_printer_id : null,
+            ],
             'config' => [
                 'kitchen_printer_id' => $config ? $config->kitchen_printer_id : null,
                 'bar_printer_id' => $config ? $config->bar_printer_id : null,
@@ -113,6 +123,8 @@ class PosPrinterAgentController extends Controller
             'default_printer_id' => 'nullable|integer',
             'use_print_agent_for_invoice' => 'nullable|boolean',
             'save_image_when_offline' => 'nullable|boolean',
+            'scope' => 'nullable|string|in:branch,device',
+            'device_name' => 'nullable|string|max:100',
         ]);
 
         $creatorId = Auth::user()->creatorId();
@@ -139,6 +151,28 @@ class PosPrinterAgentController extends Controller
         }
         if ($defaultId === 0) {
             $defaultId = null;
+        }
+
+        if ($request->input('scope') === 'device') {
+            // This PC only: the branch setup and the other PCs stay as they are.
+            $deviceKey = PosPrinterAgentService::currentDeviceKey(true);
+            $device = PosPrinterAgentService::saveDeviceConfig(
+                $branchId, $creatorId, $deviceKey, $request->input('device_name'), $kitchenId, $barId, $defaultId
+            );
+
+            return response()->json([
+                'success' => true,
+                'message' => $device->use_own_printers
+                    ? __('Printers saved for this PC only.')
+                    : __('This PC now uses the branch printers.'),
+                'device' => [
+                    'name' => $device->device_name,
+                    'use_own_printers' => (bool) $device->use_own_printers,
+                    'kitchen_printer_id' => $device->kitchen_printer_id,
+                    'bar_printer_id' => $device->bar_printer_id,
+                    'default_printer_id' => $device->default_printer_id,
+                ],
+            ]);
         }
 
         $useAgentInvoice = $request->boolean('use_print_agent_for_invoice');

@@ -36,6 +36,9 @@
     <h2>{{ __('Warehouse Transfer Document') }}</h2>
     <div class="muted">{{ __('Stock transfer between warehouses') }}</div>
 
+    @php
+        $mixedRoutes = collect($lines)->map(fn ($l) => $l->from_warehouse . '-' . $l->to_warehouse)->unique()->count() > 1;
+    @endphp
     <div class="box">
         <div class="row">
             <div class="col">
@@ -50,11 +53,11 @@
         <div class="row">
             <div class="col">
                 <div class="label">{{ __('From Warehouse') }}</div>
-                <div class="value">{{ $record->fromWarehouse->name ?? '-' }}</div>
+                <div class="value">{{ $mixedRoutes ? __('Several (see lines)') : ($record->fromWarehouse->name ?? '-') }}</div>
             </div>
             <div class="col">
                 <div class="label">{{ __('To Warehouse') }}</div>
-                <div class="value">{{ $record->toWarehouse->name ?? '-' }}</div>
+                <div class="value">{{ $mixedRoutes ? __('Several (see lines)') : ($record->toWarehouse->name ?? '-') }}</div>
             </div>
         </div>
 
@@ -62,6 +65,10 @@
             <thead>
                 <tr>
                     <th>#</th>
+                    @if($mixedRoutes)
+                        <th>{{ __('From') }}</th>
+                        <th>{{ __('To') }}</th>
+                    @endif
                     <th>{{ __('Product') }}</th>
                     <th class="num">{{ __('Quantity') }}</th>
                 </tr>
@@ -70,6 +77,10 @@
                 @foreach($lines as $i => $line)
                     <tr>
                         <td>{{ $i + 1 }}</td>
+                        @if($mixedRoutes)
+                            <td>{{ $line->fromWarehouse->name ?? '-' }}</td>
+                            <td>{{ $line->toWarehouse->name ?? '-' }}</td>
+                        @endif
                         <td>
                             @if(!empty($line->product))
                                 {{ $line->product->name }}@if(method_exists($line->product, 'trashed') && $line->product->trashed()) ({{ __('Product deleted') }})@endif
