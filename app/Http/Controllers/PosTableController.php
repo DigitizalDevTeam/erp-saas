@@ -218,6 +218,7 @@ class PosTableController extends Controller
         if ($status === PosTable::STATUS_AVAILABLE) {
             $table->current_guests = null;
             $table->customer_name = null;
+            $table->customer_id = null;
             $table->waiter_user_id = null;
         }
         $table->save();
@@ -273,6 +274,7 @@ class PosTableController extends Controller
         $table->status = PosTable::STATUS_AVAILABLE;
         $table->current_guests = null;
         $table->customer_name = null;
+        $table->customer_id = null;
         $table->waiter_user_id = null;
         $table->save();
         PosAuditLogService::log(PosAuditLog::ACTION_CLOSE_TABLE, 'pos_table', (int) $table->id, __('Table closed (force)'), ['table_name' => $table->name, 'shift_id' => $shift->id]);

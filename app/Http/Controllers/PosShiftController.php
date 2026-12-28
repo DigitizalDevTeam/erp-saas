@@ -681,6 +681,7 @@ class PosShiftController extends Controller
                     'status' => PosTable::STATUS_AVAILABLE,
                     'current_guests' => null,
                     'customer_name' => null,
+                    'customer_id' => null,
                 ]);
         }
     }

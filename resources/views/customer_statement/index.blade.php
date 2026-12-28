@@ -7,6 +7,9 @@
     <li class="breadcrumb-item">{{ __('Customer statement') }}</li>
 @endsection
 @section('action-btn')
+    <div class="float-end ms-2">
+        <a href="{{ route('walk-in-credits.index') }}" class="btn btn-sm btn-outline-warning"><i class="ti ti-user-question"></i> {{ __('Walk-in credit sales') }}</a>
+    </div>
     @if ($customer)
         <div class="float-end">
             <a href="{{ route('customer-statement.index', ['customer' => $customer->id, 'from' => $from, 'to' => $to, 'print' => 1]) }}" target="_blank"

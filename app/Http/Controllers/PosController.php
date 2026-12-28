@@ -1286,6 +1286,7 @@ class PosController extends Controller
                 'status' => PosTable::STATUS_AVAILABLE,
                 'current_guests' => 0,
                 'customer_name' => null,
+                'customer_id' => null,
                 'waiter_user_id' => null,
             ]);
         }
@@ -1331,8 +1332,53 @@ class PosController extends Controller
             'status' => PosTable::STATUS_AVAILABLE,
             'current_guests' => $currentGuests,
             'customer_name' => null,
+            'customer_id' => null,
             'waiter_user_id' => null,
         ];
+    }
+
+    /**
+     * Client point 6 (28 Dec): the client picked on the POS belongs to the
+     * table, not to the screen. Saved here when the cashier changes it, and
+     * sent back when the table is opened (also on another PC).
+     */
+    public function setRestaurantTableClient(Request $request)
+    {
+        if (! Auth::user()->canManagePos()) {
+            return response()->json(['error' => __('Permission denied.')], 403);
+        }
+        $creatorId = (int) Auth::user()->creatorId();
+        $table = PosTable::where('id', (int) $request->input('table_id'))->where('created_by', $creatorId)->first();
+        if (! $table) {
+            return response()->json(['error' => __('Table not found.')], 404);
+        }
+        $name = trim((string) $request->input('vc_name', ''));
+        $customerId = 0;
+        if ($name !== '' && $name !== 'Walk-in-customer') {
+            $customerId = (int) Customer::where('name', $name)->where('created_by', $creatorId)->value('id');
+            if (! $customerId) {
+                return response()->json(['error' => __('Client not found.')], 422);
+            }
+        }
+        // A free table is opened first; its client is set once it is in use.
+        if ($table->status === PosTable::STATUS_AVAILABLE) {
+            return response()->json(['success' => true, 'stored' => false]);
+        }
+        $table->customer_id = $customerId ?: null;
+        $table->save();
+
+        return response()->json(['success' => true, 'stored' => true, 'client_name' => $customerId ? $name : '']);
+    }
+
+    protected function restaurantTableClientName(int $customerId): string
+    {
+        static $names = [];
+        if (! array_key_exists($customerId, $names)) {
+            $names[$customerId] = (string) (Customer::where('id', $customerId)
+                ->where('created_by', (int) Auth::user()->creatorId())->value('name') ?? '');
+        }
+
+        return $names[$customerId];
     }
 
     /**
@@ -1433,6 +1479,7 @@ class PosController extends Controller
             'capacity' => $t->capacity,
             'current_guests' => $t->current_guests,
             'customer_name' => $t->customer_name,
+            'client_name' => (! $isAvailable && ! empty($t->customer_id)) ? $this->restaurantTableClientName((int) $t->customer_id) : '',
             'waiter_user_id' => $showWaiter && $t->waiter_user_id ? (int) $t->waiter_user_id : null,
             'waiter_name' => $showWaiter ? $t->waiterUser->name : null,
             'has_sent_to_production' => $hasSentToProduction,
@@ -1503,19 +1550,21 @@ class PosController extends Controller
         $tables = $tablesQuery->orderBy('area_id')->orderBy('name')->get();
         // Clear stale waiter/guest data still attached to free tables.
         $staleAvailableIds = $tables
-            ->filter(fn ($t) => $t->status === PosTable::STATUS_AVAILABLE && ($t->waiter_user_id || $t->customer_name || $t->current_guests))
+            ->filter(fn ($t) => $t->status === PosTable::STATUS_AVAILABLE && ($t->waiter_user_id || $t->customer_name || $t->customer_id || $t->current_guests))
             ->pluck('id')
             ->all();
         if ($staleAvailableIds !== []) {
             PosTable::whereIn('id', $staleAvailableIds)->update([
                 'waiter_user_id' => null,
                 'customer_name' => null,
+                'customer_id' => null,
                 'current_guests' => 0,
             ]);
             foreach ($tables as $t) {
                 if (in_array((int) $t->id, array_map('intval', $staleAvailableIds), true)) {
                     $t->waiter_user_id = null;
                     $t->customer_name = null;
+                    $t->customer_id = null;
                     $t->current_guests = 0;
                     $t->unsetRelation('waiterUser');
                 }
@@ -2129,6 +2178,9 @@ class PosController extends Controller
         // Block credit sale if customer has overdue invoice(s)
         $isCreditPayment = (strtolower($request->payment_method ?? '') === 'credit')
             || (is_array($request->input('payments')) && collect($request->input('payments'))->contains(fn ($p) => strtolower($p['payment_method'] ?? '') === 'credit'));
+        if (! $sync && $this->posCreditSaleWithoutClient($request, (int) $customer_id)) {
+            return response()->json(['code' => 422, 'error' => __('Select the client before a credit sale (not Walk-in).')], 422);
+        }
         if (! $sync && $customer_id && $isCreditPayment) {
             $overdue = (new Customer())->customerOverdue($customer_id);
             if ($overdue > 0) {
@@ -2482,6 +2534,19 @@ class PosController extends Controller
      * create two sales; payments of one table/order now run one at a time.
      * The second one then sees the check as paid and is refused.
      */
+    /** True when the payment includes credit and no client is named (walk-in). */
+    protected function posCreditSaleWithoutClient(Request $request, int $customerId): bool
+    {
+        $creditPays = collect(is_array($request->input('payments')) ? $request->input('payments') : [])
+            ->filter(fn ($p) => is_array($p) && strtolower((string) ($p['payment_method'] ?? '')) === 'credit');
+        $isCredit = strtolower((string) $request->input('payment_method', '')) === 'credit' || $creditPays->isNotEmpty();
+        if (! $isCredit || $customerId > 0 || (int) $request->input('customer_id') > 0) {
+            return false;
+        }
+
+        return ! $creditPays->contains(fn ($p) => (int) ($p['customer_id'] ?? 0) > 0);
+    }
+
     public function store(Request $request)
     {
         $tableId = (int) $request->get('pos_table_id');
@@ -2525,6 +2590,11 @@ class PosController extends Controller
 
             $user_id = Auth::user()->creatorId();
             $customer_id = Customer::customer_id($request->vc_name);
+            // Client point 5 (28 Dec): 98 credit sales were saved on walk-in and
+            // appeared on no client statement. A credit sale needs a client.
+            if ($this->posCreditSaleWithoutClient($request, (int) $customer_id)) {
+                return response()->json(['code' => 422, 'error' => __('Select the client before a credit sale (not Walk-in).')], 422);
+            }
             $documentType = $this->resolvePosDocumentTypeFromRequest($request);
             $pos_id = $this->invoicePosNumber($documentType);
             $sales = $request->input('cart') ?: session()->get('pos');
@@ -3895,6 +3965,9 @@ class PosController extends Controller
                 $payload['waiter_user_id'] = $tableMeta->waiter_user_id ? (int) $tableMeta->waiter_user_id : null;
                 $payload['waiter_name'] = $tableMeta->waiterUser ? $tableMeta->waiterUser->name : null;
                 $payload['customer_name'] = $tableMeta->customer_name;
+                // Client point 6: each table keeps its own client (walk-in = '').
+                $payload['client_name'] = ($tableMeta->status !== PosTable::STATUS_AVAILABLE && ! empty($tableMeta->customer_id))
+                    ? $this->restaurantTableClientName((int) $tableMeta->customer_id) : '';
             }
         }
         if ($pos && empty($payload['waiter_name']) && $pos->posUser) {
@@ -4996,6 +5069,7 @@ class PosController extends Controller
             'status' => \App\Models\PosTable::STATUS_OCCUPIED,
             'current_guests' => $mergedGuests > 0 ? $mergedGuests : (int) ($sourceTable->current_guests ?? 0),
             'customer_name' => $sourceTable->customer_name ?: $targetTable->customer_name,
+            'customer_id' => $sourceTable->customer_id ?: $targetTable->customer_id,
             'waiter_user_id' => $sourceTable->waiter_user_id ?: $targetTable->waiter_user_id,
         ]);
         $sourceTable->update($this->restaurantTableAvailablePayload());
@@ -6527,6 +6601,7 @@ class PosController extends Controller
                     'status' => \App\Models\PosTable::STATUS_AVAILABLE,
                     'current_guests' => null,
                     'customer_name' => null,
+                    'customer_id' => null,
                     'waiter_user_id' => null,
                 ]);
         }

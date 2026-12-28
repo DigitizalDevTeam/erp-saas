@@ -10098,5 +10098,13 @@
     "Choose one product and one warehouse to see the stock balance after each movement.": "Choose one product and one warehouse to see the stock balance after each movement.",
     "All (this warehouse)": "All (this warehouse)",
     "Zero stock": "Zero stock",
-    "Stock adjustment (store check)": "Stock adjustment (store check)"
+    "Stock adjustment (store check)": "Stock adjustment (store check)",
+    "Select the client before a credit sale (not Walk-in).": "Select the client before a credit sale (not Walk-in).",
+    "Client not found.": "Client not found.",
+    "Walk-in credit sales": "Walk-in credit sales",
+    "Assign to client": "Assign to client",
+    "Credit sale assigned to :client.": "Credit sale assigned to :client.",
+    "POS credit sales saved on Walk-in, with no client. Choose the client for each one: the sale, its invoice and the debt move to that client's statement.": "POS credit sales saved on Walk-in, with no client. Choose the client for each one: the sale, its invoice and the debt move to that client's statement.",
+    "No walk-in credit sales.": "No walk-in credit sales.",
+    "Still due": "Still due"
 }

@@ -1178,6 +1178,9 @@ Route::group(['middleware' => ['verified']], function () {
             Route::get('invoice-receipts/{id}', [\App\Http\Controllers\InvoiceReceiptController::class, 'show'])->name('invoice-receipts.show');
             // Customer statement: invoices against receipts, running balance.
             Route::get('customer-statement', [\App\Http\Controllers\CustomerStatementController::class, 'index'])->name('customer-statement.index');
+            // Client point 5: POS credit sales saved on walk-in, to assign to the right client.
+            Route::get('walk-in-credits', [\App\Http\Controllers\WalkInCreditController::class, 'index'])->name('walk-in-credits.index');
+            Route::post('walk-in-credits/{pos}/assign', [\App\Http\Controllers\WalkInCreditController::class, 'assign'])->name('walk-in-credits.assign');
             Route::resource('invoice', InvoiceController::class);
             Route::get('invoice/create/{cid}', [InvoiceController::class, 'create'])->name('invoice.create');
 
@@ -2578,6 +2581,7 @@ Route::group(['middleware' => ['verified']], function () {
     Route::get('pos/restaurant/order', [PosController::class, 'getRestaurantOrder'])->name('pos.restaurant.order')->middleware(['auth', 'XSS']);
     Route::get('pos/restaurant/delivery-takeaway-orders', [PosController::class, 'getRestaurantDeliveryTakeawayOrders'])->name('pos.restaurant.delivery-takeaway-orders')->middleware(['auth', 'XSS']);
     Route::post('pos/send-to-production', [PosController::class, 'sendToProduction'])->name('pos.send.to.production')->middleware(['auth', 'XSS']);
+    Route::post('pos/restaurant/table-client', [PosController::class, 'setRestaurantTableClient'])->name('pos.restaurant.table-client')->middleware(['auth', 'XSS']);
     Route::post('pos/restaurant/close-table-if-paid', [PosController::class, 'closeTableIfPaid'])->name('pos.restaurant.close-table-if-paid')->middleware(['auth', 'XSS']);
     Route::get('pos/restaurant/agent-printers', [PosPrinterAgentController::class, 'agentPrinters'])->name('pos.restaurant.agent-printers')->middleware(['auth', 'XSS']);
     Route::get('pos/restaurant/agent-status', [PosPrinterAgentController::class, 'agentStatus'])->name('pos.restaurant.agent-status')->middleware(['auth', 'XSS']);

@@ -17,6 +17,7 @@ class PosTable extends Model
         'capacity',
         'current_guests',
         'customer_name',
+        'customer_id',
         'waiter_user_id',
         'status',
         'created_by',
@@ -30,6 +31,12 @@ class PosTable extends Model
     public function branch()
     {
         return $this->belongsTo(Branch::class, 'branch_id');
+    }
+
+    /** Client (customer) chosen for this table on the POS; cleared when the table is freed. */
+    public function client()
+    {
+        return $this->belongsTo(Customer::class, 'customer_id');
     }
 
     public function waiterUser()

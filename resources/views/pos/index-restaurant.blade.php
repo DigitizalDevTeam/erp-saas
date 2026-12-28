@@ -2282,6 +2282,10 @@
                     id: meta.waiter_user_id || '',
                     name: meta.waiter_name || ''
                 };
+                // Client point 6: show this table's own client (walk-in if none), never the last table's.
+                if (typeof window.posRestaurantApplyTableClient === 'function') {
+                    window.posRestaurantApplyTableClient(meta.client_name || '');
+                }
                 setRestaurantWaiterDisplay(posCurrentTableWaiter.name, meta.customer_name || '');
                 var $closeBtn = $('#pos-close-table-btn');
                 $closeBtn.data('table-id', id).data('table-status', status || '');
@@ -2537,6 +2541,11 @@
                         setRestaurantWaiterDisplay(posCurrentTableWaiter.name, res.customer_name || '');
                     }
                     applyRestaurantCartNotes(list, preservedNotes);
+                    if (res && Object.prototype.hasOwnProperty.call(res, 'client_name') && tableId
+                        && String($('#pos_table_id_hidden').val() || '') === String(tableId)
+                        && typeof window.posRestaurantApplyTableClient === 'function') {
+                        window.posRestaurantApplyTableClient(res.client_name || '');
+                    }
                     if (res.order_type && $('#pos-restaurant-order-type').length) {
                         $('#pos-restaurant-order-type').val(res.order_type);
                     }
@@ -5886,8 +5895,34 @@
                 $('#pos-new-customer-error').addClass('d-none').text('');
                 $modal.modal('show');
             });
+            // Client point 6: the client belongs to the open table.
+            window.posRestaurantApplyTableClient = function (name) {
+                name = (name || '').toString().trim() || 'Walk-in-customer';
+                var exists = $customer.find('option').filter(function () { return this.value === name; }).length > 0;
+                if (!exists) {
+                    $('<option></option>').val(name).text(name).attr('data-type', 'customer').appendTo($customer);
+                }
+                if (($customer.val() || '') === name) { return; }
+                $customer.val(name);
+                updateRestaurantCustomerCard();
+            };
+            function saveRestaurantTableClient() {
+                var tableId = $('#pos_table_id_hidden').val() || '';
+                if (!tableId || ($('#pos_order_type_hidden').val() || '') !== 'dine_in') { return; }
+                $.ajax({
+                    url: '{{ route("pos.restaurant.table-client") }}',
+                    type: 'POST',
+                    data: { table_id: tableId, vc_name: $customer.val() || '' },
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    error: function (xhr) {
+                        var msg = xhr.responseJSON && xhr.responseJSON.error ? xhr.responseJSON.error : '{{ __('Error.') }}';
+                        if (typeof show_toastr === 'function') { show_toastr('{{ __('Error') }}', msg, 'error'); }
+                    }
+                });
+            }
             $(document).on('change.restaurantCustomer', '#pos-restaurant-customer', function () {
                 updateRestaurantCustomerCard();
+                saveRestaurantTableClient();
                 $customer[0].style.removeProperty('display');
                 $customer.addClass('d-none');
             });
@@ -5951,6 +5986,7 @@
                                 .appendTo($customer);
                             $customer.val(customer.name).addClass('d-none');
                             updateRestaurantCustomerCard();
+                            saveRestaurantTableClient();
                             $modal.modal('hide');
                             $form[0].reset();
                         } else {

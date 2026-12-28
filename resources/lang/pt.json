@@ -10226,5 +10226,13 @@
     "Choose one product and one warehouse to see the stock balance after each movement.": "Escolha um produto e um armazém para ver o saldo de stock depois de cada movimento.",
     "All (this warehouse)": "Todos (deste armazém)",
     "Zero stock": "Sem stock",
-    "Stock adjustment (store check)": "Ajuste de stock (verificação de loja)"
+    "Stock adjustment (store check)": "Ajuste de stock (verificação de loja)",
+    "Select the client before a credit sale (not Walk-in).": "Escolha o cliente antes de uma venda a crédito (não Cliente de balcão).",
+    "Client not found.": "Cliente não encontrado.",
+    "Walk-in credit sales": "Vendas a crédito sem cliente",
+    "Assign to client": "Atribuir ao cliente",
+    "Credit sale assigned to :client.": "Venda a crédito atribuída a :client.",
+    "POS credit sales saved on Walk-in, with no client. Choose the client for each one: the sale, its invoice and the debt move to that client's statement.": "Vendas a crédito do POS gravadas em Cliente de balcão, sem cliente. Escolha o cliente de cada uma: a venda, a fatura e a dívida passam para o extrato desse cliente.",
+    "No walk-in credit sales.": "Sem vendas a crédito sem cliente.",
+    "Still due": "Em dívida"
 }
