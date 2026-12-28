@@ -114,7 +114,7 @@
                     </div>
 
                     <div class="d-flex justify-content-end mt-2">
-                        {{ $logs->links() }}
+                        {{ $logs->links('pagination::bootstrap-5') }}
                     </div>
                 </div>
             </div>
