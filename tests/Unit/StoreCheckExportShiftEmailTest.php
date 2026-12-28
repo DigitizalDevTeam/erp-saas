@@ -79,7 +79,7 @@ class StoreCheckExportShiftEmailTest extends TestCase
 
     public function test_shift_close_sends_emails_after_the_response_not_during_it(): void
     {
-        $src = file_get_contents(app_path('Http/Controllers/PosShiftController.php'));
+        $src = str_replace("\r\n", "\n", file_get_contents(app_path('Http/Controllers/PosShiftController.php')));
         preg_match('/public function close\(Request.*?\n    }\n/s', $src, $m);
         $this->assertNotEmpty($m);
         $this->assertStringContainsString('sendShiftEndEmailsAfterResponse($pos_shift)', $m[0]);
