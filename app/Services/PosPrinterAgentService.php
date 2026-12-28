@@ -1055,6 +1055,10 @@ class PosPrinterAgentService
         $operator = $pos->posUser
             ? (string) $pos->posUser->name
             : ($user ? (string) $user->name : '');
+        // Danilo point 9: "Opener → Current" after a table transfer.
+        if ($pos->posUser) {
+            $operator = str_replace(" → ", " > ", $pos->waiterDisplayName($operator)); // printers: plain >
+        }
 
         $companyAddressParts = array_filter([
             $settings['company_address'] ?? null,
@@ -1757,6 +1761,9 @@ class PosPrinterAgentService
                 // ignore when no POS actor context
             }
         }
+
+        // Danilo point 9: "Opener → Current" after a table transfer.
+        $waiterName = str_replace(" → ", " > ", $pos->waiterDisplayName($waiterName)); // printers: plain >
 
         $now = now();
 

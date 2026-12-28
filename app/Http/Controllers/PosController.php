@@ -3807,7 +3807,7 @@ class PosController extends Controller
                     'void_reason' => $line->void_reason ?? null,
                     'pro_image' => $product && $product->pro_image ? $product->pro_image : 'default.png',
                     'waiter_user_id' => $pos->pos_user_id ? (int) $pos->pos_user_id : null,
-                    'waiter_name' => $pos->posUser ? $pos->posUser->name : null,
+                    'waiter_name' => $pos->waiterDisplayName() ?: null,
                     'selected_options_json' => $line->selected_options_json ?? null,
                     'selected_options' => ! empty($line->selected_options_json)
                         ? ProductOptionService::normalizeSelectedOptions($line->selected_options_json)
@@ -3977,6 +3977,10 @@ class PosController extends Controller
             $posUser = User::find($pos->pos_user_id);
             $payload['waiter_user_id'] = $pos->pos_user_id ? (int) $pos->pos_user_id : null;
             $payload['waiter_name'] = $posUser ? $posUser->name : null;
+        }
+        // Danilo point 9: after a table transfer show "Opener → Current".
+        if ($pos && ! empty($payload['waiter_name'])) {
+            $payload['waiter_name'] = $pos->waiterDisplayName((string) $payload['waiter_name']);
         }
         if ($pos && in_array($pos->order_type, [Pos::ORDER_TYPE_DELIVERY, Pos::ORDER_TYPE_TAKEAWAY], true)) {
             $payload['guest_name'] = $pos->guest_name ?? null;
@@ -5894,6 +5898,12 @@ class PosController extends Controller
             if ($pos) {
                 $posPayments = $pos->posPayments;
                 $receiptUser = ($pos->pos_user_id ? User::find((int) $pos->pos_user_id) : null) ?: $user;
+                // Danilo point 9: receipt shows "Opener → Current" after a transfer
+                // (in-memory copy only, never saved).
+                if (! empty($pos->opened_by_user_id) && (int) $pos->opened_by_user_id !== (int) $pos->pos_user_id) {
+                    $receiptUser = clone $receiptUser;
+                    $receiptUser->name = $pos->waiterDisplayName((string) $receiptUser->name);
+                }
                 $customer = $pos->customer_id ? $pos->customer : null;
                 $warehouse = $pos->warehouse;
                 $branch = $pos->branch;

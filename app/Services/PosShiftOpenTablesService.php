@@ -185,9 +185,30 @@ class PosShiftOpenTablesService
 
                 // The unpaid bill follows the table, so the receiving
                 // shift can take the payment and it counts in its cash-up.
-                $movedOrders += Pos::whereIn('id', $openOrderIds->values())
+                $tableOrderIds = Pos::whereIn('id', $openOrderIds->values())
                     ->where('table_id', $tableId)
+                    ->pluck('id')
+                    ->all();
+                $movedOrders += Pos::whereIn('id', $tableOrderIds)
                     ->update(['shift_id' => $to->id]);
+
+                // Danilo point 9: the order and the table now belong to the
+                // receiving waiter; the waiter who opened it is kept so both
+                // names can be shown ("Opener → Current").
+                $newWaiterId = (int) ($to->user_id ?? 0);
+                if ($newWaiterId > 0 && $tableOrderIds !== [] && \Illuminate\Support\Facades\Schema::hasColumn('pos', 'opened_by_user_id')) {
+                    Pos::whereIn('id', $tableOrderIds)
+                        ->whereNull('opened_by_user_id')
+                        ->whereNotNull('pos_user_id')
+                        ->where('pos_user_id', '!=', $newWaiterId)
+                        ->update(['opened_by_user_id' => DB::raw('pos_user_id')]);
+                    Pos::whereIn('id', $tableOrderIds)->update(['pos_user_id' => $newWaiterId]);
+                }
+                if ($newWaiterId > 0) {
+                    PosTable::where('id', $tableId)
+                        ->where('created_by', (int) $to->created_by)
+                        ->update(['waiter_user_id' => $newWaiterId]);
+                }
 
                 if (RestaurantCartDraftStore::available()) {
                     $fromKey = $tableId . '_' . $from->id;

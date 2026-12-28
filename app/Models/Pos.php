@@ -160,6 +160,30 @@ class Pos extends Model
         return $this->belongsTo(User::class, 'pos_user_id');
     }
 
+    /** Waiter who opened the order, kept when the table is transferred (Danilo point 9). */
+    public function openedBy()
+    {
+        return $this->belongsTo(User::class, 'opened_by_user_id');
+    }
+
+    /**
+     * Waiter name to show: "Opener → Current" after a table transfer,
+     * otherwise just the current waiter.
+     */
+    public function waiterDisplayName(?string $currentName = null): string
+    {
+        $current = $currentName ?? (string) ($this->posUser->name ?? '');
+        if (empty($this->opened_by_user_id) || (int) $this->opened_by_user_id === (int) $this->pos_user_id) {
+            return $current;
+        }
+        $opener = (string) ($this->openedBy->name ?? '');
+        if ($opener === '' || $opener === $current) {
+            return $current;
+        }
+
+        return $current === '' ? $opener : $opener . ' → ' . $current;
+    }
+
     public function shift()
     {
         return $this->belongsTo(PosShift::class, 'shift_id');
