@@ -434,6 +434,7 @@ namespace App\Models;
 
                 "document_void_restore_stock" => "auto",
                 "document_void_default_warehouse_id" => "",
+                "pos_kitchen_warehouse_id" => "",
                 "document_void_credit_note" => "auto",
 
                 "operational_sms_enabled" => "off",
@@ -789,6 +790,7 @@ namespace App\Models;
 
                 "document_void_restore_stock" => "auto",
                 "document_void_default_warehouse_id" => "",
+                "pos_kitchen_warehouse_id" => "",
                 "document_void_credit_note" => "auto",
 
                 "operational_sms_enabled" => "off",

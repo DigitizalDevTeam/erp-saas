@@ -37,6 +37,32 @@ class PosPrintRoutingService
         return PosProduct::PRINT_ZONE_KITCHEN;
     }
 
+    /**
+     * Kitchen warehouse for a POS line with no warehouse picked: kitchen-zone
+     * products take stock from the company's "POS kitchen warehouse" setting
+     * (food and desserts from COZINHA, drinks stay on the order warehouse).
+     * 0 = no setting, or not a kitchen product.
+     */
+    public static function kitchenFallbackWarehouseId(?ProductService $product, int $creatorId): int
+    {
+        static $cache = [];
+        if (! $product || $creatorId <= 0) {
+            return 0;
+        }
+        if (! array_key_exists($creatorId, $cache)) {
+            $id = (int) \DB::table('settings')
+                ->where('created_by', $creatorId)
+                ->where('name', 'pos_kitchen_warehouse_id')
+                ->value('value');
+            $cache[$creatorId] = ($id > 0 && \App\Models\warehouse::where('id', $id)->where('created_by', $creatorId)->exists()) ? $id : 0;
+        }
+        if ($cache[$creatorId] <= 0) {
+            return 0;
+        }
+
+        return self::resolvePrintZoneForProduct($product) === PosProduct::PRINT_ZONE_KITCHEN ? $cache[$creatorId] : 0;
+    }
+
     public static function resolvePrintZoneForProduct(ProductService $product): string
     {
         if (! empty($product->print_zone)) {
@@ -48,10 +74,12 @@ class PosPrintRoutingService
             : ($product->category_id ? ProductServiceCategory::find($product->category_id) : null);
 
         $guard = 0;
+        $chainNames = [];
         while ($category && $guard++ < 32) {
             if (! empty($category->print_zone)) {
                 return self::normalizePrintZone($category->print_zone);
             }
+            $chainNames[] = (string) ($category->name ?? '');
             $parentId = $category->parent_id ? (int) $category->parent_id : 0;
             if ($parentId <= 0) {
                 break;
@@ -62,6 +90,13 @@ class PosPrintRoutingService
         $categoryName = mb_strtolower((string) ($product->category->name ?? ''), 'UTF-8');
         if ($categoryName !== '' && self::categoryNameSuggestsBar($categoryName)) {
             return PosProduct::PRINT_ZONE_BAR;
+        }
+        // A sub-category (Vodka, Tequila...) under a drinks parent (ESPIRITUOSAS) is bar too.
+        foreach ($chainNames as $chainName) {
+            $chainName = mb_strtolower($chainName, 'UTF-8');
+            if ($chainName !== '' && self::categoryNameSuggestsBar($chainName)) {
+                return PosProduct::PRINT_ZONE_BAR;
+            }
         }
 
         return PosProduct::PRINT_ZONE_KITCHEN;

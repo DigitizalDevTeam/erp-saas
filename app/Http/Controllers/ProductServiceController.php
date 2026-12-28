@@ -2207,6 +2207,10 @@ class ProductServiceController extends Controller
                     }
                     $warId = (int) ($request->war_id ?? 0);
                     $usesRestaurantWarehouse = $session_key === 'pos-restaurant' || $request->boolean('restaurant');
+                    if ($usesRestaurantWarehouse && $warId <= 0) {
+                        // Kitchen items with no warehouse picked: kitchen warehouse (setting).
+                        $warId = \App\Services\PosPrintRoutingService::kitchenFallbackWarehouseId($product, (int) Auth::user()->creatorId());
+                    }
                     if ($usesRestaurantWarehouse && $warId > 0) {
                         $cartLineKey .= '_w_' . $warId;
                     }

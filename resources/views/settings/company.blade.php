@@ -1122,6 +1122,17 @@
                                         </span>
                                     @enderror
                                 </div>
+                                <div class="form-group col-md-6">
+                                    {{ Form::label('pos_kitchen_warehouse_id', __('POS kitchen warehouse'), ['class' => 'form-label']) }}
+                                    @php
+                                        $kitchenWhOptions = ['' => __('None (use the order warehouse)')];
+                                        foreach (\App\Models\warehouse::where('created_by', \Auth::user()->creatorId())->orderBy('name')->get() as $kwh) {
+                                            $kitchenWhOptions[$kwh->id] = $kwh->name;
+                                        }
+                                    @endphp
+                                    {{ Form::select('pos_kitchen_warehouse_id', $kitchenWhOptions, $setting['pos_kitchen_warehouse_id'] ?? '', ['class' => 'form-control']) }}
+                                    <small class="text-muted">{{ __('Food and desserts (kitchen print zone) sold on the POS take stock from this warehouse when no warehouse is picked on the line. Drinks stay on the POS warehouse.') }}</small>
+                                </div>
                                 <div class="col-md-12"><hr><h6 class="mb-3">{{ __('Void / Cancel Documents') }}</h6></div>
                                 <div class="form-group col-md-4">
                                     {{ Form::label('document_void_restore_stock', __('Stock on void'), ['class' => 'form-label']) }}

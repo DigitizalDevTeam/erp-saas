@@ -2286,6 +2286,9 @@ class PosController extends Controller
                 ProductOptionService::normalizeSelectedOptions($value['selected_options'] ?? $value['selected_options_json'] ?? null)
             );
             $storedLineWarehouse = $this->posSaleLineWarehouseId($value, 0);
+            if ($storedLineWarehouse <= 0) {
+                $storedLineWarehouse = PosPrintRoutingService::kitchenFallbackWarehouseId($product, (int) $pos->created_by);
+            }
             $positems->warehouse_id = $storedLineWarehouse > 0 ? $storedLineWarehouse : null;
             $lineWarehouseId = $storedLineWarehouse > 0 ? $storedLineWarehouse : (int) $warehouse_id;
             // Manager-authorized below-zero line: keep the authorizer on
@@ -2949,6 +2952,9 @@ class PosController extends Controller
                             ProductOptionService::normalizeSelectedOptions($value['selected_options'] ?? $value['selected_options_json'] ?? null)
                         );
                         $storedLineWarehouse = $this->posSaleLineWarehouseId($value, 0);
+                        if ($storedLineWarehouse <= 0) {
+                            $storedLineWarehouse = PosPrintRoutingService::kitchenFallbackWarehouseId($product, (int) $pos->created_by);
+                        }
                         $positems->warehouse_id = $storedLineWarehouse > 0 ? $storedLineWarehouse : null;
                         $lineWarehouseId = $storedLineWarehouse > 0 ? $storedLineWarehouse : (int) $warehouse_id;
                         // Manager-authorized below-zero line: keep the
@@ -4100,6 +4106,21 @@ class PosController extends Controller
             ? ProductService::whereIn('id', $itemProductIds)->where('created_by', $creatorId)->with('category')->get()->keyBy('id')
             : collect();
 
+        // Kitchen items with no warehouse picked take stock from the kitchen
+        // warehouse (company setting), before any stock check below.
+        if (is_array($request->items)) {
+            $routedItems = $request->items;
+            foreach ($routedItems as $ri => $rItem) {
+                if (is_array($rItem) && empty($rItem['warehouse_id'])) {
+                    $fw = PosPrintRoutingService::kitchenFallbackWarehouseId($productsById->get($rItem['id'] ?? 0), (int) $creatorId);
+                    if ($fw > 0) {
+                        $routedItems[$ri]['warehouse_id'] = $fw;
+                    }
+                }
+            }
+            $request->merge(['items' => $routedItems]);
+        }
+
         // Kitchen Production Phase 2: a dish that needs a prepared batch
         // must have the batch available BEFORE anything is sent — refuse
         // the whole send with the dish and the batch named, instead of
@@ -4305,7 +4326,7 @@ class PosController extends Controller
                 'prep_minutes' => $linePrep,
                 'print_zone' => $printZone,
                 'pos_printer_id' => $resolvedPrinterId,
-                'warehouse_id' => ! empty($item['warehouse_id']) ? (int) $item['warehouse_id'] : null,
+                'warehouse_id' => ! empty($item['warehouse_id']) ? (int) $item['warehouse_id'] : (PosPrintRoutingService::kitchenFallbackWarehouseId($product, (int) $creatorId) ?: null),
                 'negative_stock_authorized_by' => ! empty($item['negative_stock_authorized_by']) ? (int) $item['negative_stock_authorized_by'] : null,
             ]);
             // Stock moves at production time: deduct this line now (movement

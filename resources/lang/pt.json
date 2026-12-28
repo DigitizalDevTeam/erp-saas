@@ -10219,5 +10219,8 @@
     "Not adjusted": "Não ajustado",
     "This line was not adjusted. Count it again in a new store check.": "Esta linha não foi ajustada. Conte novamente numa nova verificação de stock.",
     "Showing the latest :shown of :total movements. Choose a product, warehouse or dates to narrow the list, or use Export CSV for all of them.": "A mostrar os últimos :shown de :total movimentos. Escolha um produto, armazém ou datas para reduzir a lista, ou use Exportar CSV para ver todos.",
-    "Older manual stock additions have no warehouse recorded and are not shown when a warehouse is chosen.": "Entradas manuais antigas não têm armazém registado e não aparecem quando escolhe um armazém."
+    "Older manual stock additions have no warehouse recorded and are not shown when a warehouse is chosen.": "Entradas manuais antigas não têm armazém registado e não aparecem quando escolhe um armazém.",
+    "POS kitchen warehouse": "Armazém da cozinha (POS)",
+    "None (use the order warehouse)": "Nenhum (usar o armazém do pedido)",
+    "Food and desserts (kitchen print zone) sold on the POS take stock from this warehouse when no warehouse is picked on the line. Drinks stay on the POS warehouse.": "Comida e sobremesas (zona de impressão cozinha) vendidas no POS saem deste armazém quando a linha não tem armazém escolhido. As bebidas ficam no armazém do POS."
 }

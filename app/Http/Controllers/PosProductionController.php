@@ -86,9 +86,16 @@ class PosProductionController extends Controller
                     $q->whereIn('shift_id', $openShiftIds)
                         ->where('created_by', $creatorId)
                         ->whereNull('cancelled_at');
-                    if ($warehouseId) {
-                        $q->where('warehouse_id', (int) $warehouseId);
-                    }
+                })
+                ->when($warehouseId, function ($q) use ($warehouseId) {
+                    // The line's own warehouse; a line without one uses the order's.
+                    $q->where(function ($qq) use ($warehouseId) {
+                        $qq->where('warehouse_id', (int) $warehouseId)
+                            ->orWhere(function ($q3) use ($warehouseId) {
+                                $q3->whereNull('warehouse_id')
+                                    ->whereHas('pos', fn ($p) => $p->where('warehouse_id', (int) $warehouseId));
+                            });
+                    });
                 })
                 ->forProductionZone($zone)
                 ->pendingOrInProgress()

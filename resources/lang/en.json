@@ -10091,5 +10091,8 @@
     "Payslip copy label": "COPY",
     "Only products of this warehouse": "Only products of this warehouse",
     "Differences only": "Differences only",
-    "No products to show.": "No products to show."
+    "No products to show.": "No products to show.",
+    "POS kitchen warehouse": "POS kitchen warehouse",
+    "None (use the order warehouse)": "None (use the order warehouse)",
+    "Food and desserts (kitchen print zone) sold on the POS take stock from this warehouse when no warehouse is picked on the line. Drinks stay on the POS warehouse.": "Food and desserts (kitchen print zone) sold on the POS take stock from this warehouse when no warehouse is picked on the line. Drinks stay on the POS warehouse."
 }
