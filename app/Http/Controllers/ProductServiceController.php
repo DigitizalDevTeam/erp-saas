@@ -118,7 +118,7 @@ class ProductServiceController extends Controller
             return '';
         }
 
-        return '<span class="badge bg-dark pos-product-no-stock-tag position-absolute start-0 m-1" style="z-index:2;top:1.9rem">' . e(__('Does not affect stock')) . '</span>';
+        return '<span class="badge bg-dark pos-product-no-stock-tag position-absolute top-0 end-0 m-1" style="z-index:2;font-size:.6rem;font-weight:500;padding:.25em .45em">' . e(__('Does not affect stock')) . '</span>';
     }
 
     /** Assigned counts row (options / ingredients / variants) shown on POS product grid cards. Always visible, including 0. */
