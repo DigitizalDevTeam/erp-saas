@@ -2121,10 +2121,10 @@ class ProductReportsController extends Controller
     {
         $this->ensureStockReport('menu.dashboard.product_system.transactions');
 
-        ['movements' => $movements, 'products' => $products, 'warehouses' => $warehouses] = $this->transactionsData($request);
+        ['movements' => $movements, 'products' => $products, 'warehouses' => $warehouses, 'balanceShown' => $balanceShown] = $this->transactionsData($request);
 
         if ($request->boolean('print')) {
-            return $this->printResponse('reports.product.print.transactions', __('Product transactions'), compact('movements'));
+            return $this->printResponse('reports.product.print.transactions', __('Product transactions'), compact('movements', 'balanceShown'));
         }
 
         // Drawing thousands of rows made the page hang: the screen shows the
@@ -2133,14 +2133,14 @@ class ProductReportsController extends Controller
         $screenLimit = self::TRANSACTIONS_SCREEN_LIMIT;
         $movements = $movements->take($screenLimit);
 
-        return view('reports.product.transactions', compact('movements', 'products', 'warehouses', 'totalMovements', 'screenLimit'));
+        return view('reports.product.transactions', compact('movements', 'products', 'warehouses', 'totalMovements', 'screenLimit', 'balanceShown'));
     }
 
     public function transactionsExport(Request $request)
     {
         $this->ensureStockReport('menu.dashboard.product_system.transactions');
 
-        ['movements' => $movements] = $this->transactionsData($request);
+        ['movements' => $movements, 'balanceShown' => $balanceShown] = $this->transactionsData($request);
 
         $fileName = 'product_transactions_' . date('Y-m-d_His') . '.csv';
         $headers = [
@@ -2151,18 +2151,19 @@ class ProductReportsController extends Controller
             'Expires' => '0',
         ];
 
-        $callback = function () use ($movements) {
+        $callback = function () use ($movements, $balanceShown) {
             $file = fopen('php://output', 'w');
             fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($file, [
+            fputcsv($file, array_merge([
                 __('Date'),
                 __('Product'),
                 __('IN / OUT'),
                 __('Qty'),
+            ], $balanceShown ? [__('Balance')] : [], [
                 __('Type'),
                 __('Warehouse'),
                 __('Reference'),
-            ]);
+            ]));
 
             foreach ($movements as $m) {
                 $at = $m->at
@@ -2170,15 +2171,16 @@ class ProductReportsController extends Controller
                         ? $m->at->format('Y-m-d H:i')
                         : Carbon::parse($m->at)->format('Y-m-d H:i'))
                     : '';
-                fputcsv($file, [
+                fputcsv($file, array_merge([
                     $at,
                     $m->product_name,
                     strtoupper((string) $m->direction),
                     $m->quantity,
+                ], $balanceShown ? [$m->balance ?? ''] : [], [
                     ucfirst(str_replace('_', ' ', (string) $m->kind)),
                     $m->warehouse ?? '',
                     $m->reference,
-                ]);
+                ]));
             }
 
             fclose($file);
@@ -2319,11 +2321,26 @@ class ProductReportsController extends Controller
             }
         }
 
-        $movements = $movements->sortByDesc(function ($m) {
-            return $m->at instanceof \Carbon\Carbon ? $m->at->timestamp : strtotime((string) $m->at);
+        $ts = fn ($m) => $m->at instanceof \Carbon\Carbon ? $m->at->timestamp : (int) strtotime((string) $m->at);
+        $movements = $movements->sort(function ($a, $b) use ($ts) {
+            return [$ts($b), (int) ($b->stock_report_id ?? 0)] <=> [$ts($a), (int) ($a->stock_report_id ?? 0)];
         })->values();
 
-        return compact('movements', 'products', 'warehouses');
+        // Stock after each movement, for one product in one warehouse: start
+        // from today's stock and work back through the movements (newest first).
+        $balanceShown = false;
+        if ($warehouseId > 0 && $request->filled('product_id')) {
+            $balanceShown = true;
+            $running = (float) WarehouseProduct::where('warehouse_id', $warehouseId)
+                ->where('product_id', (int) $request->product_id)
+                ->sum('quantity');
+            foreach ($movements as $m) {
+                $m->balance = round($running, 4);
+                $running -= $m->direction === 'in' ? (float) $m->quantity : -(float) $m->quantity;
+            }
+        }
+
+        return compact('movements', 'products', 'warehouses', 'balanceShown');
     }
 
     protected function formatProductLabel($product, $productId): string
@@ -2357,6 +2374,11 @@ class ProductReportsController extends Controller
      */
     public function stockMovementDirection(string $type, float $quantity): array
     {
+        // Store check adjustments and stock introductions are stored signed:
+        // + adds stock, - removes it (Store Check #27: -17 = 17 out).
+        if (in_array($type, ['stock_adjustment', 'stock_introduction'], true)) {
+            return [$quantity >= 0 ? 'in' : 'out', abs($quantity)];
+        }
         $direction = $this->stockDirection($type);
         if ($quantity < 0) {
             $direction = $direction === 'in' ? 'out' : 'in';
@@ -2405,6 +2427,14 @@ class ProductReportsController extends Controller
                 ->findOrFail($id);
 
             return view('reports.product.document_transfer', compact('doc'));
+        }
+
+        if ($docType === 'warehouse_loss') {
+            $doc = WarehouseLoss::with(['warehouse', 'product'])
+                ->where('created_by', $creatorId)
+                ->findOrFail($id);
+
+            return view('reports.product.document_loss', compact('doc'));
         }
 
         abort(404);

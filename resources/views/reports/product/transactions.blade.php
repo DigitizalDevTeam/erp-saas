@@ -86,6 +86,9 @@
                         {{ __('Showing the latest :shown of :total movements. Choose a product, warehouse or dates to narrow the list, or use Export CSV for all of them.', ['shown' => $screenLimit, 'total' => $totalMovements]) }}
                     </div>
                 @endif
+                @if(! $balanceShown)
+                    <div class="text-muted small mb-2 no-print">{{ __('Choose one product and one warehouse to see the stock balance after each movement.') }}</div>
+                @endif
                 @if(request('warehouse_id'))
                     <div class="text-muted small mb-2 no-print">{{ __('Older manual stock additions have no warehouse recorded and are not shown when a warehouse is chosen.') }}</div>
                 @endif
@@ -97,6 +100,9 @@
                             <th>{{ __('Product') }}</th>
                             <th>{{ __('IN / OUT') }}</th>
                             <th class="text-end">{{ __('Qty') }}</th>
+                            @if($balanceShown)
+                                <th class="text-end">{{ __('Balance') }}</th>
+                            @endif
                             <th>{{ __('Type') }}</th>
                             <th>{{ __('Warehouse') }}</th>
                             <th>{{ __('Reference') }}</th>
@@ -106,8 +112,16 @@
                         <tbody>
                         @foreach($movements as $m)
                             @php
-                                $canDoc = $m->ref_id && in_array($m->ref_type, ['invoice', 'purchase', 'bill', 'pos', 'warehouse_transfer'], true);
-                                $docType = $m->ref_type === 'warehouse_transfer' ? 'warehouse_transfer' : $m->ref_type;
+                                $docUrl = null;
+                                if ($m->ref_id) {
+                                    if (in_array($m->ref_type, ['invoice', 'purchase', 'bill', 'pos', 'warehouse_transfer', 'warehouse_loss'], true)) {
+                                        $docUrl = route('reports.product.document', ['docType' => $m->ref_type, 'id' => $m->ref_id]);
+                                    } elseif (in_array($m->ref_type, ['transfer_in', 'transfer_out'], true)) {
+                                        $docUrl = route('reports.product.document', ['docType' => 'warehouse_transfer', 'id' => $m->ref_id]);
+                                    } elseif ($m->ref_type === 'stock_adjustment' && str_starts_with((string) $m->reference, 'Store Check')) {
+                                        $docUrl = route('reports.product.store-check.show', $m->ref_id);
+                                    }
+                                }
                             @endphp
                             <tr>
                                 <td>{{ $m->at ? \Carbon\Carbon::parse($m->at)->format('Y-m-d H:i') : '—' }}</td>
@@ -120,12 +134,15 @@
                                     @endif
                                 </td>
                                 <td class="text-end">{{ number_format($m->quantity, 2) }}</td>
+                                @if($balanceShown)
+                                    <td class="text-end fw-semibold">{{ number_format((float) ($m->balance ?? 0), 2) }}</td>
+                                @endif
                                 <td>{{ ucfirst(str_replace('_', ' ', $m->kind)) }}</td>
                                 <td class="small">{{ $m->warehouse ?? '—' }}</td>
                                 <td class="small">{{ \Illuminate\Support\Str::limit($m->reference, 80) }}</td>
                                 <td class="no-print">
-                                    @if($canDoc)
-                                        <a href="{{ route('reports.product.document', ['docType' => $docType, 'id' => $m->ref_id]) }}" class="btn btn-sm btn-outline-primary">{{ __('View') }}</a>
+                                    @if($docUrl)
+                                        <a href="{{ $docUrl }}" class="btn btn-sm btn-outline-primary">{{ __('View') }}</a>
                                     @else
                                         —
                                     @endif
