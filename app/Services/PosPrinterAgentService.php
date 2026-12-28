@@ -793,6 +793,106 @@ class PosPrinterAgentService
         ]);
     }
 
+    /**
+     * Danilo point 10: a void slip each time a sent line is voided (item,
+     * qty, value, reason, who voided, who approved). Goes to the printer
+     * of the line's zone (kitchen/bar) so they stop preparing it; the
+     * receipt printer when that zone has none. Native receipt layout, like
+     * the test print, so no agent update is needed. Null when no printer.
+     */
+    public static function enqueueVoidSlip(Pos $pos, PosProduct $line, User $actor, ?User $approver, string $reason, string $posNumber): ?PosPrintJob
+    {
+        $branchId = (int) ($pos->branch_id ?? 0);
+        $creatorId = (int) $pos->created_by;
+        $config = $branchId > 0 ? self::getConfig($branchId, $creatorId) : null;
+        if (! $config) {
+            return null;
+        }
+
+        $zone = PosPrintRoutingService::normalizePrintZone($line->print_zone);
+        if ($zone === PosProduct::PRINT_ZONE_BAR) {
+            $printerId = (int) $config->bar_printer_id;
+            $jobZone = PosPrintJob::ZONE_BAR;
+        } else {
+            $printerId = (int) $config->kitchen_printer_id;
+            $jobZone = PosPrintJob::ZONE_KITCHEN;
+        }
+        if ($printerId <= 0) {
+            $printerId = (int) $config->default_printer_id;
+            $jobZone = PosPrintJob::ZONE_RECEIPT;
+        }
+        $printer = $printerId > 0
+            ? PosAgentPrinter::where('id', $printerId)->where('branch_id', $branchId)->where('created_by', $creatorId)->first()
+            : null;
+        if (! $printer || (string) ($printer->system_name ?? '') === '') {
+            return null;
+        }
+
+        $line->loadMissing('product');
+        $pos->loadMissing('table');
+        $name = (string) ($line->product->name ?? ('#' . $line->product_id));
+        $qty = (float) $line->quantity;
+        $price = (float) $line->price;
+        $total = round($qty * $price, 2);
+        $tableName = (string) ($pos->table->name ?? '');
+        $note = __('Reason') . ': ' . $reason . ' | ' . __('Voided by') . ': ' . $actor->name
+            . ' | ' . __('Approved by') . ': ' . ($approver ? $approver->name : $actor->name);
+        $title = __('VOID SLIP');
+        $now = now();
+
+        $payload = [
+            'zone' => $jobZone,
+            'title' => $title,
+            'doc_type' => 'receipt',
+            'render' => 'native',
+            'header' => [
+                'document_title' => $title,
+                'pos_number' => $posNumber,
+                'operator' => $actor->name,
+                'table_no' => $tableName,
+                'table_name' => $tableName,
+                'waiter_name' => $actor->name,
+                'order_no' => $posNumber,
+                'order_type' => $title,
+                'date' => $now->format('Y-m-d'),
+                'time' => $now->format('H:i:s'),
+                'issued_at' => $now->format('Y-m-d H:i:s'),
+                'sent_at' => $now->toIso8601String(),
+            ],
+            'rows' => [
+                [
+                    'qty' => $qty,
+                    'name' => '** ' . __('VOID') . ' ** ' . $name,
+                    'sku' => '',
+                    'price' => $price,
+                    'sale_price' => $price,
+                    'line_total' => $total,
+                    'note' => $note,
+                ],
+            ],
+            'totals' => [
+                'subtotal' => $total,
+                'discount' => 0,
+                'vat' => 0,
+                'tip' => 0,
+                'total' => $total,
+                'paid' => 0,
+                'change' => 0,
+            ],
+        ];
+
+        return PosPrintJob::create([
+            'branch_id' => $branchId,
+            'created_by' => $creatorId,
+            'pos_id' => $pos->id,
+            'zone' => $jobZone,
+            'system_printer_name' => $printer->system_name,
+            'title' => $title,
+            'payload' => $payload,
+            'status' => PosPrintJob::STATUS_PENDING,
+        ]);
+    }
+
     public static function enqueueReceiptJob(
         int $branchId,
         int $creatorId,

@@ -4663,6 +4663,20 @@ class PosController extends Controller
             (int) $approver->id !== (int) $actor->id ? $approver : null
         );
 
+        // Danilo point 10: void slip on the line's printer (a failed print never undoes the void).
+        try {
+            PosPrinterAgentService::enqueueVoidSlip(
+                $pos,
+                $posProduct,
+                $actor,
+                $approver,
+                (string) $request->reason,
+                Auth::user()->posNumberFormat($pos->pos_id, $pos->document_type ?? null)
+            );
+        } catch (\Throwable $e) {
+            \Log::warning('Void slip print failed for line #' . $posProduct->id . ': ' . $e->getMessage());
+        }
+
         return response()->json(['success' => true, 'message' => __('Line voided.')]);
     }
 

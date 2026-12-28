@@ -1939,6 +1939,9 @@
                                     <li class="dash-item {{ Request::route()->getName() == 'pos.audit-log.index' ? 'active' : '' }}">
                                         <a class="dash-link" href="{{ route('pos.audit-log.index') }}">{{ __('POS Audit Log') }}</a>
                                     </li>
+                                    <li class="dash-item {{ Request::route()->getName() == 'pos.void-report' ? 'active' : '' }}">
+                                        <a class="dash-link" href="{{ route('pos.void-report') }}">{{ __('POS voids report') }}</a>
+                                    </li>
                                     @endif
 
                                     @if (menu_can('menu.pos_system.restaurant.low_stock'))

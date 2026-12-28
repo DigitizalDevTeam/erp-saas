@@ -2613,6 +2613,7 @@ Route::group(['middleware' => ['verified']], function () {
     Route::resource('pos-shift', PosShiftController::class)->middleware(['auth', 'XSS', 'revalidate']);
     Route::resource('branch-sales-targets', BranchSalesTargetController::class)->middleware(['auth', 'XSS', 'revalidate']);
     Route::get('pos-audit-log', [PosAuditLogController::class, 'index'])->name('pos.audit-log.index')->middleware(['auth', 'XSS']);
+    Route::get('pos-void-report', [\App\Http\Controllers\PosVoidReportController::class, 'index'])->name('pos.void-report')->middleware(['auth', 'XSS']);
     Route::get('pos-restaurant-settings', [\App\Http\Controllers\PosRestaurantSettingsController::class, 'index'])->name('pos-restaurant-settings.index')->middleware(['auth', 'XSS']);
     Route::post('pos-restaurant-settings', [\App\Http\Controllers\PosRestaurantSettingsController::class, 'store'])->name('pos-restaurant-settings.store')->middleware(['auth', 'XSS']);
     // POS → LAN servers (ERP SAAS CASHIER APP Server PCs)

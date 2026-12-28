@@ -10132,5 +10132,12 @@
     "Bill saved as draft, but the payment failed: :msg": "Bill saved as draft, but the payment failed: :msg",
     "The bill total is zero.": "The bill total is zero.",
     "The payment did not settle the bill.": "The payment did not settle the bill.",
-    "Paid on purchase (cash purchase)": "Paid on purchase (cash purchase)"
+    "Paid on purchase (cash purchase)": "Paid on purchase (cash purchase)",
+    "POS voids report": "POS voids report",
+    "VOID SLIP": "VOID SLIP",
+    "VOID": "VOID",
+    "Voided by": "Voided by",
+    "Deleted after sending": "Deleted after sending",
+    "Done by": "Done by",
+    "No voids in this period.": "No voids in this period."
 }

@@ -10259,5 +10259,12 @@
     "Bill saved as draft, but the payment failed: :msg": "Fatura guardada como rascunho, mas o pagamento falhou: :msg",
     "The bill total is zero.": "O total da fatura é zero.",
     "The payment did not settle the bill.": "O pagamento não liquidou a fatura.",
-    "Paid on purchase (cash purchase)": "Pago na compra (compra a dinheiro)"
+    "Paid on purchase (cash purchase)": "Pago na compra (compra a dinheiro)",
+    "POS voids report": "Relatório de anulações POS",
+    "VOID SLIP": "TALÃO DE ANULAÇÃO",
+    "VOID": "ANULADO",
+    "Voided by": "Anulado por",
+    "Deleted after sending": "Eliminado após envio",
+    "Done by": "Feito por",
+    "No voids in this period.": "Sem anulações neste período."
 }
