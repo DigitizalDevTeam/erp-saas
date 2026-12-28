@@ -1481,11 +1481,33 @@ class PosController extends Controller
             'customer_name' => $t->customer_name,
             'client_name' => (! $isAvailable && ! empty($t->customer_id)) ? $this->restaurantTableClientName((int) $t->customer_id) : '',
             'waiter_user_id' => $showWaiter && $t->waiter_user_id ? (int) $t->waiter_user_id : null,
-            'waiter_name' => $showWaiter ? $t->waiterUser->name : null,
+            'waiter_name' => $showWaiter ? $this->restaurantTableWaiterLabel($t) : null,
             'has_sent_to_production' => $hasSentToProduction,
             'cart_total' => $cartTotal,
             'cart_total_formatted' => Auth::user()->priceFormat($cartTotal),
         ];
+    }
+
+    /**
+     * Table card waiter: "Opener → Current" when the table's open order was transferred.
+     */
+    protected function restaurantTableWaiterLabel($t): string
+    {
+        $name = (string) $t->waiterUser->name;
+        try {
+            $pos = Pos::where('table_id', (int) $t->id)
+                ->where('created_by', Auth::user()->creatorId())
+                ->whereNull('cancelled_at')
+                ->whereNotNull('opened_by_user_id')
+                ->where('pos_user_id', (int) $t->waiter_user_id)
+                ->whereDoesntHave('posPayments')
+                ->latest('id')
+                ->first();
+
+            return $pos ? $pos->waiterDisplayName($name) : $name;
+        } catch (\Throwable $e) {
+            return $name;
+        }
     }
 
     /**
