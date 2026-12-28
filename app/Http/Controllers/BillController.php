@@ -116,7 +116,9 @@ class BillController extends Controller
                 'account' => $account->account,
             ])->toArray();
 
-            return view('bill.create', compact('venders', 'bill_number', 'product_services', 'category', 'customFields', 'vendorId','chartAccounts' , 'subAccounts'));
+            $bankAccounts = BankAccount::select('*', \DB::raw("CONCAT(bank_name,' ',holder_name) AS name"))->where('created_by', \Auth::user()->creatorId())->get()->pluck('name', 'id');
+
+            return view('bill.create', compact('venders', 'bill_number', 'product_services', 'category', 'customFields', 'vendorId','chartAccounts' , 'subAccounts', 'bankAccounts'));
         }
         else
         {
@@ -269,6 +271,14 @@ class BillController extends Controller
             }
 
 
+            // Danilo point 4b: "Paid now" (cash purchase): confirm the bill and
+            // pay it in full in one step, with the normal send + payment code.
+            $paidNowOk = null;
+            $paidNowMsg = null;
+            if ($request->boolean('paid_now')) {
+                [$paidNowOk, $paidNowMsg] = $this->payBillNow($bill, $request);
+            }
+
             //For Notification
             $setting  = Utility::settings(\Auth::user()->creatorId());
             $vendor = Vender::find($request->vender_id);
@@ -310,7 +320,7 @@ class BillController extends Controller
                         return redirect()->route('bill.show', Crypt::encrypt($bill->id))->with('success', __('Supplier bill created from proforma. Add payment when ready.'));
                     }
 
-                    return redirect()->route('bill.index', $bill->id)->with('success', __('Bill successfully created.'));
+                    return redirect()->route('bill.index', $bill->id)->with($paidNowOk === false ? 'error' : 'success', $paidNowMsg ?? __('Bill successfully created.'));
                 }
                 else
                 {
@@ -322,12 +332,63 @@ class BillController extends Controller
                 return redirect()->route('bill.show', Crypt::encrypt($bill->id))->with('success', __('Supplier bill created from proforma. Add payment when ready.'));
             }
 
-            return redirect()->route('bill.index', $bill->id)->with('success', __('Bill successfully created.'));
+            return redirect()->route('bill.index', $bill->id)->with($paidNowOk === false ? 'error' : 'success', $paidNowMsg ?? __('Bill successfully created.'));
         }
         else
         {
             return redirect()->back()->with('error', __('Permission denied.'));
         }
+    }
+
+    /**
+     * Danilo point 4b: a cash purchase. The bill is sent (posted like the
+     * Send button) and paid in full from the chosen cash/bank account (same
+     * code as Add Payment), in one transaction. On any failure the bill
+     * stays a draft and the user is told why.
+     *
+     * @return array{0: bool, 1: string}
+     */
+    protected function payBillNow(Bill $bill, Request $request): array
+    {
+        $user = \Auth::user();
+        if (! $user->can('send bill') || ! $user->can('create payment bill')) {
+            return [false, __('Bill saved as draft: you have no permission to pay it now.')];
+        }
+        $account = BankAccount::where('id', (int) $request->paid_account_id)
+            ->where('created_by', $user->creatorId())
+            ->first();
+        if (! $account) {
+            return [false, __('Bill saved as draft: choose the account it was paid from.')];
+        }
+
+        try {
+            \DB::transaction(function () use ($bill, $account) {
+                $this->sent($bill->id);
+                $bill->refresh();
+                $due = (float) $bill->getDue();
+                if ($due <= 0) {
+                    throw new \RuntimeException(__('The bill total is zero.'));
+                }
+                $payRequest = Request::create('/', 'POST', [
+                    'date' => $bill->bill_date,
+                    'amount' => $due,
+                    'account_id' => $account->id,
+                    'reference' => '',
+                    'description' => __('Paid on purchase (cash purchase)'),
+                ]);
+                $this->createPayment($payRequest, $bill->id);
+                $bill->refresh();
+                if ((int) $bill->status !== 4) {
+                    throw new \RuntimeException(__('The payment did not settle the bill.'));
+                }
+            });
+        } catch (\Throwable $e) {
+            \Log::warning('Paid-now failed for bill #'.$bill->id.': '.$e->getMessage());
+
+            return [false, __('Bill saved as draft, but the payment failed: :msg', ['msg' => $e->getMessage()])];
+        }
+
+        return [true, __('Bill created and paid.')];
     }
 
     function venderNumber()

@@ -10123,5 +10123,14 @@
     "Received / credited": "Received / credited",
     "Walk-in credit sales not assigned to a client": "Walk-in credit sales not assigned to a client",
     "No balances.": "No balances.",
-    "Supplier invoice": "Supplier invoice"
+    "Supplier invoice": "Supplier invoice",
+    "Paid now (cash purchase)": "Paid now (cash purchase)",
+    "The bill is confirmed and paid in full now; the supplier balance stays at zero.": "The bill is confirmed and paid in full now; the supplier balance stays at zero.",
+    "Bill created and paid.": "Bill created and paid.",
+    "Bill saved as draft: you have no permission to pay it now.": "Bill saved as draft: you have no permission to pay it now.",
+    "Bill saved as draft: choose the account it was paid from.": "Bill saved as draft: choose the account it was paid from.",
+    "Bill saved as draft, but the payment failed: :msg": "Bill saved as draft, but the payment failed: :msg",
+    "The bill total is zero.": "The bill total is zero.",
+    "The payment did not settle the bill.": "The payment did not settle the bill.",
+    "Paid on purchase (cash purchase)": "Paid on purchase (cash purchase)"
 }

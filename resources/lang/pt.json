@@ -10250,5 +10250,14 @@
     "Suppliers": "Fornecedores",
     "Walk-in credit sales not assigned to a client": "Vendas a crédito ainda sem cliente",
     "No balances.": "Sem saldos.",
-    "Supplier invoice": "Fatura do fornecedor"
+    "Supplier invoice": "Fatura do fornecedor",
+    "Paid now (cash purchase)": "Pago agora (compra a dinheiro)",
+    "The bill is confirmed and paid in full now; the supplier balance stays at zero.": "A fatura é confirmada e paga na totalidade agora; o saldo do fornecedor fica a zero.",
+    "Bill created and paid.": "Fatura criada e paga.",
+    "Bill saved as draft: you have no permission to pay it now.": "Fatura guardada como rascunho: não tem permissão para a pagar agora.",
+    "Bill saved as draft: choose the account it was paid from.": "Fatura guardada como rascunho: escolha a conta de onde foi paga.",
+    "Bill saved as draft, but the payment failed: :msg": "Fatura guardada como rascunho, mas o pagamento falhou: :msg",
+    "The bill total is zero.": "O total da fatura é zero.",
+    "The payment did not settle the bill.": "O pagamento não liquidou a fatura.",
+    "Paid on purchase (cash purchase)": "Pago na compra (compra a dinheiro)"
 }

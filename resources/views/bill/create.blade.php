@@ -737,6 +737,35 @@
         </div>
 
 
+        @can('create payment bill')
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-end">
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="paid_now" value="1" id="paid_now">
+                                <label class="form-check-label" for="paid_now"><strong>{{ __('Paid now (cash purchase)') }}</strong></label>
+                            </div>
+                            <small class="text-muted">{{ __('The bill is confirmed and paid in full now; the supplier balance stays at zero.') }}</small>
+                        </div>
+                        <div class="col-md-4 paid-now-account d-none">
+                            {{ Form::label('paid_account_id', __('Paid from'), ['class' => 'form-label']) }}
+                            {{ Form::select('paid_account_id', $bankAccounts ?? [], null, ['class' => 'form-control']) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            document.addEventListener('change', function (e) {
+                if (e.target && e.target.id === 'paid_now') {
+                    document.querySelector('.paid-now-account').classList.toggle('d-none', !e.target.checked);
+                }
+            });
+        </script>
+        @endcan
+
         <div class="modal-footer">
             <input type="button" value="{{__('Cancel')}}" onclick="location.href = '{{route("bill.index")}}';" class="btn btn-secondary me-2">
             <input type="submit" value="{{__('Create')}}" class="btn  btn-primary">
