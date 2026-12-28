@@ -29,7 +29,24 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
+                    <label class="form-label">{{ __('Category') }}</label>
+                    <select name="category_id" class="form-control">
+                        <option value="">{{ __('All categories') }}</option>
+                        @foreach($categories as $cid => $cname)
+                            <option value="{{ $cid }}" {{ (string) request('category_id') === (string) $cid ? 'selected' : '' }}>{{ $cname }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">{{ __('Stock') }}</label>
+                    <select name="stock_filter" class="form-control">
+                        @foreach(['all' => __('All'), 'with' => __('With stock'), 'zero' => __('Zero stock')] as $sfKey => $sfLabel)
+                            <option value="{{ $sfKey }}" {{ request('stock_filter', 'all') === $sfKey ? 'selected' : '' }}>{{ $sfLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-3">
                     <label class="form-label">{{ __('Search name / SKU') }}</label>
                     <input type="text" name="search" value="{{ request('search') }}" class="form-control">
                 </div>
@@ -53,6 +70,7 @@
                     <tr>
                         <th>{{ __('Warehouse') }}</th>
                         <th>{{ __('Product') }}</th>
+                        <th>{{ __('Category') }}</th>
                         <th>{{ __('SKU') }}</th>
                         <th>{{ __('Row') }}</th>
                         <th>{{ __('Shelf') }}</th>
@@ -64,13 +82,14 @@
                         <tr>
                             <td>{{ $r->warehouse_name }}</td>
                             <td>{{ $r->product_name }}</td>
+                            <td>{{ $r->category_name ?? '—' }}</td>
                             <td>{{ $r->sku ?? '—' }}</td>
                             <td>{{ $r->row_no ?? '—' }}</td>
                             <td>{{ $r->shelf_no ?? '—' }}</td>
                             <td class="text-end">{{ number_format((float) $r->quantity, 2) }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="text-center text-muted">{{ __('No warehouse stock rows.') }}</td></tr>
+                        <tr><td colspan="7" class="text-center text-muted">{{ __('No warehouse stock rows.') }}</td></tr>
                     @endforelse
                     </tbody>
                 </table>

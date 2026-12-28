@@ -10095,5 +10095,7 @@
     "POS kitchen warehouse": "POS kitchen warehouse",
     "None (use the order warehouse)": "None (use the order warehouse)",
     "Food and desserts (kitchen print zone) sold on the POS take stock from this warehouse when no warehouse is picked on the line. Drinks stay on the POS warehouse.": "Food and desserts (kitchen print zone) sold on the POS take stock from this warehouse when no warehouse is picked on the line. Drinks stay on the POS warehouse.",
-    "Choose one product and one warehouse to see the stock balance after each movement.": "Choose one product and one warehouse to see the stock balance after each movement."
+    "Choose one product and one warehouse to see the stock balance after each movement.": "Choose one product and one warehouse to see the stock balance after each movement.",
+    "All (this warehouse)": "All (this warehouse)",
+    "Zero stock": "Zero stock"
 }

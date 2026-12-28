@@ -308,8 +308,13 @@ class ProductReportsController extends Controller
             $q->where('shelf_no', 'like', $cf);
         }
 
-        // Only products that belong to this warehouse (have a stock row there); untick to see all.
-        $stockOnly = $request->input('stock_only', '1') === '1';
+        // Stock filter: all = products of this warehouse (a stock row there),
+        // with = quantity above 0, zero = 0 or below, everything = all products.
+        $stockFilter = (string) $request->input('stock_filter', $request->input('stock_only') === '0' ? 'everything' : 'all');
+        if (! in_array($stockFilter, ['all', 'with', 'zero', 'everything'], true)) {
+            $stockFilter = 'all';
+        }
+        $stockOnly = $stockFilter !== 'everything';
         if ($warehouseId && $stockOnly) {
             $q->whereIn('id', WarehouseProduct::where('created_by', $creatorId)
                 ->where('warehouse_id', $warehouseId)
@@ -337,6 +342,11 @@ class ProductReportsController extends Controller
                 $p->system_quantity = (float) ($p->quantity ?? 0);
             }
         }
+        if ($stockFilter === 'with') {
+            $products = $products->filter(fn ($p) => $p->system_quantity > 0)->values();
+        } elseif ($stockFilter === 'zero') {
+            $products = $products->filter(fn ($p) => $p->system_quantity <= 0)->values();
+        }
 
         $history = StockAudit::with('warehouse')
             ->where('created_by', $creatorId)
@@ -359,7 +369,8 @@ class ProductReportsController extends Controller
             'periodEnd',
             'periodLabel',
             'history',
-            'stockOnly'
+            'stockOnly',
+            'stockFilter'
         ));
     }
 
@@ -641,13 +652,25 @@ class ProductReportsController extends Controller
                 'warehouses.name as warehouse_name',
                 'product_services.sku',
                 'product_services.deleted_at',
+                'product_services.category_id',
+                'psc.name as category_name',
             ])
+            ->leftJoin('product_service_categories as psc', 'psc.id', '=', 'product_services.category_id')
             ->selectRaw('COALESCE(product_services.name, ?) as product_name_raw', [__('Product deleted')])
             ->selectRaw('COALESCE(NULLIF(warehouse_products.row_no, ""), NULLIF(product_services.row_no, "")) as row_no')
             ->selectRaw('COALESCE(NULLIF(warehouse_products.shelf_no, ""), NULLIF(product_services.shelf_no, "")) as shelf_no');
 
         if ($request->filled('warehouse_id')) {
             $query->where('warehouse_products.warehouse_id', (int) $request->warehouse_id);
+        }
+        if ($request->filled('category_id')) {
+            $query->where('product_services.category_id', (int) $request->category_id);
+        }
+        $stockFilter = (string) $request->input('stock_filter', 'all');
+        if ($stockFilter === 'with') {
+            $query->where('warehouse_products.quantity', '>', 0);
+        } elseif ($stockFilter === 'zero') {
+            $query->where('warehouse_products.quantity', '<=', 0);
         }
         if ($request->filled('search')) {
             $s = '%' . trim((string) $request->search) . '%';
@@ -657,6 +680,7 @@ class ProductReportsController extends Controller
                     ->orWhereRaw('CAST(warehouse_products.product_id AS CHAR) like ?', [$s]);
             });
         }
+        $categories = ProductServiceCategory::where('created_by', $creatorId)->orderBy('name')->pluck('name', 'id');
 
         $rows = $query->orderBy('warehouses.name')->orderBy('product_name_raw')->get()->map(function ($r) {
             $name = $r->product_name_raw ?: __('Product deleted');
@@ -674,7 +698,7 @@ class ProductReportsController extends Controller
             return $this->printResponse('reports.product.print.warehouse_stock', __('Warehouse stock'), compact('rows'));
         }
 
-        return view('reports.product.warehouse_stock', compact('rows', 'warehouses'));
+        return view('reports.product.warehouse_stock', compact('rows', 'warehouses', 'categories'));
     }
 
     /**

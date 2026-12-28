@@ -82,12 +82,13 @@
                     <label class="form-label">{{ __('Search name / SKU') }}</label>
                     <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="{{ __('Search…') }}">
                 </div>
-                <div class="col-auto">
-                    <input type="hidden" name="stock_only" value="0">
-                    <div class="form-check mb-2">
-                        <input type="checkbox" class="form-check-input" name="stock_only" value="1" id="stock_only" {{ ! empty($stockOnly) ? 'checked' : '' }} onchange="this.form.submit()">
-                        <label class="form-check-label" for="stock_only">{{ __('Only products of this warehouse') }}</label>
-                    </div>
+                <div class="col-md-2">
+                    <label class="form-label">{{ __('Stock') }}</label>
+                    <select name="stock_filter" class="form-control" onchange="this.form.submit()">
+                        @foreach(['all' => __('All (this warehouse)'), 'with' => __('With stock'), 'zero' => __('Zero stock'), 'everything' => __('All products')] as $sfKey => $sfLabel)
+                            <option value="{{ $sfKey }}" {{ ($stockFilter ?? 'all') === $sfKey ? 'selected' : '' }}>{{ $sfLabel }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div class="col-auto">
                         <button type="submit" class="btn btn-primary">{{ __('Filter') }}</button>
