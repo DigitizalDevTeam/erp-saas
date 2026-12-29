@@ -692,6 +692,11 @@ class PosController extends Controller
         }
         $discountPercent = ($discountAmount / $subtotal) * 100;
         $maxPercent = (float) (Utility::getValByName('pos_max_discount_percent') ?: 10);
+        // The client's own price level (e.g. PVP1 20%) is allowed without the manager password.
+        $vcName = (string) $request->input('vc_name', '');
+        if ($vcName !== '' && $vcName !== 'Walk-in-customer') {
+            $maxPercent = max($maxPercent, $this->posCustomerPriceLevelPercent((int) Customer::customer_id($vcName)) + 0.01);
+        }
         if ($discountPercent > $maxPercent && ! PosAuditLogService::requireManagerPassword($request)) {
             return response()->json(['code' => 403, 'error' => __('Manager password required for discount above :max%.', ['max' => $maxPercent])], 403);
         }
@@ -2233,6 +2238,8 @@ class PosController extends Controller
             if ($subtotal > 0) {
                 $discountPercent = ($discountAmount / $subtotal) * 100;
                 $maxPercent = (float) (Utility::getValByName('pos_max_discount_percent') ?: 10);
+                // The client's own price level (e.g. PVP1 20%) is allowed without the manager password.
+                $maxPercent = max($maxPercent, $this->posCustomerPriceLevelPercent((int) ($customer_id ?? 0)) + 0.01);
                 if ($discountPercent > $maxPercent && !PosAuditLogService::requireManagerPassword($request)) {
                     return response()->json(['code' => 403, 'error' => __('Manager password required for discount above :max%.', ['max' => $maxPercent])], 403);
                 }
@@ -6902,7 +6909,29 @@ class PosController extends Controller
             'balance' => $balance,
             'formatted' => Auth::user()->priceFormat($balance),
             'customer_id' => $customerId,
+            // Client's price level (e.g. PVP1 20%): the restaurant POS fills its discount with it.
+            'price_level_percent' => $this->posCustomerPriceLevelPercent((int) $customerId),
         ]);
+    }
+
+    /**
+     * Percentage discount of the client's price level (0 when none or not a percentage level).
+     */
+    protected function posCustomerPriceLevelPercent(int $customerId): float
+    {
+        if ($customerId <= 0) {
+            return 0.0;
+        }
+        $customer = Customer::with('priceLevel')
+            ->where('id', $customerId)
+            ->where('created_by', Auth::user()->creatorId())
+            ->first();
+        $level = $customer ? $customer->priceLevel : null;
+        if (! $level || strtolower((string) $level->type) !== 'percentage') {
+            return 0.0;
+        }
+
+        return max(0.0, min(100.0, (float) $level->value));
     }
 
     /**

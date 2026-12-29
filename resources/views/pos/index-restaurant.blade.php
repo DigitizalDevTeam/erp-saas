@@ -5864,14 +5864,36 @@
                 fetchRestaurantCustomerBalance();
             }
 
+            // Client price level (e.g. SR. Dalsuco PVP1 20%): fill the discount with it. A discount typed
+            // by hand is kept; an auto-filled one is cleared when the client changes to one without a level.
+            function applyClientPriceLevel(pct) {
+                var $d = $('#discount_restaurant'), $t = $('#pos_discount_type_restaurant');
+                if (!$d.length) return;
+                var auto = $d.data('auto-level') === 1;
+                var cur = parseFloat($d.val() || 0) || 0;
+                if (pct > 0) {
+                    if (cur === 0 || auto) {
+                        $t.val('percentage');
+                        $d.val(pct).data('auto-level', 1).trigger('input');
+                    }
+                } else if (auto) {
+                    $d.val('').removeData('auto-level').trigger('input');
+                    $t.val('fixed');
+                }
+            }
+            $(document).on('keyup.clientLevel', '#discount_restaurant', function () { $(this).removeData('auto-level'); });
+            $(document).on('change.clientLevel', '#pos_discount_type_restaurant', function (e) { if (e.originalEvent) $('#discount_restaurant').removeData('auto-level'); });
+
             function fetchRestaurantCustomerBalance() {
                 var vc = ($customer.val() || '').toString().trim();
                 if (vc === '' || vc === 'Walk-in-customer') {
                     $('#pos-restaurant-customer-balance-wrap').addClass('d-none');
                     $('#pos-restaurant-customer-balance').text('0').attr('data-raw', 0);
+                    applyClientPriceLevel(0);
                     return;
                 }
                 $.get('{{ route("pos.customer.balance") }}', { vc_name: vc }, function (response) {
+                    applyClientPriceLevel(parseFloat(response.price_level_percent) || 0);
                     var balance = parseFloat(response.balance) || 0;
                     $('#pos-restaurant-customer-balance').text(response.formatted || '0').attr('data-raw', balance);
                     $('#pos-restaurant-customer-balance-wrap').toggleClass('d-none', !response.success || balance <= 0);
