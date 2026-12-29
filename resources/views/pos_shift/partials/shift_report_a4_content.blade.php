@@ -128,6 +128,9 @@
     @endif
 
     <h2 class="shift-a4-section">{{ __('Products sold (Qty Summary)') }}</h2>
+    @if(isset($reportCategoryNames))
+    <p>{{ __('Categories') }}: <strong>{{ count($reportCategoryNames) > 0 ? implode(', ', $reportCategoryNames) : __('None') }}</strong></p>
+    @endif
     <table class="shift-a4-data">
         <thead>
             <tr>

@@ -25,6 +25,7 @@ class PosShift extends Model
         'sales_count',
         'sales_total',
         'report_warehouse_ids',
+        'report_category_ids',
         'status',
         'operational_shift',
         'created_by',
@@ -40,6 +41,7 @@ class PosShift extends Model
         'opened_at' => 'datetime',
         'closed_at' => 'datetime',
         'report_warehouse_ids' => 'array',
+        'report_category_ids' => 'array',
     ];
 
     public function branch()

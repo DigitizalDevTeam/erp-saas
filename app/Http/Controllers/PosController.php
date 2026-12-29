@@ -6563,7 +6563,8 @@ class PosController extends Controller
         $expectedCash = (float) ($metrics['expectedCash'] ?? 0);
         $salesTotal = (float) ($metrics['salesTotal'] ?? 0);
         $reportWarehouses = \App\Models\warehouse::where('created_by', \Auth::user()->creatorId())->orderBy('name')->get(['id', 'name']);
-        return view('pos.add_closing_balance', compact('userOpenShift', 'expectedCash', 'salesTotal', 'reportWarehouses'));
+        $reportCategories = app(\App\Services\PosShiftReportService::class)->reportCategoryOptions((int) \Auth::user()->creatorId());
+        return view('pos.add_closing_balance', compact('userOpenShift', 'expectedCash', 'salesTotal', 'reportWarehouses', 'reportCategories'));
     }
     
     public function save_closing_balance(Request $request)
@@ -6631,6 +6632,9 @@ class PosController extends Controller
         // succeed and the selection is simply skipped.
         if ($request->has('report_warehouse_ids') && \Illuminate\Support\Facades\Schema::hasColumn('pos_shifts', 'report_warehouse_ids')) {
             $shift->report_warehouse_ids = app(\App\Services\PosShiftReportService::class)->normalizeReportWarehouseIds($request->input('report_warehouse_ids'), \Auth::user()->creatorId());
+        }
+        if ($request->has('report_category_ids_present') && \Illuminate\Support\Facades\Schema::hasColumn('pos_shifts', 'report_category_ids')) {
+            $shift->report_category_ids = app(\App\Services\PosShiftReportService::class)->normalizeReportCategoryIds($request->input('report_category_ids', []), (int) \Auth::user()->creatorId());
         }
         $shift->status = \App\Models\PosShift::STATUS_CLOSED;
         $shift->closed_at = now();

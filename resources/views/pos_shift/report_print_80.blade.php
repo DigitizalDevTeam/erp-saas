@@ -78,6 +78,9 @@
     <div class="row"><span>{{ __('pos.payment_credit') }}</span><span>{{ $fmt($creditTotal) }}</span></div>
     <div class="row b"><span>{{ __('Total') }}</span><span>{{ $fmt($cashTotal + $cardTotal + $creditTotal) }}</span></div>
 
+    @if(isset($reportCategoryNames))
+    <div class="row"><span>{{ __('Categories') }}:</span><span>{{ count($reportCategoryNames) > 0 ? implode(', ', $reportCategoryNames) : __('None') }}</span></div>
+    @endif
     @if(($productQtySummary ?? collect())->isNotEmpty())
     <h3>{{ __('PRODUCTS SOLD') }}</h3>
     <table>

@@ -412,6 +412,7 @@ class PosShiftController extends Controller
             'salesTotal' => $metrics['salesTotal'] ?? 0,
             'expectedCash' => $metrics['expectedCash'] ?? 0,
             'reportWarehouses' => \App\Models\warehouse::where('created_by', \Auth::user()->creatorId())->orderBy('name')->get(['id', 'name']),
+            'reportCategories' => app(PosShiftReportService::class)->reportCategoryOptions((int) \Auth::user()->creatorId()),
         ]);
     }
 
@@ -480,6 +481,9 @@ class PosShiftController extends Controller
         // succeed and the selection is simply skipped.
         if ($request->has('report_warehouse_ids') && \Illuminate\Support\Facades\Schema::hasColumn('pos_shifts', 'report_warehouse_ids')) {
             $pos_shift->report_warehouse_ids = app(PosShiftReportService::class)->normalizeReportWarehouseIds($request->input('report_warehouse_ids'), \Auth::user()->creatorId());
+        }
+        if ($request->has('report_category_ids_present') && \Illuminate\Support\Facades\Schema::hasColumn('pos_shifts', 'report_category_ids')) {
+            $pos_shift->report_category_ids = app(PosShiftReportService::class)->normalizeReportCategoryIds($request->input('report_category_ids', []), (int) \Auth::user()->creatorId());
         }
         $pos_shift->status = PosShift::STATUS_CLOSED;
         $pos_shift->save();
