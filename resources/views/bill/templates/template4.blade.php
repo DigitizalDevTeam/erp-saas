@@ -189,7 +189,7 @@
             <tbody>
             <tr>
                 <td>
-                    <h3 style="text-transform: uppercase; font-size: 30px; font-weight: bold; margin-bottom: 10px; color: {{ $color }};">{{ __('BILL') }}</h3>
+                    <h3 style="text-transform: uppercase; font-size: 30px; font-weight: bold; margin-bottom: 10px; color: {{ $color }};">{{ !empty($bill->is_cash_purchase) ? __('Cash Purchase') : __('BILL') }}</h3>
                     <p>
                         @if($settings['company_name']){{$settings['company_name']}}@endif<br>
                         @if($settings['mail_from_address']){{$settings['mail_from_address']}}@endif<br><br><br>

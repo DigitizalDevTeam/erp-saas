@@ -182,7 +182,7 @@
         <table class="vertical-align-top">
             <tbody>
                 <tr>
-                    <td><h3 style="text-transform: uppercase; font-size: 20px; font-weight: bold; color: {{$color}};">{{__('BILL')}}</h3></td>
+                    <td><h3 style="text-transform: uppercase; font-size: 20px; font-weight: bold; color: {{$color}};">{{ !empty($bill->is_cash_purchase) ? __('Cash Purchase') : __('BILL') }}</h3></td>
                     <td class="text-right">
                         <img class="bill-logo" src="{{$img}}" alt="">
                     </td>

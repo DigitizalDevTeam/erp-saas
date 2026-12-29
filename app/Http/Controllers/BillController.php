@@ -48,6 +48,9 @@ class BillController extends Controller
             $status = Bill::$statues;
 
             $query = Bill::where('type', '=', 'Bill')->where('created_by', '=', \Auth::user()->creatorId());
+            if ($request->boolean('cash') && \Illuminate\Support\Facades\Schema::hasColumn('bills', 'is_cash_purchase')) {
+                $query->where('is_cash_purchase', 1);
+            }
             if(!empty($request->vender))
             {
                 $query->where('vender_id', '=', $request->vender);
@@ -277,6 +280,11 @@ class BillController extends Controller
             $paidNowMsg = null;
             if ($request->boolean('paid_now')) {
                 [$paidNowOk, $paidNowMsg] = $this->payBillNow($bill, $request);
+                // Paid on the spot = Cash Purchase (menu Purchases > Cash Purchase).
+                if ($paidNowOk === true && \Illuminate\Support\Facades\Schema::hasColumn('bills', 'is_cash_purchase')) {
+                    $bill->is_cash_purchase = 1;
+                    $bill->save();
+                }
             }
 
             //For Notification

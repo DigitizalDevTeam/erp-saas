@@ -180,7 +180,7 @@
             <tbody>
             <tr>
                 <td >
-                    <h3 style=" display: inline-block; text-transform: uppercase; font-size: 40px; font-weight: bold; border-top: 5px solid var(--theme-color); padding-top: 5px;">{{__('BILL')}}</h3>
+                    <h3 style=" display: inline-block; text-transform: uppercase; font-size: 40px; font-weight: bold; border-top: 5px solid var(--theme-color); padding-top: 5px;">{{ !empty($bill->is_cash_purchase) ? __('Cash Purchase') : __('BILL') }}</h3>
                         @if($settings['bill_qr_display'] == 'on')
                     <div class="view-qrcode" style="margin-top: 5px; margin-left: 0; margin-right: 0;">
                         {!! DNS2D::getBarcodeHTML(route('bill.link.copy',\Crypt::encrypt($bill->bill_id)), "QRCODE",2,2) !!}

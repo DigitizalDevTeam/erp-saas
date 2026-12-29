@@ -188,7 +188,7 @@
             <tbody>
                 <tr>
                     <td >
-                        <h3 style="text-transform: uppercase; font-size: 40px; font-weight: bold; color: var(--theme-color); margin-bottom: 10px;">{{__('BILL')}}</h3>
+                        <h3 style="text-transform: uppercase; font-size: 40px; font-weight: bold; color: var(--theme-color); margin-bottom: 10px;">{{ !empty($bill->is_cash_purchase) ? __('Cash Purchase') : __('BILL') }}</h3>
                         <table class="no-space" style="width: 70%;">
                             <tbody>
                             <tr>
