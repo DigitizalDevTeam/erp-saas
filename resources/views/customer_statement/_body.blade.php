@@ -36,7 +36,11 @@
                 @elseif ($l['type'] === 'receipt')<span class="badge bg-success">{{ __('Receipt') }}</span>
                 @elseif ($l['type'] === 'credit_note')<span class="badge bg-info">{{ __('Credit Note') }}</span>
                 @else<span class="badge bg-warning text-dark">{{ __('Debit Note') }}</span>@endif
-                {{ $l['number'] }}
+                @if ($l['type'] === 'invoice' && !empty($l['invoice_id']))
+                    <a href="{{ route('invoice.show', \Crypt::encrypt($l['invoice_id'])) }}" target="_blank" class="text-primary fw-semibold">{{ $l['number'] }}</a>
+                @else
+                    {{ $l['number'] }}
+                @endif
             </td>
             <td>{{ $l['detail'] }}</td>
             <td class="text-end">{{ $l['debit'] > 0 ? \Auth::user()->priceFormat($l['debit']) : '' }}</td>
@@ -64,7 +68,7 @@
     <tbody>
     @forelse ($invoices as $inv)
         <tr>
-            <td>{{ $inv['number'] }}</td>
+            <td><a href="{{ route('invoice.show', \Crypt::encrypt($inv['id'])) }}" target="_blank" class="text-primary fw-semibold">{{ $inv['number'] }}</a></td>
             <td>{{ \Auth::user()->dateFormat($inv['date']) }}</td>
             <td>{{ \Auth::user()->dateFormat($inv['due']) }}</td>
             <td class="text-end">{{ \Auth::user()->priceFormat($inv['total']) }}</td>
