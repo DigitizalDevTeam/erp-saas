@@ -10292,5 +10292,14 @@
     "Cash Purchase": "Compra a dinheiro",
     "Cash purchases": "Compras a dinheiro",
     "Save and pay": "Guardar e pagar",
-    "All purchases": "Todas as compras"
+    "All purchases": "Todas as compras",
+    "Reserve": "Reservar",
+    "Reserved table": "Mesa reservada",
+    "Table reserved": "Mesa reservada",
+    "Cancel reservation": "Cancelar reserva",
+    "Guest arrived - open table": "Cliente chegou - abrir mesa",
+    "Reservation (only for Reserve)": "Reserva (só para Reservar)",
+    "Enter the reservation time.": "Indique a hora da reserva.",
+    "Invalid reservation time.": "Hora de reserva inválida.",
+    "This table is in use and cannot be reserved.": "Esta mesa está ocupada e não pode ser reservada."
 }

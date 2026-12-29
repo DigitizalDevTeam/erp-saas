@@ -572,10 +572,45 @@
                     <label class="form-label">{{ __('Customer name') }}</label>
                     <input type="text" id="pos-open-table-customer-name" class="form-control" value="" placeholder="{{ __('pos.optional') }}" maxlength="255">
                 </div>
+                <div class="border-top pt-2" id="pos-open-table-reserve-fields">
+                    <div class="small fw-semibold text-muted mb-2">{{ __('Reservation (only for Reserve)') }}</div>
+                    <div class="row g-2">
+                        <div class="col-5">
+                            <label class="form-label small mb-1" for="pos-open-table-res-time">{{ __('Time') }}</label>
+                            <input type="time" id="pos-open-table-res-time" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-7">
+                            <label class="form-label small mb-1" for="pos-open-table-res-note">{{ __('Note') }}</label>
+                            <input type="text" id="pos-open-table-res-note" class="form-control form-control-sm" maxlength="255" placeholder="{{ __('pos.optional') }}">
+                        </div>
+                    </div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('pos.cancel') }}</button>
+                <button type="button" class="btn btn-outline-secondary" id="pos-open-table-reserve">{{ __('Reserve') }}</button>
                 <button type="button" class="btn btn-primary" id="pos-open-table-confirm">{{ __('pos.open_table') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Reserved table modal: guest arrived / cancel reservation --}}
+<div class="modal fade" id="posReservedTableModal" tabindex="-1" aria-labelledby="posReservedTableModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="posReservedTableModalLabel">{{ __('Reserved table') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="pos-reserved-table-id" value="">
+                <input type="hidden" id="pos-reserved-table-name" value="">
+                <div id="pos-reserved-table-info" class="small"></div>
+            </div>
+            <div class="modal-footer flex-column align-items-stretch gap-2">
+                <button type="button" class="btn btn-primary" id="pos-reserved-arrived">{{ __('Guest arrived - open table') }}</button>
+                <button type="button" class="btn btn-outline-danger" id="pos-reserved-cancel">{{ __('Cancel reservation') }}</button>
             </div>
         </div>
     </div>

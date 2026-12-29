@@ -677,6 +677,7 @@ class PosShiftController extends Controller
         if (! empty($tableIds)) {
             PosTable::whereIn('id', $tableIds)
                 ->where('created_by', (int) $shift->created_by)
+                ->where('status', '!=', PosTable::STATUS_RESERVED)
                 ->update([
                     'status' => PosTable::STATUS_AVAILABLE,
                     'current_guests' => null,

@@ -1287,7 +1287,8 @@ class PosController extends Controller
 
         if (! $hasOpenChecks) {
             app(\App\Services\PosPaymentShiftService::class)->releaseTransferredTable($tableId, $userId);
-            PosTable::where('id', $tableId)->where('created_by', $userId)->update([
+            // A reserved table waits for its guests: never freed here.
+            PosTable::where('id', $tableId)->where('created_by', $userId)->where('status', '!=', PosTable::STATUS_RESERVED)->update([
                 'status' => PosTable::STATUS_AVAILABLE,
                 'current_guests' => 0,
                 'customer_name' => null,
@@ -1484,6 +1485,8 @@ class PosController extends Controller
             'capacity' => $t->capacity,
             'current_guests' => $t->current_guests,
             'customer_name' => $t->customer_name,
+            'reserved_time' => $t->reserved_time ?? null,
+            'reservation_note' => $t->reservation_note ?? null,
             'client_name' => (! $isAvailable && ! empty($t->customer_id)) ? $this->restaurantTableClientName((int) $t->customer_id) : '',
             'waiter_user_id' => $showWaiter && $t->waiter_user_id ? (int) $t->waiter_user_id : null,
             'waiter_name' => $showWaiter ? $this->restaurantTableWaiterLabel($t) : null,

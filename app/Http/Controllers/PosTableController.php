@@ -181,6 +181,16 @@ class PosTableController extends Controller
             return $shift;
         }
         $oldStatus = $table->status;
+        // Same-day reservation: only a free table can be reserved; time HH:MM.
+        $reservedTime = trim((string) $request->input('reserved_time', ''));
+        if ($status === PosTable::STATUS_RESERVED) {
+            if ($oldStatus === PosTable::STATUS_OCCUPIED) {
+                return response()->json(['error' => __('This table is in use and cannot be reserved.')], 422);
+            }
+            if ($reservedTime !== '' && ! preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $reservedTime)) {
+                return response()->json(['error' => __('Invalid reservation time.')], 422);
+            }
+        }
         if ($status === PosTable::STATUS_AVAILABLE && $oldStatus !== PosTable::STATUS_AVAILABLE
             && ($blocked = $this->tableReleaseBlockedReason($table))) {
             return response()->json(['error' => $blocked], 422);
@@ -189,6 +199,16 @@ class PosTableController extends Controller
             $this->cancelEmptyOpenOrders($table);
         }
         $table->status = $status;
+        if (\Illuminate\Support\Facades\Schema::hasColumn('pos_tables', 'reserved_time')) {
+            if ($status === PosTable::STATUS_RESERVED) {
+                $table->reserved_time = $reservedTime !== '' ? $reservedTime : null;
+                $note = trim((string) $request->input('reservation_note', ''));
+                $table->reservation_note = $note !== '' ? mb_substr($note, 0, 255) : null;
+            } else {
+                $table->reserved_time = null;
+                $table->reservation_note = null;
+            }
+        }
         if ($request->has('guests_count')) {
             $guests = $request->input('guests_count');
             $table->current_guests = ($guests !== null && $guests !== '') ? (int) $guests : null;
@@ -230,7 +250,7 @@ class PosTableController extends Controller
         } elseif ($status === PosTable::STATUS_AVAILABLE) {
             PosAuditLogService::log(PosAuditLog::ACTION_CLOSE_TABLE, 'pos_table', (int) $table->id, __('Table closed'), $audit);
         } elseif ($status === PosTable::STATUS_RESERVED) {
-            PosAuditLogService::log(PosAuditLog::ACTION_OPEN_TABLE, 'pos_table', (int) $table->id, __('Table opened'), $audit + ['guests' => $table->current_guests, 'waiter_user_id' => $table->waiter_user_id]);
+            PosAuditLogService::log(PosAuditLog::ACTION_OPEN_TABLE, 'pos_table', (int) $table->id, __('Table reserved'), $audit + ['guests' => $table->current_guests, 'waiter_user_id' => $table->waiter_user_id]);
         }
         $table->loadMissing('waiterUser');
         return response()->json([

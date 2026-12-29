@@ -1752,7 +1752,7 @@
                 var waiterNameAttr = showWaiter ? posEscapeHtml(t.waiter_name || '') : '';
                 return {
                     statusClass: statusClass,
-                    attrs: 'data-id="' + t.id + '" data-name="' + posEscapeHtml(t.name || '') + '" data-status="' + (t.status || '') + '" data-waiter-id="' + waiterIdAttr + '" data-waiter-name="' + waiterNameAttr + '" data-customer-name="' + posEscapeHtml(t.customer_name || '') + '"'
+                    attrs: 'data-id="' + t.id + '" data-name="' + posEscapeHtml(t.name || '') + '" data-status="' + (t.status || '') + '" data-waiter-id="' + waiterIdAttr + '" data-waiter-name="' + waiterNameAttr + '" data-customer-name="' + posEscapeHtml(t.customer_name || '') + '" data-reserved-time="' + posEscapeHtml(t.reserved_time || '') + '" data-reservation-note="' + posEscapeHtml(t.reservation_note || '') + '" data-guests="' + (t.current_guests != null ? posEscapeHtml(String(t.current_guests)) : '') + '"'
                 };
             }
             function renderRestaurantTableButton(t) {
@@ -1764,6 +1764,7 @@
                 var waiter = showWaiter ? posEscapeHtml(t.waiter_name) : '—';
                 var guestsVal = (t.current_guests != null && t.current_guests !== '') ? String(t.current_guests) : '—';
                 var amount = (t.cart_total_formatted && String(t.cart_total_formatted).trim()) ? posEscapeHtml(t.cart_total_formatted) : '—';
+                if (t.status === 'reserved' && t.reserved_time) { name += ' · ' + posEscapeHtml(t.reserved_time); }
                 return '<button type="button" class="btn ' + btn.statusClass + ' btn-sm pos-table-btn pos-table-card" ' + btn.attrs + '>' +
                     '<span class="pos-table-card__name">' + name + '</span>' +
                     '<span class="pos-table-card__row"><span class="pos-table-card__label">{{ __("pos.guest_name") }}</span><span class="pos-table-card__value">' + customer + '</span></span>' +
@@ -1844,6 +1845,10 @@
                         var inUse = t.status !== 'available';
                         var showWaiterTip = inUse && !!t.has_sent_to_production && t.waiter_name && String(t.waiter_name).trim();
                         var tipParts = [];
+                        if (t.status === 'reserved') {
+                            tipParts.push('{{ __("Reserved") }}' + (t.reserved_time ? ' ' + t.reserved_time : ''));
+                            if (t.reservation_note) { tipParts.push(t.reservation_note); }
+                        }
                         if (inUse) {
                             if (t.customer_name && String(t.customer_name).trim()) { tipParts.push('{{ __("pos.guest_name") }}: ' + t.customer_name); }
                             if (showWaiterTip) { tipParts.push('{{ __("pos.waiter_user") }}: ' + t.waiter_name); }
@@ -1852,7 +1857,10 @@
                         }
                         var titleAttr = tipParts.length ? (' title="' + posEscapeHtml(tipParts.join(' · ')) + '"') : '';
                         var metaHtml = '';
-                        if (inUse && w >= 110 && h >= 70) {
+                        if (t.status === 'reserved') {
+                            var resLine = (t.reserved_time || '') + ((w >= 110 && t.customer_name) ? ' ' + t.customer_name : '');
+                            if (resLine.trim()) { metaHtml += '<span class="pos-floor-meta">' + posEscapeHtml(resLine.trim()) + '</span>'; }
+                        } else if (inUse && w >= 110 && h >= 70) {
                             if (t.cart_total_formatted && String(t.cart_total_formatted).trim()) {
                                 metaHtml += '<span class="pos-floor-meta">' + posEscapeHtml(t.cart_total_formatted) + '</span>';
                             }
@@ -2180,6 +2188,23 @@
                     $('#pos-close-table-btn').addClass('d-none').data('table-id', '');
                     return;
                 }
+                if (status === 'reserved') {
+                    var rTime = $(this).attr('data-reserved-time') || '';
+                    var rNote = $(this).attr('data-reservation-note') || '';
+                    var rCust = $(this).attr('data-customer-name') || '';
+                    var rGuests = $(this).attr('data-guests') || '';
+                    $('#pos-reserved-table-id').val(id);
+                    $('#pos-reserved-table-name').val(name || ('Table ' + id));
+                    $('#pos-reserved-table-id').data('customer', rCust).data('guests', rGuests);
+                    var info = '<div class="fw-semibold mb-1">' + posEscapeHtml(name || ('Table ' + id)) + '</div>';
+                    if (rTime) info += '<div>{{ __("Time") }}: <strong>' + posEscapeHtml(rTime) + '</strong></div>';
+                    if (rCust) info += '<div>{{ __("Customer name") }}: ' + posEscapeHtml(rCust) + '</div>';
+                    if (rGuests && rGuests !== '0') info += '<div>{{ __("pos.guests_count") }}: ' + posEscapeHtml(rGuests) + '</div>';
+                    if (rNote) info += '<div class="text-muted">' + posEscapeHtml(rNote) + '</div>';
+                    $('#pos-reserved-table-info').html(info);
+                    $('#posReservedTableModal').modal('show');
+                    return;
+                }
                 selectRestaurantTable(id, name, status, {
                     waiter_user_id: $(this).attr('data-waiter-id') || '',
                     waiter_name: $(this).attr('data-waiter-name') || '',
@@ -2214,6 +2239,81 @@
                             waiter_name: (res && res.waiter_name) ? res.waiter_name : waiterName,
                             customer_name: customerName || ''
                         });
+                        var branchId = $('#pos-restaurant-branch').val();
+                        if (branchId) loadRestaurantTables(branchId);
+                    },
+                    error: function (xhr) {
+                        var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : '{{ __("pos.error") }}';
+                        show_toastr('{{ __("Error") }}', msg, 'error');
+                    }
+                });
+            });
+            // Same-day reservation (29 Dec): Reserve from the open-table popup,
+            // then "Guest arrived" opens it or "Cancel reservation" frees it.
+            $(document).on('click', '#pos-open-table-reserve', function () {
+                var id = $('#pos-open-table-id').val();
+                var shiftId = $('#pos_shift_id_hidden').val();
+                if (!shiftId) {
+                    show_toastr('{{ __("Error") }}', '{{ __("pos.open_shift_required_to_open_table") }}', 'error');
+                    return;
+                }
+                var resTime = $('#pos-open-table-res-time').val() || '';
+                if (!resTime) {
+                    show_toastr('{{ __("Error") }}', '{{ __("Enter the reservation time.") }}', 'error');
+                    $('#pos-open-table-res-time').trigger('focus');
+                    return;
+                }
+                var guests = $('#pos-open-table-guests').val();
+                var data = { status: 'reserved', shift_id: shiftId, reserved_time: resTime, reservation_note: $('#pos-open-table-res-note').val() || '', customer_name: ($('#pos-open-table-customer-name').val() || '').trim(), waiter_user_id: '', _token: $('meta[name="csrf-token"]').attr('content') };
+                if (guests !== '' && guests !== null) data.guests_count = parseInt(guests, 10) || 0;
+                $.ajax({
+                    url: posTableUpdateStatusUrl + '/' + id + '/status',
+                    method: 'PATCH',
+                    data: data,
+                    success: function () {
+                        $('#posOpenTableModal').modal('hide');
+                        show_toastr('{{ __("Success") }}', '{{ __("Table reserved") }}', 'success');
+                        var branchId = $('#pos-restaurant-branch').val();
+                        if (branchId) loadRestaurantTables(branchId);
+                    },
+                    error: function (xhr) {
+                        var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : '{{ __("pos.error") }}';
+                        show_toastr('{{ __("Error") }}', msg, 'error');
+                    }
+                });
+            });
+            $('#posOpenTableModal').on('show.bs.modal', function () {
+                $('#pos-open-table-res-time').val('');
+                $('#pos-open-table-res-note').val('');
+            });
+            $(document).on('click', '#pos-reserved-arrived', function () {
+                var $idEl = $('#pos-reserved-table-id');
+                var id = $idEl.val();
+                $('#posReservedTableModal').modal('hide');
+                $('#pos-open-table-id').val(id);
+                $('#pos-open-table-name').val($('#pos-reserved-table-name').val());
+                $('#pos-open-table-guests').val($idEl.data('guests') || '');
+                $('#pos-open-table-customer-name').val($idEl.data('customer') || '');
+                if ($('#pos-open-table-waiter').length) {
+                    $('#pos-open-table-waiter').val(posDefaultWaiterUserId || $('#pos-open-table-waiter option:first').val());
+                }
+                $('#pos-close-table-btn').addClass('d-none').data('table-id', '');
+                $('#posOpenTableModal').modal('show');
+            });
+            $(document).on('click', '#pos-reserved-cancel', function () {
+                var id = $('#pos-reserved-table-id').val();
+                var shiftId = $('#pos_shift_id_hidden').val();
+                if (!shiftId) {
+                    show_toastr('{{ __("Error") }}', '{{ __("pos.open_shift_required_to_open_table") }}', 'error');
+                    return;
+                }
+                if (!confirm('{{ __("Cancel reservation") }}?')) return;
+                $.ajax({
+                    url: posTableUpdateStatusUrl + '/' + id + '/status',
+                    method: 'PATCH',
+                    data: { status: 'available', shift_id: shiftId, _token: $('meta[name="csrf-token"]').attr('content') },
+                    success: function () {
+                        $('#posReservedTableModal').modal('hide');
                         var branchId = $('#pos-restaurant-branch').val();
                         if (branchId) loadRestaurantTables(branchId);
                     },
