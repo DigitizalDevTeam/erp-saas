@@ -6524,7 +6524,8 @@ class PosController extends Controller
         $posIdRaw = $pos->id;
         $receiptLinkUrl = URL::signedRoute('pos.receipt.link', ['id' => Crypt::encrypt($pos->id)]);
         $printSource = 'retail';
-        $receiptUser = $user;
+        // Same as the printed receipt: the waiter is the order's user, not the company login.
+        $receiptUser = ($pos->pos_user_id ? User::find((int) $pos->pos_user_id) : null) ?: $user;
         return view(Utility::posReceiptViewName($settings ?? null), compact('details', 'sales', 'customer', 'productServices', 'barcode', 'posPayments', 'vatBreakdown', 'bankAccounts', 'segundaVia', 'posIdRaw', 'receiptLinkUrl', 'settings', 'printSource', 'receiptUser', 'pos'))->with('standalone', true);
     }
 
