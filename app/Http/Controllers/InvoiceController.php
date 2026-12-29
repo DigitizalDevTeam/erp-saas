@@ -1016,7 +1016,7 @@ class InvoiceController extends Controller
             $customer = Customer::where('id', $invoice->customer_id)->first();
 
             $payment = new InvoicePayment();
-            $payment->name = $customer['name'];
+            $payment->name = $customer ? $customer->name : __('Walk-in Customer');
             $payment->date = \Auth::user()->dateFormat($request->date);
             $payment->amount = \Auth::user()->priceFormat($request->amount);
             $payment->invoice = 'invoice ' . \Auth::user()->invoiceNumberFormat($invoice->invoice_id);
@@ -1045,14 +1045,15 @@ class InvoiceController extends Controller
 
             $invoice_payment_method = InvoicePayment::where('invoice_id', $invoice->id)->orderBy('id', 'desc')->first();
             $invoicePaymentArr = [
-                'invoice_payment_name' => $customer->name,
+                'invoice_payment_name' => $payment->name,
                 'invoice_payment_amount' => $payment->amount,
                 'invoice_payment_date' => $payment->date,
                 'payment_dueAmount' => $payment->dueAmount,
                 'invoice_number' => \Auth::user()->priceFormat($invoice->getDue()),
                 'invoice_payment_method' => $invoice_payment_method->payment_type,
             ];
-            $resp = SalesPurchaseNotifier::customerInvoicePayment($customer, $invoicePaymentArr);
+            // Walk-in invoice (no customer): nobody to notify.
+            $resp = $customer ? SalesPurchaseNotifier::customerInvoicePayment($customer, $invoicePaymentArr) : null;
 
             //webhook
             $module = 'New Invoice Payment';

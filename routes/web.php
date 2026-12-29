@@ -1184,6 +1184,8 @@ Route::group(['middleware' => ['verified']], function () {
             // Client point 5: POS credit sales saved on walk-in, to assign to the right client.
             Route::get('walk-in-credits', [\App\Http\Controllers\WalkInCreditController::class, 'index'])->name('walk-in-credits.index');
             Route::post('walk-in-credits/{pos}/assign', [\App\Http\Controllers\WalkInCreditController::class, 'assign'])->name('walk-in-credits.assign');
+            // Walk-in credit sales already paid: receive the payment and clear the bill.
+            Route::post('walk-in-credits/receive', [\App\Http\Controllers\WalkInCreditController::class, 'receive'])->name('walk-in-credits.receive');
             Route::resource('invoice', InvoiceController::class);
             Route::get('invoice/create/{cid}', [InvoiceController::class, 'create'])->name('invoice.create');
 

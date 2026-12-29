@@ -10307,5 +10307,14 @@
     "A new version of the POS is ready.": "Há uma nova versão do POS.",
     "Finish what you are doing, then refresh.": "Termine o que está a fazer e depois atualize.",
     "Refresh now": "Atualizar agora",
-    "Later": "Mais tarde"
+    "Later": "Mais tarde",
+    "If the sale was already paid, use Receive: the payment is recorded and the bill is cleared.": "Se a venda já foi paga, use Receber: o pagamento é registado e a conta fica liquidada.",
+    "Receive selected (in full)": "Receber selecionadas (total)",
+    "Receive": "Receber",
+    "Less than the amount due = part payment; the rest stays due.": "Menos que o valor em dívida = pagamento parcial; o resto continua em dívida.",
+    "Date paid": "Data do pagamento",
+    "Receive and clear": "Receber e liquidar",
+    "Walk-in credit paid": "Crédito de cliente balcão pago",
+    "Nothing to receive.": "Nada a receber.",
+    "Payment received for :n sale(s), total :total.": "Pagamento recebido de :n venda(s), total :total."
 }
