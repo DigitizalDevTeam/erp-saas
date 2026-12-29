@@ -1222,6 +1222,14 @@ class PosPrinterAgentService
         if ($pos->posUser) {
             $operator = str_replace(" → ", " > ", $pos->waiterDisplayName($operator)); // printers: plain >
         }
+        // Danilo (29 Dec): waiter and the one who took the payment can differ.
+        $operatorLabel = __('Operator');
+        $receivedBy = (int) ($pos->posPayments->first()->received_by ?? 0);
+        $cashier = $receivedBy > 0 ? (string) (User::where('id', $receivedBy)->value('name') ?? '') : '';
+        if ($cashier !== '' && $pos->posUser && $cashier !== (string) $pos->posUser->name) {
+            $operator .= ' / '.$cashier;
+            $operatorLabel = __('Waiter').' / '.__('Cashier');
+        }
 
         $companyAddressParts = array_filter([
             $settings['company_address'] ?? null,
@@ -1354,7 +1362,7 @@ class PosPrinterAgentService
                 'payment' => __('Payment Method'),
                 'notes' => __('Notes'),
                 'reference' => __('Reference'),
-                'operator' => __('Operator'),
+                'operator' => $operatorLabel,
                 'branch' => __('Branch'),
                 'note' => __('Note'),
                 'due_amount' => __('Due Amount'),
