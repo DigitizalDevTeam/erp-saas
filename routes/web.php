@@ -2544,6 +2544,7 @@ Route::group(['middleware' => ['verified']], function () {
     Route::get('pos/add-opening-balance', [PosController::class, 'add_opening_balance'])->name('pos.add_opening_balance')->middleware(['auth', 'XSS']);
     Route::post('pos/save-opening-balance', [PosController::class, 'save_opening_balance'])->name('pos.save_opening_balance')->middleware(['auth', 'XSS']);
     Route::get('pos/add-closing-balance', [PosController::class, 'add_closing_balance'])->name('pos.add_closing_balance')->middleware(['auth', 'XSS']);
+    Route::get('pos/app-version', [PosController::class, 'appVersion'])->name('pos.app-version')->middleware(['auth']);
     Route::post('pos/save-closing-balance', [PosController::class, 'save_closing_balance'])->name('pos.save_closing_balance')->middleware(['auth', 'XSS']);
 
 

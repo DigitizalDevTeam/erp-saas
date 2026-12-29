@@ -6535,6 +6535,41 @@ class PosController extends Controller
     }
 
     
+    /**
+     * Version of the POS screen (29 Dec): the newest change time of the
+     * files that make the POS page. Open POS screens compare it with the
+     * one they were loaded with and offer a refresh after an update.
+     */
+    public static function posAppVersion(): string
+    {
+        static $version = null;
+        if ($version !== null) {
+            return $version;
+        }
+        $files = array_merge(
+            glob(resource_path('views/pos/*.blade.php')) ?: [],
+            glob(resource_path('views/pos/partials/*.blade.php')) ?: [],
+            glob(resource_path('views/pos_shift/partials/*.blade.php')) ?: [],
+            glob(public_path('js/pos*.js')) ?: [],
+            [public_path('sw-pos.js')]
+        );
+        $latest = 0;
+        foreach ($files as $file) {
+            $mtime = @filemtime($file);
+            if ($mtime && $mtime > $latest) {
+                $latest = $mtime;
+            }
+        }
+
+        return $version = (string) $latest;
+    }
+
+    public function appVersion()
+    {
+        return response()->json(['v' => self::posAppVersion()])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+    }
+
     public function add_closing_balance()
     {
         $userId = PosActorService::posActorId();

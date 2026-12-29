@@ -10303,5 +10303,9 @@
     "Invalid reservation time.": "Hora de reserva inválida.",
     "This table is in use and cannot be reserved.": "Esta mesa está ocupada e não pode ser reservada.",
     "Categories on the report (products sold and minimum stock)": "Categorias no relatório (produtos vendidos e stock mínimo)",
-    "Untick what you do not need on this report. None ticked = no product lists. Totals are always complete.": "Desmarque o que não precisa neste relatório. Nenhuma marcada = sem listas de produtos. Os totais ficam sempre completos."
+    "Untick what you do not need on this report. None ticked = no product lists. Totals are always complete.": "Desmarque o que não precisa neste relatório. Nenhuma marcada = sem listas de produtos. Os totais ficam sempre completos.",
+    "A new version of the POS is ready.": "Há uma nova versão do POS.",
+    "Finish what you are doing, then refresh.": "Termine o que está a fazer e depois atualize.",
+    "Refresh now": "Atualizar agora",
+    "Later": "Mais tarde"
 }
