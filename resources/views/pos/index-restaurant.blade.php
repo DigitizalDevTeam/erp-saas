@@ -5619,7 +5619,9 @@
                         pos_id: posId,
                         pos_table_id: $('#pos_table_id_hidden').val() || $('#pos_restaurant_table_id').val() || '',
                         pos_shift_id: $('#pos_shift_id_hidden').val() || '',
-                        pos_order_type: $('#pos-restaurant-order-type').val() || $('#pos_order_type_hidden').val() || ''
+                        pos_order_type: $('#pos-restaurant-order-type').val() || $('#pos_order_type_hidden').val() || '',
+                        // Unpaid bill (Extrato): the discount typed on the POS screen.
+                        discount: $('#discount_hidden_restaurant').val() || ''
                     }
                 }).done(function (res) {
                     if (res && res.success) {

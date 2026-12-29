@@ -107,6 +107,20 @@
     <div class="c">{{ __('Manager Signature') }}</div>
     <div class="c" style="margin-top:10px;">*** {{ __('END OF REPORT') }} ***</div>
 </div>
-<script>window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 250); });</script>
+<script>
+// One piece of paper: set the page as long as the report ("80mm auto" is not valid CSS, so the printer
+// got its standard page and cut the report at each page end).
+window.addEventListener('load', function () {
+    setTimeout(function () {
+        try {
+            var mm = Math.ceil(document.documentElement.scrollHeight * 25.4 / 96) + 12;
+            var st = document.createElement('style');
+            st.textContent = '@page { size: 80mm ' + mm + 'mm; margin: 2mm; }';
+            document.head.appendChild(st);
+        } catch (e) {}
+        window.print();
+    }, 250);
+});
+</script>
 </body>
 </html>
