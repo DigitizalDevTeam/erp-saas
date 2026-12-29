@@ -406,7 +406,7 @@
                                                         </td>
                                                         <td class="font-style">{!! !empty($iteam->identifiers) ? nl2br(e($iteam->identifiers)) : '—' !!}</td>
                                                         <td class="text-end">
-                                                            {{ Utility::priceFormat($settings, $iteam->price * $iteam->quantity - $iteam->discount + $totalTaxPrice) }}
+                                                            {{ Utility::priceFormat($settings, $iteam->price * $iteam->quantity - $iteam->discount + \App\Models\Utility::taxRate(\App\Models\Utility::totalTaxRate((string) $iteam->tax), $iteam->price, $iteam->quantity, $iteam->discount)) }}
                                                         </td>
                                                     </tr>
                                                 @endforeach

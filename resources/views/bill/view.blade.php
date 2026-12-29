@@ -416,7 +416,7 @@
                                                         <td>{{ !empty($item->description) ? $item->description : '-' }}</td>
 
                                                         <td class="text-end">
-                                                            {{ \Auth::user()->priceFormat($item->price * $item->quantity - $item->discount + $totalTaxPrice) }}
+                                                            {{ \Auth::user()->priceFormat($item->price * $item->quantity - $item->discount + \App\Models\Utility::taxRate(\App\Models\Utility::totalTaxRate((string) $item->tax), $item->price, $item->quantity, $item->discount)) }}
                                                         </td>
                                                         <td></td>
                                                     </tr>
