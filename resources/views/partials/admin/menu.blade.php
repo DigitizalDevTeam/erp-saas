@@ -1251,6 +1251,11 @@
                                                     <a class="dash-link"
                                                     href="{{ route('bill.index') }}">{{ __('Purchase Invoice') }}</a>
                                                 </li>
+                                                @can('create bill')
+                                                <li class="dash-item {{ Request::route()->getName() == 'bill.create' && request()->boolean('cash') ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('bill.create', ['cash' => 1]) }}">{{ __('Cash Purchase') }}</a>
+                                                </li>
+                                                @endcan
                                                 <li class="dash-item {{ str_starts_with(optional(Request::route())->getName() ?? '', 'supplier-statement') ? ' active' : '' }}">
                                                     <a class="dash-link" href="{{ route('supplier-statement.index') }}">{{ __('Supplier statement') }}</a>
                                                 </li>

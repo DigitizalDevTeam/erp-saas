@@ -706,7 +706,7 @@
                                                     <td>{{ !empty($iteam->description) ? $iteam->description : '-' }}</td>
                                                     <td class="font-style">{!! !empty($iteam->identifiers) ? nl2br(e($iteam->identifiers)) : '—' !!}</td>
                                                     <td class="text-end">
-                                                        {{ \Auth::user()->priceFormat($iteam->price * $iteam->quantity - $iteam->discount + $totalTaxPrice) }}
+                                                        {{ \Auth::user()->priceFormat($iteam->price * $iteam->quantity - $iteam->discount + \App\Models\Utility::taxRate(\App\Models\Utility::totalTaxRate((string) $iteam->tax), $iteam->price, $iteam->quantity, $iteam->discount)) }}
                                                     </td>
                                                 </tr>
                                             @endforeach

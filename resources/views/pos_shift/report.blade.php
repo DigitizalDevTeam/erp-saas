@@ -168,6 +168,9 @@
             @endif
 
             <h6 class="border-bottom pb-2 mb-2 mt-4">{{ __('Products sold (Qty Summary)') }}</h6>
+            @if(isset($reportCategoryNames))
+                <p class="text-muted small mb-2">{{ __('Categories') }}: <strong>{{ count($reportCategoryNames) > 0 ? implode(', ', $reportCategoryNames) : __('None') }}</strong></p>
+            @endif
             <div class="table-responsive">
                 <table class="table table-sm table-bordered">
                     <thead>

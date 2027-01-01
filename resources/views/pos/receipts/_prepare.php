@@ -137,6 +137,18 @@ if (! empty($posPayments)) {
     }
 }
 $operatorName = $receiptUser->name ?? (\Illuminate\Support\Facades\Auth::user()->name ?? '—');
+// Danilo (29 Dec): the order's waiter and the one who took the payment
+// (shift owner) can differ; print both so the receipt matches the shift.
+$cashierName = '';
+foreach (($posPayments ?? []) as $pmt) {
+    $rid = (int) data_get($pmt, 'received_by', 0);
+    if ($rid > 0) {
+        $cashierName = (string) (\App\Models\User::where('id', $rid)->value('name') ?? '');
+        break;
+    }
+}
+$showCashier = $cashierName !== '' && $cashierName !== (string) ($receiptUser->name ?? '');
+$operatorLabel = $showCashier ? __('Waiter') : __('Operator');
 $branchName = $details['branch']['name'] ?? ($details['warehouse']['name'] ?? '—');
 $docNumber = $details['pos_id'] ?? '—';
 if (! empty($isBillDocument)) {

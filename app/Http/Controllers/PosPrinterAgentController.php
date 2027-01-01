@@ -408,7 +408,9 @@ class PosPrinterAgentController extends Controller
         }
 
         try {
-            $job = PosPrinterAgentService::enqueueReceiptForPosIfEnabled($pos, $user);
+            // Unpaid bill: show the discount typed on the POS screen (paid receipts use the saved payment discount).
+            $screenDiscount = max(0.0, (float) str_replace(',', '.', (string) $request->input('discount', '0')));
+            $job = PosPrinterAgentService::enqueueReceiptForPosIfEnabled($pos, $user, $screenDiscount);
         } catch (\Throwable $e) {
             \Log::warning('POS agent receipt enqueue failed: ' . $e->getMessage());
 

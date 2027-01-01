@@ -87,6 +87,43 @@
             <div class="form-text">{{ __('Only the selected warehouses will show in this shift report.') }}</div>
         </div>
     @endif
+    @if(count($reportCategories ?? []) > 0)
+        @php
+            $catChecked = old('report_category_ids_present') ? array_map('intval', (array) old('report_category_ids', [])) : null;
+        @endphp
+        <div class="form-group mb-2 shift-report-categories">
+            <input type="hidden" name="report_category_ids_present" value="1">
+            <label class="form-label d-flex justify-content-between align-items-center mb-1">
+                <span>{{ __('Categories on the report (products sold and minimum stock)') }}</span>
+                <span class="small"><a href="#" class="shift-cat-all">{{ __('All') }}</a> · <a href="#" class="shift-cat-none">{{ __('None') }}</a></span>
+            </label>
+            <div class="border rounded p-2" style="max-height:180px;overflow-y:auto">
+                <div class="row g-0">
+                    @foreach($reportCategories as $reportCategory)
+                        <div class="col-6">
+                            <div class="form-check">
+                                <input type="checkbox" name="report_category_ids[]" value="{{ $reportCategory->id }}" id="report-category-{{ $reportCategory->id }}" class="form-check-input" {{ $catChecked === null || in_array((int) $reportCategory->id, $catChecked, true) ? 'checked' : '' }}>
+                                <label class="form-check-label small" for="report-category-{{ $reportCategory->id }}">{{ $reportCategory->name }}</label>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+            <div class="form-text">{{ __('Untick what you do not need on this report. None ticked = no product lists. Totals are always complete.') }}</div>
+        </div>
+        <script>
+            if (!window.__shiftCatToggle) {
+                window.__shiftCatToggle = true;
+                document.addEventListener('click', function (e) {
+                    var a = e.target.closest ? e.target.closest('.shift-cat-all, .shift-cat-none') : null;
+                    if (!a) { return; }
+                    e.preventDefault();
+                    var on = a.classList.contains('shift-cat-all');
+                    a.closest('.shift-report-categories').querySelectorAll('input[name="report_category_ids[]"]').forEach(function (c) { c.checked = on; });
+                });
+            }
+        </script>
+    @endif
     @unless($hidePrint ?? false)
     <button type="button" class="btn btn-outline-primary btn-sm shift-close-print">
         <i class="ti ti-printer"></i> {{ __('Print') }}

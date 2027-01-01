@@ -476,6 +476,7 @@ class PosShiftReportService
                 'product_services.sale_price',
                 \DB::raw('COALESCE(product_warehouse_stock_alerts.low_stock_threshold, product_services.low_stock_threshold) as low_stock_threshold'),
                 'product_service_categories.name as category_name',
+                'product_services.category_id',
             ])
             ->orderBy('warehouses.name')
             ->orderBy('warehouse_products.quantity')
@@ -757,6 +758,61 @@ class PosShiftReportService
     }
 
     /**
+     * Product categories offered on the shift close form (Point 26, 29 Dec).
+     */
+    public function reportCategoryOptions(int $creatorId): Collection
+    {
+        return \App\Models\ProductServiceCategory::where('created_by', $creatorId)
+            ->where('type', 'product & service')
+            ->orderBy('name')
+            ->get(['id', 'name']);
+    }
+
+    /**
+     * Categories ticked at shift close. Null = no filter (field absent, or
+     * every category ticked, so new categories are never left out); an
+     * empty array = nothing ticked, the report shows no product lists.
+     *
+     * @return int[]|null
+     */
+    public function normalizeReportCategoryIds($input, int $creatorId): ?array
+    {
+        if ($input === null) {
+            return null;
+        }
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', is_array($input) ? $input : [$input]),
+            fn ($id) => $id > 0
+        )));
+        $all = $this->reportCategoryOptions($creatorId)->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $valid = array_values(array_intersect($ids, $all));
+        sort($valid);
+        if ($all !== [] && count($valid) === count($all)) {
+            return null;
+        }
+
+        return $valid;
+    }
+
+    /**
+     * @param  int[]  $ids
+     * @return string[]
+     */
+    public function reportCategoryNames(array $ids, int $creatorId): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return \App\Models\ProductServiceCategory::where('created_by', $creatorId)
+            ->whereIn('id', $ids)
+            ->orderBy('name')
+            ->pluck('name')
+            ->map(fn ($name) => (string) $name)
+            ->all();
+    }
+
+    /**
      * Everything the shift report screen, print and email show for one
      * shift: the metrics plus the Minimum Stock Alert rows. Warehouses
      * picked when the shift was closed win; otherwise the branch default
@@ -775,6 +831,18 @@ class PosShiftReportService
         }
         $metrics['minimumStockRows'] = $minimumStock['rows'];
         $metrics['minimumStockThreshold'] = $minimumStock['globalThreshold'];
+        // Categories ticked at shift close: only those on the product
+        // lists (products sold and minimum stock). Totals stay complete.
+        $categoryIds = $shift->report_category_ids;
+        if (is_array($categoryIds)) {
+            $metrics['productQtySummary'] = collect($metrics['productQtySummary'] ?? [])
+                ->filter(fn ($row) => $row->product && in_array((int) $row->product->category_id, $categoryIds, true))
+                ->values();
+            $metrics['minimumStockRows'] = collect($metrics['minimumStockRows'])
+                ->filter(fn ($row) => in_array((int) ($row->category_id ?? 0), $categoryIds, true))
+                ->values();
+            $metrics['reportCategoryNames'] = $this->reportCategoryNames($categoryIds, $creatorId);
+        }
         $metrics['pos_shift'] = $shift;
 
         return $metrics;

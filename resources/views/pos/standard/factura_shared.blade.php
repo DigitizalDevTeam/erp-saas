@@ -110,7 +110,10 @@
         <div class="card">
             <div class="card-title">{{ __('Document details') }}</div>
             <div class="line"><span>{{ __('Reference') }}</span><span>{{ $docNumber }}</span></div>
-            <div class="line"><span>{{ __('Operator') }}</span><span>{{ $operatorName }}</span></div>
+            <div class="line"><span>{{ $operatorLabel }}</span><span>{{ $operatorName }}</span></div>
+            @if ($showCashier)
+            <div class="line"><span>{{ __('Cashier') }}</span><span>{{ $cashierName }}</span></div>
+            @endif
             <div class="line"><span>{{ __('Payment Method') }}</span><span class="text-capitalize">{{ $paymentMethodLabel }}</span></div>
             @if(!empty($paymentNotes))
                 <div class="line"><span>{{ __('Notes') }}</span><span>{{ $paymentNotes }}</span></div>
@@ -209,8 +212,8 @@
             <div class="value">{{ $paymentRefLabel }}</div>
         </div>
         <div>
-            <div class="label">{{ __('Operator') }} / {{ __('Branch') }}</div>
-            <div class="value">{{ $operatorName }} / {{ $branchName }}</div>
+            <div class="label">{{ $operatorLabel }}{{ $showCashier ? ' / '.__('Cashier') : '' }} / {{ __('Branch') }}</div>
+            <div class="value">{{ $operatorName }}{{ $showCashier ? ' / '.$cashierName : '' }} / {{ $branchName }}</div>
         </div>
     </section>
 

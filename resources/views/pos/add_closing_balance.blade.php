@@ -11,6 +11,7 @@
             'amountField' => 'amount',
             'hidePrint' => true,
             'reportWarehouses' => $reportWarehouses ?? [],
+            'reportCategories' => $reportCategories ?? [],
         ])
     @endif
     <div class="form-group mt-3 mb-0">

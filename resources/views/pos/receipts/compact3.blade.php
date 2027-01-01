@@ -280,7 +280,10 @@
             <div class="mz-kv"><span>{{ __('Notes') }}:</span><span>{{ $paymentNotes }}</span></div>
             @endif
             <div class="mz-kv"><span>{{ __('Reference') }}:</span><span>{{ $paymentRefLabel }}</span></div>
-            <div class="mz-kv"><span>{{ __('Operator') }}:</span><span>{{ $operatorName }}</span></div>
+            <div class="mz-kv"><span>{{ $operatorLabel }}:</span><span>{{ $operatorName }}</span></div>
+            @if ($showCashier)
+            <div class="mz-kv"><span>{{ __('Cashier') }}:</span><span>{{ $cashierName }}</span></div>
+            @endif
             <div class="mz-kv"><span>{{ __('Branch') }}:</span><span>{{ $branchName }}</span></div>
 
             @if($hasCreditPayment)

@@ -428,7 +428,7 @@
                             </td>
                             <td class="invoice-title">
                                 <div class="invoice-title-box">
-                                    <span class="title">{{ __('Bill') }}</span>
+                                    <span class="title">{{ !empty($bill->is_cash_purchase) ? __('Cash Purchase') : __('Bill') }}</span>
                                     <span class="inv-no">{{ __('No.') ?: 'No.' }} {{ Utility::billNumberFormat($settings, $bill->bill_id) }}</span>
                                 </div>
                             </td>

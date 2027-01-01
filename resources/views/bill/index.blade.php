@@ -25,6 +25,11 @@
 
 @section('action-btn')
     <div class="float-end d-flex">
+        @if (request()->boolean('cash'))
+            <a href="{{ route('bill.index') }}" class="btn btn-sm btn-outline-secondary me-2">{{ __('All purchases') }}</a>
+        @else
+            <a href="{{ route('bill.index', ['cash' => 1]) }}" class="btn btn-sm btn-outline-success me-2">{{ __('Cash purchases') }}</a>
+        @endif
         <a href="{{ route('bill.export') }}" class="btn btn-sm btn-secondary me-2" data-bs-toggle="tooltip" title="{{__('Export')}}">
             <i class="ti ti-file-export"></i>
         </a>
@@ -108,6 +113,7 @@
                                 <tr>
                                     <td class="Id">
                                         <a href="{{ route('bill.show',\Crypt::encrypt($bill->id)) }}" class="btn btn-outline-primary">{{ AUth::user()->billNumberFormat($bill->bill_id) }}</a>
+                                        @if (!empty($bill->is_cash_purchase))<span class="badge bg-success ms-1">{{ __('Cash Purchase') }}</span>@endif
                                     </td>
                                     <td>
                                         @if (!empty($bill->purchase))

@@ -178,7 +178,7 @@
                     <img class="bill-logo" src="{{$img}}" alt="">
                 </td>
                 <td class="text-right">
-                    <h3 style="text-transform: uppercase; font-size: 40px; font-weight: bold;">{{__('BILL')}}</h3>
+                    <h3 style="text-transform: uppercase; font-size: 40px; font-weight: bold;">{{ !empty($bill->is_cash_purchase) ? __('Cash Purchase') : __('BILL') }}</h3>
                 </td>
             </tr>
             </tbody>

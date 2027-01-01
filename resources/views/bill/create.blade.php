@@ -1,7 +1,10 @@
 
 @extends('layouts.admin')
+@php
+    $cashPurchaseMode = request()->boolean('cash');
+@endphp
 @section('page-title')
-    {{__('Bill Create')}}
+    {{ $cashPurchaseMode ? __('Cash Purchase') : __('Bill Create') }}
 @endsection
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{route('dashboard')}}">{{__('Dashboard')}}</a></li>
@@ -744,14 +747,23 @@
                     <div class="row align-items-end">
                         <div class="col-md-6">
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="paid_now" value="1" id="paid_now">
+                                <input class="form-check-input" type="checkbox" name="paid_now" value="1" id="paid_now" {{ $cashPurchaseMode ? 'checked' : '' }}>
                                 <label class="form-check-label" for="paid_now"><strong>{{ __('Paid now (cash purchase)') }}</strong></label>
                             </div>
                             <small class="text-muted">{{ __('The bill is confirmed and paid in full now; the supplier balance stays at zero.') }}</small>
                         </div>
-                        <div class="col-md-4 paid-now-account d-none">
+                        @php
+                            // Cash Purchase: pre-select the cash account (name "cash" / "caixa" / "dinheiro").
+                            $cashAccountId = null;
+                            if ($cashPurchaseMode) {
+                                foreach (($bankAccounts ?? []) as $accId => $accName) {
+                                    if (preg_match('/cash|caixa|dinheiro/i', (string) $accName)) { $cashAccountId = $accId; break; }
+                                }
+                            }
+                        @endphp
+                        <div class="col-md-4 paid-now-account {{ $cashPurchaseMode ? '' : 'd-none' }}">
                             {{ Form::label('paid_account_id', __('Paid from'), ['class' => 'form-label']) }}
-                            {{ Form::select('paid_account_id', $bankAccounts ?? [], null, ['class' => 'form-control']) }}
+                            {{ Form::select('paid_account_id', $bankAccounts ?? [], $cashAccountId, ['class' => 'form-control']) }}
                         </div>
                     </div>
                 </div>
@@ -768,7 +780,7 @@
 
         <div class="modal-footer">
             <input type="button" value="{{__('Cancel')}}" onclick="location.href = '{{route("bill.index")}}';" class="btn btn-secondary me-2">
-            <input type="submit" value="{{__('Create')}}" class="btn  btn-primary">
+            <input type="submit" value="{{ $cashPurchaseMode ? __('Save and pay') : __('Create') }}" class="btn  btn-primary">
         </div>
         {{ Form::close() }}
     </div>

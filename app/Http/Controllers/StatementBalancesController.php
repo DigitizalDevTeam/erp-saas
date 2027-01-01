@@ -58,7 +58,9 @@ class StatementBalancesController extends Controller
                 ->where(fn ($q) => $q->whereNull('customer_id')->orWhere('customer_id', 0))
                 ->whereHas('posPayments', fn ($q) => $q->where('payment_method', 'credit'))
                 ->whereDate('pos_date', '<=', $to)
-                ->with('invoice')->get();
+                ->with('invoice')->get()
+                // Paid ones ("Receive payment" on the walk-in list) are settled: leave them out.
+                ->filter(fn ($p) => ! $p->invoice || (float) $p->invoice->getDue() > 0.004);
             $walkIn = ['count' => $walkInSales->count(), 'due' => round($walkInSales->sum(fn ($p) => $p->invoice ? (float) $p->invoice->getDue() : 0), 2)];
         }
 

@@ -119,6 +119,18 @@ if (! empty($isBillDocument)) {
 $docDate = $details['date'] ?? date('Y-m-d');
 $docDateTime = $docDate . ' ' . date('H:i:s');
 $operatorName = $receiptUser->name ?? (Auth::user()->name ?? '—');
+// Danilo (29 Dec): the order's waiter and the one who took the payment
+// (shift owner) can differ; print both so the receipt matches the shift.
+$cashierName = '';
+foreach (($posPayments ?? []) as $pmt) {
+    $rid = (int) data_get($pmt, 'received_by', 0);
+    if ($rid > 0) {
+        $cashierName = (string) (\App\Models\User::where('id', $rid)->value('name') ?? '');
+        break;
+    }
+}
+$showCashier = $cashierName !== '' && $cashierName !== (string) ($receiptUser->name ?? '');
+$operatorLabel = $showCashier ? __('Waiter') : __('Operator');
 $operatorEmail = $receiptUser->email ?? (Auth::user()->email ?? $companyEmail);
 $branchName = $details['branch']['name'] ?? ($details['warehouse']['name'] ?? '—');
 $copyLabel = $segundaVia ? __('Copy') : __('Original');

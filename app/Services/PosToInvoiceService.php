@@ -158,7 +158,7 @@ class PosToInvoiceService
 
                 foreach ($pos->items as $index => $posItem) {
                     $product = $posItem->product;
-                    $price = (float) $posItem->price;
+                    $price = $this->exactNetPrice($posItem, $product);
                     $qty = (float) $posItem->quantity; // weighed / fractional quantities stay as they are
                     $lineDiscount = $lineDiscounts[$index] ?? 0.0;
 
@@ -287,6 +287,47 @@ class PosToInvoiceService
 
             return null;
         }
+    }
+
+    /**
+     * Net unit price with 6 decimals. pos_products.price keeps the net
+     * rounded to cents (2.000,00 incl. 16% VAT -> 1.724,14), so adding
+     * the VAT back gave 1.999,9984 and invoice totals with cents. Work
+     * back from the VAT-included price the customer was charged.
+     */
+    public function exactNetPrice($posItem, $product = null): float
+    {
+        $net = (float) $posItem->price;
+        $rate = 0.0;
+        if (! empty($posItem->tax)) {
+            foreach (Utility::tax($posItem->tax) as $tax) {
+                $rate += (float) ($tax->rate ?? 0);
+            }
+        }
+        if ($rate <= 0 || $net <= 0) {
+            return $net;
+        }
+        if (! $product instanceof ProductService && $posItem->product_id) {
+            $product = ProductService::find($posItem->product_id);
+        }
+        if ($product && ($product->sale_price_type ?? null) !== 'inclusive') {
+            return $net; // exclusive prices are already exact
+        }
+        $m = 1 + $rate / 100;
+        if ($product && (float) $product->sale_price > 0 && round((float) $product->sale_price / $m, 2) == round($net, 2)) {
+            return round((float) $product->sale_price / $m, 6);
+        }
+        // Price changed on the POS: take the roundest gross that gives this net.
+        $lo = ($net - 0.005) * $m;
+        $hi = ($net + 0.005) * $m;
+        foreach ([1, 0.5, 0.1, 0.05, 0.01] as $step) {
+            $gross = ceil(round($lo / $step, 6)) * $step;
+            if ($gross < $hi) {
+                return round($gross / $m, 6);
+            }
+        }
+
+        return $net;
     }
 
     /**

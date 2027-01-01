@@ -1587,6 +1587,7 @@
             navigator.serviceWorker.register('{{ asset("sw-pos.js") }}?v=3').catch(function () {});
         }
     </script>
+    @include('pos.partials.update-check')
 
     <script>
 

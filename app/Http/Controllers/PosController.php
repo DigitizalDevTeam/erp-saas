@@ -692,6 +692,11 @@ class PosController extends Controller
         }
         $discountPercent = ($discountAmount / $subtotal) * 100;
         $maxPercent = (float) (Utility::getValByName('pos_max_discount_percent') ?: 10);
+        // The client's own price level (e.g. PVP1 20%) is allowed without the manager password.
+        $vcName = (string) $request->input('vc_name', '');
+        if ($vcName !== '' && $vcName !== 'Walk-in-customer') {
+            $maxPercent = max($maxPercent, $this->posCustomerPriceLevelPercent((int) Customer::customer_id($vcName)) + 0.01);
+        }
         if ($discountPercent > $maxPercent && ! PosAuditLogService::requireManagerPassword($request)) {
             return response()->json(['code' => 403, 'error' => __('Manager password required for discount above :max%.', ['max' => $maxPercent])], 403);
         }
@@ -1282,7 +1287,8 @@ class PosController extends Controller
 
         if (! $hasOpenChecks) {
             app(\App\Services\PosPaymentShiftService::class)->releaseTransferredTable($tableId, $userId);
-            PosTable::where('id', $tableId)->where('created_by', $userId)->update([
+            // A reserved table waits for its guests: never freed here.
+            PosTable::where('id', $tableId)->where('created_by', $userId)->where('status', '!=', PosTable::STATUS_RESERVED)->update([
                 'status' => PosTable::STATUS_AVAILABLE,
                 'current_guests' => 0,
                 'customer_name' => null,
@@ -1479,6 +1485,8 @@ class PosController extends Controller
             'capacity' => $t->capacity,
             'current_guests' => $t->current_guests,
             'customer_name' => $t->customer_name,
+            'reserved_time' => $t->reserved_time ?? null,
+            'reservation_note' => $t->reservation_note ?? null,
             'client_name' => (! $isAvailable && ! empty($t->customer_id)) ? $this->restaurantTableClientName((int) $t->customer_id) : '',
             'waiter_user_id' => $showWaiter && $t->waiter_user_id ? (int) $t->waiter_user_id : null,
             'waiter_name' => $showWaiter ? $this->restaurantTableWaiterLabel($t) : null,
@@ -2233,6 +2241,8 @@ class PosController extends Controller
             if ($subtotal > 0) {
                 $discountPercent = ($discountAmount / $subtotal) * 100;
                 $maxPercent = (float) (Utility::getValByName('pos_max_discount_percent') ?: 10);
+                // The client's own price level (e.g. PVP1 20%) is allowed without the manager password.
+                $maxPercent = max($maxPercent, $this->posCustomerPriceLevelPercent((int) ($customer_id ?? 0)) + 0.01);
                 if ($discountPercent > $maxPercent && !PosAuditLogService::requireManagerPassword($request)) {
                     return response()->json(['code' => 403, 'error' => __('Manager password required for discount above :max%.', ['max' => $maxPercent])], 403);
                 }
@@ -6516,7 +6526,8 @@ class PosController extends Controller
         $posIdRaw = $pos->id;
         $receiptLinkUrl = URL::signedRoute('pos.receipt.link', ['id' => Crypt::encrypt($pos->id)]);
         $printSource = 'retail';
-        $receiptUser = $user;
+        // Same as the printed receipt: the waiter is the order's user, not the company login.
+        $receiptUser = ($pos->pos_user_id ? User::find((int) $pos->pos_user_id) : null) ?: $user;
         return view(Utility::posReceiptViewName($settings ?? null), compact('details', 'sales', 'customer', 'productServices', 'barcode', 'posPayments', 'vatBreakdown', 'bankAccounts', 'segundaVia', 'posIdRaw', 'receiptLinkUrl', 'settings', 'printSource', 'receiptUser', 'pos'))->with('standalone', true);
     }
 
@@ -6527,6 +6538,41 @@ class PosController extends Controller
     }
 
     
+    /**
+     * Version of the POS screen (29 Dec): the newest change time of the
+     * files that make the POS page. Open POS screens compare it with the
+     * one they were loaded with and offer a refresh after an update.
+     */
+    public static function posAppVersion(): string
+    {
+        static $version = null;
+        if ($version !== null) {
+            return $version;
+        }
+        $files = array_merge(
+            glob(resource_path('views/pos/*.blade.php')) ?: [],
+            glob(resource_path('views/pos/partials/*.blade.php')) ?: [],
+            glob(resource_path('views/pos_shift/partials/*.blade.php')) ?: [],
+            glob(public_path('js/pos*.js')) ?: [],
+            [public_path('sw-pos.js')]
+        );
+        $latest = 0;
+        foreach ($files as $file) {
+            $mtime = @filemtime($file);
+            if ($mtime && $mtime > $latest) {
+                $latest = $mtime;
+            }
+        }
+
+        return $version = (string) $latest;
+    }
+
+    public function appVersion()
+    {
+        return response()->json(['v' => self::posAppVersion()])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+    }
+
     public function add_closing_balance()
     {
         $userId = PosActorService::posActorId();
@@ -6555,7 +6601,8 @@ class PosController extends Controller
         $expectedCash = (float) ($metrics['expectedCash'] ?? 0);
         $salesTotal = (float) ($metrics['salesTotal'] ?? 0);
         $reportWarehouses = \App\Models\warehouse::where('created_by', \Auth::user()->creatorId())->orderBy('name')->get(['id', 'name']);
-        return view('pos.add_closing_balance', compact('userOpenShift', 'expectedCash', 'salesTotal', 'reportWarehouses'));
+        $reportCategories = app(\App\Services\PosShiftReportService::class)->reportCategoryOptions((int) \Auth::user()->creatorId());
+        return view('pos.add_closing_balance', compact('userOpenShift', 'expectedCash', 'salesTotal', 'reportWarehouses', 'reportCategories'));
     }
     
     public function save_closing_balance(Request $request)
@@ -6623,6 +6670,9 @@ class PosController extends Controller
         // succeed and the selection is simply skipped.
         if ($request->has('report_warehouse_ids') && \Illuminate\Support\Facades\Schema::hasColumn('pos_shifts', 'report_warehouse_ids')) {
             $shift->report_warehouse_ids = app(\App\Services\PosShiftReportService::class)->normalizeReportWarehouseIds($request->input('report_warehouse_ids'), \Auth::user()->creatorId());
+        }
+        if ($request->has('report_category_ids_present') && \Illuminate\Support\Facades\Schema::hasColumn('pos_shifts', 'report_category_ids')) {
+            $shift->report_category_ids = app(\App\Services\PosShiftReportService::class)->normalizeReportCategoryIds($request->input('report_category_ids', []), (int) \Auth::user()->creatorId());
         }
         $shift->status = \App\Models\PosShift::STATUS_CLOSED;
         $shift->closed_at = now();
@@ -6904,7 +6954,29 @@ class PosController extends Controller
             'balance' => $balance,
             'formatted' => Auth::user()->priceFormat($balance),
             'customer_id' => $customerId,
+            // Client's price level (e.g. PVP1 20%): the restaurant POS fills its discount with it.
+            'price_level_percent' => $this->posCustomerPriceLevelPercent((int) $customerId),
         ]);
+    }
+
+    /**
+     * Percentage discount of the client's price level (0 when none or not a percentage level).
+     */
+    protected function posCustomerPriceLevelPercent(int $customerId): float
+    {
+        if ($customerId <= 0) {
+            return 0.0;
+        }
+        $customer = Customer::with('priceLevel')
+            ->where('id', $customerId)
+            ->where('created_by', Auth::user()->creatorId())
+            ->first();
+        $level = $customer ? $customer->priceLevel : null;
+        if (! $level || strtolower((string) $level->type) !== 'percentage') {
+            return 0.0;
+        }
+
+        return max(0.0, min(100.0, (float) $level->value));
     }
 
     /**

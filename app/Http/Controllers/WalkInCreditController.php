@@ -2,7 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BankAccount;
 use App\Models\Customer;
+use App\Models\InvoicePayment;
+use App\Models\Transaction;
+use App\Models\Utility;
+use App\Services\Accounting\DocumentLedgerService;
 use App\Models\Invoice;
 use App\Models\Pos;
 use App\Services\PosAuditLogService;
@@ -59,13 +64,105 @@ class WalkInCreditController extends Controller
                 'credit' => $credit,
                 'due' => $due,
             ];
-        });
+        })
+            // Settled ones (paid in full) leave the list.
+            ->filter(fn ($r) => $r->due > 0.004)->values();
+        $accounts = BankAccount::where('created_by', $creatorId)->get()
+            ->mapWithKeys(fn ($a) => [$a->id => trim($a->bank_name.' '.$a->holder_name)]);
 
         return view('pos.walk_in_credits', [
             'rows' => $rows,
             'customers' => $customers,
+            'accounts' => $accounts,
             'totalDue' => $rows->sum('due'),
         ]);
+    }
+
+    /**
+     * Danilo (29 Dec): walk-in credit sales that were in fact paid. Receive
+     * the payment on the invoice (receipt, bank/cash balance, ledger) so the
+     * bill is cleared. One sale with an amount, or several in full.
+     */
+    public function receive(Request $request)
+    {
+        if (! $this->allowed() || ! Auth::user()->can('create payment invoice')) {
+            return redirect()->back()->with('error', __('Permission denied.'));
+        }
+        $request->validate([
+            'pos_ids' => 'required|array|min:1',
+            'pos_ids.*' => 'integer',
+            'date' => 'required|date',
+            'account_id' => 'required|integer',
+            'method' => 'required|in:cash,card,visa,mpesa,transfer',
+            'amount' => 'nullable|numeric|min:0.01',
+        ]);
+        $creatorId = (int) Auth::user()->creatorId();
+        $account = BankAccount::where('id', (int) $request->account_id)->where('created_by', $creatorId)->first();
+        if (! $account) {
+            return redirect()->route('walk-in-credits.index')->with('error', __('Invalid account.'));
+        }
+        $ids = array_values(array_unique(array_map('intval', $request->pos_ids)));
+        $single = count($ids) === 1 && $request->filled('amount');
+        $methods = ['cash' => [0, 'Cash'], 'card' => [1, 'Card'], 'visa' => [2, 'Visa'], 'mpesa' => [0, 'M-Pesa'], 'transfer' => [0, 'Transfer']];
+        [$methodId, $methodLabel] = $methods[$request->method];
+        $date = (string) $request->date;
+        $chartId = $account->chart_account_id ? (int) $account->chart_account_id : null;
+
+        $done = DB::transaction(function () use ($ids, $creatorId, $single, $request, $account, $methodId, $methodLabel, $date, $chartId) {
+            $done = [];
+            $sales = $this->query($creatorId)->whereIn('id', $ids)->with('invoice')->lockForUpdate()->get();
+            foreach ($sales as $pos) {
+                $invoice = $pos->invoice;
+                if (! $invoice || (int) $invoice->created_by !== $creatorId || $invoice->isInternal()) {
+                    continue;
+                }
+                $due = round((float) $invoice->getDue(), 2);
+                if ($due <= 0) {
+                    continue;
+                }
+                $amount = $single ? min(round((float) $request->amount, 2), $due) : $due;
+
+                $payment = new InvoicePayment();
+                $payment->invoice_id = $invoice->id;
+                $payment->date = $date;
+                $payment->amount = $amount;
+                $payment->account_id = $account->id;
+                $payment->payment_method = $methodId;
+                $payment->reference = 'POS-'.$pos->pos_id;
+                $payment->description = __('Walk-in credit paid').' ('.$methodLabel.')';
+                $payment->save();
+
+                $payment->user_id = 0;
+                $payment->user_type = 'Customer';
+                $payment->type = 'Partial';
+                $payment->created_by = Auth::id();
+                $payment->payment_id = $payment->id;
+                $payment->category = 'Invoice';
+                $payment->account = $account->id;
+                Transaction::addTransaction($payment);
+                Utility::bankAccountBalance($account->id, $amount, 'credit');
+                app(DocumentLedgerService::class)->postInvoicePayment($creatorId, (int) $invoice->id, (int) $payment->id, (float) $amount, $date, $chartId);
+
+                $invoice->load('payments');
+                $invoice->status = $invoice->getDue() <= 0 ? 4 : 3;
+                $invoice->save();
+                $done[] = ['pos_id' => $pos->id, 'pos_number' => $pos->pos_id, 'invoice_id' => $invoice->id, 'amount' => $amount, 'payment_id' => $payment->id];
+            }
+
+            return $done;
+        });
+
+        foreach ($done as $d) {
+            PosAuditLogService::log('walk_in_credit_paid', 'pos', (int) $d['pos_id'], __('Walk-in credit paid').': '.$d['amount'].' ('.$methodLabel.')', $d + ['account_id' => $account->id, 'date' => $date]);
+        }
+        if ($done === []) {
+            return redirect()->route('walk-in-credits.index')->with('error', __('Nothing to receive.'));
+        }
+
+        return redirect()->route('walk-in-credits.index')->with('success', __('Payment received for :n sale(s), total :total.', [
+            'n' => count($done),
+            'total' => Auth::user()->priceFormat(array_sum(array_column($done, 'amount'))),
+        ]));
     }
 
     public function assign(Request $request, $posId)

@@ -163,7 +163,7 @@ class PosPrinterAgentService
      * Enqueue a native receipt/invoice job when Print Agent invoice mode is enabled for the branch.
      * Used after Pay (auto) and from the receipt Print button. Does not touch kitchen/bar jobs.
      */
-    public static function enqueueReceiptForPosIfEnabled(Pos $pos, ?User $user = null): ?PosPrintJob
+    public static function enqueueReceiptForPosIfEnabled(Pos $pos, ?User $user = null, float $unpaidDiscount = 0.0): ?PosPrintJob
     {
         $branchId = (int) ($pos->branch_id ?? 0);
         $creatorId = (int) ($pos->created_by ?? 0);
@@ -193,7 +193,7 @@ class PosPrinterAgentService
         $isPaid = $pos->posPayments->isNotEmpty();
         $title = $isPaid ? __('Receipt') : __('pos.bill');
 
-        $payload = self::buildReceiptPayloadFromPos($pos, $user);
+        $payload = self::buildReceiptPayloadFromPos($pos, $user, $unpaidDiscount);
         $payload['render'] = 'native';
         unset($payload['image_base64'], $payload['image_mime']);
 
@@ -1148,7 +1148,7 @@ class PosPrinterAgentService
      *
      * @return array<string, mixed>
      */
-    public static function buildReceiptPayloadFromPos(Pos $pos, ?User $user = null): array
+    public static function buildReceiptPayloadFromPos(Pos $pos, ?User $user = null, float $unpaidDiscount = 0.0): array
     {
         $pos->loadMissing(['items.product', 'customer', 'table', 'posPayments', 'warehouse', 'posUser', 'branch']);
         $settings = \App\Models\Utility::settingsById($pos->created_by);
@@ -1205,6 +1205,10 @@ class PosPrinterAgentService
         }
 
         $discount = (float) $pos->posPayments->sum('discount');
+        // Unpaid bill (Extrato): the discount is only saved at payment, so use the one typed on the POS screen.
+        if ($pos->posPayments->isEmpty() && $unpaidDiscount > 0) {
+            $discount = min($unpaidDiscount, (float) $subtotalGross);
+        }
         $paid = (float) $pos->posPayments->sum('amount');
         $tip = (float) $pos->posPayments->sum('tip');
         $changeFromPayments = (float) $pos->posPayments->sum('change_amount');
@@ -1270,6 +1274,14 @@ class PosPrinterAgentService
         // Danilo point 9: "Opener → Current" after a table transfer.
         if ($pos->posUser) {
             $operator = str_replace(" → ", " > ", $pos->waiterDisplayName($operator)); // printers: plain >
+        }
+        // Danilo (29 Dec): waiter and the one who took the payment can differ.
+        $operatorLabel = __('Operator');
+        $receivedBy = (int) ($pos->posPayments->first()->received_by ?? 0);
+        $cashier = $receivedBy > 0 ? (string) (User::where('id', $receivedBy)->value('name') ?? '') : '';
+        if ($cashier !== '' && $pos->posUser && $cashier !== (string) $pos->posUser->name) {
+            $operator .= ' / '.$cashier;
+            $operatorLabel = __('Waiter').' / '.__('Cashier');
         }
 
         $companyAddressParts = array_filter([
@@ -1403,7 +1415,7 @@ class PosPrinterAgentService
                 'payment' => __('Payment Method'),
                 'notes' => __('Notes'),
                 'reference' => __('Reference'),
-                'operator' => __('Operator'),
+                'operator' => $operatorLabel,
                 'branch' => __('Branch'),
                 'note' => __('Note'),
                 'due_amount' => __('Due Amount'),
