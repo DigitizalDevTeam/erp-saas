@@ -238,14 +238,47 @@ class WarehouseSingleRowAndAgentRoutingTest extends TestCase
         $bar = $this->job('\\\\Pos01\\xp-80');
         $receipt = $this->job('XP-80');
 
-        // DESKTOP-X has "\\Pos01\xp-80" exactly; "XP-80" only through the share,
-        // and POS01 (online) has "XP-80" exactly, so that one stays for POS01.
+        // "\\Pos01\xp-80" is plugged into POS01 (online): POS01 prints it directly,
+        // not DESKTOP-X through the network share. DESKTOP-X has nothing else.
         $other = PosPrinterAgentService::claimPendingJobs(41, 1, 20, 'DESKTOP-X');
-        $this->assertSame([$bar->id], collect($other)->pluck('id')->all());
-        $this->assertSame(PosPrintJob::STATUS_PENDING, $kitchen->fresh()->status);
+        $this->assertSame([], collect($other)->pluck('id')->all());
+        $this->assertSame(PosPrintJob::STATUS_PENDING, $bar->fresh()->status);
 
         $pos01 = PosPrinterAgentService::claimPendingJobs(41, 1, 20, 'POS01');
-        $this->assertEqualsCanonicalizing([$kitchen->id, $receipt->id], collect($pos01)->pluck('id')->all());
+        $this->assertEqualsCanonicalizing([$kitchen->id, $bar->id, $receipt->id], collect($pos01)->pluck('id')->all());
+    }
+
+    /** The printer's own PC went quiet for over a minute: the share PC takes over. */
+    public function test_share_pc_takes_over_when_printer_pc_is_offline(): void
+    {
+        PosPrinterAgentService::syncPrinters(41, 1, [['system_name' => 'XP-80']], 'POS01');
+        PosPrinterAgentService::syncPrinters(41, 1, [['system_name' => '\\\\Pos01\\xp-80']], 'DESKTOP-X');
+        $bar = $this->job('\\\\Pos01\\xp-80');
+
+        $this->assertSame([], PosPrinterAgentService::claimPendingJobs(41, 1, 20, 'DESKTOP-X'));
+
+        \Illuminate\Support\Facades\DB::table('pos_agent_machine_printers')->where('machine_name', 'POS01')
+            ->update(['last_seen_at' => now()->subSeconds(PosPrinterAgentService::MACHINE_ONLINE_SECONDS + 5)]);
+        $got = PosPrinterAgentService::claimPendingJobs(41, 1, 20, 'DESKTOP-X');
+        $this->assertSame([$bar->id], collect($got)->pluck('id')->all());
+    }
+
+    /** Asking for jobs keeps a PC online (not only the 5-minute printer sync). */
+    public function test_polling_keeps_pc_online(): void
+    {
+        PosPrinterAgentService::syncPrinters(41, 1, [['system_name' => 'XP-80']], 'POS01');
+        \Illuminate\Support\Facades\DB::table('pos_agent_machine_printers')->where('machine_name', 'POS01')->update(['last_seen_at' => now()->subMinutes(4)]);
+        PosPrinterAgentService::claimPendingJobs(41, 1, 20, 'POS01');
+        $seen = \Illuminate\Support\Facades\DB::table('pos_agent_machine_printers')->where('machine_name', 'POS01')->value('last_seen_at');
+        $this->assertTrue(\Carbon\Carbon::parse($seen)->gt(now()->subSeconds(5)));
+    }
+
+    public function test_printer_rank(): void
+    {
+        $this->assertSame(3, PosPrinterAgentService::machinePrinterRank(['XP-80', 'COZINHA'], 'POS01', '\\\\Pos01\\xp-80'));
+        $this->assertSame(2, PosPrinterAgentService::machinePrinterRank(['\\\\Pos01\\xp-80'], 'DESKTOP-X', '\\\\Pos01\\xp-80'));
+        $this->assertSame(1, PosPrinterAgentService::machinePrinterRank(['XP-80'], 'LAPTOP', '\\\\Pos01\\xp-80'));
+        $this->assertSame(0, PosPrinterAgentService::machinePrinterRank(['Canon'], 'LAPTOP', 'COZINHA'));
     }
 
     /** Share only, and no PC online has the exact name: the share PC prints it. */

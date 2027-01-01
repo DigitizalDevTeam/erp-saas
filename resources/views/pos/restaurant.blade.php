@@ -14,6 +14,11 @@
 
 {{-- ============ RESPONSIVE CSS ============ --}}
 <style>
+    /* Quick sale (bar / counter): no table, no customer details. */
+    body.pos-quick-sale #pos-restaurant-guest-block,
+    body.pos-quick-sale #pos-restaurant-customer-grid-wrap {
+        display: none !important;
+    }
 /* ===== Restaurant POS Mobile Responsive ===== */
 @media (max-width: 767.98px) {
 
@@ -231,6 +236,14 @@
                             <option value="delivery">{{ $tp('pos.delivery', 'Delivery') }}</option>
                             <option value="takeaway">{{ $tp('pos.takeaway', 'Takeaway') }}</option>
                         </select>
+                    </div>
+
+                    {{-- Quick sale: bar / counter customers who just pay and go --}}
+                    <div class="pos-restaurant-control-item flex-shrink-0 d-flex align-items-end">
+                        <button type="button" class="btn btn-sm btn-outline-success text-nowrap" id="pos-quick-sale-btn" aria-pressed="false"
+                                title="{{ __('Bar / counter sale: no table, no customer details. Add the items and press Pay.') }}">
+                            <i class="ti ti-bolt"></i> {{ __('Quick sale') }}
+                        </button>
                     </div>
 
                     {{-- Table block --}}

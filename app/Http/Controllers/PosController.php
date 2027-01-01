@@ -4050,8 +4050,10 @@ class PosController extends Controller
             'items.*.price' => 'required|numeric|min:0',
             'prep_minutes' => 'nullable|integer|min:1|max:480',
         ];
+        // Quick sale (bar / counter): takeaway without customer details.
+        $quickSale = $orderType === Pos::ORDER_TYPE_TAKEAWAY && $request->boolean('quick_sale');
         if ($isNonDineIn) {
-            if ((int) $request->get('pos_id', 0) > 0) {
+            if ((int) $request->get('pos_id', 0) > 0 || $quickSale) {
                 $rules['guest_name'] = 'nullable|string|max:255';
                 $rules['guest_email'] = 'nullable|email';
                 $rules['guest_phone'] = 'nullable|string|max:64';
@@ -4158,7 +4160,7 @@ class PosController extends Controller
             }
             $pos->pos_user_id = $waiterUserId;
             if ($isNonDineIn) {
-                $pos->guest_name = $request->guest_name;
+                $pos->guest_name = $request->filled('guest_name') ? $request->guest_name : ($quickSale ? __('Quick sale') : null);
                 $pos->guest_email = $request->guest_email;
                 $pos->guest_phone = $request->guest_phone;
             }
@@ -4182,7 +4184,7 @@ class PosController extends Controller
             $pos->save();
         }
 
-        if ($isNonDineIn && (! $pos->guest_name || ! $pos->guest_email || ! $pos->guest_phone)) {
+        if ($isNonDineIn && ! $quickSale && (! $pos->guest_name || ! $pos->guest_email || ! $pos->guest_phone)) {
             return response()->json(['error' => __('Customer details are required for delivery/takeaway orders.')], 422);
         }
 

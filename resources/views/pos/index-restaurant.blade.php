@@ -2748,8 +2748,36 @@
                     $('#pos-new-delivery-takeaway-label').text(orderType === 'delivery' ? '{{ __("pos.new_delivery") }}' : '{{ __("pos.new_takeaway") }}');
                 }
             }
+            // Quick sale (bar / counter): takeaway with no table and no customer
+            // details; stays on after each payment and after a reload on this PC.
+            var POS_QUICK_SALE_KEY = 'posQuickSale';
+            window.posQuickSaleOn = function () {
+                return document.body.classList.contains('pos-quick-sale');
+            };
+            function posSetQuickSale(on) {
+                on = !!on;
+                document.body.classList.toggle('pos-quick-sale', on);
+                $('#pos-quick-sale-btn').toggleClass('btn-success active', on).toggleClass('btn-outline-success', !on).attr('aria-pressed', on ? 'true' : 'false');
+                try { if (on) { localStorage.setItem(POS_QUICK_SALE_KEY, '1'); } else { localStorage.removeItem(POS_QUICK_SALE_KEY); } } catch (e) {}
+            }
+            function posStartQuickSale() {
+                $('#pos-guest-name, #pos-guest-email, #pos-guest-phone').val('');
+                $('#pos-restaurant-order-type').val('takeaway').trigger('change');
+                posSetQuickSale(true);
+            }
+            $('#pos-quick-sale-btn').on('click', function () {
+                if (window.posQuickSaleOn()) {
+                    posSetQuickSale(false);
+                    $('#pos-restaurant-order-type').val('dine_in').trigger('change');
+                    return;
+                }
+                posStartQuickSale();
+            });
             $('#pos-restaurant-order-type').on('change', function () {
                 var orderType = $(this).val() || 'dine_in';
+                if (orderType !== 'takeaway') {
+                    posSetQuickSale(false);
+                }
                 $('#pos_order_type_hidden').val(orderType);
                 posRestaurantToggleOrderTypeUI(orderType);
                 var branchId = $('#pos-restaurant-branch').val();
@@ -2809,6 +2837,11 @@
             });
             if ($('#pos-restaurant-order-type').length) {
                 posRestaurantToggleOrderTypeUI($('#pos-restaurant-order-type').val() || 'dine_in');
+                var posQuickSaved = false;
+                try { posQuickSaved = localStorage.getItem(POS_QUICK_SALE_KEY) === '1'; } catch (e) {}
+                if (posQuickSaved) {
+                    setTimeout(posStartQuickSale, 300);
+                }
             }
 
             function posRestaurantClearCartDom() {
@@ -3420,7 +3453,7 @@
                     var gName = ($('#pos-guest-name').val() || '').trim();
                     var gEmail = ($('#pos-guest-email').val() || '').trim();
                     var gPhone = ($('#pos-guest-phone').val() || '').trim();
-                    if (!gName || !gEmail || !gPhone) {
+                    if (!window.posQuickSaleOn() && (!gName || !gEmail || !gPhone)) {
                         show_toastr('{{ __("Error") }}', '{{ __("pos.customer_details_required") }}', 'error');
                         return;
                     }
@@ -3478,6 +3511,7 @@
                     sendData.guest_name = ($('#pos-guest-name').val() || '').trim();
                     sendData.guest_email = ($('#pos-guest-email').val() || '').trim();
                     sendData.guest_phone = ($('#pos-guest-phone').val() || '').trim();
+                    if (window.posQuickSaleOn()) { sendData.quick_sale = 1; }
                     var existingPosId = $('#pos_restaurant_pos_id').val();
                     if (existingPosId) sendData.pos_id = existingPosId;
                 } else {
@@ -3538,7 +3572,7 @@
             }
             function posRestaurantRequireGuestDetails(orderType) {
                 var isNonDineIn = (orderType === 'delivery' || orderType === 'takeaway');
-                if (!isNonDineIn) {
+                if (!isNonDineIn || (orderType === 'takeaway' && window.posQuickSaleOn && window.posQuickSaleOn())) {
                     return true;
                 }
                 var gName = ($('#pos-guest-name').val() || '').trim();

@@ -144,7 +144,7 @@ public sealed class ApiClient
             text = text[..300] + "…";
         }
 
-        throw new HttpRequestException($"HTTP {(int)res.StatusCode}: {text}");
+        throw new HttpRequestException($"HTTP {(int)res.StatusCode}: {text}", null, res.StatusCode);
     }
 }
 

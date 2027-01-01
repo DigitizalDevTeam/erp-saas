@@ -15,6 +15,8 @@ public partial class MainForm : Form
     private bool _forceExit;
     private DateTime _lastPrinterSync = DateTime.MinValue;
     private DateTime _lastHeartbeat = DateTime.MinValue;
+    // Results the server has not received yet (internet dropped): job id → (printed ok, error).
+    private readonly Dictionary<long, (bool Ok, string? Error)> _pendingAcks = new();
     private ApiClient? _client;
 
     /// <summary>Jobs are polled every 2 s (that poll also keeps the agent Online in the ERP);
@@ -675,6 +677,45 @@ public partial class MainForm : Form
         Application.Exit();
     }
 
+    private async Task ReportResultAsync(ApiClient client, long jobId, bool ok, string? error, CancellationToken ct)
+    {
+        try
+        {
+            await client.AckAsync(jobId, ok, error, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || _running)
+        {
+            _pendingAcks[jobId] = (ok, error);
+            Log($"Job #{jobId}: could not tell the server ({ex.Message}); will retry.");
+        }
+    }
+
+    private async Task FlushPendingAcksAsync(ApiClient client, CancellationToken ct)
+    {
+        if (_pendingAcks.Count == 0)
+        {
+            return;
+        }
+        foreach (var (jobId, result) in _pendingAcks.ToList())
+        {
+            try
+            {
+                await client.AckAsync(jobId, result.Ok, result.Error, ct);
+                _pendingAcks.Remove(jobId);
+                Log($"Job #{jobId}: result sent to the server.");
+            }
+            catch (Exception ex)
+            {
+                if (ex is HttpRequestException hre && hre.StatusCode is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.UnprocessableEntity)
+                {
+                    _pendingAcks.Remove(jobId); // job gone on the server
+                    continue;
+                }
+                return; // still offline: try again on the next poll
+            }
+        }
+    }
+
     private async Task PollOnceAsync()
     {
         if (!_running || _busy)
@@ -693,16 +734,11 @@ public partial class MainForm : Form
 
             var ct = _loopCts?.Token ?? CancellationToken.None;
 
-            if (DateTime.UtcNow - _lastHeartbeat >= HeartbeatEvery)
-            {
-                await ApplyHeartbeatAsync(client, ct);
-            }
+            // Results that did not reach the server earlier go first.
+            await FlushPendingAcksAsync(client, ct);
 
-            if ((DateTime.UtcNow - _lastPrinterSync).TotalMinutes >= 5)
-            {
-                await SyncPrintersAsync(client, ct);
-            }
-
+            // Tickets first: heartbeat and printer sync come after printing,
+            // so a slow internet request never holds up a ticket.
             var jobs = await client.ClaimJobsAsync(ct);
             _lblLastPoll.Text = "Last poll: " + DateTime.Now.ToString("HH:mm:ss") +
                                 $" — {jobs.Count} job(s)";
@@ -721,8 +757,6 @@ public partial class MainForm : Form
 
                     Log($"Printing job #{job.Id} ({job.Zone}) → {job.SystemPrinterName}");
                     SlipPrinter.PrintJob(job);
-                    await client.AckAsync(job.Id, true, null, ct);
-                    Log($"Job #{job.Id} done.");
                 }
                 catch (Exception ex)
                 {
@@ -733,15 +767,24 @@ public partial class MainForm : Form
                         // sends jobs for this printer to the PC that has it.
                         _lastPrinterSync = DateTime.MinValue;
                     }
-                    try
-                    {
-                        await client.AckAsync(job.Id, false, ex.Message, ct);
-                    }
-                    catch (Exception ackEx)
-                    {
-                        Log($"Ack failed for #{job.Id}: {ackEx.Message}");
-                    }
+                    await ReportResultAsync(client, job.Id, false, ex.Message, ct);
+                    continue;
                 }
+
+                // Printed: report "done". If the internet drops now, keep it and
+                // retry; never report a printed ticket as failed (staff would print it again).
+                await ReportResultAsync(client, job.Id, true, null, ct);
+                Log($"Job #{job.Id} done.");
+            }
+
+            if (DateTime.UtcNow - _lastHeartbeat >= HeartbeatEvery)
+            {
+                await ApplyHeartbeatAsync(client, ct);
+            }
+
+            if ((DateTime.UtcNow - _lastPrinterSync).TotalMinutes >= 5)
+            {
+                await SyncPrintersAsync(client, ct);
             }
 
             SetStatus("Online");

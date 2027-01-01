@@ -486,30 +486,83 @@ class PosPrinterAgentService
         return false;
     }
 
+    /** A PC counts as online if it asked for jobs within this many seconds (agents ask every 2 s). */
+    public const MACHINE_ONLINE_SECONDS = 60;
+
     /**
-     * Printer names (lower case) that other agent PCs of the branch, seen in
-     * the last 10 minutes, have exactly.
+     * Printers of the other agent PCs of the branch that are online now.
      *
-     * @return array<string, true>
+     * @return array<string, array<int, string>> machine name => printer names
      */
-    private static function exactNamesOnOtherMachines(int $branchId, ?string $machineName): array
+    private static function onlinePrintersOfOtherMachines(int $branchId, ?string $machineName): array
     {
         if (! \Illuminate\Support\Facades\Schema::hasTable('pos_agent_machine_printers')) {
             return [];
         }
-        $names = DB::table('pos_agent_machine_printers')
+        $out = [];
+        $rows = DB::table('pos_agent_machine_printers')
             ->where('branch_id', $branchId)
             ->where('machine_name', '!=', trim((string) $machineName))
-            ->where('last_seen_at', '>=', now()->subMinutes(10))
-            ->pluck('system_name');
-        $out = [];
-        foreach ($names as $n) {
-            $out[mb_strtolower(trim((string) $n))] = true;
+            ->where('last_seen_at', '>=', now()->subSeconds(self::MACHINE_ONLINE_SECONDS))
+            ->get(['machine_name', 'system_name']);
+        foreach ($rows as $r) {
+            $out[(string) $r->machine_name][] = (string) $r->system_name;
         }
 
         return $out;
     }
 
+    /** Mark an agent PC as online (throttled: one write per 20 s). */
+    private static function touchMachine(int $branchId, ?string $machineName): void
+    {
+        $machine = trim((string) $machineName);
+        if ($machine === '' || ! \Illuminate\Support\Facades\Schema::hasTable('pos_agent_machine_printers')) {
+            return;
+        }
+        DB::table('pos_agent_machine_printers')
+            ->where('branch_id', $branchId)
+            ->where('machine_name', $machine)
+            ->where(function ($q) {
+                $q->whereNull('last_seen_at')->orWhere('last_seen_at', '<', now()->subSeconds(20));
+            })
+            ->update(['last_seen_at' => now()]);
+    }
+
+    /** "\\POS01\XP-80" → "pos01"; null when the name is not a share path. */
+    private static function printerShareHost(string $name): ?string
+    {
+        if (preg_match('/^[\\\\\/]{2}([^\\\\\/]+)[\\\\\/]/', trim($name), $m)) {
+            return mb_strtolower($m[1]);
+        }
+
+        return null;
+    }
+
+    /**
+     * How well one PC can print to a printer:
+     * 3 = the printer is plugged into this PC (the share "\\POS01\XP-80" and this is POS01),
+     * 2 = this PC has a printer with exactly that name,
+     * 1 = same printer name after the share path only (goes through another PC),
+     * 0 = cannot print it.
+     */
+    public static function machinePrinterRank(array $machinePrinters, ?string $machineName, ?string $requested): int
+    {
+        $requested = trim((string) $requested);
+        if ($requested === '' || ! self::machineHasPrinter($machinePrinters, $requested)) {
+            return 0;
+        }
+        $host = self::printerShareHost($requested);
+        if ($host !== null && $host === mb_strtolower(trim((string) $machineName))) {
+            $leaf = self::printerLeaf($requested);
+            foreach ($machinePrinters as $p) {
+                if (self::printerShareHost((string) $p) === null && self::printerLeaf((string) $p) === $leaf) {
+                    return 3;
+                }
+            }
+        }
+
+        return self::machineHasExactPrinter($machinePrinters, $requested) ? 2 : 1;
+    }
     /** Last part of a printer name: "\\POS01\XP-80" → "xp-80". */
     private static function printerLeaf(string $name): string
     {
@@ -1829,6 +1882,9 @@ class PosPrinterAgentService
         // (before: whichever PC asked first took them and failed with
         // "Printer not found on this PC").
         $machinePrinters = self::machinePrinterNames($branchId, $machineName);
+        if ($machinePrinters !== null) {
+            self::touchMachine($branchId, $machineName);
+        }
 
         return DB::transaction(function () use ($branchId, $creatorId, $limit, $machinePrinters, $machineName) {
             $jobs = PosPrintJob::where('branch_id', $branchId)
@@ -1839,17 +1895,23 @@ class PosPrinterAgentService
                 ->lockForUpdate()
                 ->get();
             if ($machinePrinters !== null) {
-                // Exact printer name first: a PC that only reaches the printer
-                // through a share ("\\POS01\XP-80" for "XP-80") takes the job only
-                // when no PC online has a printer with exactly that name.
-                $exactElsewhere = self::exactNamesOnOtherMachines($branchId, $machineName);
-                $jobs = $jobs->filter(function (PosPrintJob $j) use ($machinePrinters, $exactElsewhere) {
-                    if (self::machineHasExactPrinter($machinePrinters, $j->system_printer_name)) {
-                        return true;
+                // Best PC first (see machinePrinterRank): the PC the printer is
+                // plugged into, then a PC with exactly that printer name, then a PC
+                // that reaches it through a share. A PC takes a job only when no
+                // better PC is online (asked for jobs in the last minute).
+                $others = self::onlinePrintersOfOtherMachines($branchId, $machineName);
+                $jobs = $jobs->filter(function (PosPrintJob $j) use ($machinePrinters, $machineName, $others) {
+                    $mine = self::machinePrinterRank($machinePrinters, $machineName, $j->system_printer_name);
+                    if ($mine === 0) {
+                        return false;
+                    }
+                    foreach ($others as $otherName => $otherPrinters) {
+                        if (self::machinePrinterRank($otherPrinters, $otherName, $j->system_printer_name) > $mine) {
+                            return false;
+                        }
                     }
 
-                    return ! isset($exactElsewhere[mb_strtolower(trim((string) $j->system_printer_name))])
-                        && self::machineHasPrinter($machinePrinters, $j->system_printer_name);
+                    return true;
                 })
                     ->take($limit)
                     ->values();
