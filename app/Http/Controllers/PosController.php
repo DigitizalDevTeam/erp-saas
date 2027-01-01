@@ -3420,7 +3420,7 @@ class PosController extends Controller
 
         $query = Pos::where('created_by', $creatorId)
             ->whereHas('posPayments')
-            ->with(['customer', 'posPayments']);
+            ->with(['customer', 'posPayments', 'table']);
 
         // Hoya Hoya, 2026-12-26: the window only searched the current shift,
         // so in the morning (new shift, nothing paid yet) it always showed
@@ -3435,9 +3435,23 @@ class PosController extends Controller
             $shift = \App\Models\PosShift::where('id', (int) $request->shift_id)
                 ->where('created_by', $creatorId)
                 ->first();
-            $shiftPosIds = $shift
-                ? app(\App\Services\PosShiftReportService::class)->resolveShiftPosIds($shift, $creatorId)
-                : collect();
+            // Hoya Hoya, 2027-01-02: several cashiers work at once, each with
+            // their own shift; a receipt paid by another cashier looked "gone".
+            // Show the receipts of every open shift of this branch.
+            $shiftPosIds = collect();
+            if ($shift) {
+                $shifts = \App\Models\PosShift::where('created_by', $creatorId)
+                    ->where('branch_id', $shift->branch_id)
+                    ->where('status', 'open')
+                    ->get()
+                    ->push($shift)
+                    ->unique('id');
+                $reportService = app(\App\Services\PosShiftReportService::class);
+                foreach ($shifts as $openShift) {
+                    $shiftPosIds = $shiftPosIds->merge($reportService->resolveShiftPosIds($openShift, $creatorId));
+                }
+                $shiftPosIds = $shiftPosIds->unique()->values();
+            }
             $paidInShift = $shiftPosIds->isNotEmpty()
                 && Pos::whereIn('id', $shiftPosIds)->whereHas('posPayments')->exists();
             if ($paidInShift) {
@@ -3478,6 +3492,9 @@ class PosController extends Controller
                 'pos_number' => $user->posNumberFormat($pos->pos_id, $pos->document_type ?? null),
                 'date' => $user->dateFormat($pos->pos_date ?? $pos->created_at),
                 'customer_name' => $customerName,
+                'table' => $pos->order_type === Pos::ORDER_TYPE_DINE_IN || $pos->table_id
+                    ? ($pos->table->name ?? '')
+                    : __('pos.' . ($pos->order_type ?: 'takeaway')),
                 'total' => $user->priceFormat($total),
                 'total_raw' => $total,
             ];

@@ -820,13 +820,14 @@
                                 <tr>
                                     <th>{{ __('pos.pos_number') }}</th>
                                     <th>{{ __('Date') }}</th>
+                                    <th>{{ __('Table') }}</th>
                                     <th>{{ __('Customer') }}</th>
                                     <th>{{ __('Total') }}</th>
                                     <th width="80">{{ __('Print') }}</th>
                                 </tr>
                             </thead>
                             <tbody id="pay-receipts-tbody">
-                                <tr><td colspan="5" class="text-center text-muted py-3">{{ __('pos.search_receipts_hint') }}</td></tr>
+                                <tr><td colspan="6" class="text-center text-muted py-3">{{ __('pos.search_receipts_hint') }}</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -923,15 +924,16 @@
                 }
                 $.get(searchUrl, params).done(function(res) {
                     if (res.success && res.data && res.data.length) {
+                        var esc = function (v) { return $('<div>').text(v == null ? '' : String(v)).html(); };
                         var rows = res.data.map(function(r) {
-                            return '<tr><td>' + (r.pos_number || '') + '</td><td>' + (r.date || '') + '</td><td>' + (r.customer_name || '') + '</td><td>' + (r.total || '') + '</td><td><button class="btn btn-sm btn-outline-primary pay-receipt-print" data-id="'+r.id+'"><i class="ti ti-printer"></i></button></td></tr>';
+                            return '<tr><td>' + esc(r.pos_number) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.table) + '</td><td>' + esc(r.customer_name) + '</td><td>' + esc(r.total) + '</td><td><button class="btn btn-sm btn-outline-primary pay-receipt-print" data-id="'+r.id+'"><i class="ti ti-printer"></i></button></td></tr>';
                         });
                         tbody.html(rows.join(''));
                     } else {
-                        tbody.html('<tr><td colspan="5" class="text-center text-muted py-3">{{ __("pos.no_data_found_short") }}</td></tr>');
+                        tbody.html('<tr><td colspan="6" class="text-center text-muted py-3">{{ __("pos.no_data_found_short") }}</td></tr>');
                     }
                 }).fail(function() {
-                    tbody.html('<tr><td colspan="5" class="text-center text-danger py-3">{{ __("Error") }}</td></tr>');
+                    tbody.html('<tr><td colspan="6" class="text-center text-danger py-3">{{ __("Error") }}</td></tr>');
                 }).always(function() { btn.prop('disabled', false); });
             }
             $(document).on('click', '#pay-receipts-search', runPayReceiptsSearch);
