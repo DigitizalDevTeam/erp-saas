@@ -445,15 +445,16 @@ class PosShiftController extends Controller
             return redirect()->route('pos-shift.show', $pos_shift)->with('error', $closeBlocked);
         }
 
-        $posIds = app(PosShiftReportService::class)->resolveShiftPosIds($pos_shift, \Auth::user()->creatorId());
+        $posIds = PosShiftReportService::withoutBalancePayments(app(PosShiftReportService::class)->resolveShiftPosIds($pos_shift, \Auth::user()->creatorId()));
         $paidPosIds = Pos::whereIn('id', $posIds)->whereHas('posPayments')->pluck('id');
         $salesTotal = PosPayment::whereIn('pos_id', $posIds)->where(function ($q) { $q->whereNull('payment_method')->orWhere('payment_method', '!=', \App\Models\PosPayment::METHOD_INTERNAL); })->sum('amount');
         $cashTotal = (float) PosPayment::whereIn('pos_id', $posIds)->where(function ($q) {
             $q->where('payment_method', \App\Models\PosPayment::METHOD_CASH)->orWhereNull('payment_method');
         })->sum('amount');
-        $balanceCash = (float) \App\Models\InvoicePayment::where('pos_shift_id', $pos_shift->id)->where('payment_method', 0)->sum('amount');
+        $balanceReceived = PosShiftReportService::balancePaymentsReceived([$pos_shift->id]);
+        $balanceCash = $balanceReceived['cash'];
         $cashTotal += $balanceCash;
-        $cardTotal = (float) PosPayment::whereIn('pos_id', $posIds)->whereIn('payment_method', [\App\Models\PosPayment::METHOD_CARD, \App\Models\PosPayment::METHOD_MPESA, \App\Models\PosPayment::METHOD_BANK_TRANSFER, 'visa', 'cheque'])->sum('amount');
+        $cardTotal = (float) PosPayment::whereIn('pos_id', $posIds)->whereIn('payment_method', [\App\Models\PosPayment::METHOD_CARD, \App\Models\PosPayment::METHOD_MPESA, \App\Models\PosPayment::METHOD_BANK_TRANSFER, 'visa', 'cheque'])->sum('amount') + $balanceReceived['other'];
         $creditTotal = (float) PosPayment::whereIn('pos_id', $posIds)->where('payment_method', \App\Models\PosPayment::METHOD_CREDIT)->sum('amount');
         $closingBalance = (float) $request->closing_balance;
         $metrics = app(PosShiftReportService::class)->buildShiftMetrics($pos_shift, \Auth::user()->creatorId());
@@ -531,14 +532,15 @@ class PosShiftController extends Controller
                 $notClosed[] = ($pos_shift->user ? $pos_shift->user->name : __('Shift')) . ' #' . $pos_shift->id;
                 continue;
             }
-            $posIds = Pos::where('shift_id', $pos_shift->id)->pluck('id');
+            $posIds = PosShiftReportService::withoutBalancePayments(Pos::where('shift_id', $pos_shift->id)->pluck('id'));
             $salesTotal = PosPayment::whereIn('pos_id', $posIds)->where(function ($q) { $q->whereNull('payment_method')->orWhere('payment_method', '!=', \App\Models\PosPayment::METHOD_INTERNAL); })->sum('amount');
             $cashTotal = (float) PosPayment::whereIn('pos_id', $posIds)->where(function ($q) {
                 $q->where('payment_method', \App\Models\PosPayment::METHOD_CASH)->orWhereNull('payment_method');
             })->sum('amount');
-            $balanceCash = (float) \App\Models\InvoicePayment::where('pos_shift_id', $pos_shift->id)->where('payment_method', 0)->sum('amount');
+            $balanceReceived = PosShiftReportService::balancePaymentsReceived([$pos_shift->id]);
+        $balanceCash = $balanceReceived['cash'];
             $cashTotal += $balanceCash;
-            $cardTotal = (float) PosPayment::whereIn('pos_id', $posIds)->whereIn('payment_method', [\App\Models\PosPayment::METHOD_CARD, \App\Models\PosPayment::METHOD_MPESA, \App\Models\PosPayment::METHOD_BANK_TRANSFER, 'visa', 'cheque'])->sum('amount');
+            $cardTotal = (float) PosPayment::whereIn('pos_id', $posIds)->whereIn('payment_method', [\App\Models\PosPayment::METHOD_CARD, \App\Models\PosPayment::METHOD_MPESA, \App\Models\PosPayment::METHOD_BANK_TRANSFER, 'visa', 'cheque'])->sum('amount') + $balanceReceived['other'];
             $creditTotal = (float) PosPayment::whereIn('pos_id', $posIds)->where('payment_method', \App\Models\PosPayment::METHOD_CREDIT)->sum('amount');
             $cashDropsTotal = (float) PosCashDrop::where('shift_id', $pos_shift->id)->sum('amount');
             $openingBalance = (float) ($pos_shift->opening_balance ?? 0);

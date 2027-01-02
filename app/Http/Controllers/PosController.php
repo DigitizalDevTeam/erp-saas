@@ -6645,11 +6645,12 @@ class PosController extends Controller
             return redirect()->back()->withInput()->with('error', $closeBlocked);
         }
 
-        $posIds = Pos::where('shift_id', $shift->id)->pluck('id');
+        // Debt payments (receipts) are not sales: counted once below, from the invoice payments.
+        $posIds = \App\Services\PosShiftReportService::withoutBalancePayments(Pos::where('shift_id', $shift->id)->pluck('id'));
         // Internal Consumption is not a sale: exclude it from the shift's
         // sales count and sales total (its payments are method 'internal',
         // so cash/card/credit totals below already exclude it).
-        $regularPos = Pos::where('shift_id', $shift->id)->where(function ($q) {
+        $regularPos = Pos::whereIn('id', $posIds)->where(function ($q) {
             $q->whereNull('document_type')->orWhere('document_type', '!=', Pos::DOCUMENT_TYPE_INTERNAL_CONSUMPTION);
         })->get();
         $salesCount = $regularPos->count();
@@ -6658,9 +6659,9 @@ class PosController extends Controller
             $salesTotal += $pos->getTotal();
         }
         $cashTotal = PosPayment::whereIn('pos_id', $posIds)->where('payment_method', 'cash')->sum('amount');
-        $balanceCashTotal = (float) InvoicePayment::where('pos_shift_id', $shift->id)->where('payment_method', 0)->sum('amount');
-        $cashTotal += $balanceCashTotal;
-        $cardTotal = PosPayment::whereIn('pos_id', $posIds)->whereIn('payment_method', ['card', 'visa', 'mpesa', 'bank_transfer', 'cheque'])->sum('amount');
+        $balanceReceived = \App\Services\PosShiftReportService::balancePaymentsReceived([$shift->id]);
+        $cashTotal += $balanceReceived['cash'];
+        $cardTotal = PosPayment::whereIn('pos_id', $posIds)->whereIn('payment_method', ['card', 'visa', 'mpesa', 'bank_transfer', 'cheque'])->sum('amount') + $balanceReceived['other'];
         $creditTotal = PosPayment::whereIn('pos_id', $posIds)->where('payment_method', 'credit')->sum('amount');
         $closing = (float) $request->amount;
         $metrics = app(\App\Services\PosShiftReportService::class)->buildShiftMetrics($shift, \Auth::user()->creatorId());
@@ -7229,7 +7230,8 @@ class PosController extends Controller
         ];
 
         // Create a Pos record so balance payment has reference number, QR link, and appears in Pay Receipts search
-        $nextPosId = $this->invoicePosNumber(Pos::DOCUMENT_TYPE_CASH_SALE);
+        // Hoya Hoya, 2027-01-02: a debt payment is a Receipt (own #RC numbering), not a cash sale.
+        $nextPosId = $this->invoicePosNumber(Pos::DOCUMENT_TYPE_RECEIPT);
         $defaultWarehouse = warehouse::where('created_by', $user->creatorId())->orderBy('id')->first();
         $warehouseId = $defaultWarehouse ? (int) $defaultWarehouse->id : 0;
         $defaultBranch = Branch::where('created_by', $user->creatorId())->orderBy('id')->first();
@@ -7237,11 +7239,11 @@ class PosController extends Controller
 
         $pos = new Pos();
         $pos->pos_id = $nextPosId;
-        $pos->document_type = Pos::DOCUMENT_TYPE_CASH_SALE;
+        $pos->document_type = Pos::DOCUMENT_TYPE_RECEIPT;
         $pos->customer_id = $customerId;
         $pos->warehouse_id = $warehouseId;
         $pos->branch_id = $branchId;
-        $pos->order_type = 'balance_payment';
+        $pos->order_type = Pos::ORDER_TYPE_BALANCE_PAYMENT;
         $pos->pos_date = $date;
         $pos->shift_id = $posShiftId;
         $pos->payment_method = $paymentMethod;

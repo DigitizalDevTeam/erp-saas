@@ -89,6 +89,10 @@ if (isset($pos) && ! empty($pos->document_type)) {
 $posDocumentType = \App\Models\Pos::normalizeDocumentType($rawDocumentType);
 $isCreditDocument = ($posDocumentType === \App\Models\Pos::DOCUMENT_TYPE_CREDIT_SALE) || $hasCreditPayment;
 $paymentDocumentTitle = \App\Models\Pos::documentTypeLabel($posDocumentType);
+// A debt payment taken at the POS prints as a Receipt (Recibo), never a cash sale.
+if ($isBalancePayment) {
+    $paymentDocumentTitle = __('Receipt');
+}
 // Bill shown before payment is an account statement (Extrato de Conta), never a cash sale.
 if (! empty($isBillDocument)) {
     $paymentDocumentTitle = __('pos.bill');

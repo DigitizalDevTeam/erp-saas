@@ -42,10 +42,14 @@ class Pos extends Model
     const ORDER_TYPE_TAKEAWAY = 'takeaway';
     const ORDER_TYPE_DELIVERY = 'delivery';
     const ORDER_TYPE_KIOSK = 'kiosk';
+    /** A customer paying old debt at the POS (not a sale). */
+    const ORDER_TYPE_BALANCE_PAYMENT = 'balance_payment';
 
     const DOCUMENT_TYPE_CASH_SALE = 'cash_sale';
     const DOCUMENT_TYPE_CREDIT_SALE = 'credit_sale';
     const DOCUMENT_TYPE_INTERNAL_CONSUMPTION = 'internal_consumption';
+    /** Receipt (Recibo) for a debt payment taken at the POS: own numbering, never a sale. */
+    const DOCUMENT_TYPE_RECEIPT = 'receipt';
 
     public static function normalizeDocumentType(?string $documentType, ?string $paymentMethod = null): string
     {
@@ -67,6 +71,7 @@ class Pos extends Model
             'internal_consumption' => self::DOCUMENT_TYPE_INTERNAL_CONSUMPTION,
             'internal consumption' => self::DOCUMENT_TYPE_INTERNAL_CONSUMPTION,
             'internal-consumption' => self::DOCUMENT_TYPE_INTERNAL_CONSUMPTION,
+            'receipt' => self::DOCUMENT_TYPE_RECEIPT,
         ];
 
         return $mapping[$value] ?? self::DOCUMENT_TYPE_CASH_SALE;
@@ -77,6 +82,7 @@ class Pos extends Model
         return match (self::normalizeDocumentType($documentType)) {
             self::DOCUMENT_TYPE_CREDIT_SALE => __('Credit Sale'),
             self::DOCUMENT_TYPE_INTERNAL_CONSUMPTION => __('Internal Consumption'),
+            self::DOCUMENT_TYPE_RECEIPT => __('Receipt'),
             default => __('Cash Sale'),
         };
     }
@@ -89,6 +95,7 @@ class Pos extends Model
         return match (self::normalizeDocumentType($documentType)) {
             self::DOCUMENT_TYPE_CREDIT_SALE => 'pos_credit_prefix',
             self::DOCUMENT_TYPE_INTERNAL_CONSUMPTION => 'pos_internal_prefix',
+            self::DOCUMENT_TYPE_RECEIPT => 'pos_receipt_prefix',
             default => 'pos_prefix',
         };
     }
@@ -104,6 +111,7 @@ class Pos extends Model
             'pos_prefix' => '#PDV',
             'pos_credit_prefix' => '#CRD',
             'pos_internal_prefix' => '#INT',
+            'pos_receipt_prefix' => '#RC',
         ];
 
         $prefix = $settings[$key] ?? null;

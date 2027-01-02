@@ -154,9 +154,14 @@ class PosToInvoiceService
                 // it over the lines by their VAT-included amount and give each line its net share, so the
                 // VAT is worked out on what was really charged and the invoice total equals the receipt
                 // (before: the whole discount was taken off the first line's net and taxed again).
-                $lineDiscounts = $this->spreadCartDiscount($pos->items, $cartDiscount);
+                // Only what the customer was charged: a voided or removed line is not on the bill, so it is
+                // not on the invoice either (Hoya Hoya, 2027-01-02: CRD162 billed a voided 7,000 wine).
+                $billableItems = $pos->items->filter(function ($item) {
+                    return empty($item->voided_at) && empty($item->removed_from_cart_at);
+                })->values();
+                $lineDiscounts = $this->spreadCartDiscount($billableItems, $cartDiscount);
 
-                foreach ($pos->items as $index => $posItem) {
+                foreach ($billableItems as $index => $posItem) {
                     $product = $posItem->product;
                     $price = $this->exactNetPrice($posItem, $product);
                     $qty = (float) $posItem->quantity; // weighed / fractional quantities stay as they are

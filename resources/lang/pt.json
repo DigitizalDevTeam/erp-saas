@@ -10318,5 +10318,6 @@
     "Nothing to receive.": "Nada a receber.",
     "Payment received for :n sale(s), total :total.": "Pagamento recebido de :n venda(s), total :total.",
     "Quick sale": "Venda rápida",
-    "Bar / counter sale: no table, no customer details. Add the items and press Pay.": "Venda ao balcão: sem mesa, sem dados do cliente. Adicione os produtos e carregue em Pagar."
+    "Bar / counter sale: no table, no customer details. Add the items and press Pay.": "Venda ao balcão: sem mesa, sem dados do cliente. Adicione os produtos e carregue em Pagar.",
+    "Balance invoice (card)": "Fatura de saldo (cartão)"
 }

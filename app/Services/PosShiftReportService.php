@@ -116,6 +116,39 @@ class PosShiftReportService
      *
      * @return Collection<int, int>
      */
+    /**
+     * Drop debt-payment documents (receipts, order type balance_payment) from a
+     * list of POS ids: they are not sales. Their money is counted once, from
+     * the invoice payments (see balancePaymentsReceived).
+     */
+    public static function withoutBalancePayments(Collection $posIds): Collection
+    {
+        if ($posIds->isEmpty()) {
+            return $posIds->values();
+        }
+        $balanceIds = Pos::whereIn('id', $posIds)->where('order_type', Pos::ORDER_TYPE_BALANCE_PAYMENT)->pluck('id');
+
+        return $balanceIds->isEmpty() ? $posIds->values() : $posIds->diff($balanceIds)->values();
+    }
+
+    /**
+     * Debt payments taken at the POS during these shifts: cash, and everything else (card...).
+     *
+     * @param  array<int>|Collection  $shiftIds
+     * @return array{cash: float, other: float}
+     */
+    public static function balancePaymentsReceived($shiftIds): array
+    {
+        $ids = collect($shiftIds)->filter()->values();
+        if ($ids->isEmpty()) {
+            return ['cash' => 0.0, 'other' => 0.0];
+        }
+        $cash = (float) InvoicePayment::whereIn('pos_shift_id', $ids)->where('payment_method', 0)->sum('amount');
+        $all = (float) InvoicePayment::whereIn('pos_shift_id', $ids)->sum('amount');
+
+        return ['cash' => $cash, 'other' => round($all - $cash, 2)];
+    }
+
     public function resolveShiftPosIds(PosShift $shift, int $creatorId): Collection
     {
         $shift->loadMissing('branch');
@@ -202,7 +235,8 @@ class PosShiftReportService
      */
     public function buildShiftMetrics(PosShift $shift, int $creatorId): array
     {
-        $posIds = $this->resolveShiftPosIds($shift, $creatorId);
+        // Hoya Hoya, 2027-01-02: a debt payment was counted twice (as a sale and as a payment).
+        $posIds = self::withoutBalancePayments($this->resolveShiftPosIds($shift, $creatorId));
         $sales = $posIds->isEmpty()
             ? collect()
             : Pos::whereIn('id', $posIds)
@@ -219,9 +253,11 @@ class PosShiftReportService
         $cashTotal = (float) PosPayment::whereIn('pos_id', $posIds)->where(function ($q) {
             $q->where('payment_method', PosPayment::METHOD_CASH)->orWhereNull('payment_method');
         })->sum('amount');
-        $balanceCash = (float) InvoicePayment::where('pos_shift_id', $shift->id)->where('payment_method', 0)->sum('amount');
+        $balanceReceived = self::balancePaymentsReceived([$shift->id]);
+        $balanceCash = $balanceReceived['cash'];
+        $balanceOther = $balanceReceived['other'];
         $cashTotal += $balanceCash;
-        $cardTotal = (float) PosPayment::whereIn('pos_id', $posIds)->whereIn('payment_method', ['card', 'visa', 'mpesa', 'bank_transfer', 'cheque'])->sum('amount');
+        $cardTotal = (float) PosPayment::whereIn('pos_id', $posIds)->whereIn('payment_method', ['card', 'visa', 'mpesa', 'bank_transfer', 'cheque'])->sum('amount') + $balanceOther;
         $creditTotal = (float) PosPayment::whereIn('pos_id', $posIds)->where('payment_method', PosPayment::METHOD_CREDIT)->sum('amount');
         $salesTotal = (float) PosPayment::whereIn('pos_id', $posIds)->where(function ($q) {
             $q->whereNull('payment_method')->orWhere('payment_method', '!=', PosPayment::METHOD_INTERNAL);
@@ -271,6 +307,7 @@ class PosShiftReportService
             'cashOutExpensesTotal' => $cashOutExpensesTotal,
             'voidedLines' => $voidedLines,
             'balanceCash' => $balanceCash,
+            'balanceOther' => $balanceOther,
             'expectedCash' => $expectedCash,
             'productQtySummary' => $productQtySummary,
             'salesCount' => $sales->count(),
@@ -562,7 +599,7 @@ class PosShiftReportService
             ];
         }
 
-        $posIds = Pos::whereIn('shift_id', $shiftIds)->pluck('id');
+        $posIds = self::withoutBalancePayments(Pos::whereIn('shift_id', $shiftIds)->pluck('id'));
         if ($posIds->isEmpty()) {
             return [
                 'paymentsByMethod' => [],
@@ -585,7 +622,12 @@ class PosShiftReportService
             $paymentsByMethod[$label]['amount'] += $items->sum('amount');
             $paymentsByMethod[$label]['count'] += $items->count();
         }
-        $balanceCash = (float) InvoicePayment::whereIn('pos_shift_id', $shiftIds)->where('payment_method', 0)->sum('amount');
+        $balanceReceived = self::balancePaymentsReceived($shiftIds);
+        if ($balanceReceived['other'] > 0) {
+            $label = __('Balance invoice (card)');
+            $paymentsByMethod[$label] = ['name' => $label, 'amount' => $balanceReceived['other'], 'count' => 0];
+        }
+        $balanceCash = $balanceReceived['cash'];
         if ($balanceCash > 0) {
             $label = __('Balance invoice (cash)');
             if (! isset($paymentsByMethod[$label])) {
@@ -661,22 +703,24 @@ class PosShiftReportService
             ];
         }
 
-        $posIds = Pos::whereIn('shift_id', $shiftIds)->pluck('id');
+        $posIds = self::withoutBalancePayments(Pos::whereIn('shift_id', $shiftIds)->pluck('id'));
+        $balanceReceived = self::balancePaymentsReceived($shiftIds);
         $salesTotal = 0;
         if ($posIds->isNotEmpty()) {
             $salesTotal = (float) PosPayment::whereIn('pos_id', $posIds)->where(function ($q) {
                 $q->whereNull('payment_method')->orWhere('payment_method', '!=', PosPayment::METHOD_INTERNAL);
             })->sum('amount');
-            $salesTotal += (float) InvoicePayment::whereIn('pos_shift_id', $shiftIds)->where('payment_method', 0)->sum('amount');
+            $salesTotal += $balanceReceived['cash'] + $balanceReceived['other'];
         }
 
         $cashTotal = $posIds->isEmpty() ? 0 : (float) PosPayment::whereIn('pos_id', $posIds)->where(function ($q) {
             $q->where('payment_method', PosPayment::METHOD_CASH)->orWhereNull('payment_method');
         })->sum('amount');
-        $cashTotal += (float) InvoicePayment::whereIn('pos_shift_id', $shiftIds)->where('payment_method', 0)->sum('amount');
+        $cashTotal += $balanceReceived['cash'];
 
         $cardTotal = $posIds->isEmpty() ? 0 : (float) PosPayment::whereIn('pos_id', $posIds)
             ->whereIn('payment_method', ['card', 'visa', 'mpesa', 'bank_transfer', 'cheque'])->sum('amount');
+        $cardTotal += $balanceReceived['other'];
         $creditTotal = $posIds->isEmpty() ? 0 : (float) PosPayment::whereIn('pos_id', $posIds)
             ->where('payment_method', PosPayment::METHOD_CREDIT)->sum('amount');
 

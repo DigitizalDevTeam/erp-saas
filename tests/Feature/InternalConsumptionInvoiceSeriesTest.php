@@ -270,6 +270,25 @@ class InternalConsumptionInvoiceSeriesTest extends TestCase
         $this->assertSame(4, (int) $invoice->status);
     }
 
+    /**
+     * Hoya Hoya, 2027-01-02: CRD162 invoice billed a wine voided before payment (7,000).
+     * A voided or removed line is not on the bill, so it is not on the invoice nor in sales.
+     */
+    public function test_voided_and_removed_lines_are_not_invoiced(): void
+    {
+        $pos = $this->makePos(Pos::DOCUMENT_TYPE_CASH_SALE, 1, [[$this->meal, 2, 500]]);
+        PosProduct::create(['pos_id' => $pos->id, 'product_id' => $this->meal->id, 'quantity' => 2, 'price' => 3500, 'tax' => '', 'discount' => 0, 'voided_at' => now()]);
+        PosProduct::create(['pos_id' => $pos->id, 'product_id' => $this->meal->id, 'quantity' => 1, 'price' => 800, 'tax' => '', 'discount' => 0, 'removed_from_cart_at' => now()]);
+
+        $invoice = app(PosToInvoiceService::class)->createInvoiceFromPos($pos->fresh());
+        $this->assertNotNull($invoice);
+        $this->assertSame(1, \App\Models\InvoiceProduct::where('invoice_id', $invoice->id)->count());
+        $this->assertSame(1000.0, round((float) $invoice->getTotal(), 2));
+
+        $lines = TransactionLines::where('reference_id', $invoice->id)->get();
+        $this->assertSame(1000.0, (float) $lines->where('account_id', $this->accountIncome->id)->sum('credit'));
+    }
+
     // ------------------------------------------------------------------
     // Display / duplicate / show page
     // ------------------------------------------------------------------
@@ -590,6 +609,8 @@ class InternalConsumptionInvoiceSeriesTest extends TestCase
             $table->decimal('price', 16, 2)->default('0.0');
             $table->string('tax')->nullable();
             $table->decimal('discount', 16, 2)->default('0.0');
+            $table->timestamp('voided_at')->nullable();
+            $table->timestamp('removed_from_cart_at')->nullable();
             $table->timestamps();
         });
         Schema::create('pos_payments', function (Blueprint $table) {
