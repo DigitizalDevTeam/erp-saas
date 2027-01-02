@@ -1154,6 +1154,10 @@
                                                 <li class="dash-item {{ str_starts_with(optional(Request::route())->getName() ?? '', 'statement-balances') ? ' active' : '' }}">
                                                     <a class="dash-link" href="{{ route('statement-balances.index') }}">{{ __('Balances (clients and suppliers)') }}</a>
                                                 </li>
+                                                {{-- Hoya Hoya, 2027-01-02: credit sales with no client were only reachable from the statement page. --}}
+                                                <li class="dash-item {{ str_starts_with(optional(Request::route())->getName() ?? '', 'walk-in-credits') ? ' active' : '' }}">
+                                                    <a class="dash-link" href="{{ route('walk-in-credits.index') }}">{{ __('Walk-in credit sales') }}</a>
+                                                </li>
                                             @endif
                                             @if (menu_can('menu.accounting_system.sales.billing_contracts'))
                                                 <li

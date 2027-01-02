@@ -794,6 +794,8 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="payReceiptsModalLabel">{{ __('pos.pay_receipts') }}</h5>
+                    {{-- Credit sales with no client: assign the client or receive the payment. --}}
+                    <a href="{{ route('walk-in-credits.index') }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-warning ms-auto me-2"><i class="ti ti-user-question"></i> {{ __('Walk-in credit sales') }}</a>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
