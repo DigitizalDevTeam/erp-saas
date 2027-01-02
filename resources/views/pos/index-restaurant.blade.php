@@ -2346,7 +2346,7 @@
                         $('#pos_table_id_hidden').val('');
                         posRestaurantToggleTableTools();
                         posCurrentTableWaiter = { id: '', name: '' };
-                        setRestaurantWaiterDisplay('');
+                        setRestaurantWaiterDisplay('', '');
                         var branchId = $('#pos-restaurant-branch').val();
                         if (branchId) loadRestaurantTables(branchId);
                     },
@@ -2368,13 +2368,27 @@
                         $waiter.text('').addClass('d-none');
                     }
                 }
-                if (customerName !== undefined && customerName !== null && String(customerName).trim() !== '') {
-                    var $custName = $('#pos-restaurant-customer-name');
-                    if ($custName.length && (!$custName.text() || $custName.text() === '{{ __("Walk-in-customer") }}')) {
-                        $custName.text(String(customerName).trim());
-                    }
+                // Hoya Hoya, 2027-01-02: the name typed when the table was opened
+                // stayed on screen for every other table ("Dalsuco" on all tables).
+                // It belongs to the table: set it each time (empty = none).
+                if (customerName !== undefined && customerName !== null) {
+                    window.posTableTypedName = String(customerName).trim();
+                    posRestaurantShowCardName();
                 }
             }
+            // Card name: the client picked for the table; for a walk-in, the name
+            // typed when the table was opened, else "Walk-in-customer".
+            window.posTableTypedName = '';
+            function posRestaurantShowCardName() {
+                var $custName = $('#pos-restaurant-customer-name');
+                var $sel = $('#pos-restaurant-customer');
+                if (!$custName.length) { return; }
+                var value = $sel.length ? ($sel.val() || 'Walk-in-customer') : 'Walk-in-customer';
+                if (value === 'Walk-in-customer') {
+                    $custName.text(window.posTableTypedName || $sel.find('option:selected').text() || '{{ __("Walk-in-customer") }}');
+                }
+            }
+            window.posRestaurantShowCardName = posRestaurantShowCardName;
             function selectRestaurantTable(id, name, status, meta) {
                 meta = meta || {};
                 $('#pos_restaurant_table_id').val(id);
@@ -2992,7 +3006,7 @@
                         posRenderCheckSelector([], '');
                         $('#pos-close-table-btn').addClass('d-none').data('table-id', '');
                         posCurrentTableWaiter = { id: '', name: '' };
-                        setRestaurantWaiterDisplay('');
+                        setRestaurantWaiterDisplay('', '');
                         $('#pos-guest-name').val('');
                         $('#pos-guest-email').val('');
                         $('#pos-guest-phone').val('');
@@ -5655,6 +5669,7 @@
                             }
                         };
                         var releaseTableUi = function () {
+                            setRestaurantWaiterDisplay('', '');
                             $('#tbody-restaurant').html('<tr class="text-center no-found"><td colspan="1">{{ __("pos.no_data_found") }}</td></tr>');
                             updateRestaurantCartTotals(0);
                             $('#pos-pay-btn-restaurant').prop('disabled', true);
@@ -5992,7 +6007,7 @@
                 var $selected = $customer.find('option:selected');
                 var type = $selected.data('type') || 'customer';
                 var value = $customer.val() || '';
-                $('#pos-restaurant-customer-name').text($selected.text() || '{{ __('Walk-in-customer') }}');
+                $('#pos-restaurant-customer-name').text((value === 'Walk-in-customer' && window.posTableTypedName) ? window.posTableTypedName : ($selected.text() || '{{ __('Walk-in-customer') }}'));
                 $('#pos-restaurant-customer-email').text($selected.data('email') || 'walkin@default.com');
                 $('#pos-restaurant-customer-phone').text($selected.data('contact') || '0000000000');
                 $('#pos-restaurant-customer-badge').text(type === 'walk-in' ? '{{ __('Walk-in') }}' : '{{ __('Customer') }}');
